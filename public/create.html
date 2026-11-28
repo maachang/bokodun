@@ -35,9 +35,11 @@
 <script src="/jhtml.browser.js"></script>
 <script type="module">
     import * as R from '/js/game/rules.js';
+    import { startAuthBgm } from '/js/authBgm.js';   // BGM（最初の操作で鳴り始める。効果音と同じ音の入れ物を使う）
     import { MiniSound } from '/js/audio/audioUi.js';   // 効果音（ゲーム本体を読まない最小の音の入れ物）
     const { $, on, api } = jhtml;
     const sound = new MiniSound();   // 最初のクリックで、音が使えるようになる
+    startAuthBgm('login', sound);
     const sfx = (name) => { try { sound.init(); sound[name]?.(); } catch { /* 音が使えなくても、作成は進む */ } };
 
     const ABIL = [['dex', '器用度', 'A', 'B'], ['agi', '敏捷度', 'A', 'C'], ['str', '筋力', 'B', 'D'], ['vit', '生命力', 'B', 'C'], ['intel', '知力', 'C', 'D'], ['mnd', '精神力', 'A', 'D'], ['end', '持久力', 'B', 'C']];

@@ -23,7 +23,7 @@ test('音名・和音の計算', () => {
 });
 
 test('曲データ: 場面ごとの曲があり、旋律・和音・パターンが正しい', () => {
-    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'cave', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mine', 'mountain', 'port', 'posttown', 'prison', 'pyramid', 'roots', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
+    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'cave', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'login', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mine', 'mountain', 'port', 'posttown', 'prison', 'pyramid', 'roots', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'title', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
     for (const [name, t] of Object.entries(bgm.tracks)) {
         const steps = t.chords.length * 8, mel = t.melody.trim().split(/\s+/);
         assert.equal(mel.length, steps, `${name}: 旋律は、和音 1 つにつき 8 ステップ`);
