@@ -18,7 +18,7 @@ export const playerSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.12);
     },
@@ -30,6 +30,8 @@ export const playerSounds = {
     playFootstep(floorType = 'stone') {
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
+        this._stepSide = -(this._stepSide ?? -1);   // 足音は、左右交互に、ごくわずかに振る（歩いている感じ）
+        const out = this.sfxOut?.(this._stepSide * 0.18) ?? this.ctx.destination;
         // 毎回同じ音に聞こえないよう、音程と音量を少しだけ揺らす
         const jitter = 0.9 + Math.random() * 0.2;
         const FOOTSTEPS = {
@@ -64,7 +66,7 @@ export const playerSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(out);
         noise.start(now);
 
         // 芯になる短い音（石の硬さ、泥や水のはねる音）
@@ -77,7 +79,7 @@ export const playerSounds = {
             oscGain.gain.setValueAtTime(f.toneVol, now);
             oscGain.gain.exponentialRampToValueAtTime(0.001, now + f.dur);
             osc.connect(oscGain);
-            oscGain.connect(this.ctx.destination);
+            oscGain.connect(out);
             osc.start(now);
             osc.stop(now + f.dur);
         }
@@ -99,7 +101,7 @@ export const playerSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.35);
     },
@@ -118,7 +120,7 @@ export const playerSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.15);
     },
@@ -135,7 +137,7 @@ export const playerSounds = {
             gain.gain.setValueAtTime(0.2, now + idx * 0.1);
             gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.25);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect((this.sfxOut?.() ?? this.ctx.destination));
             osc.start(now + idx * 0.1);
             osc.stop(now + idx * 0.1 + 0.25);
         });
@@ -160,7 +162,7 @@ export const playerSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.38);
     },
@@ -184,7 +186,7 @@ export const playerSounds = {
             gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
 
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect((this.sfxOut?.() ?? this.ctx.destination));
             osc.start(now + idx * 0.07);
             osc.stop(now + idx * 0.07 + 0.25);
         });
@@ -209,7 +211,7 @@ export const playerSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.35);
 
@@ -230,7 +232,7 @@ export const playerSounds = {
         oscGain.gain.setValueAtTime(0.18, now);
         oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         osc.connect(oscGain);
-        oscGain.connect(this.ctx.destination);
+        oscGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.35);
 
@@ -251,7 +253,7 @@ export const playerSounds = {
         noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -269,7 +271,7 @@ export const playerSounds = {
         thumpGain.gain.setValueAtTime(heavy ? 0.45 : 0.32, now);
         thumpGain.gain.exponentialRampToValueAtTime(0.001, now + len);
         thump.connect(thumpGain);
-        thumpGain.connect(this.ctx.destination);
+        thumpGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         thump.start(now);
         thump.stop(now + len);
 
@@ -289,7 +291,7 @@ export const playerSounds = {
         noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 };

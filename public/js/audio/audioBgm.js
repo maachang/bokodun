@@ -13,17 +13,20 @@ const FADE_IN = 1.2, FADE_OUT = 1.0;
 
 // 生楽器ふうの音色（草案・仮）。oscs: 重ねる波（mult: 周波数の倍率・detune: 音程のずれ[セント]・level: 大きさ）・lp: 低域フィルタの開き（音の高さの倍率。[始め, 終わり]）・swell: 開くまでの秒・attack: 最低限の立ち上がり・release: 余韻
 export const TIMBRES = {
-    strings: { oscs: [{ type: 'sawtooth', detune: -7 }, { type: 'sawtooth', detune: 7 }, { type: 'triangle', mult: 0.5, level: 0.7 }], lp: [2.2, 4.5], swell: 0.4, attack: 0.18, release: 0.3 },   // 弦: 2 本をずらして重ねる＋丸いフィルタ
-    brass: { oscs: [{ type: 'sawtooth', detune: -4 }, { type: 'sawtooth', detune: 4 }], lp: [1.2, 5], swell: 0.08, attack: 0.05, release: 0.12, q: 1.1 },   // 金管（ホルン）: 音の頭は丸く、すぐ明るくなる
-    flute: { oscs: [{ type: 'sine' }, { type: 'triangle', level: 0.22 }, { type: 'sine', mult: 2, level: 0.08 }], attack: 0.05, release: 0.12 },   // 笛: ほぼ正弦波＋かすかな倍音
+    strings: { peak: 0.7, sustain: 1, settle: 0.35, oscs: [{ type: 'sawtooth', detune: -7 }, { type: 'sawtooth', detune: 7 }, { type: 'triangle', mult: 0.5, level: 0.7 }], lp: [2.2, 4.5], swell: 0.4, attack: 0.18, release: 0.3 },   // 弦: 2 本をずらして重ねる＋丸いフィルタ
+    brass: { peak: 1.25, sustain: 0.9, settle: 0.12, bend: 0.4, bendTime: 0.07, oscs: [{ type: 'sawtooth', detune: -4 }, { type: 'sawtooth', detune: 4 }], lp: [1.2, 5], swell: 0.08, attack: 0.05, release: 0.12, q: 1.1 },   // 金管（ホルン）: 音の頭は丸く、すぐ明るくなる
+    flute: { peak: 1.12, sustain: 0.85, settle: 0.2, bend: 0.2, bendTime: 0.05, oscs: [{ type: 'sine' }, { type: 'triangle', level: 0.22 }, { type: 'sine', mult: 2, level: 0.08 }], attack: 0.05, release: 0.12 },   // 笛: ほぼ正弦波＋かすかな倍音
     harp: { oscs: [{ type: 'triangle' }, { type: 'sine', mult: 2, level: 0.35 }, { type: 'sine', mult: 3, level: 0.12 }], release: 0.1 },   // ハープ・撥弦（decay と組み合わせる）
     pluck: { oscs: [{ type: 'sawtooth' }, { type: 'triangle', mult: 2, level: 0.3 }], lp: [7, 1.6], swell: 0.22, attack: 0.004, release: 0.1, q: 1.2 },   // 撥弦（ウード・琵琶・三味線・リュート）: 音の頭は明るく、すぐ丸くなる
     bell: { oscs: [{ type: 'sine' }, { type: 'sine', mult: 2.76, level: 0.45 }, { type: 'sine', mult: 5.4, level: 0.22 }], attack: 0.003, release: 0.25 },   // 鐘・銅鑼（ずれた倍音）（decay と組み合わせる）
     organ: { oscs: [{ type: 'sine' }, { type: 'sine', mult: 2, level: 0.6 }, { type: 'sine', mult: 3, level: 0.35 }, { type: 'sine', mult: 4, level: 0.2 }, { type: 'sine', mult: 0.5, level: 0.5 }], attack: 0.05, release: 0.12 },   // パイプオルガン・笙
-    accordion: { oscs: [{ type: 'sawtooth', detune: -9 }, { type: 'sawtooth', detune: 9 }], lp: [3, 3], swell: 0.05, attack: 0.04, release: 0.06, q: 0.8 },   // アコーディオン（2 つの音をずらす）
-    choir: { oscs: [{ type: 'sine' }, { type: 'triangle', detune: 8, level: 0.6 }, { type: 'sine', mult: 2, level: 0.25 }], attack: 0.35, release: 0.4 },   // 合唱・声
+    accordion: { peak: 1.1, sustain: 0.9, settle: 0.1, bend: 0.15, bendTime: 0.04, oscs: [{ type: 'sawtooth', detune: -9 }, { type: 'sawtooth', detune: 9 }], lp: [3, 3], swell: 0.05, attack: 0.04, release: 0.06, q: 0.8 },   // アコーディオン（2 つの音をずらす）
+    choir: { peak: 0.75, sustain: 1, settle: 0.4, bend: 0.25, bendTime: 0.1, oscs: [{ type: 'sine' }, { type: 'triangle', detune: 8, level: 0.6 }, { type: 'sine', mult: 2, level: 0.25 }], attack: 0.35, release: 0.4 },   // 合唱・声
     pizz: { oscs: [{ type: 'sawtooth' }, { type: 'sine', mult: 0.5, level: 0.9 }], lp: [4.5, 1.2], swell: 0.14, attack: 0.003, release: 0.1, q: 0.8 },   // 低弦のピチカート（温かく、丸い撥弦。decay と組み合わせる）
-    cello: { oscs: [{ type: 'sawtooth' }, { type: 'sine', mult: 0.5, level: 0.8 }], lp: [3, 6], swell: 0.12, attack: 0.03, release: 0.12, q: 0.9 }   // 低弦・コントラバス
+    pulse12: { oscs: [{ type: 'pulse', duty: 0.125 }], attack: 0.004, release: 0.05 },   // パルス波 12.5%: 細く鋭い（ファミコンのリードの音）
+    pulse25: { oscs: [{ type: 'pulse', duty: 0.25 }], attack: 0.004, release: 0.05, peak: 1.15, sustain: 0.85, settle: 0.1 },   // 25%: 鼻にかかった、きりっとした音
+    pulse50: { oscs: [{ type: 'pulse', duty: 0.5 }], attack: 0.004, release: 0.05 },   // 50%: 中空の、丸い音
+    cello: { peak: 1.2, sustain: 0.85, settle: 0.1, oscs: [{ type: 'sawtooth' }, { type: 'sine', mult: 0.5, level: 0.8 }], lp: [3, 6], swell: 0.12, attack: 0.03, release: 0.12, q: 0.9 }   // 低弦・コントラバス
 };
 
 export function noteMidi(name) {   // 'E5' → 76、'G#5'・'Bb5' も可
@@ -32,6 +35,13 @@ export function noteMidi(name) {   // 'E5' → 76、'G#5'・'Bb5' も可
     return (Number(m[3]) + 1) * 12 + NOTE_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
 }
 export const midiFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// パルス波（幅 duty の矩形波）の PeriodicWave。フーリエ級数: cos 項 sin(2πnd)/(nπ)・sin 項 (1 - cos(2πnd))/(nπ)
+export function pulseHarmonics(duty, n = 48) {
+    const real = new Float32Array(n + 1), imag = new Float32Array(n + 1);
+    for (let k = 1; k <= n; k++) { real[k] = Math.sin(2 * Math.PI * k * duty) / (k * Math.PI); imag[k] = (1 - Math.cos(2 * Math.PI * k * duty)) / (k * Math.PI); }
+    return { real, imag };
+}
 
 // 和音名（C・Am・Bb・E7・Cdim）→ 根音の高さ（C3 = 48 を基準）と、構成音（MIDI 番号）
 export function chordNotes(name, octave = 3) {
@@ -144,8 +154,8 @@ export const bgmSounds = {
             const m = noteMidi(tok);
             if (m == null) continue;
             const len = hold(st.melody, s) * dur;
-            this._bgmTone(st, t, len * 0.98, midiFreq(m), ld);
-            if (ld.harmony) this._bgmTone(st, t, len * 0.98, midiFreq(m + ld.harmony), { ...ld, gain: ld.gain * (ld.harmonyLevel ?? 0.6) });   // 平行の副旋律（半音の数。-4 なら長 3 度下）
+            this._bgmTone(st, t, len * 0.98, midiFreq(m), { ...ld, scoop: true });
+            if (ld.harmony) this._bgmTone(st, t, len * 0.98, midiFreq(m + ld.harmony), { ...ld, scoop: true, gain: ld.gain * (ld.harmonyLevel ?? 0.6) });   // 平行の副旋律（半音の数。-4 なら長 3 度下）
             if (ld.echo) this._bgmTone(st, t + ld.echo.steps * dur, len * 0.98, midiFreq(m), { ...ld, gain: ld.gain * ld.echo.level });
         }
         // ドローン（高い音を繰り返す。note: 音名・pattern: 8 ステップで x が鳴らす。drone と drone2 は、bars で入れ替えて、途中で回数を増やせる＝「1 拍おき」から「毎拍」へ）
@@ -172,24 +182,34 @@ export const bgmSounds = {
                 this._bgmTone(st, t, dur * (v.bass.len ?? 1), midiFreq(p === 'R' ? root : p === '5' ? root + 7 : p === '3' ? chord.tones[1] - 12 : root + 12), { ...v.bass, attack: 0.01 });
             }
         }
-        // ドラム
+        // ドラム（kick・snare・hat・tom・clap。8 文字で、x が鳴らす。snare の g は小さな「ゴースト」・hat の o は開いたハット）
         const d = on(v.drums) ? v.drums : null;
         if (d) {
+            const vel = velocity();
             if (d.kick?.[pos] === 'x') this._bgmKick(st, t, d.gain);
-            if (d.snare?.[pos] === 'x') this._bgmNoise(st, t, 0.12, 'bandpass', 1800, d.gain * 1.2);
-            if (d.hat?.[pos] === 'x') this._bgmNoise(st, t, 0.04, 'highpass', 7000, d.gain * 0.7);
-            if (d.tom?.[pos] === 'x') this._bgmTom(st, t + human() * 0.5, d.gain * velocity());
+            const sn = d.snare?.[pos]; if (sn === 'x' || sn === 'g') this._bgmSnare(st, t + human() * 0.4, d.gain * (sn === 'g' ? 0.4 : 1) * vel);
+            const ht = d.hat?.[pos]; if (ht === 'x' || ht === 'o') this._bgmHat(st, t + human() * 0.4, d.gain * (pos % 2 === 0 ? 1 : 0.75) * vel, ht === 'o');
+            if (d.tom?.[pos] === 'x') this._bgmTom(st, t + human() * 0.5, d.gain * vel);
             if (d.fill && bar % 4 === 3 && pos >= 5) {   // 4 小節ごとの終わりに、盛り上げの連打（fill: snare か tom）
-                if (d.fill === 'tom') this._bgmTom(st, t, d.gain * 0.8); else this._bgmNoise(st, t, 0.09, 'bandpass', 1800, d.gain * (1 + (pos - 5) * 0.15));
+                if (d.fill === 'tom') this._bgmTom(st, t, d.gain * 0.8); else this._bgmSnare(st, t, d.gain * (0.8 + (pos - 5) * 0.2));
             }
-            if (d.clap?.[pos] === 'x') this._bgmNoise(st, t, 0.07, 'bandpass', 1100, d.gain * 1.1);
+            if (d.clap?.[pos] === 'x') this._bgmClap(st, t, d.gain);
         }
     },
 
     // 1 つの音。type が TIMBRES にあれば、生楽器ふうの音（複数の波・フィルタ・立ち上がり）。なければ、単純な波形（sine・triangle・square・sawtooth）
-    _bgmTone(st, t, dur, freq, { type = 'sine', gain = 0.1, attack = 0.01, vibrato = 0, decay = 0 } = {}) {
+    _bgmTone(st, t, dur, freq, { type = 'sine', gain = 0.1, attack = 0.01, vibrato = 0, decay = 0, scoop = false } = {}) {
         const c = this.ctx, g = c.createGain(), tim = TIMBRES[type];
-        const parts = (tim?.oscs ?? [{ type }]).map((p) => { const o = c.createOscillator(); o.type = p.type; o.frequency.setValueAtTime(freq * (p.mult ?? 1), t); if (p.detune) o.detune.value = p.detune; return { o, level: p.level ?? 1 }; });
+        const bend = scoop && tim?.bend ? Math.pow(2, -tim.bend / 12) : 1;   // 音の出だしに、少し下から滑り上がる（scoop: 旋律のときだけ）
+        const parts = (tim?.oscs ?? [{ type }]).map((p) => {
+            const o = c.createOscillator();
+            if (p.type === 'pulse') { if (!this._pulseWaves) this._pulseWaves = {}; o.setPeriodicWave(this._pulseWaves[p.duty] ??= (() => { const h = pulseHarmonics(p.duty); return c.createPeriodicWave(h.real, h.imag); })()); }
+            else o.type = p.type;
+            o.frequency.setValueAtTime(freq * (p.mult ?? 1) * bend, t);
+            if (bend !== 1) o.frequency.exponentialRampToValueAtTime(freq * (p.mult ?? 1), t + (tim.bendTime ?? 0.06));
+            if (p.detune) o.detune.value = p.detune;
+            return { o, level: p.level ?? 1 };
+        });
         const a = Math.min(Math.max(attack, tim?.attack ?? 0), dur * 0.6), rel = tim?.release ?? 0.05;
         let into = g;
         if (tim?.lp) {   // 音色: 低域だけ通すフィルタ。音の立ち上がりで、少しずつ開く（金管・弦の「膨らみ」）
@@ -208,25 +228,46 @@ export const bgmSounds = {
             lfo.start(t); lfo.stop(t + dur + 0.1 + rel);
         }
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(gain, t + a);
+        const peak = gain * (tim?.peak ?? 1), sus = gain * (tim?.sustain ?? 1), settle = Math.min(tim?.settle ?? 0.15, Math.max(0.02, dur - a - 0.06));
+        g.gain.linearRampToValueAtTime(decay > 0 ? gain : peak, t + a);
         let end;
         if (decay > 0) {   // 撥弦・鐘: 鳴らした直後から、指数で減衰する（音の長さは decay 秒まで）
             end = Math.max(dur, decay);
             g.gain.exponentialRampToValueAtTime(0.0001, t + a + decay);
         } else {
             end = dur;
-            g.gain.setValueAtTime(gain, t + Math.max(a, dur - 0.06));
+            if (peak !== sus) g.gain.linearRampToValueAtTime(sus, t + a + settle);   // 頂点から、落ち着いた大きさへ（金管の頭の「食いつき」・弦の膨らみ）
+            g.gain.setValueAtTime(sus, t + Math.max(a + (peak !== sus ? settle : 0), dur - 0.06));
             g.gain.exponentialRampToValueAtTime(0.0001, t + dur + rel);
         }
         g.connect(st.bus);
         for (const { o } of parts) { o.start(t); o.stop(t + end + rel + 0.03); }
     },
 
-    _bgmKick(st, t, gain) {
+    _bgmKick(st, t, gain) {   // キック: 胴の低い音（音程が急に下がる）に、当たる瞬間の短いクリックを足す
         const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.14);
-        g.gain.setValueAtTime(gain * 2.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-        o.connect(g); g.connect(st.bus); o.start(t); o.stop(t + 0.2);
+        o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+        g.gain.setValueAtTime(gain * 2.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        o.connect(g); g.connect(st.bus); o.start(t); o.stop(t + 0.22);
+        this._bgmNoise(st, t, 0.012, 'lowpass', 2500, gain * 0.9);
+    },
+
+    _bgmSnare(st, t, gain) {   // スネア: 帯域の雑音（ジャッ）に、胴の音（短く下がる三角波）を重ねる
+        this._bgmNoise(st, t, 0.14, 'bandpass', 1900, gain * 1.2);
+        this._bgmNoise(st, t, 0.05, 'highpass', 4500, gain * 0.5);
+        const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+        g.gain.setValueAtTime(gain * 0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        o.connect(g); g.connect(st.bus); o.start(t); o.stop(t + 0.12);
+    },
+
+    _bgmHat(st, t, gain, open = false) {   // ハイハット: 閉じた（短く鋭い）・開いた（長く、広がる）
+        this._bgmNoise(st, t, open ? 0.24 : 0.04, 'highpass', open ? 6000 : 7500, gain * (open ? 0.6 : 0.7));
+    },
+
+    _bgmClap(st, t, gain) {   // 手拍子: 3 つの短い雑音を、ごくわずかにずらして重ね、最後に少し響かせる
+        for (const off of [0, 0.011, 0.022]) this._bgmNoise(st, t + off, 0.02, 'bandpass', 1300, gain * 1.1);
+        this._bgmNoise(st, t + 0.03, 0.09, 'bandpass', 1100, gain * 0.7);
     },
 
     _bgmTom(st, t, gain) {   // 太鼓: 胴の鳴り（音程が下がる）に、倍音（5 度上）と、ばちが当たる短い音を足す

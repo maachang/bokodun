@@ -14,7 +14,7 @@ export const spellFxSounds = {
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(gain, t + attack);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect((this.sfxOut?.() ?? c.destination));
         o.start(t); o.stop(t + dur + 0.02);
     },
 
@@ -31,7 +31,7 @@ export const spellFxSounds = {
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(gain, t + Math.min(0.04, dur / 4));
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        s.connect(f); f.connect(g); g.connect(c.destination);
+        s.connect(f); f.connect(g); g.connect((this.sfxOut?.() ?? c.destination));
         s.start(t);
     },
 
@@ -121,7 +121,7 @@ export const spellFxSounds = {
         lfo.type = 'sine'; lfo.frequency.value = 11; lg.gain.value = 0.05;   // 震え
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.1); g.gain.exponentialRampToValueAtTime(0.001, t + sec);
         lfo.connect(lg); lg.connect(g.gain);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect((this.sfxOut?.() ?? c.destination));
         o.start(t); lfo.start(t); o.stop(t + sec + 0.05); lfo.stop(t + sec + 0.05);
         this._noise(t, sec, { type: 'lowpass', from: 220, to: 60, gain: 0.3, q: 0.7 });
     }

@@ -34,7 +34,7 @@ export const trapSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -58,7 +58,7 @@ export const trapSounds = {
         gain.gain.setValueAtTime(0.4 * v, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.12);
 
@@ -82,7 +82,7 @@ export const trapSounds = {
 
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -102,7 +102,7 @@ export const trapSounds = {
         gain.gain.setValueAtTime(0.55, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.22);
 
@@ -127,7 +127,7 @@ export const trapSounds = {
         gain.gain.setValueAtTime(0.35 * v, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.15);
     },
@@ -165,7 +165,7 @@ export const trapSounds = {
         oscGain.gain.setValueAtTime(0.12, now);
         oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(oscGain);
-        oscGain.connect(this.ctx.destination);
+        oscGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.12);
 
@@ -175,7 +175,7 @@ export const trapSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -196,7 +196,7 @@ export const trapSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.35);
     },
@@ -229,7 +229,7 @@ export const trapSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -250,7 +250,7 @@ export const trapSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.05);
     },
@@ -272,7 +272,7 @@ export const trapSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.09);
     },
@@ -295,7 +295,7 @@ export const trapSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.55);
     },
@@ -333,7 +333,7 @@ export const trapSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -359,7 +359,7 @@ export const trapSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.22);
     },

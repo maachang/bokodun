@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { bgmSounds, noteMidi, midiFreq, chordNotes } from '../public/js/audio/audioBgm.js';
+import { bgmSounds, noteMidi, midiFreq, chordNotes, pulseHarmonics, TIMBRES } from '../public/js/audio/audioBgm.js';
 import { bgmMethods } from '../public/js/game/bgm.js';
 
 const bgm = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/bgm.json'), 'utf-8'));
@@ -49,7 +49,8 @@ function fakeCtx() {
     const node = (x = {}) => ({ connect() {}, disconnect() {}, ...x });
     const log = { osc: 0, noise: 0 };
     return { log, currentTime: 0, sampleRate: 8000, destination: {},
-        createOscillator: () => node({ frequency: param(), detune: param(), type: '', start() { log.osc++; }, stop() {} }),
+        createPeriodicWave: () => ({}),
+        createOscillator: () => node({ frequency: param(), detune: param(), type: '', setPeriodicWave() {}, start() { log.osc++; }, stop() {} }),
         createGain: () => node({ gain: param() }),
         createBiquadFilter: () => node({ frequency: param(), Q: param(), type: '' }),
         createConvolver: () => node({ buffer: null }),
@@ -144,4 +145,18 @@ test('BGM の ON / OFF: OFF の間は鳴らさず（曲は覚えておく）、O
     assert.equal(s._bgmWant, 'boss');
     s.setBgmEnabled(true); assert.equal(s._bgm.name, 'boss', 'ON に戻すと、いまの場面の曲');
     s.stopBgm();
+});
+
+test('パルス波: 幅（デューティ比）ごとの倍音。50% は偶数次の倍音がなく、狭いほど細く鋭い。パルス・エンベロープ・ベンドの音色が、全部、例外なく鳴る', () => {
+    const h50 = pulseHarmonics(0.5), h25 = pulseHarmonics(0.25);
+    for (const k of [2, 4, 6]) assert.ok(Math.abs(h50.real[k]) < 1e-6 && Math.abs(h50.imag[k]) < 1e-6, `50%: ${k} 次はない`);
+    assert.ok(Math.abs(h25.real[2]) + Math.abs(h25.imag[2]) > 0.05, '25%: 偶数次もある');
+    for (const name of ['pulse12', 'pulse25', 'pulse50', 'flute', 'brass', 'strings', 'choir', 'accordion', 'cello', 'bell', 'organ', 'harp', 'pluck', 'pizz']) {
+        assert.ok(TIMBRES[name], name);
+        const s = engine(); s.playBgm('field'); const st = s._bgm;
+        for (const scoop of [false, true]) { assert.doesNotThrow(() => s._bgmTone(st, 0, 0.5, 440, { type: name, gain: 0.1, scoop }), `${name} scoop=${scoop}`); assert.doesNotThrow(() => s._bgmTone(st, 0, 0.03, 440, { type: name, gain: 0.1, scoop }), `${name}: 短い音`); }
+    }
+    const s = engine(); s.playBgm('field'); const st = s._bgm;
+    for (const f of ['_bgmKick', '_bgmSnare', '_bgmTom', '_bgmClap']) assert.doesNotThrow(() => s[f](st, 0, 0.1), f);
+    assert.doesNotThrow(() => { s._bgmHat(st, 0, 0.1, false); s._bgmHat(st, 0, 0.1, true); });
 });

@@ -64,3 +64,26 @@ test('場面への組み込み: 買う（道具・装備・魔法）＝硬貨・
     for (const n of ['MiniSound', 'playStatStop', 'playCharCreated']) assert.match(create, new RegExp(n), `キャラクター作成: ${n}`);
     assert.match(create, /playCharCreated[\s\S]{0,200}setTimeout[\s\S]{0,120}location\.replace\('\/'\)/, '誕生の音のあとで、ゲームへ移る（音が途切れない）');
 });
+
+test('効果音の出口（残響とステレオ）: 残響が使える環境では、共通の出口を使い回し、pan で左右に振る。使えない環境・音が使えないときは、そのまま', async () => {
+    const { fxSounds } = await import('../public/js/audio/audioFx.js');
+    const made = { conv: 0, pan: 0 };
+    const param = () => ({ value: 0 });
+    const node = (x = {}) => ({ connect() {}, ...x });
+    const ctx = { sampleRate: 8000, destination: { dest: true }, createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n) }), createGain: () => node({ gain: param() }),
+        createConvolver: () => { made.conv++; return node({ buffer: null }); }, createStereoPanner: () => { made.pan++; return node({ pan: param() }); } };
+    const s = Object.create(fxSounds); s.ctx = ctx;
+    const a = s.sfxOut(), b = s.sfxOut(); assert.equal(a, b, '出口は、使い回す'); assert.equal(made.conv, 1, '残響は、1 つだけ作る');
+    const p = s.sfxOut(0.5); assert.notEqual(p, a, 'pan があれば、左右に振る部品を通す'); assert.equal(p.pan.value, 0.5); assert.equal(s.sfxOut(5).pan.value, 1, 'pan は -1〜1 に収める');
+    const plain = Object.create(fxSounds); plain.ctx = { destination: { dest: true } }; assert.equal(plain.sfxOut().dest, true, '残響が使えない環境: そのまま');
+    const none = Object.create(fxSounds); none.ctx = null; assert.equal(none.sfxOut(), null, '音が使えない: null');
+});
+
+test('効果音の部品は、出口（sfxOut）がなくても動く。戦闘・魔法・罠・魔法効果の音は、出口へつなぐ（UI と話し声は、乾いたまま）', () => {
+    for (const f of ['audioPlayer', 'audioMagic', 'audioTraps', 'audioSpellFx']) {
+        const src = read(`public/js/audio/${f}.js`);
+        assert.ok(!/[^?]\s(this\.ctx|c)\.destination/.test(src.replace(/\?\? (this\.ctx|c)\.destination/g, '')), `${f}: destination へ直接つなぐ所がない`);
+        assert.match(src, /sfxOut/, f);
+    }
+    for (const f of ['audioUi', 'audioTalk']) assert.ok(!/sfxOut/.test(read(`public/js/audio/${f}.js`)), `${f}: 乾いたまま`);
+});

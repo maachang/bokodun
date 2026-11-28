@@ -7,6 +7,7 @@ import { bgmSounds } from '/js/audio/audioBgm.js';
 import { talkSounds } from '/js/audio/audioTalk.js';
 import { ambienceSounds } from '/js/audio/audioAmbience.js';
 import { uiSounds } from '/js/audio/audioUi.js';
+import { fxSounds } from '/js/audio/audioFx.js';
 
 export class SoundFX {
     constructor() {
@@ -26,4 +27,4 @@ export class SoundFX {
 }
 
 // 部品（public/js/audio/*.js）のメソッドを、SoundFX に組み込む
-Object.assign(SoundFX.prototype, playerSounds, magicSounds, trapSounds, spellFxSounds, bgmSounds, talkSounds, ambienceSounds, uiSounds);
+Object.assign(SoundFX.prototype, playerSounds, magicSounds, trapSounds, spellFxSounds, bgmSounds, talkSounds, ambienceSounds, uiSounds, fxSounds);

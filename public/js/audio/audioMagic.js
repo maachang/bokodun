@@ -28,7 +28,7 @@ export const magicSounds = {
             gain.gain.setValueAtTime(0.16, now + i * 0.07);
             gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.3);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect((this.sfxOut?.() ?? this.ctx.destination));
             osc.start(now + i * 0.07);
             osc.stop(now + i * 0.07 + 0.3);
         });
@@ -46,7 +46,7 @@ export const magicSounds = {
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.14);
     },
@@ -63,7 +63,7 @@ export const magicSounds = {
             gain.gain.setValueAtTime(0.16, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect((this.sfxOut?.() ?? this.ctx.destination));
             osc.start(now);
             osc.stop(now + 0.25);
         }
@@ -81,7 +81,7 @@ export const magicSounds = {
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.07);
     },
@@ -98,7 +98,7 @@ export const magicSounds = {
         oscGain.gain.setValueAtTime(0.18, now);
         oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
         osc.connect(oscGain);
-        oscGain.connect(this.ctx.destination);
+        oscGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.1);
 
@@ -118,7 +118,7 @@ export const magicSounds = {
         noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -148,7 +148,7 @@ export const magicSounds = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + len);
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         lfo.start(now);
         osc.start(now);
         lfo.stop(now + len);
@@ -169,7 +169,7 @@ export const magicSounds = {
         crackGain.gain.setValueAtTime(0.3, now);
         crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         crack.connect(crackGain);
-        crackGain.connect(this.ctx.destination);
+        crackGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         crack.start(now);
         crack.stop(now + 0.06);
 
@@ -182,7 +182,7 @@ export const magicSounds = {
         boomGain.gain.setValueAtTime(0.5, now);
         boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
         boom.connect(boomGain);
-        boomGain.connect(this.ctx.destination);
+        boomGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         boom.start(now);
         boom.stop(now + 0.8);
 
@@ -204,7 +204,7 @@ export const magicSounds = {
         noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -231,7 +231,7 @@ export const magicSounds = {
         }
 
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.22);
     },
@@ -248,7 +248,7 @@ export const magicSounds = {
         gain.gain.setValueAtTime(0.25, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.12);
 
@@ -273,7 +273,7 @@ export const magicSounds = {
 
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
+        noiseGain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 
@@ -289,7 +289,7 @@ export const magicSounds = {
         gain.gain.setValueAtTime(0.3, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         osc.start(now);
         osc.stop(now + 0.09);
     },
@@ -318,7 +318,7 @@ export const magicSounds = {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect((this.sfxOut?.() ?? this.ctx.destination));
         noise.start(now);
     },
 };
