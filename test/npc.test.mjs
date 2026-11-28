@@ -230,3 +230,45 @@ test('村人: 話している間（hold）は、その場に立ち止まる。�
     assert.ok(Math.hypot(n2.x - a, n2.z - b) > 0.01, 'release のあとは、動く');
     n2.hold(-5); assert.equal(n2.holdTimer, 0, 'マイナスは 0');
 });
+
+async function loadNpcModule() {
+    const src = fs.readFileSync(path.join(projectRoot, 'public/js/npc.js'), 'utf-8')
+        .replace("'/js/three.module.js'", JSON.stringify(path.join(projectRoot, 'public/js/three.module.js')));
+    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'npcm-')), 'npc.mjs');
+    fs.writeFileSync(tmp, src);
+    return import(tmp);
+}
+
+test('カウンターの中の人は、動かさない: stay の人・店主は、マップの指定があっても、歩き回らない。それ以外は、マップの指定を使える', async () => {
+    const { npcWanderRadius } = await loadNpcModule();
+    assert.equal(npcWanderRadius({ wanderRadius: 0.5, stay: true }, { wanderRadius: 0.4 }), 0, 'stay: マップで指定しても、動かない');
+    assert.equal(npcWanderRadius({ wanderRadius: 2 }, { wanderRadius: 3 }, true), 0, '店主（売買のメニュー）: 動かない');
+    assert.equal(npcWanderRadius({ wanderRadius: 2 }, { wanderRadius: 0 }), 0, 'マップで 0 にできる');
+    assert.equal(npcWanderRadius({ wanderRadius: 2 }, { wanderRadius: 0.8 }), 0.8, '通常は、マップの指定を使う');
+    assert.equal(npcWanderRadius({ wanderRadius: 2 }, {}), 2, '指定がなければ、定義の値');
+    assert.equal(npcWanderRadius({}, {}), 0, 'どちらもなければ、動かない');
+});
+
+test('全マップ: カウンターのそば（1 マス以内）にいる、店主・受付・宿屋の主人・教官・ギルド長は、動かない設定になっている', async () => {
+    const { npcWanderRadius } = await loadNpcModule();
+    const STAFF = /受付|主人|女将|おかみ|店主|店員|教官|船頭|ギルド長|ギルドマスター/;
+    const dir = path.join(projectRoot, 'public/data/maps');
+    const bad = []; let checked = 0;
+    for (const f of fs.readdirSync(dir)) {
+        const m = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+        if (!m.npcs?.length || !Array.isArray(m.layout) || typeof m.layout[0] !== 'string') continue;
+        const counterChars = new Set(Object.entries(m.legend ?? {}).filter(([, v]) => JSON.stringify(v).includes('counter')).map(([k]) => k));
+        if (!counterChars.size) continue;
+        const cells = [];
+        m.layout.forEach((row, r) => [...row].forEach((ch, c) => { if (counterChars.has(ch)) cells.push([c, r]); }));
+        for (const n of m.npcs) {
+            const def = npcs[n.id === '$shopkeeper' ? 'merchant_man' : n.id];
+            if (!def || !STAFF.test(def.name) && n.id !== '$shopkeeper') continue;
+            if (Math.min(...cells.map(([c, r]) => Math.max(Math.abs(n.x - c), Math.abs(n.z - r)))) > 1) continue;
+            checked++;
+            const r = npcWanderRadius(def, n, n.id === '$shopkeeper' || !!n.shopId);
+            if (r > 0) bad.push(`${f}: ${n.id}（${def.name}）が、歩き回れる（${r}）`);
+        }
+    }
+    assert.deepEqual(bad, []); assert.ok(checked >= 15, `確認した数: ${checked}`);
+});

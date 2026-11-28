@@ -8,6 +8,14 @@ const BOB_AMP = 0.05;        // 歩いている間の上下の揺れの大きさ
 const BOB_FREQ = 6.0;        // 歩いている間の上下の揺れの速さ
 const SPEECH_RADIUS = 2.8;   // この距離以内に近づくと、セリフが出る
 
+// マップに置いた村人の、歩き回る範囲（entry: マップの npcs の 1 件・hasShop: 売買のメニューを開ける店主か）。
+// カウンターの中の人（店主・受付・宿屋の主人）は、動かさない: 動くと、カウンターの前のプレイヤーが、話しかけられなくなる（セリフは、近づくと出る・売買は E キー）。
+// 定義に stay: true がある人と、店主（hasShop）は、マップの指定（entry.wanderRadius）があっても、動かない
+export function npcWanderRadius(def, entry = {}, hasShop = false) {
+    if (def.stay || hasShop) return 0;
+    return entry.wanderRadius ?? def.wanderRadius ?? 0;
+}
+
 export class Npc {
     // def: npcs.json の 1 件 / texture: 画像のテクスチャ（同じ種類の NPC で共有）
     constructor(npcId, x, z, texture, def) {

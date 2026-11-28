@@ -4,7 +4,7 @@ import * as THREE from '/js/three.module.js';
 import { fetchMap } from '/js/mapFormat.js';
 import { Monster } from '/js/entities.js';
 import { tileBuilders } from '/js/game/tiles.js';
-import { Npc } from '/js/npc.js';
+import { Npc, npcWanderRadius } from '/js/npc.js';
 
 export const mapLoadMethods = {
     async loadMapData(opts, mapId) {
@@ -272,7 +272,8 @@ export const mapLoadMethods = {
                 this.npcTextures[npcId] = tex;
             }
             // マップごとに、speed / wanderRadius（歩き回り）を上書きできる（神殿の司祭を、像の前で動かさない、など）
-            const def = { ...npcDef, ...(n.speed !== undefined && { speed: n.speed }), ...(n.wanderRadius !== undefined && { wanderRadius: n.wanderRadius }) };
+            const hasShop = (n.id === '$shopkeeper' && !!shop) || (!!n.shopId && !!this.shops?.[n.shopId]);
+            const def = { ...npcDef, ...(n.speed !== undefined && { speed: n.speed }), wanderRadius: npcWanderRadius(npcDef, n, hasShop) };   // カウンターの中の人（店主・受付・宿屋の主人）は、動かさない（npc.js の npcWanderRadius）
             // ox / oz: マスの中心からのずれ（マス単位。カウンターのそばに立たせるなど。省略は 0）
             const npc = new Npc(npcId, (n.x + (n.ox ?? 0)) * tileSize + tileSize / 2, (n.z + (n.oz ?? 0)) * tileSize + tileSize / 2, this.npcTextures[npcId], def);
             if (n.id === '$shopkeeper' && shop) npc.shopId = this.mapParams.shopId;   // 話しかけて（Eキー）売買のメニューを開ける店主
