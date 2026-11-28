@@ -9,7 +9,7 @@ import { copyGameModules } from './helpers/game.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf-8'));
 const amb = read('public/data/ambience.json');
-const KINDS = ['chirp', 'rustle', 'gull', 'drip', 'bell', 'crackle', 'clink', 'hammer', 'murmur', 'creak'];
+const KINDS = ['chirp', 'rustle', 'gull', 'drip', 'bell', 'crackle', 'clink', 'hammer', 'murmur', 'creak', 'gust'];
 
 test('環境音のデータ: 音の種類・間隔・大きさが正しく、規則の行き先がある', () => {
     for (const [name, t] of Object.entries(amb.tracks)) {
@@ -17,7 +17,7 @@ test('環境音のデータ: 音の種類・間隔・大きさが正しく、規
         for (const b of t.beds ?? []) {
             assert.ok(['lowpass', 'highpass', 'bandpass'].includes(b.filter), `${name}: フィルタ`);
             assert.ok(b.freq > 20 && b.freq < 12000 && b.gain > 0 && b.gain <= 0.15, `${name}: bed の高さ・大きさ`);
-            if (b.lfo) assert.ok(b.lfo.rate > 0 && b.lfo.rate < 3 && (b.lfo.depth ?? 0) <= 1, `${name}: lfo`);
+            for (const l of [b.lfo, b.lfo2]) if (l) assert.ok(l.rate > 0 && l.rate < 3 && (l.depth ?? 0) <= 1, `${name}: lfo`);
         }
         for (const e of t.events ?? []) {
             assert.ok(KINDS.includes(e.kind), `${name}: 音の種類 ${e.kind}`);
@@ -91,4 +91,16 @@ test('ときどき鳴る音: 間隔のあいだは鳴らさず、間隔が来る
     s._ambTick(st); assert.equal(s.ctx.log.osc + s.ctx.log.noise, before, 'まだ鳴らない');
     for (const ev of st.events) ev.next = 0;      // 今
     s._ambTick(st); assert.ok(s.ctx.log.osc + s.ctx.log.noise > before, '鳴る');
+});
+
+test('風と波は、作りが違う: 風は、高めの共鳴する帯域・周期の違う 2 つの揺れ・突風。波は、低域の雑音の、ゆっくりした大きな膨らみ', () => {
+    for (const name of ['field', 'desert', 'snow', 'mountain']) {
+        const t = amb.tracks[name], main = t.beds[0];
+        assert.equal(main.filter, 'bandpass', `${name}: 風は、帯域をはさむ`); assert.ok(main.q >= 1.2, `${name}: 共鳴がある（Q）`); assert.ok(main.freq >= 400, `${name}: 波（低域）より高い`);
+        assert.ok(main.lfo && main.lfo2 && main.lfo.rate !== main.lfo2.rate && Math.abs(main.lfo.rate / main.lfo2.rate - Math.round(main.lfo.rate / main.lfo2.rate)) > 0.1, `${name}: 周期の違う 2 つの揺れ（整数倍でない）`);
+        assert.ok(main.lfo.freqDepth > 0, `${name}: 音の高さが動く`);
+        assert.ok(t.events.some((e) => e.kind === 'gust'), `${name}: 突風がある`);
+    }
+    const wave = amb.tracks.coast.beds[0];
+    assert.equal(wave.filter, 'lowpass'); assert.ok(wave.lfo.depth >= 0.8 && wave.lfo.rate <= 0.15, '波: 低域・大きく・ゆっくり膨らむ');
 });

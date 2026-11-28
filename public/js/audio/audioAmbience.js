@@ -86,14 +86,15 @@ export const ambienceSounds = {
         const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
         src.buffer = this._ambNoise(); src.loop = true;
         f.type = b.filter ?? 'lowpass'; f.frequency.value = b.freq ?? 500; f.Q.value = b.q ?? 0.7;
-        const depth = b.lfo?.depth ?? 0;
+        const depth = Math.min(1, (b.lfo?.depth ?? 0) + (b.lfo2?.depth ?? 0));
         g.gain.value = b.gain * (1 - depth * 0.5);
         src.connect(f); f.connect(g); g.connect(st.master);
         src.start(); st.nodes.push(src);
-        if (b.lfo) {
-            const lfo = c.createOscillator(); lfo.frequency.value = b.lfo.rate ?? 0.15;
-            if (depth) { const lg = c.createGain(); lg.gain.value = b.gain * depth * 0.5; lfo.connect(lg); lg.connect(g.gain); }
-            if (b.lfo.freqDepth) { const fg = c.createGain(); fg.gain.value = (b.freq ?? 500) * b.lfo.freqDepth; lfo.connect(fg); fg.connect(f.frequency); }
+        for (const l of [b.lfo, b.lfo2]) {   // lfo と lfo2: 周期の違う 2 つの揺れを重ねると、規則的に聞こえない（風）
+            if (!l) continue;
+            const lfo = c.createOscillator(); lfo.frequency.value = l.rate ?? 0.15;
+            if (l.depth) { const lg = c.createGain(); lg.gain.value = b.gain * l.depth * 0.5; lfo.connect(lg); lg.connect(g.gain); }
+            if (l.freqDepth) { const fg = c.createGain(); fg.gain.value = (b.freq ?? 500) * l.freqDepth; lfo.connect(fg); fg.connect(f.frequency); }
             lfo.start(); st.nodes.push(lfo);
         }
     },
@@ -161,6 +162,12 @@ export const ambienceSounds = {
                 const d = rnd(0.5, 1.3), f = rnd(450, 1000);
                 this._ambPuff(st, t, { filter: 'bandpass', freq: f, f1: f * rnd(0.8, 1.4), q: 2.2, dur: d, gain: g, attack: 0.18 });
                 this._ambPuff(st, t + d * 0.3, { filter: 'bandpass', freq: f * 2.2, f1: f * 1.8, q: 3, dur: d * 0.6, gain: g * 0.5, attack: 0.12 });
+                break;
+            }
+            case 'gust': {    // 突風: 帯域の雑音が、音の高さを上げながら通り抜ける（ヒューッ）。始めと終わりは、ゆっくり
+                const d = rnd(1.2, 2.6), f = rnd(350, 700);
+                this._ambPuff(st, t, { filter: 'bandpass', freq: f, f1: f * rnd(1.8, 2.6), q: rnd(1.6, 3), dur: d, gain: g, attack: d * 0.45 });
+                this._ambPuff(st, t + d * 0.1, { filter: 'highpass', freq: 2600, dur: d * 0.8, gain: g * 0.25, attack: d * 0.4 });
                 break;
             }
             case 'creak': this._ambTone(st, t, { type: 'sawtooth', f0: rnd(70, 95), f1: rnd(110, 150), dur: rnd(0.5, 0.9), gain: g, lp: 420 }); break;   // きしみ
