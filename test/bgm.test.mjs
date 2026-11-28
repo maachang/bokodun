@@ -161,7 +161,7 @@ test('パルス波: 幅（デューティ比）ごとの倍音。50% は偶数�
     assert.doesNotThrow(() => { s._bgmHat(st, 0, 0.1, false); s._bgmHat(st, 0, 0.1, true); });
 });
 
-test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国は南国・北の雪山は極寒・大森林は大森林・砂地は砂漠。地図の境目で、曲が替わらない。どの地域にも隣り合わない単体の海岸は、海岸の曲', () => {
+test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国は南国・北の雪山は極寒・大森林は大森林・砂地は砂漠・岩山は岩山。地図の境目で、曲が替わらない。どの地域にも隣り合わない単体の海岸は、海岸の曲', () => {
     const world = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/world.json'), 'utf-8')).grid;
     const nameOf = (id) => JSON.parse(fs.readFileSync(path.join(process.cwd(), `public/data/maps/${id}.json`), 'utf-8')).name.replace(/\s*\(.*/, '');
     const names = world.map((row) => row.map((id) => (id ? nameOf(id) : null)));
@@ -169,8 +169,8 @@ test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 
     const coastNext = (region) => { const out = new Set(), own = []; names.forEach((row, r) => row.forEach((n, c) => { if (n === region) own.push([r, c]); }));
         for (const [r, c] of own) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const id = world[r + dr]?.[c + dc]; if (id && names[r + dr][c + dc] === '海岸') out.add(id); }
         return { own: own.map(([r, c]) => world[r][c]), coast: [...out].filter((id) => !island.includes(id)) }; };
-    const regions = [['南国', 'south'], ['北の雪山', 'snow'], ['大森林', 'forest'], ['砂地', 'desert']].map(([name, track]) => ({ name, track, ...coastNext(name) }));
-    assert.deepEqual(regions.map((r) => r.coast.length), [6, 11, 7, 0], '隣り合う海岸の数（南国・北の雪山・大森林・砂地。砂漠は内陸なので 0）');
+    const regions = [['南国', 'south'], ['北の雪山', 'snow'], ['大森林', 'forest'], ['砂地', 'desert'], ['岩山', 'mountain']].map(([name, track]) => ({ name, track, ...coastNext(name) }));
+    assert.deepEqual(regions.map((r) => r.coast.length), [6, 11, 7, 0, 3], '隣り合う海岸の数（南国・北の雪山・大森林・砂地・岩山。砂漠は内陸なので 0）');
     const seen = new Map();
     for (const r of regions) for (const id of r.coast) { assert.ok(!seen.has(id), `${id}: 複数の地域（${seen.get(id)}・${r.name}）に隣り合う（あれば、優先順位を決める）`); seen.set(id, r.name); }
     const g = Object.create(bgmMethods); g.bgmDef = bgm;
