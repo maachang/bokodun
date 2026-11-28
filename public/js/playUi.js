@@ -12,6 +12,7 @@ const { $, refs, on, html, show, hide, raw } = jhtml;
 import { MENU, keymap, EVENT, MSG_SIZES, prefs } from '/js/playUiData.js';
 import { GEAR_KINDS, GEAR_NAMES } from '/js/game/gear.js';
 import { iconTag } from '/js/game/itemDefs.js';
+import { TalkTyper } from '/js/talkType.js';
 
 // 本体は、ここから先
 // 状態と、部品どうしの受け渡し（S）を作って、部品ごとの初期化を呼ぶ
@@ -283,11 +284,16 @@ function initAccount(S) {
 // 会話・ボスの帯・死亡（見た目だけ。コンソールの window.mock から確認できる）
 function initTalk(S) {
     const { E } = S;
+    // 会話は、1 文字ずつ表示し、話し声の音を鳴らす（村人のセリフと同じ。js/talkType.js）。出し終わるまで、選択肢は隠す。Enter・Space・クリックで、一気に出せる
+    const typer = new TalkTyper(() => S.game?.sound);
+    S.talkSkip = () => typer.finish();
     S.talk = (who, text, choices = []) => {
-        E.talk.innerHTML = html`<div class="who">${who}</div><div>${text}</div><div class="ch">${choices.map((c, i) => html`<button data-ch="${i}">${c[0]}</button>`)}${choices.length ? '' : jhtml.raw('<small style="color:#9ca3af">Esc で閉じる</small>')}</div>`;
+        E.talk.innerHTML = html`<div class="who">${who}</div><div class="line"></div><div class="ch">${choices.map((c, i) => html`<button data-ch="${i}">${c[0]}</button>`)}${choices.length ? '' : jhtml.raw('<small style="color:#9ca3af">Esc で閉じる</small>')}</div>`;
         E.talk._choices = choices; E.talk.style.display = 'flex'; E.bottomStack.classList.add('talking'); S.setPaused();
+        typer.start(E.talk.querySelector('.line'), E.talk.querySelector('.ch'), text, who);
     };
-    S.closeTalk = () => { E.talk.style.display = 'none'; E.bottomStack.classList.remove('talking'); S.setPaused(); };
+    S.closeTalk = () => { typer.stop(); E.talk.style.display = 'none'; E.bottomStack.classList.remove('talking'); S.setPaused(); };
+    on(E.talk, 'click', e => { if (!e.target.closest('[data-ch]')) typer.finish(); });   // 文字送り中に、会話の枠をクリックしたら、一気に出す
     on(E.talk, 'click', '[data-ch]', (e, t) => { const c = E.talk._choices[Number(t.dataset.ch)]; if (c[1]) c[1](); else S.closeTalk(); });
     S.guild = () => S.talk('冒険者ギルド', 'いらっしゃいませ。ご用件は？', [['セーブする', async () => { const r = await S.game.saveCharacter(); S.talk('冒険者ギルド', r.ok ? 'セーブしました。（保存したのは、ストックだけ。ほかは、あとでつなぎます）' : `セーブできませんでした。（${r.message}）`, [['やめる']]); }], ['預ける・引き出す', () => S.talk('冒険者ギルド', '（預かりの画面は、あとで作ります）', [['戻る', S.guild]])], ['やめる']]);
     let deathTimer = null;
@@ -312,6 +318,7 @@ function initKeys(S) {
             S.keyCapture = null; e.preventDefault(); return S.openWin('setting');
         }
         if (S.game.shopMenu) return;   // 店のメニュー（ゲーム側が、キーを処理する）の間は、ここでは何もしない
+        if ((e.key === 'Enter' || e.key === ' ') && S.talkSkip?.()) { e.preventDefault(); return; }   // 会話の文字送り中: 一気に出す（選択肢は、そのあと）
         const tag = e.target && e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // 入力中は、ショートカットにしない
         if (e.key === 'Enter' && E.death.style.display === 'flex') return S.revive();

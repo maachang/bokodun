@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { talkSounds } from '../public/js/audio/audioTalk.js';
 import path from 'node:path';
+import fs from 'node:fs';
 import { copyGameModules } from './helpers/game.mjs';
 
 function fakeCtx() {
@@ -100,4 +101,36 @@ test('会話表示: 村人のセリフは 1 文字ずつ出る。看板は一度
         g.updateSignpostBanner(null); assert.equal(banner.style.display, 'none');
         now += 5; g.updateSignpostBanner('商人「やあ」', '💬', true); assert.ok(visible().length < '💬 商人「やあ」'.length, '近づき直すと、また 1 文字目から');
     } finally { performance.now = realNow; delete globalThis.document; }
+});
+
+test('会話ダイアログの文字送り: 1 文字ずつ出し、出し終わるまで選択肢を隠す。飛ばすと全部出る。止めると音も止まる', async () => {
+    const { TalkTyper } = await import(path.join(copyGameModules('typer-'), 'talkType.js'));
+    const calls = [], sound = { playTalk: (t, w) => calls.push(['play', t, w]), stopTalk: () => calls.push(['stop']) };
+    const el = () => ({ textContent: '', style: {} });
+    const ty = new TalkTyper(() => sound, { auto: false });
+    const text = el(), ch = el();
+    ty.start(text, ch, 'いらっしゃいませ。ご用件は？', '冒険者ギルド', 1000);
+    assert.deepEqual(calls, [['play', 'いらっしゃいませ。ご用件は？', '冒険者ギルド']], '始まりで、話し声の音を鳴らす');
+    assert.equal(ty.typing, true); assert.equal(ch.style.visibility, 'hidden', '選択肢は、隠す'); assert.equal(text.textContent, 'い', '最初の 1 文字');
+    ty.tick(1000 + 300); assert.ok(text.textContent.length > 1 && text.textContent.length < 14, '時間が経つと、増える');
+    const mid = text.textContent; ty.tick(1000 + 310); assert.ok(text.textContent.startsWith(mid), '前の文字は、消えない');
+    assert.equal(ty.finish(), true, '文字送り中は、飛ばせる'); assert.equal(text.textContent, 'いらっしゃいませ。ご用件は？'); assert.equal(ch.style.visibility, 'visible', '選択肢が出る');
+    assert.deepEqual(calls.at(-1), ['stop'], '飛ばしたら、音も止まる'); assert.equal(ty.typing, false); assert.equal(ty.finish(), false, '文字送りが終わったあとは、飛ばす動きはない（選択肢の操作に任せる）');
+    // 自然に出し終わる: 十分な時間が経てば、全部出て、選択肢が出る
+    const t2 = el(), c2 = el(); calls.length = 0;
+    ty.start(t2, c2, 'やあ', '商人', 5000); ty.tick(5000 + 10000);
+    assert.equal(t2.textContent, 'やあ'); assert.equal(c2.style.visibility, 'visible'); assert.equal(ty.typing, false);
+    // 途中で止める（ダイアログを閉じた）: 音を止める。選択肢の指定がなくても動く
+    const t3 = el(); calls.length = 0; ty.start(t3, null, 'こんにちは、旅の人', '村長', 0); ty.stop();
+    assert.deepEqual(calls.at(-1), ['stop']); assert.equal(ty.typing, false);
+    assert.doesNotThrow(() => new TalkTyper(() => null, { auto: false }).start(el(), el(), '音なし', 'x', 0));
+});
+
+test('会話ダイアログの組み込み: playUi.js の talk が文字送りを使い、Enter・Space・クリックで飛ばせ、閉じると止まる', () => {
+    const ui = fs.readFileSync(path.join(process.cwd(), 'public/js/playUi.js'), 'utf-8');
+    assert.match(ui, /import \{ TalkTyper \} from '\/js\/talkType\.js'/);
+    assert.match(ui, /typer\.start\(E\.talk\.querySelector\('\.line'\)/);
+    assert.match(ui, /S\.closeTalk = \(\) => \{ typer\.stop\(\);/);
+    assert.match(ui, /e\.key === 'Enter' \|\| e\.key === ' '\) && S\.talkSkip\?\.\(\)/);
+    assert.match(ui, /on\(E\.talk, 'click', e => \{ if \(!e\.target\.closest\('\[data-ch\]'\)\) typer\.finish\(\)/);
 });
