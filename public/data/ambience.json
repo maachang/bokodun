@@ -1,5 +1,5 @@
 {
- "_comment": "環境音のデータ（草案・仮。2026-11-28）。コードで鳴らす（public/js/audio/audioAmbience.js）。音声ファイルは使わない。beds: 流れ続ける音（ノイズ→フィルタ。filter・freq・q・gain。lfo の rate[Hz]・depth[大きさの揺れ 0〜1]・freqDepth[高さの揺れ]）。events: ときどき鳴る音（kind: gust 突風・ chirp 小鳥・rustle 葉ずれ・gull かもめ・drip 水滴・bell 遠い鐘・crackle 炎・clink 杯や硬貨・hammer 金床・murmur 話し声・creak きしみ。every: [最短, 最長] 秒・gain: 大きさ）。rules は、BGM と同じ形式（上から順に見て、先に当たったもの。id・prefix・regex・name・type の条件は、すべて満たしたとき）。当たらなければ、default（屋外 field・屋内 room）。 level は、曲ごとの音量補正（BGM の平均音量の約 4 分の 1 になるよう、描画で測って決めた。ピークが 0.3 を超えない範囲）。 【2026-11-29】風（草原・砂漠・極寒・山・森）は、波と区別がつくよう、帯域をはさんだ雑音（共鳴あり）・音の高さが動く・周期の違う 2 つの揺れ（lfo と lfo2）・突風（gust）で作り直した。波（海岸・港）は、低域の雑音を、ゆっくり大きく膨らませる作りのまま。",
+ "_comment": "環境音のデータ（草案・仮。2026-11-28）。コードで鳴らす（public/js/audio/audioAmbience.js）。音声ファイルは使わない。beds: 流れ続ける音（ノイズ→フィルタ。filter・freq・q・gain。lfo の rate[Hz]・depth[大きさの揺れ 0〜1]・freqDepth[高さの揺れ]）。events: ときどき鳴る音（kind: gust 突風・ chirp 小鳥・rustle 葉ずれ・gull かもめ・drip 水滴・bell 遠い鐘・crackle 炎・clink 杯や硬貨・hammer 金床・murmur 話し声・creak きしみ。every: [最短, 最長] 秒・gain: 大きさ）。rules は、BGM と同じ形式（上から順に見て、先に当たったもの。id・prefix・regex・name・type の条件は、すべて満たしたとき）。当たらなければ、default（屋外 field・屋内 room）。 level は、曲ごとの音量補正（BGM の平均音量の約 4 分の 1 になるよう、描画で測って決めた。ピークが 0.3 を超えない範囲）。 【2026-11-29】風（草原・砂漠・極寒・山・森）は、波と区別がつくよう、帯域をはさんだ雑音（共鳴あり）・音の高さが動く・周期の違う 2 つの揺れ（lfo と lfo2）・突風（gust）で作り直した。波（海岸・港）は、低域の雑音を、ゆっくり大きく膨らませる作りのまま。 南国に隣り合う海岸の地図 6 枚は、南国と同じ環境音（forest）が基本で、水辺だけ波（周りの水面の割合）。 北の雪山に隣り合う海岸の地図は、極寒と同じ環境音（snow）が基本で、水辺だけ波。",
  "volume": 0.5,
  "default": {
   "open": "field",
@@ -15,6 +15,35 @@
     "w_13_03"
    ],
    "track": "coast"
+  },
+  {
+   "id": [
+    "w_11_08",
+    "w_12_09",
+    "w_12_13",
+    "w_13_10",
+    "w_13_11",
+    "w_13_12"
+   ],
+   "type": "open",
+   "track": "forest"
+  },
+  {
+   "id": [
+    "w_01_08",
+    "w_01_10",
+    "w_01_11",
+    "w_01_12",
+    "w_01_13",
+    "w_01_14",
+    "w_02_06",
+    "w_02_15",
+    "w_03_05",
+    "w_03_17",
+    "w_05_17"
+   ],
+   "type": "open",
+   "track": "snow"
   },
   {
    "prefix": [

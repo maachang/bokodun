@@ -160,3 +160,23 @@ test('パルス波: 幅（デューティ比）ごとの倍音。50% は偶数�
     for (const f of ['_bgmKick', '_bgmSnare', '_bgmTom', '_bgmClap']) assert.doesNotThrow(() => s[f](st, 0, 0.1), f);
     assert.doesNotThrow(() => { s._bgmHat(st, 0, 0.1, false); s._bgmHat(st, 0, 0.1, true); });
 });
+
+test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国の隣は南国の曲・北の雪山の隣は極寒の曲。地図の境目で、曲が替わらない。どちらにも隣り合わない海岸は、草原の曲', () => {
+    const world = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/world.json'), 'utf-8')).grid;
+    const nameOf = (id) => JSON.parse(fs.readFileSync(path.join(process.cwd(), `public/data/maps/${id}.json`), 'utf-8')).name.replace(/\s*\(.*/, '');
+    const names = world.map((row) => row.map((id) => (id ? nameOf(id) : null)));
+    const coastNext = (region) => { const out = new Set(), own = []; names.forEach((row, r) => row.forEach((n, c) => { if (n === region) own.push([r, c]); }));
+        for (const [r, c] of own) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const id = world[r + dr]?.[c + dc]; if (id && names[r + dr][c + dc] === '海岸') out.add(id); }
+        return { own: own.map(([r, c]) => world[r][c]), coast: out }; };
+    const south = coastNext('南国'), snow = coastNext('北の雪山');
+    assert.ok(south.own.length === 5 && south.coast.size === 6, `南国 ${south.own.length} 枚・隣の海岸 ${south.coast.size} 枚`);
+    assert.ok(snow.own.length >= 30 && snow.coast.size >= 10, `北の雪山 ${snow.own.length} 枚・隣の海岸 ${snow.coast.size} 枚`);
+    const both = [...south.coast].filter((id) => snow.coast.has(id)); assert.deepEqual(both, [], '南国と雪山の両方に隣り合う海岸は、ない（あれば、優先順位を決める）');
+    const g = Object.create(bgmMethods); g.bgmDef = bgm;
+    for (const id of south.own) assert.equal(g.bgmTrackForMap(id, 'open', '南国 (x-y)'), 'south', `${id}: 南国`);
+    for (const id of south.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'south', `${id}: 南国に隣り合う海岸も、南国の曲`);
+    for (const id of snow.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'snow', `${id}: 北の雪山に隣り合う海岸も、極寒の曲`);
+    const island = bgm.rules.find((r) => r.track === 'makahiki').id;   // マカヒキ島は、島の曲
+    const far = world.flat().filter((id) => id && nameOf(id) === '海岸' && !south.coast.has(id) && !snow.coast.has(id) && !island.includes(id));
+    assert.ok(far.length > 10); for (const id of far) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'field', `${id}: 離れた海岸は、草原の曲`);
+});
