@@ -26,6 +26,12 @@ export function talkTimeline(text) {
     return out;
 }
 
+// セリフを出し終わるまでの秒数（最後の文字が出る時刻＋1 文字ぶん）。話している間、村人を立ち止まらせるのに使う
+export function talkDuration(text) {
+    const tl = talkTimeline(text);
+    return tl.length ? tl[tl.length - 1].t + CHAR_SEC : 0;
+}
+
 // 話し始めて elapsed 秒のとき、何文字目まで表示するか（文字数）。時刻が来た文字は、すべて表示する
 export function talkRevealCount(timeline, elapsed) {
     let n = 0;

@@ -51,7 +51,8 @@ test('話し声: 人ごとに基準の声が違い、同じ人は、いつも同
 test('街の人が話し始めたとき、1 度だけ鳴らす。同じセリフの間は鳴らし直さない。離れたら止める。別の人に近づけば、その人の声', async () => {
     const { interactMethods } = await import(path.join(copyGameModules('talk-'), 'game/interact.js'));
     const calls = [];
-    const mk = (name, line, near) => ({ name, currentLine: line, shopId: null, speechFor() { return near.v ? `${name}「${line}」` : null; } });
+    const holds = [];
+    const mk = (name, line, near) => { const o = { name, currentLine: line, shopId: null, speechFor() { return near.v ? `${name}「${o.currentLine}」` : null; }, hold: (sec) => holds.push(['hold', name, sec]), release: () => holds.push(['release', name]) }; return o; };
     const near = { v: true }, a = mk('村長', 'こんにちは', near);
     const g = Object.assign(Object.create(interactMethods), { npcs: [a], player: {}, sound: { playTalk: (t, w) => calls.push(['play', t, w]), stopTalk: () => calls.push(['stop']) } });
     g.nearbyNpcSpeech(); g.nearbyNpcSpeech(); g.nearbyNpcSpeech();
@@ -60,6 +61,13 @@ test('街の人が話し始めたとき、1 度だけ鳴らす。同じセリフ
     assert.deepEqual(calls.at(-1), ['stop']); assert.equal(calls.filter((c) => c[0] === 'stop').length, 1, '止めるのも 1 回');
     near.v = true; a.currentLine = 'さようなら'; g.nearbyNpcSpeech();
     assert.deepEqual(calls.at(-1), ['play', 'さようなら', '村長'], 'セリフが変われば、また鳴る');
+    // 話している間は、立ち止まる（セリフが出ている間の秒数）。離れる・別の人に話しかけたら、また動ける
+    const { talkDuration } = await import('../public/js/audio/audioTalk.js');
+    assert.deepEqual(holds[0], ['hold', '村長', talkDuration('村長「こんにちは」')], '話し始めで、セリフが出ている間だけ、立ち止まらせる');
+    assert.ok(holds[0][2] > 0.5 && holds[0][2] < 4, `秒数: ${holds[0][2]}`);
+    assert.equal(holds.filter((h) => h[0] === 'hold').length, 2, '同じセリフの間は、立ち止まらせ直さない（話し始めと、セリフが変わったときの 2 回）');
+    const rel = holds.findIndex((h) => h[0] === 'release'); assert.ok(rel > 0 && holds[rel][1] === '村長', '離れたら、動ける');
+    assert.equal(talkDuration(''), 0);
     g.sound = undefined; assert.doesNotThrow(() => g.nearbyNpcSpeech());
 });
 

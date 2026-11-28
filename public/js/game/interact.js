@@ -4,6 +4,7 @@ import * as THREE from '/js/three.module.js';
 import { Monster } from '/js/entities.js';
 import { SHOP_PAGE_SIZE } from '/js/game/constants.js';
 import { iconTag } from '/js/game/itemDefs.js';
+import { talkDuration } from '/js/audio/audioTalk.js';
 
 export const interactMethods = {
     // 壁（colliders）の判定範囲（プレイヤーの半径ぶん外側へ広げた矩形）の中に (x, z) があるか
@@ -50,17 +51,20 @@ export const interactMethods = {
 
     // 近くの村人のセリフ（いなければ null）。話し始めた（人かセリフが変わった）ときに、話し声の効果音（1 文字ごとのピッ）を鳴らす。話し終わったら止める
     nearbyNpcSpeech() {
-        let found = null, foundNpc = null;
+        let found = null, foundNpc = null, foundHead = '';
         for (const n of this.npcs ?? []) {
             const s = n.speechFor(this.player);   // 離れた村人のセリフも、ここでリセットされる
-            if (s !== null && found === null) { foundNpc = n; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
+            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
             if (this._talkNpc !== foundNpc || this._talkLine !== foundNpc.currentLine) {
+                this._talkNpc?.release?.();   // 別の人に話しかけたなら、前の人は、また動ける
                 this._talkNpc = foundNpc; this._talkLine = foundNpc.currentLine;
                 this.sound?.playTalk?.(foundNpc.currentLine, foundNpc.name);
+                foundNpc.hold?.(talkDuration(foundHead));   // 話している間（セリフが出ている間）は、立ち止まる
             }
         } else if (this._talkNpc) {
+            this._talkNpc.release?.();   // 離れたら、また動ける
             this._talkNpc = null; this._talkLine = null;
             this.sound?.stopTalk?.();
         }

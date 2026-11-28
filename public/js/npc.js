@@ -30,6 +30,7 @@ export class Npc {
         this.targetZ = z;
         this.walkTime = 0;
         this.currentLine = null;   // 近づいたときに選んだセリフ（離れるまで同じ）
+        this.holdTimer = 0;        // 話している間、立ち止まる残りの秒（hold で決める）
 
         const height = def.height ?? 2.2;
         // alphaTest: 透明な画素を捨てる。捨てないと、板の四角全体が深度に残り、後ろにある半透明の物（地面の影の帯など）が、四角の範囲だけ隠れて描かれない
@@ -39,8 +40,17 @@ export class Npc {
         this.sprite.position.set(x, 0, z);
     }
 
+    // 話している間（セリフの文字が出ている間）は、その場に立ち止まる。出し終わったら（sec 秒たったら）、また動ける。release で、すぐ動ける（話の途中で、プレイヤーが離れたとき）
+    hold(sec) { this.holdTimer = Math.max(0, sec); }
+    release() { this.holdTimer = 0; }
+
     // isBlocked(x, z, radius): その位置に立てない（壁・家具・水・プレイヤー・ほかの村人）なら true
     update(dt, isBlocked) {
+        if (this.holdTimer > 0) {   // 話している最中: 動かない（歩いていたなら、その場で止まり、出し終わると、また歩き出す）
+            this.holdTimer -= dt;
+            this.sprite.position.set(this.x, this.floorY || 0, this.z);
+            return;
+        }
         if (this.state === 'idle') {
             this.timer -= dt;
             if (this.timer <= 0 && this.wanderRadius > 0) this.pickTarget(isBlocked);

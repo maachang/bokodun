@@ -208,3 +208,25 @@ test('ゲーム: プレイヤーの状態異常（毒・火傷は継続ダメー
     g.player.status = { silence: { t: 3 } }; g.useMagic();
     assert.equal(cast, false, '沈黙: 呪文は使えない');
 });
+
+test('村人: 話している間（hold）は、その場に立ち止まる。時間がたつ・release で、また動く。歩いている途中でも、止まって、出し終わると歩き出す', async () => {
+    const Npc = await loadNpc();
+    const npc = mk(Npc, { wanderRadius: 3, speed: 2 });
+    run(npc, 30);   // 歩き回る状態にする（何度か、目的地を選ぶ）
+    let walked = false;
+    for (let i = 0; i < 400 && !walked; i++) { npc.update(0.05, () => false); walked = npc.state === 'walk'; }
+    assert.ok(walked, '歩き始めた');
+    npc.hold(2.0);
+    const x0 = npc.x, z0 = npc.z;
+    for (let t = 0; t < 1.8; t += 0.05) npc.update(0.05, () => false);
+    assert.equal(npc.x, x0, '話している間は、動かない（x）'); assert.equal(npc.z, z0, '（z）');
+    assert.equal(npc.sprite.position.x, x0, '画像も、動かない');
+    for (let t = 0; t < 1.0; t += 0.05) npc.update(0.05, () => false);
+    assert.ok(Math.hypot(npc.x - x0, npc.z - z0) > 0.05, '出し終わったら、また動く');
+    // release: すぐ動ける
+    const n2 = mk(Npc, { wanderRadius: 3, speed: 2 }); for (let i = 0; i < 600 && n2.state !== 'walk'; i++) n2.update(0.05, () => false);
+    n2.hold(100); const a = n2.x, b = n2.z; n2.update(0.05, () => false); assert.equal(n2.x, a); n2.release();
+    for (let t = 0; t < 0.5; t += 0.05) n2.update(0.05, () => false);
+    assert.ok(Math.hypot(n2.x - a, n2.z - b) > 0.01, 'release のあとは、動く');
+    n2.hold(-5); assert.equal(n2.holdTimer, 0, 'マイナスは 0');
+});
