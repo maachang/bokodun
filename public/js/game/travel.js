@@ -7,7 +7,7 @@ export const travelMethods = {
         if ((this.player.gold ?? 0) < price) return false;
         this.player.gold -= price;
         this.closeShopMenu();
-        this.sound.playLevelClear();
+        this.sound.playShipBoard?.();
         this.nav.stack.pop();   // 売り場へ入ったときの「戻る先」の記録は、使わない（行き先は spawn で決まる）
         const go = () => this.enterMap(route.nextMap, route);
         if (route.event?.image) this.playTravelEvent(route.event, go);

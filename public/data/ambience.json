@@ -623,5 +623,65 @@
    "events": [],
    "level": 8.0
   }
+ },
+ "footsteps": {
+  "_comment": "足音の床の種類（草案・仮）。規則は環境音と同じ形式。当たらなければ、マップの environment.footstep（無ければ、無音。屋外は足音なし＝ユーザー決定）。tatami 畳・wood 木の床・marble 大理石・snow 雪。",
+  "rules": [
+   {
+    "id": [
+     "castle_a_yard"
+    ],
+    "track": "snow"
+   },
+   {
+    "regex": "^(tenshu_k_\\dF|tenshu_k_\\df|shrine_k(_2f|_dining)?|city_inn_k|city_inn_2f_k|shop_k|guild_\\w+_k)$",
+    "track": "tatami"
+   },
+   {
+    "id": [
+     "temple",
+     "temple_2f",
+     "temple_3f",
+     "temple_b",
+     "temple_town",
+     "castle",
+     "castle_2f",
+     "castle_3f",
+     "castle_4f",
+     "castle_guest_wing",
+     "castle_chapel",
+     "castle_b_2f"
+    ],
+    "track": "marble"
+   },
+   {
+    "regex": "^(mansion_.*_vault|mansion_cellar|mansion_pantry)$",
+    "track": "stone"
+   },
+   {
+    "type": "indoor",
+    "prefix": [
+     "city_inn",
+     "village_pub",
+     "town_pub",
+     "village_chief_house",
+     "temple_village",
+     "temple_guesthouse",
+     "temple_town_2f",
+     "guild_adv",
+     "guild_thief",
+     "guild_mage",
+     "guild_merchant",
+     "guild_training",
+     "guild_smith",
+     "shop",
+     "slum_bar",
+     "elder_house",
+     "castle_g",
+     "mansion"
+    ],
+    "track": "wood"
+   }
+  ]
  }
 }

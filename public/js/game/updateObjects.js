@@ -19,6 +19,7 @@ export const updateObjectMethods = {
                     d.collider.disabled = true;
                 } else if (distToPlayer > 3.4 && d.isOpen) {
                     d.isOpen = false;
+                    this.sound?.playDoorClose?.();
                     d.targetY = d.baseY;
                     d.collider.disabled = false;
                 }

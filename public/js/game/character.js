@@ -173,7 +173,7 @@ export const characterMethods = {
         if (this.isSpellLearned(good.spellId)) return { ok: false, message: `${good.name}は、すでに覚えています` };
         if ((p.gold ?? 0) < good.price) return { ok: false, message: `お金が足りません（${good.price}G・所持 ${p.gold ?? 0}G）` };
         const r = this.learnSpell(good.spellId);
-        if (r.ok) { p.gold -= good.price; this.updateUI?.(); }
+        if (r.ok) { p.gold -= good.price; this.updateUI?.(); this.sound?.playCoin?.(); }
         return r.ok ? { ok: true, message: `${good.name}を買って、覚えました（${good.price}G）` } : r;
     }
 };

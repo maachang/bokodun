@@ -329,6 +329,7 @@ export const movementMethods = {
         this.particles.spawnBurst(this.player.x, this.player.floorY ?? 0, this.player.z, 0xb08d58, 16, 4.0);
         this.addPopup(`高所から落下！ -${dmg}`, '#ef4444');
         if (this.player.hp <= 0) {
+            this.sound.playPlayerDeath?.();
             this.addPopup('GAME OVER! 崖から落ちて力尽きた…', '#ef4444');
             setTimeout(() => {
                 this.player.hp = this.player.maxHp; this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;

@@ -35,7 +35,10 @@
 <script src="/jhtml.browser.js"></script>
 <script type="module">
     import * as R from '/js/game/rules.js';
+    import { MiniSound } from '/js/audio/audioUi.js';   // 効果音（ゲーム本体を読まない最小の音の入れ物）
     const { $, on, api } = jhtml;
+    const sound = new MiniSound();   // 最初のクリックで、音が使えるようになる
+    const sfx = (name) => { try { sound.init(); sound[name]?.(); } catch { /* 音が使えなくても、作成は進む */ } };
 
     const ABIL = [['dex', '器用度', 'A', 'B'], ['agi', '敏捷度', 'A', 'C'], ['str', '筋力', 'B', 'D'], ['vit', '生命力', 'B', 'C'], ['intel', '知力', 'C', 'D'], ['mnd', '精神力', 'A', 'D'], ['end', '持久力', 'B', 'C']];
     const KEYS = ['A', 'B', 'C', 'D'];
@@ -79,6 +82,7 @@
     });
     on(document, 'click', '[data-add]', (e, t) => { if (used() < st.bonus) { st.alloc[t.dataset.add] = (st.alloc[t.dataset.add] ?? 0) + 1; render(); } });
     on(document, 'click', '[data-sub]', (e, t) => { if ((st.alloc[t.dataset.sub] ?? 0) > 0) { st.alloc[t.dataset.sub]--; render(); } });
+    on(document, 'click', '[data-stop]', () => sfx('playStatStop'));   // 計測値を止める音
     on($('reroll'), 'click', () => { $('err').textContent = ''; reroll(); });
     on($('race'), 'change', () => { st.alloc = {}; render(); });   // 種族が変わると、上限が変わるので、割り振りは、やり直し
     on($('name'), 'input', render);
@@ -86,12 +90,15 @@
     on($('confirm'), 'click', async () => {
         const err = $('err'); err.textContent = '';
         $('confirm').disabled = true;
+        sfx('playUiSelect');
         const b = base(), abilities = Object.fromEntries(ABIL.map(([k]) => [k, b[k] + (st.alloc[k] ?? 0)]));
         const body = { name: $('name').value.trim(), race: race(), job: $('job').value, a: st.value.A, b: st.value.B, c: st.value.C, d: st.value.D, bonus: st.bonus, abilities };
         const msg = R.validateCreation(defs, body);
         if (msg) { err.textContent = msg; render(); return; }
         try {
             await api.post('/api/create', body, { headers: { 'X-CSRF-Token': csrf } });
+            sfx('playCharCreated');   // 新しい冒険者の誕生の音。鳴り終わるのを少し待ってから、ゲームへ移る
+            await new Promise((r) => setTimeout(r, 1300));
             location.replace('/');
         } catch (ex) {
             err.textContent = ex.data?.errors?.map((x) => x.message).join('\n') || ex.message;

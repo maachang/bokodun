@@ -80,6 +80,7 @@ export const gearMethods = {
         for (const k of GEAR_KINDS) if (p.equip?.[k] === id && !this.canWear(this.gearDef(k, id))) p.equip = { ...p.equip, [k]: null };
         this.updateEquipHud();
         this.updateUI?.();
+        this.sound?.playCoin?.();
         return { ok: true, message: `${e.def.name}（重さ ${weight}）を${replaced ? '買い直しました' : '買いました'}（${price}G）` };
     },
 

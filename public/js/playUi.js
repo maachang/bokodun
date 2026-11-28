@@ -101,10 +101,11 @@ function initWindow(S) {
     // デバッグ用のパネル（region-debug）は、ダイアログの中身を作り直すとき、壊れないよう、先にパネル置き場へ戻す
     const stashDebug = () => { if (E['region-debug'].parentNode !== E.panelStore) E.panelStore.appendChild(E['region-debug']); };
     S.setBody = (h) => { stashDebug(); E.winBody.innerHTML = h; };
-    S.openWindow = (menuId) => { show(E.win); S.markMenu(menuId); S.setPaused(); };
+    S.sfx = (name) => S.game?.sound?.[name]?.();   // 効果音（音が使えない・ゲームがまだなら、何もしない）
+    S.openWindow = (menuId) => { if (E.win.style.display !== 'block') S.sfx('playMenuOpen'); show(E.win); S.markMenu(menuId); S.setPaused(); };
     S.setBack = (fn) => { S.winBackTo = fn; E.winBack.style.display = fn ? 'inline-block' : 'none'; };
     on(E.winBack, 'click', () => { if (S.winBackTo) S.winBackTo(); });
-    S.closeWin = () => { S.setBack(null); stashDebug(); hide(E.win); S.markMenu(null); S.setPaused(); };
+    S.closeWin = () => { if (E.win.style.display === 'block') S.sfx('playMenuClose'); S.setBack(null); stashDebug(); hide(E.win); S.markMenu(null); S.setPaused(); };
     on(E.winClose, 'click', S.closeWin);
     // ダイアログの枠の外をクリックしたら、閉じる（開く操作そのもの＝メニュー・現在位置・イベント・選択中の武器/魔法は除く）。
     // 中身を作り直す操作で、クリックされた要素が消えても誤って閉じないよう、中身の処理より先（キャプチャ段階）で判定する
@@ -196,6 +197,7 @@ function initBodies(S) {
     });
     on(E.winBody, 'click', '[data-add]', (e, t) => { S.setBody('<h3>ストック</h3>' + pickBody(Number(t.dataset.add))); S.setBack(() => S.openWin('stock')); });
     on(E.winBody, 'click', '.pick[data-slot]:not(.dis)', (e, t) => { game.setStockSlot(Number(t.dataset.slot), t.dataset.id); S.openWin('stock'); });
+    on(E.winBody, 'click', 'button, .pick:not(.dis), [data-id]', () => S.sfx('playUiSelect'));   // 画面の中の決定（ボタン・選ぶ行）の音
     on(E.winBody, 'change', '[data-bgmon]', (e, t) => game.sound.setBgmEnabled(t.checked));   // BGM の ON / OFF（ブラウザに保存される）
     on(E.winBody, 'input', '[data-bgmvol]', (e, t) => game.sound.setBgmVolume(Number(t.value) / 100));   // BGM の音量（ブラウザに保存される）
     on(E.winBody, 'change', '[data-ambon]', (e, t) => game.sound.setAmbEnabled(t.checked));   // 環境音の ON / OFF（ブラウザに保存される）
@@ -290,7 +292,7 @@ function initTalk(S) {
     S.guild = () => S.talk('冒険者ギルド', 'いらっしゃいませ。ご用件は？', [['セーブする', async () => { const r = await S.game.saveCharacter(); S.talk('冒険者ギルド', r.ok ? 'セーブしました。（保存したのは、ストックだけ。ほかは、あとでつなぎます）' : `セーブできませんでした。（${r.message}）`, [['やめる']]); }], ['預ける・引き出す', () => S.talk('冒険者ギルド', '（預かりの画面は、あとで作ります）', [['戻る', S.guild]])], ['やめる']]);
     let deathTimer = null;
     S.revive = () => { clearTimeout(deathTimer); E.death.style.display = 'none'; S.setPaused(); S.talk('冒険者ギルド', '冒険者は、ギルドで目を覚ました。（所持金・持ち物はそのまま）', [['はい']]); };
-    S.die = () => { S.closeAll(); E.deathMsg.textContent = '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
+    S.die = () => { S.game?.sound?.playPlayerDeath?.(); S.closeAll(); E.deathMsg.textContent = '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
     let boss = null;
     const renderBoss = () => {
         E.bossBar.classList.toggle('on', !!boss);

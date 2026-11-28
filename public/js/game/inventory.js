@@ -41,6 +41,7 @@ export const inventoryMethods = {
         p.gold -= good.price;
         this.addItem(good.itemId, 1);
         this.updateUI?.();   // 所持金の表示
+        this.sound?.playCoin?.();
         return { ok: true, message: `${it.name}を買いました（${good.price}G・所持 ${this.itemCount(good.itemId)} 個）` };
     },
 

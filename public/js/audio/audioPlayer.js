@@ -38,7 +38,11 @@ export const playerSounds = {
             grass: { noise: 'bandpass', freq: 3200, q: 0.7, dur: 0.09, vol: 0.09, tone: null },
             sand:  { noise: 'lowpass',  freq: 1500, q: 0.5, dur: 0.12, vol: 0.10, tone: null },
             swamp: { noise: 'bandpass', freq: 700,  q: 2.5, dur: 0.14, vol: 0.12, tone: 'sine', toneFreq: 190, toneVol: 0.07, toneSlide: 2.2 },
-            water: { noise: 'bandpass', freq: 1400, q: 3.0, dur: 0.12, vol: 0.12, tone: 'sine', toneFreq: 520, toneVol: 0.05, toneSlide: 1.6 }
+            water: { noise: 'bandpass', freq: 1400, q: 3.0, dur: 0.12, vol: 0.12, tone: 'sine', toneFreq: 520, toneVol: 0.05, toneSlide: 1.6 },
+            wood:   { noise: 'bandpass', freq: 700,  q: 1.2, dur: 0.07, vol: 0.10, tone: 'triangle', toneFreq: 170, toneVol: 0.08 },   // 木の床: 空洞のある、コツッという音
+            tatami: { noise: 'lowpass',  freq: 450,  q: 0.5, dur: 0.09, vol: 0.07, tone: 'sine', toneFreq: 105, toneVol: 0.05 },   // 畳: 柔らかい、すれる音
+            snow:   { noise: 'bandpass', freq: 2600, q: 0.8, dur: 0.12, vol: 0.10, tone: null },   // 雪: きしむ（ギュッ）
+            marble: { noise: 'bandpass', freq: 2800, q: 2.2, dur: 0.05, vol: 0.09, tone: 'triangle', toneFreq: 520, toneVol: 0.05 }   // 大理石: 硬く、響く（コツン）
         };
         const f = FOOTSTEPS[floorType] || FOOTSTEPS.stone;
 

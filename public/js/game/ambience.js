@@ -10,6 +10,11 @@ export const ambienceMethods = {
         return pickByRules(def.rules, mapId, type, name) ?? (type === 'indoor' ? def.default?.indoor : def.default?.open) ?? null;
     },
 
+    // このマップの足音の床の種類（ambience.json の footsteps の規則。当たらなければ null＝マップの environment.footstep に任せる）
+    footstepForMap() {
+        return pickByRules(this.ambDef?.footsteps?.rules, this.currentMapId ?? '', this.bgmMapType, this.bgmMapName);
+    },
+
     // 毎フレーム呼ぶ。0.5 秒ごとに、環境音を選び直して、変わっていたら切り替える（マップを移ったときに、切り替わる）
     updateAmbience(dt) {
         this.ambTimer = (this.ambTimer ?? 0) - dt;

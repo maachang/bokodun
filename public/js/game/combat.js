@@ -342,6 +342,7 @@ export const combatMethods = {
                     this.particles.spawnBurst(this.player.x, (this.player.floorY ?? 0) + 1.0, this.player.z, type === 'poison' ? 0xa3e635 : 0xfb923c, 4, 1.5);
                     if (this.player.hp <= 0) {
                         this.player.status = {};
+                        this.sound.playPlayerDeath?.();
                         this.addPopup(type === 'poison' ? 'GAME OVER! 毒で力尽きた…' : 'GAME OVER! 火傷で力尽きた…', '#ef4444');
                         setTimeout(() => { this.player.hp = this.player.maxHp; this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false; this.loadMap(this.currentMapId); }, 1000);
                         return;
@@ -457,6 +458,7 @@ export const combatMethods = {
         this.flashDamageScreen();
 
         if (this.player.hp <= 0) {
+            this.sound.playPlayerDeath?.();
             this.addPopup('GAME OVER! リスポーンします', '#ef4444');
             setTimeout(() => {
                 this.player.hp = this.player.maxHp; this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;
@@ -497,6 +499,7 @@ export const combatMethods = {
         this.addPopup(`針穴へ墜落！ -${dmg}`, '#ef4444');
 
         if (this.player.hp <= 0) {
+            this.sound.playPlayerDeath?.();
             this.addPopup('GAME OVER! 奈落の底で力尽きた…', '#ef4444');
             setTimeout(() => {
                 this.player.hp = this.player.maxHp; this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;

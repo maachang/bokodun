@@ -84,7 +84,7 @@ export const updatePlayerMethods = {
                 if (this.footstepDistance >= FOOTSTEP_STRIDE) {
                     this.footstepDistance %= FOOTSTEP_STRIDE;
                     // 足音はマップ（空間）ごとに決める。environment.footstep が無いマップ（屋外など）は鳴らさない
-                    const footstep = this.mapData?.environment?.footstep;
+                    const footstep = this.footstepForMap?.() ?? this.mapData?.environment?.footstep;
                     if (footstep) this.sound.playFootstep(footstep);
                 }
             }
