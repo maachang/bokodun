@@ -1,14 +1,14 @@
 // BGM（背景音楽）の選曲。マップの種類（ID の接頭辞・type）から、場面の曲を選ぶ。ボス（enemies.json の boss）が近くにいる間は、ボス戦の曲。
 //   曲の中身・選曲の規則は public/data/bgm.json（草案・仮）。鳴らす仕組みは、public/js/audio/audioBgm.js。
-// 規則（rules）から、マップに合う曲・環境音の名前を選ぶ。上から順に見て、先に当たったもの（なければ null）。BGM（bgm.json）と環境音（ambience.json）で共通
-export function pickByRules(rules, mapId, type, name = '') {
+// 規則（rules）から、マップに合う曲・環境音の名前を選ぶ。上から順に見て、先に当たったもの（なければ null）。key: 返す値の名前（既定は track。宿代の規則は price）。BGM（bgm.json）と環境音（ambience.json）で共通
+export function pickByRules(rules, mapId, type, name = '', key = 'track') {
     for (const r of rules ?? []) {
         if (r.id && !r.id.includes(mapId)) continue;
         if (r.prefix && !r.prefix.some((p) => mapId.startsWith(p))) continue;
         if (r.regex && !new RegExp(r.regex).test(mapId)) continue;
         if (r.name && !new RegExp(r.name).test(name ?? '')) continue;
         if (r.type && r.type !== type) continue;
-        return r.track;
+        return r[key];
     }
     return null;
 }

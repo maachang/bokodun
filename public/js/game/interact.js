@@ -54,7 +54,7 @@ export const interactMethods = {
         let found = null, foundNpc = null, foundHead = '';
         for (const n of this.npcs ?? []) {
             const s = n.speechFor(this.player);   // 離れた村人のセリフも、ここでリセットされる
-            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
+            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
             if (this._talkNpc !== foundNpc || this._talkLine !== foundNpc.currentLine) {
@@ -216,6 +216,11 @@ export const interactMethods = {
         }
         if (m.screen === 'sell') {
             return [{ label: 'もどる', act: () => { m.screen = 'top'; m.index = 1; m.note = ''; } }];
+        }
+        if (shop.inn) {   // 宿屋: 泊まる（HP・MP・スタミナの全回復。宿代は、場所で変わる）
+            const price = this.innPrice(shop);
+            return [{ label: `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
+                { label: 'やめる', act: () => this.closeShopMenu() }];
         }
         if (shop.routes) {   // 渡し場: 行き先と船賃の一覧（選ぶと、船賃を払って乗船）
             const g = this.player.gold ?? 0;
