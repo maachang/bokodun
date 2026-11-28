@@ -23,7 +23,7 @@ test('音名・和音の計算', () => {
 });
 
 test('曲データ: 場面ごとの曲があり、旋律・和音・パターンが正しい', () => {
-    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'cave', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'login', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mine', 'mountain', 'port', 'posttown', 'prison', 'pyramid', 'roots', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'title', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
+    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'cave', 'coast', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'login', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mine', 'mountain', 'port', 'posttown', 'prison', 'pyramid', 'roots', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'title', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
     for (const [name, t] of Object.entries(bgm.tracks)) {
         const steps = t.chords.length * 8, mel = t.melody.trim().split(/\s+/);
         assert.equal(mel.length, steps, `${name}: 旋律は、和音 1 つにつき 8 ステップ`);
@@ -115,7 +115,7 @@ test('選曲: マップの種類で曲が決まり、ボスが近くにいる間
     for (const [name, want] of [['アルマダ村', 'town'], ['ソレミア町', 'town'], ['トレヴ港町', 'port'], ['シルヴァノ宿場', 'posttown']]) { g.bgmMapName = name; assert.equal(g.bgmChooseTrack(), want, `${name}: ${want}`); }
     // 世界の外のマップは、地形名（マップ名）で、場面の曲が決まる
     g.currentMapId = 'w_06_10'; g.bgmMapType = 'open';
-    for (const [name, want] of [['北の雪山 (2-8)', 'snow'], ['砂地 (7-11)', 'desert'], ['大森林 (6-5)', 'forest'], ['南国 (12-10)', 'south'], ['岩山 (9-17)', 'mountain'], ['炭鉱の山 (10-16)', 'mountain'], ['草原 (5-5)', 'field'], ['海岸 (2-9)', 'field']]) {
+    for (const [name, want] of [['北の雪山 (2-8)', 'snow'], ['砂地 (7-11)', 'desert'], ['大森林 (6-5)', 'forest'], ['南国 (12-10)', 'south'], ['岩山 (9-17)', 'mountain'], ['炭鉱の山 (10-16)', 'mountain'], ['草原 (5-5)', 'field'], ['海岸 (2-9)', 'coast']]) {
         g.bgmMapName = name; assert.equal(g.bgmChooseTrack(), want, `${name}: ${want}`);
     }
     g.bgmMapName = '';
@@ -161,7 +161,7 @@ test('パルス波: 幅（デューティ比）ごとの倍音。50% は偶数�
     assert.doesNotThrow(() => { s._bgmHat(st, 0, 0.1, false); s._bgmHat(st, 0, 0.1, true); });
 });
 
-test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国の隣は南国の曲・北の雪山の隣は極寒の曲。地図の境目で、曲が替わらない。どちらにも隣り合わない海岸は、草原の曲', () => {
+test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国の隣は南国の曲・北の雪山の隣は極寒の曲。地図の境目で、曲が替わらない。どちらにも隣り合わない単体の海岸は、海岸の曲', () => {
     const world = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/world.json'), 'utf-8')).grid;
     const nameOf = (id) => JSON.parse(fs.readFileSync(path.join(process.cwd(), `public/data/maps/${id}.json`), 'utf-8')).name.replace(/\s*\(.*/, '');
     const names = world.map((row) => row.map((id) => (id ? nameOf(id) : null)));
@@ -178,5 +178,5 @@ test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 
     for (const id of snow.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'snow', `${id}: 北の雪山に隣り合う海岸も、極寒の曲`);
     const island = bgm.rules.find((r) => r.track === 'makahiki').id;   // マカヒキ島は、島の曲
     const far = world.flat().filter((id) => id && nameOf(id) === '海岸' && !south.coast.has(id) && !snow.coast.has(id) && !island.includes(id));
-    assert.ok(far.length > 10); for (const id of far) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'field', `${id}: 離れた海岸は、草原の曲`);
+    assert.ok(far.length > 10); for (const id of far) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'coast', `${id}: 離れた、単体の海岸は、海岸の曲`);
 });
