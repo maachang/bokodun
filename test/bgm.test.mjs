@@ -23,7 +23,7 @@ test('音名・和音の計算', () => {
 });
 
 test('曲データ: 場面ごとの曲があり、旋律・和音・パターンが正しい', () => {
-    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mountain', 'port', 'posttown', 'prison', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
+    assert.deepEqual(Object.keys(bgm.tracks).sort(), ['boss', 'castle', 'castle_a', 'castle_b', 'castle_court', 'castle_f', 'castle_g', 'castle_j', 'castle_k', 'castle_life', 'cave', 'desert', 'dungeon', 'field', 'forest', 'guild', 'guild_mage', 'guild_merchant', 'guild_thief', 'inn', 'inn_room', 'makahiki', 'mansion', 'mansion_c', 'mansion_e', 'mansion_h', 'mansion_i', 'mine', 'mountain', 'port', 'posttown', 'prison', 'pyramid', 'roots', 'shop', 'shrine_k', 'smithy', 'snow', 'south', 'temple', 'temple_b', 'temple_cardinal', 'temple_cloister', 'temple_crypt', 'temple_life', 'temple_village', 'town', 'town_a', 'town_b', 'town_c', 'town_e', 'town_f', 'town_g', 'town_k', 'training']);
     for (const [name, t] of Object.entries(bgm.tracks)) {
         const steps = t.chords.length * 8, mel = t.melody.trim().split(/\s+/);
         assert.equal(mel.length, steps, `${name}: 旋律は、和音 1 つにつき 8 ステップ`);
@@ -36,6 +36,8 @@ test('曲データ: 場面ごとの曲があり、旋律・和音・パターン
         for (const k of ['kick', 'snare', 'hat', 'tom', 'clap']) if (v.drums?.[k]) assert.equal(v.drums[k].length, 8, `${name}: drums.${k} は 8 文字`);
         if (t.dynamics) { assert.equal(t.dynamics.length, t.chords.length, `${name}: 起伏は、小節ごと`); for (const x of t.dynamics) assert.ok(x > 0 && x <= 1.2, `${name}: 起伏の値`); }
         if (v.bass) for (const tok of v.bass.pattern.split(' ')) assert.ok(['R', '5', '3', '8', '.'].includes(tok), `${name}: 低音の記号 ${tok}`);
+        for (const k of ['drone', 'drone2']) if (v[k]) { assert.equal(v[k].pattern.split(' ').length, 8, `${name}: ${k} は 8 ステップ`); assert.notEqual(noteMidi(v[k].note), null, `${name}: ${k} の音名`); }
+        for (const [vn, vv] of Object.entries(v)) if (vv?.bars) assert.ok(vv.bars[0] >= 0 && vv.bars[0] < vv.bars[1] && vv.bars[1] <= t.chords.length, `${name}: ${vn} の出入りの範囲`);
         if (v.drums?.fill) assert.ok(['snare', 'tom'].includes(v.drums.fill), `${name}: フィル`);
         for (const [vn, vv] of Object.entries(v)) if (vv.gain !== undefined) assert.ok(vv.gain > 0 && vv.gain <= 0.3, `${name}: ${vn} の音量が、大きすぎない`);
     }
@@ -94,9 +96,9 @@ test('選曲: マップの種類で曲が決まり、ボスが近くにいる間
     const g = Object.create(bgmMethods);
     g.bgmDef = bgm; g.player = { x: 0, z: 0 }; g.monsters = []; g.currentMapId = 'w_05_05'; g.bgmMapType = 'open';
     assert.equal(g.bgmChooseTrack(), 'field', '世界（屋外）は、草原');
-    for (const [id, want] of [['town_d', 'town'], ['town_h', 'town'], ['city_noble', 'town'], ['castle_2f', 'castle'], ['castle_guest_wing', 'castle'], ['castle_4f', 'castle'], ['castle_a', 'castle_a'], ['castle_a_bell', 'castle_a'], ['castle_a_icehouse', 'prison'], ['castle_b_2f', 'castle_b'], ['castle_b_cellar', 'prison'], ['castle_f_2f', 'castle_f'], ['castle_f_arena', 'castle_f'], ['castle_f_mine', 'dungeon'], ['castle_g_crown', 'castle_g'], ['castle_g_roots', 'dungeon'],
+    for (const [id, want] of [['town_d', 'town'], ['town_h', 'town'], ['city_noble', 'town'], ['castle_2f', 'castle'], ['castle_guest_wing', 'castle'], ['castle_4f', 'castle'], ['castle_a', 'castle_a'], ['castle_a_bell', 'castle_a'], ['castle_a_icehouse', 'prison'], ['castle_b_2f', 'castle_b'], ['castle_b_cellar', 'prison'], ['castle_f_2f', 'castle_f'], ['castle_f_arena', 'castle_f'], ['castle_f_mine', 'mine'], ['castle_g_crown', 'castle_g'], ['castle_g_roots', 'roots'],
         ['castle_j_lab', 'castle_j'], ['castle_j_prison', 'prison'], ['castle_prison', 'prison'], ['castle_basement', 'prison'], ['castle_courtyard', 'castle_court'], ['castle_smithy', 'castle_life'], ['castle_bakehouse', 'castle_life'], ['castle_guardroom', 'castle_life'], ['castle_chapel', 'temple_cloister'],
-        ['mansion', 'mansion'], ['mansion_baron', 'mansion'], ['mansion_marquis_2f', 'mansion'], ['mansion_pantry', 'castle_life'], ['mansion_cellar', 'castle_life'], ['mansion_chapel', 'temple_cloister'], ['mansion_chairman_c_2f', 'mansion_c'], ['mansion_chairman_e', 'mansion_e'], ['mansion_lord_h_2f', 'mansion_h'], ['mansion_duke_i', 'mansion_i'], ['mansion_duke_i_vault', 'temple_crypt'], ['mansion_chairman_c_vault', 'temple_crypt'], ['cave', 'dungeon'], ['dungeon', 'dungeon'], ['field_x', 'field'], ['field_grass', 'field'],
+        ['mansion', 'mansion'], ['mansion_baron', 'mansion'], ['mansion_marquis_2f', 'mansion'], ['mansion_pantry', 'castle_life'], ['mansion_cellar', 'castle_life'], ['mansion_chapel', 'temple_cloister'], ['mansion_chairman_c_2f', 'mansion_c'], ['mansion_chairman_e', 'mansion_e'], ['mansion_lord_h_2f', 'mansion_h'], ['mansion_duke_i', 'mansion_i'], ['mansion_duke_i_vault', 'temple_crypt'], ['mansion_chairman_c_vault', 'temple_crypt'], ['cave', 'cave'], ['cave_terrace', 'cave'], ['pyramid', 'pyramid'], ['dungeon', 'dungeon'], ['field_x', 'field'], ['field_grass', 'field'],
         // 国ごとの町・店・宿
         ['town_a', 'town_a'], ['shop', 'shop'], ['shop_a', 'shop'], ['slum_bar', 'guild_thief'], ['town_b', 'town_b'], ['town_c', 'town_c'], ['town_e', 'town_e'], ['town_f', 'town_f'], ['town_g', 'town_g'], ['city_inn_2f_g', 'inn_room'], ['city_inn_a', 'inn'], ['village_pub', 'inn'], ['village_pub_2f', 'inn_room'], ['town_pub', 'inn'], ['elder_house_g', 'town_g'], ['city_inn', 'inn'],
         // ギルド全般・大神殿・マカヒキ国

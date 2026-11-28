@@ -1,5 +1,5 @@
 // BGM（背景音楽）。SoundFX のメソッド（public/js/audio.js が、SoundFX へ組み込む）。音声ファイルなし。曲データ（public/data/bgm.json）を、
-// Web Audio のコードで鳴らす（8 分音符ごとのステップ・シーケンサー。草案・仮）。曲の起伏（dynamics・小節ごとの音量）・動く低音・小節終わりのフィル・副旋律・撥弦の減衰・風・太鼓に対応。
+// Web Audio のコードで鳴らす（8 分音符ごとのステップ・シーケンサー。草案・仮）。曲の起伏（dynamics・小節ごとの音量）・動く低音・小節終わりのフィル・副旋律・撥弦の減衰・風・太鼓・ドローン（高い音の反復）・パートの出入り（bars）に対応。
 //   setBgmTracks(def)   : bgm.json の中身を渡す（ゲームの起動時）
 //   playBgm(name)       : その曲に切り替える（今の曲は、ゆっくり消えて、新しい曲がゆっくり入る）。同じ曲なら何もしない。ctx がまだなければ、あとで（音が使えるようになったとき）鳴らす
 //   stopBgm()           : ゆっくり消す
@@ -144,6 +144,10 @@ export const bgmSounds = {
             this._bgmTone(st, t, len * 0.98, midiFreq(m), ld);
             if (ld.harmony) this._bgmTone(st, t, len * 0.98, midiFreq(m + ld.harmony), { ...ld, gain: ld.gain * (ld.harmonyLevel ?? 0.6) });   // 平行の副旋律（半音の数。-4 なら長 3 度下）
             if (ld.echo) this._bgmTone(st, t + ld.echo.steps * dur, len * 0.98, midiFreq(m), { ...ld, gain: ld.gain * ld.echo.level });
+        }
+        // ドローン（高い音を繰り返す。note: 音名・pattern: 8 ステップで x が鳴らす。drone と drone2 は、bars で入れ替えて、途中で回数を増やせる＝「1 拍おき」から「毎拍」へ）
+        for (const dr of [v.drone, v.drone2]) {
+            if (on(dr) && dr.pattern.split(' ')[pos] === 'x') { const m = noteMidi(dr.note); if (m != null) this._bgmTone(st, t, dur * (dr.len ?? 0.9), midiFreq(m), { ...dr, attack: dr.attack ?? 0.01 }); }
         }
         // 分散和音（pattern: 0〜3 が和音の何番目か。2 を超えたら、1 オクターブ上へ）
         if (on(v.arp)) {
