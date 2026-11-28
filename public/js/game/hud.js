@@ -1,6 +1,7 @@
 // HUD（体力などの表示・ミニマップ・方角・立て札の表示・ポップアップ・画面の光）。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は game.js の GameEngine のメソッド。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
 import { compassDirection } from '/js/game/constants.js';
+import { talkTimeline, talkRevealCount } from '/js/audio/audioTalk.js';
 
 export const hudMethods = {
     updateUI(dt = 0) {
@@ -168,17 +169,34 @@ export const hudMethods = {
         if (el) el.innerText = name;
     },
 
-    updateSignpostBanner(message, icon = '📜') {
+    // 画面下の帯（看板の文・村人のセリフ）。typed（村人のセリフ）は、1 文字ずつ出す（ゼルダ II ふう。話し声の音と同じ時刻表）。最初の行（名前「セリフ」）を 1 文字ずつ出し、
+    // 出し終わったら、2 行目以降（店の操作の案内など）を出す。まだ出ていない文字も、場所は確保する（帯の大きさが、途中で変わらない）
+    updateSignpostBanner(message, icon = '📜', typed = false) {
         const banner = document.getElementById('signpostBanner');
         if (!banner) return;
-        if (message) {
-            if (banner.innerText !== `${icon} ${message}`) {
-                banner.innerText = `${icon} ${message}`;
-            }
+        if (!message) { banner.style.display = 'none'; this._typeKey = null; return; }
+        if (!typed) {
+            this._typeKey = null;
+            if (banner.innerText !== `${icon} ${message}`) banner.innerText = `${icon} ${message}`;
             banner.style.display = 'block';
-        } else {
-            banner.style.display = 'none';
+            return;
         }
+        if (this._typeKey !== message) {   // 話し始め: 時刻表を作り直す
+            const nl = message.indexOf('\n'), head = nl < 0 ? message : message.slice(0, nl);
+            this._typeKey = message; this._typeHead = head; this._typeRest = nl < 0 ? '' : message.slice(nl);
+            this._typeTl = talkTimeline(head); this._typeStart = performance.now(); this._typeShown = -1;
+        }
+        const n = talkRevealCount(this._typeTl, (performance.now() - this._typeStart) / 1000);
+        banner.style.display = 'block';
+        if (n === this._typeShown) return;   // 文字が増えたときだけ、書き換える
+        this._typeShown = n;
+        const chars = [...this._typeHead], done = n >= chars.length;
+        banner.innerText = `${icon} ${chars.slice(0, n).join('')}`;
+        const hidden = document.createElement('span');
+        hidden.style.visibility = 'hidden';
+        hidden.innerText = chars.slice(n).join('') + (done ? '' : this._typeRest);   // 出ていない文字の場所
+        banner.appendChild(hidden);
+        if (done && this._typeRest) { const rest = document.createElement('span'); rest.innerText = this._typeRest; banner.appendChild(rest); }
     },
 
     addPopup(text, color, worldX = null, worldZ = null) {

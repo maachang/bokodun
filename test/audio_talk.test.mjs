@@ -61,3 +61,43 @@ test('街の人が話し始めたとき、1 度だけ鳴らす。同じセリフ
     assert.deepEqual(calls.at(-1), ['play', 'さようなら', '村長'], 'セリフが変われば、また鳴る');
     g.sound = undefined; assert.doesNotThrow(() => g.nearbyNpcSpeech());
 });
+
+test('会話表示: 文字は、話し声の音と同じ時刻表で、1 文字ずつ出る（句読点で間が空く）。時刻が来た文字は、すべて出る', async () => {
+    const { talkTimeline, talkRevealCount } = await import('../public/js/audio/audioTalk.js');
+    const tl = talkTimeline('村長「ああ、いい。」');
+    assert.deepEqual(tl.map((x) => x.ch).join(''), '村長「ああ、いい。」', '文字は、すべて時刻表にある');
+    assert.equal(talkRevealCount(tl, 0) >= 1, true, '最初の文字は、すぐ出る');
+    assert.ok(talkRevealCount(tl, 0.01) < tl.length, '全部は、まだ出ない');
+    assert.equal(talkRevealCount(tl, 100), tl.length, '時間が経てば、全部出る');
+    const idx = (c, from = 0) => tl.findIndex((x, i) => i >= from && x.ch === c);
+    const after = tl[idx('、') + 1].t - tl[idx('、')].t, plain = tl[idx('あ') + 1].t - tl[idx('あ')].t;
+    assert.ok(after > plain + 0.05, '「、」のあとは、間が空く');
+    // 音と文字が合う: 音を鳴らす文字の時刻は、時刻表と同じ
+    const s = Object.create(talkSounds); s.ctx = fakeCtx(); s.playTalk('村長「ああ、いい。」', 'x');
+    assert.equal(s.ctx.log.osc.length, tl.filter((x) => x.voiced).length, '音の数 = 音を鳴らす文字の数');
+    const times = s.ctx.log.osc.map((o) => +(o.t - s.ctx.log.osc[0].t).toFixed(3)), want = tl.filter((x) => x.voiced).map((x) => +(x.t - tl.find((y) => y.voiced).t).toFixed(3));
+    assert.deepEqual(times, want, '音の時刻 = 文字の時刻');
+});
+
+test('会話表示: 村人のセリフは 1 文字ずつ出る。看板は一度に出る。話し始めで作り直し、離れると隠す。店主の案内は、出し終わってから', async () => {
+    const dir = copyGameModules('type-');
+    const { hudMethods } = await import(path.join(dir, 'game/hud.js'));
+    let now = 0; const realNow = performance.now; performance.now = () => now;
+    const mkEl = () => ({ style: {}, children: [], _t: '', set innerText(v) { this._t = v; this.children = []; }, get innerText() { return this._t + this.children.map((c) => c.innerText).join(''); }, appendChild(c) { this.children.push(c); } });
+    const banner = mkEl();
+    globalThis.document = { getElementById: () => banner, createElement: () => mkEl() };
+    try {
+        const g = Object.create(hudMethods);
+        g.updateSignpostBanner('立て札の文', '📜', false); assert.equal(banner.innerText, '📜 立て札の文'); assert.equal(banner.style.display, 'block');
+        const visible = () => banner._t;
+        now = 1000; g.updateSignpostBanner('村長「こんにちは」\n【Eキー】取引メニューを表示', '💬', true);
+        assert.ok(visible().startsWith('💬 村'), '話し始め: 最初の文字から'); assert.ok(visible().length < '💬 村長「こんにちは」'.length, 'まだ全部は出ない');
+        const part = visible(); now += 150; g.updateSignpostBanner('村長「こんにちは」\n【Eキー】取引メニューを表示', '💬', true); assert.ok(visible().length > part.length, '時間が経つと、増える');
+        assert.ok(!banner.innerText.includes('【Eキー】') || banner.children.length >= 1, '案内は、隠れた場所として、確保される');
+        assert.ok(!visible().includes('【Eキー】'), '案内は、まだ出ない');
+        now += 10000; g.updateSignpostBanner('村長「こんにちは」\n【Eキー】取引メニューを表示', '💬', true);
+        assert.equal(visible(), '💬 村長「こんにちは」', '出し終わった'); assert.ok(banner.innerText.includes('【Eキー】取引メニューを表示'), '出し終わったら、案内が出る');
+        g.updateSignpostBanner(null); assert.equal(banner.style.display, 'none');
+        now += 5; g.updateSignpostBanner('商人「やあ」', '💬', true); assert.ok(visible().length < '💬 商人「やあ」'.length, '近づき直すと、また 1 文字目から');
+    } finally { performance.now = realNow; delete globalThis.document; }
+});

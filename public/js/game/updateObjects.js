@@ -93,7 +93,7 @@ export const updateObjectMethods = {
                 }
             }
         }
-        this.updateSignpostBanner(activeSignMessage, activeSignIcon);
+        this.updateSignpostBanner(activeSignMessage, activeSignIcon, activeSignIcon === '💬');   // 村人のセリフは、1 文字ずつ出す
         this.updateCompass();
     },
 

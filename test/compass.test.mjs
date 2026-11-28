@@ -24,5 +24,5 @@ test('方角の表示: パネル compass（既定は、ゲーム画面の右上�
     }
     const html = fs.readFileSync('public/index.html', 'utf8');
     assert.match(html, /id="panel-compass"[\s\S]*?id="compassText"/);
-    assert.match(src, /this\.updateSignpostBanner\(activeSignMessage, activeSignIcon\);\n\s+this\.updateCompass\(\);/);
+    assert.match(src, /this\.updateSignpostBanner\(activeSignMessage, activeSignIcon[^)]*\);[^\n]*\n\s+this\.updateCompass\(\);/);
 });
