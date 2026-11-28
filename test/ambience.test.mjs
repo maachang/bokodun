@@ -104,3 +104,33 @@ test('風と波は、作りが違う: 風は、高めの共鳴する帯域・周
     const wave = amb.tracks.coast.beds[0];
     assert.equal(wave.filter, 'lowpass'); assert.ok(wave.lfo.depth >= 0.8 && wave.lfo.rate <= 0.15, '波: 低域・大きく・ゆっくり膨らむ');
 });
+
+test('波は、マップ名ではなく、周りの水面の割合で決まる: 水面が続く地図の境目で、波と森・草原の音が、切り替わらない', async () => {
+    const { ambienceMethods } = await import(path.join(copyGameModules('ambw-'), 'game/ambience.js'));
+    // 20 行×40 列のマップ。左 10 列が海（'2'）、右 30 列が陸（'1'）。ids 形式。水面を数える範囲は、プレイヤーの周り 10 マス
+    const layout = Array.from({ length: 20 }, () => [...Array(10).fill(2), ...Array(30).fill(1)]);
+    const mkMap = (name) => ({ name, type: 'open', tileSize: 4, layoutFormat: 'ids', layout, legend: { 1: 'grass', 2: 'sea', 3: 'lava', 4: 'river_rapids', 5: 'water_shallow' } });
+    const game = (id, name, px) => { const g = Object.assign(Object.create(ambienceMethods), { ambDef: amb, currentMapId: id, bgmMapType: 'open', bgmMapName: name, currentMapData: mkMap(name), player: { x: px * 4 + 2, z: 40 } }); return g; };
+    // 水面の割合
+    const g0 = game('w_11_09', '南国 (12-10)', 2); assert.ok(g0.localWaterRatio() > 0.7, `海の真ん中: ${g0.localWaterRatio()}`);
+    const g1 = game('w_11_09', '南国 (12-10)', 35); assert.equal(g1.localWaterRatio(), 0, '陸の奥: 水面なし');
+    const g2 = game('w_11_09', '南国 (12-10)', 10); assert.ok(g2.localWaterRatio() > 0.3 && g2.localWaterRatio() < 0.7, `波打ち際: ${g2.localWaterRatio()}`);
+    // 溶岩・急流は、水面に数えない
+    const lav = game('w_11_09', '草原', 5); lav.currentMapData = { ...mkMap('草原'), layout: Array.from({ length: 20 }, () => Array(20).fill(3)) }; assert.equal(lav.localWaterRatio(), 0, '溶岩');
+    const riv = game('w_11_09', '草原', 5); riv.currentMapData = { ...mkMap('草原'), layout: Array.from({ length: 20 }, () => Array(20).fill(4)) }; assert.equal(riv.localWaterRatio(), 0, '急流');
+    // 選ぶ環境音: 水際は、マップ名が南国（森）でも海岸でも草原でも、波。水辺でなければ、「海岸」の名前でも、野原の音
+    for (const name of ['南国 (12-10)', '海岸 (13-5)', '草原 (5-5)', '大森林 (6-6)']) assert.equal(game('w_x', name, 3).ambienceChoose(), 'coast', `${name}: 海の上は、波（地図の境目をまたいでも、同じ）`);
+    assert.equal(game('w_x', '南国 (12-10)', 35).ambienceChoose(), 'forest', '南国の陸の奥は、森の音');
+    assert.equal(game('w_x', '海岸 (13-5)', 35).ambienceChoose(), 'field', '「海岸」の名前でも、水辺でなければ、野原の音');
+    assert.equal(game('w_x', '大森林 (6-6)', 35).ambienceChoose(), 'forest');
+    // 町・城・洞窟は、そのまま（水面があっても、波にしない）
+    assert.equal(game('town_a', '', 3).ambienceChoose(), 'town'); assert.equal(game('rs_01', 'アルマダ村', 3).ambienceChoose(), 'town');
+    // 境目をずらす（行ったり来たりしない）: 波になったら、12% 未満になるまで、波のまま
+    const h = game('w_x', '草原 (5-5)', 35); assert.equal(h.ambienceChoose(), 'field');
+    h.player.x = 8 * 4 + 2; assert.equal(h.ambienceChoose(), 'coast', '25% 以上で、波');
+    h.player.x = 16 * 4 + 2; const mid = h.localWaterRatio(); assert.ok(mid > 0.12 && mid < 0.25, `中間: ${mid}`); assert.equal(h.ambienceChoose(), 'coast', '中間では、波のまま');
+    h.player.x = 19 * 4 + 2; assert.equal(h.ambienceChoose(), 'field', '12% 未満で、野原の音に戻る');
+    h.player.x = 16 * 4 + 2; assert.equal(h.ambienceChoose(), 'field', '中間では、野原のまま（入るのは 25% から）');
+    // マップを移ったら、積算表を作り直す
+    const m = game('w_a', '草原 (5-5)', 3); m.localWaterRatio(); const a = m._waterGrid; m.currentMapId = 'w_b'; m.localWaterRatio(); assert.notEqual(m._waterGrid, a);
+});
