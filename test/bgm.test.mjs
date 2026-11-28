@@ -161,22 +161,24 @@ test('パルス波: 幅（デューティ比）ごとの倍音。50% は偶数�
     assert.doesNotThrow(() => { s._bgmHat(st, 0, 0.1, false); s._bgmHat(st, 0, 0.1, true); });
 });
 
-test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国の隣は南国の曲・北の雪山の隣は極寒の曲。地図の境目で、曲が替わらない。どちらにも隣り合わない単体の海岸は、海岸の曲', () => {
+test('地域に隣り合う海岸（斜めも含む）は、その地域の曲: 南国は南国・北の雪山は極寒・大森林は大森林・砂地は砂漠。地図の境目で、曲が替わらない。どの地域にも隣り合わない単体の海岸は、海岸の曲', () => {
     const world = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/world.json'), 'utf-8')).grid;
     const nameOf = (id) => JSON.parse(fs.readFileSync(path.join(process.cwd(), `public/data/maps/${id}.json`), 'utf-8')).name.replace(/\s*\(.*/, '');
     const names = world.map((row) => row.map((id) => (id ? nameOf(id) : null)));
+    const island = bgm.rules.find((r) => r.track === 'makahiki').id;   // マカヒキ島は、島の曲
     const coastNext = (region) => { const out = new Set(), own = []; names.forEach((row, r) => row.forEach((n, c) => { if (n === region) own.push([r, c]); }));
         for (const [r, c] of own) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const id = world[r + dr]?.[c + dc]; if (id && names[r + dr][c + dc] === '海岸') out.add(id); }
-        return { own: own.map(([r, c]) => world[r][c]), coast: out }; };
-    const south = coastNext('南国'), snow = coastNext('北の雪山');
-    assert.ok(south.own.length === 5 && south.coast.size === 6, `南国 ${south.own.length} 枚・隣の海岸 ${south.coast.size} 枚`);
-    assert.ok(snow.own.length >= 30 && snow.coast.size >= 10, `北の雪山 ${snow.own.length} 枚・隣の海岸 ${snow.coast.size} 枚`);
-    const both = [...south.coast].filter((id) => snow.coast.has(id)); assert.deepEqual(both, [], '南国と雪山の両方に隣り合う海岸は、ない（あれば、優先順位を決める）');
+        return { own: own.map(([r, c]) => world[r][c]), coast: [...out].filter((id) => !island.includes(id)) }; };
+    const regions = [['南国', 'south'], ['北の雪山', 'snow'], ['大森林', 'forest'], ['砂地', 'desert']].map(([name, track]) => ({ name, track, ...coastNext(name) }));
+    assert.deepEqual(regions.map((r) => r.coast.length), [6, 11, 7, 0], '隣り合う海岸の数（南国・北の雪山・大森林・砂地。砂漠は内陸なので 0）');
+    const seen = new Map();
+    for (const r of regions) for (const id of r.coast) { assert.ok(!seen.has(id), `${id}: 複数の地域（${seen.get(id)}・${r.name}）に隣り合う（あれば、優先順位を決める）`); seen.set(id, r.name); }
     const g = Object.create(bgmMethods); g.bgmDef = bgm;
-    for (const id of south.own) assert.equal(g.bgmTrackForMap(id, 'open', '南国 (x-y)'), 'south', `${id}: 南国`);
-    for (const id of south.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'south', `${id}: 南国に隣り合う海岸も、南国の曲`);
-    for (const id of snow.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'snow', `${id}: 北の雪山に隣り合う海岸も、極寒の曲`);
-    const island = bgm.rules.find((r) => r.track === 'makahiki').id;   // マカヒキ島は、島の曲
-    const far = world.flat().filter((id) => id && nameOf(id) === '海岸' && !south.coast.has(id) && !snow.coast.has(id) && !island.includes(id));
+    for (const r of regions) {
+        for (const id of r.own) assert.equal(g.bgmTrackForMap(id, 'open', `${r.name} (x-y)`), r.track, `${id}: ${r.name}`);
+        for (const id of r.coast) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), r.track, `${id}: ${r.name}に隣り合う海岸は、${r.track} の曲`);
+    }
+    const far = world.flat().filter((id) => id && nameOf(id) === '海岸' && !seen.has(id) && !island.includes(id));
     assert.ok(far.length > 10); for (const id of far) assert.equal(g.bgmTrackForMap(id, 'open', '海岸 (x-y)'), 'coast', `${id}: 離れた、単体の海岸は、海岸の曲`);
+    assert.equal(g.bgmTrackForMap('w_12_04', 'open', '海岸 (13-5)'), 'makahiki', 'マカヒキ島の海岸は、島の曲');
 });
