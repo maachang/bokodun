@@ -63,3 +63,16 @@ test('売る画面: 道具を選ぶと個数の画面になり、決定で売る
     g.sellChoices(m, shop)[0].act();
     assert.equal(g.itemCount('potion'), 0); assert.equal(m.screen, 'sell'); assert.match(m.note, /ポーション/);
 });
+
+test('階段（ポータルの link.type が stairs）: 上り・下りの足音が鳴り、ほかの出入口は、これまでの音のまま', async () => {
+    const dir = copyGameModules('stairs-');
+    const { updateObjectMethods } = await import(path.join(dir, 'game/updateObjects.js'));
+    const calls = [];
+    const mk = (link) => Object.assign(Object.create(updateObjectMethods), {
+        player: { x: 0, z: 0 }, portals: [{ x: 0, z: 0, halfSize: 1, mesh: null, link }],
+        sound: { playStairs: (d) => calls.push(['stairs', d]), playLevelClear: () => calls.push('clear') }, addPopup() {}, enterMap() {}, keys: {} });
+    mk({ type: 'stairs', direction: 'up', nextMap: 'a' }).updatePortals(0.01);
+    mk({ type: 'stairs', direction: 'down', nextMap: 'b' }).updatePortals(0.01);
+    mk({ type: 'gateway', nextMap: 'c' }).updatePortals(0.01);
+    assert.deepEqual(calls, [['stairs', 'up'], ['stairs', 'down'], 'clear']);
+});

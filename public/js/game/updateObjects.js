@@ -127,7 +127,8 @@ export const updateObjectMethods = {
                 ? Math.abs(this.player.x - portal.x) < portal.halfSize && Math.abs(this.player.z - portal.z) < portal.halfSize   // 門のマス（四角）
                 : Math.hypot(this.player.x - portal.x, this.player.z - portal.z) < portal.radius;                                  // 筒のポータル（円）
             if (reached) {
-                this.sound.playLevelClear();
+                if (portal.link.type === 'stairs') this.sound.playStairs?.(portal.link.direction === 'down' ? 'down' : 'up');   // 階段: 足音が上る・下りる（audioUi.js）
+                else this.sound.playLevelClear();
                 this.addPopup(portal.link.message ?? 'ステージクリア！次のエリアへ', portal.link.color ?? '#38bdf8');
                 this.enterMap(portal.link.nextMap, portal.link);
                 return true;
