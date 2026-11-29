@@ -10,6 +10,17 @@ const CELL = 5, RANGE = 20, POOL = 64;   // 場所の決め方の 1 区画（ワ
 const hash = (a, b, i) => { const x = Math.sin(a * 127.1 + b * 311.7 + i * 74.7) * 43758.5453; return x - Math.floor(x); };
 
 export const groundFxMethods = {
+    // (x, z) の周り（半径 size）に、水のマス（川・海・池・水たまりの穴）があるか
+    waterTileNear(x, z, size) {
+        const ts = this.mapData?.tileSize || 4, lay = this.mapData?.layout, leg = this.mapData?.legend;
+        if (!lay) return false;
+        for (const [dx, dz] of [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]]) {
+            const def = this.objectDefinitions?.[leg?.[lay[Math.floor((z + dz) / ts)]?.[Math.floor((x + dx) / ts)]]];
+            if (def && (def.type === 'liquid_tile' || def.type === 'sea_tile' || def.waterBelow)) return true;
+        }
+        return false;
+    },
+
     // 板を作る（初回のみ）
     _groundPool() {
         if (this.groundFx) return this.groundFx;
@@ -42,6 +53,7 @@ export const groundFxMethods = {
                 if (Math.hypot(x - pr.x, z - pr.z) > RANGE) continue;
                 if (this.isInsideWall(x, z)) continue;
                 const r = Math.floor(z / ts), c = Math.floor(x / ts);
+                if (this.waterTileNear(x, z, size)) continue;   // 川・海・池の上には出さない
                 if (this.bridgeCells?.has(`${r},${c}`)) continue;
                 const lv = this.heightLevelAt(x, z);
                 if ([[size, 0], [-size, 0], [0, size], [0, -size]].some(([dx, dz]) => this.heightLevelAt(x + dx, z + dz) !== lv || this.isInsideWall(x + dx, z + dz))) continue;   // 段差・壁の際には出さない

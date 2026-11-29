@@ -23,6 +23,7 @@ class Precip {
             : new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0, depthWrite: false, fog: false });
         this.obj = rain ? new THREE.LineSegments(this.geo, this.mat) : new THREE.Points(this.geo, this.mat);
         this.obj.frustumCulled = false; this.obj.visible = false;
+        this.obj.renderOrder = 100;   // 水面（半透明）より、あとに描く（先に描くと、水面が雨粒を塗りつぶして、川の上で雨が消えて見える）
         this.placed = false;
     }
     // 粒を、プレイヤーの周りへ散らす（初回・マップを移ったとき）

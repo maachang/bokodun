@@ -259,6 +259,9 @@ test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・
     g.updateGroundFx(0.1, rain, 1, 1);
     const shown = g.groundFx.items.filter((m) => m.visible);
     assert.ok(shown.length > 3, '水たまりが出る'); assert.ok(shown.every((m) => m.material.opacity > 0));
+    g.mapData = { tileSize: 4, layout: Array.from({ length: 40 }, () => 'w'.repeat(40)), legend: { w: 'water' } }; g.objectDefinitions = { water: { type: 'liquid_tile' } };
+    g.groundFx.timer = 0; g.updateGroundFx(0.1, rain, 1, 1); assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '水の上には出ない');
+    g.mapData = { tileSize: 4 }; g.objectDefinitions = {};
     g.isInsideWall = () => true; g.groundFx.timer = 0; g.updateGroundFx(0.1, rain, 1, 1);
     assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '壁の上には出ない');
     g.updateGroundFx(0.1, null, 0, 1);
