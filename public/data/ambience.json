@@ -1604,6 +1604,8 @@
     "night": 0.25,
     "midnight": 0
    },
+   "weatherCrowd": {"clear": 1, "rainL": 0.7, "rainH": 0, "storm": 0, "snow": 0.9, "blizzard": 0},
+   "animals": {"match": "^(black_)?cat_(walk|walk_tail|sleep)$", "hideIn": ["rainL", "rainH", "storm", "blizzard"], "coldMaps": ["town_a", "rs_02", "rs_18", "rs_26"]},
    "lamps": {"spacing": {"city": 7, "town": 10, "village": 0}, "glow": {"dawn": 0.3, "day": 0, "evening": 0.9, "night": 1, "midnight": 0.7}},
    "tavern": {
     "match": "^(town_pub|city_inn)(?!_2f)", "staff": "^(innkeeper|inn_cook|inn_waitress)$",

@@ -127,6 +127,8 @@ export const lifeMethods = {
 
     // 街の人を登録する（spawnNpcs から）。rank: 夜に残るかを決める固定の値・stall: 屋台のそばの人
     lifeRegisterNpc(npc, id, src) {
+        npc.lifeAnimal = !!this.lifeDef()?.animals && new RegExp(this.lifeDef().animals.match).test(id);   // 猫など（雨の日・寒い地域では出てこない）
+        npc.lifeCold = npc.lifeAnimal && !!this.lifeDef().animals.coldMaps?.includes(this.mapData?.id ?? this.currentMapId);
         if (src?.lifeExtra) { npc.lifeExtra = src.lifeExtra; npc.lifeRank = 0; npc.lifeGuard = false; npc.lifeStall = false; return; }   // 夜に増える客・扉の前の人
         if (this.lifeTavern) { npc.lifeRank = hash(npc.x * 0.37, npc.z * 0.53); npc.lifeGuard = new RegExp(this.lifeDef().tavern.staff).test(id); npc.lifeTavernGuest = !npc.lifeGuard; npc.lifeStall = false; return; }   // 酒場の中のいつものお客（昼は少ない）
         npc.lifeRank = hash(npc.x * 0.37, npc.z * 0.53);
@@ -162,13 +164,18 @@ export const lifeMethods = {
 
     // 人: 残る割合より rank が大きい人は、いなくなる（衛兵は残す）。屋台のそばの人は、屋台の割合。酒場・宿屋: 客の割合・夜に増える客・扉の前の人
     lifeKeepNpcs(def, phase) {
-        if (phase === this._lifeKey) return;
-        this._lifeKey = phase;
+        // 天気: 外の街では、雨・嵐で外にいる人が減る（嵐はほとんどいない。雪は、あまり減らない。weather.life.weatherCrowd。酒場の中は、天気に関わらない）
+        const wx = this.lifeTown ? this.weatherHere?.(this.ambCurrent ?? '') ?? 'clear' : 'clear', wk = def.weatherCrowd?.[wx] ?? 1;
+        const key = `${phase}|${wx}`;
+        if (key === this._lifeKey) return;
+        this._lifeKey = key;
         const tv = def.tavern;
+        const hideAnimals = def.animals?.hideIn?.includes(wx);
         const keep = (n) => {
-            if (n.lifeExtra) return n.lifeExtra.idx < (tv[n.lifeExtra.group]?.[phase] ?? 0);
+            if (n.lifeAnimal && (hideAnimals || n.lifeCold) && !n.lifeTavernGuest) return false;   // 猫: 雨の日・寒い地域では、いない
+            if (n.lifeExtra) return n.lifeExtra.idx < Math.round((tv[n.lifeExtra.group]?.[phase] ?? 0) * wk);
             if (n.lifeTavernGuest) return n.lifeRank < (tv.customers[phase] ?? 1);
-            return n.lifeGuard || n.lifeRank < (n.lifeStall ? def.stall.crowd : def.crowd)[phase];
+            return n.lifeGuard || n.lifeRank < (n.lifeStall ? def.stall.crowd : def.crowd)[phase] * wk;
         };
         for (const n of [...this.npcs]) if (n.lifeRank !== undefined && !keep(n)) { this.npcs.splice(this.npcs.indexOf(n), 1); this.scene.remove(n.sprite); this.npcsAway.push(n); }
         for (const n of [...this.npcsAway]) if (keep(n)) { this.npcsAway.splice(this.npcsAway.indexOf(n), 1); this.npcs.push(n); this.scene.add(n.sprite); }

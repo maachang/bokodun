@@ -316,3 +316,28 @@ test('街灯・酒場の夜: 街灯は街・町だけ（村は無し）・酒場
     const out = g.lifeExtraNpcs(mapOf('town_d'), 4); assert.ok(out.length >= 2 && out.every((e) => e.lifeExtra.group === 'outside'), `扉の前の人 ${out.length}`);
     const door = mapOf('town_d').links['13,4'].back; assert.ok(out.every((e) => Math.abs(e.x - door.x) <= 2 && Math.abs(e.z - door.z) <= 2), '扉の前に立つ');
 });
+
+test('天気で街の人が減る: 嵐はほとんどいない・雪はあまり減らない・衛兵は残る・晴れに戻れば戻る', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const wc = amb.weather.life.weatherCrowd;
+    assert.ok(wc.clear === 1 && wc.storm === 0 && wc.rainH === 0 && wc.blizzard === 0 && wc.rainL < 1 && wc.rainL > 0 && wc.snow > wc.rainL, '大雨・嵐・吹雪は 0 人・小雨は減る・雪はあまり減らない');
+    const { lifeMethods } = await import(path.join(copyGameModules('life4-'), 'game', 'life.js'));
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => 12, wxDaylight: () => 1, currentMapId: 'town_d', ambCurrent: 'town', lifeTown: true, npcs: [], npcsAway: [], nightWindows: [], stallLamps: [], stallCells: [], streetLamps: [], scene: { add() {}, remove() {} }, weather: { kind: 'clear' }, weatherHere(t) { return this.weather.kind; } };
+    for (let i = 0; i < 40; i++) { const n = { x: i, z: 0, sprite: {} }; g.lifeRegisterNpc(n, i === 0 ? 'guard_spear' : 'town_man'); n.lifeRank = i / 40; g.npcs.push(n); }
+    const run = (kind) => { g.weather.kind = kind; g._lifeT = 0; g.updateLife(1); return g.npcs.length; };
+    assert.equal(run('clear'), 40);
+    const rain = run('rainH'), storm = run('storm'), snow = run('snow');
+    assert.ok(snow > 33 && snow < 40, `雪 ${snow}`); assert.equal(rain, 1, '大雨は、衛兵だけ'); assert.equal(storm, 1, '嵐は、衛兵だけ'); assert.equal(run('blizzard'), 1, '吹雪は、衛兵だけ');
+    assert.ok(g.npcs.every((n) => n.lifeGuard), '残るのは衛兵');
+    assert.equal(run('clear'), 40, '晴れに戻れば、戻る');
+    // 猫: 雨・嵐・吹雪では出てこない（雪・晴れは出る）
+    const cat = { x: 99, z: 0, sprite: {} }; g.lifeRegisterNpc(cat, 'cat_walk'); cat.lifeRank = 0; g.npcs.push(cat); assert.ok(cat.lifeAnimal);
+    for (const [k, out] of [['clear', false], ['snow', false], ['rainL', true], ['rainH', true], ['storm', true], ['blizzard', true]]) { run(k); assert.equal(g.npcs.includes(cat), !out, `猫 ${k}`); }
+    // 寒い地域（A 国・雪の地域の町）では、晴れでも猫はいない
+    for (const [id, cold] of [['town_a', true], ['rs_02', true], ['rs_26', true], ['rs_18', true], ['town_d', false], ['rs_05', false]]) {
+        g.mapData = { id }; const c2 = { x: 97, z: 0, sprite: {} }; g.lifeRegisterNpc(c2, 'black_cat_walk'); c2.lifeRank = 0; g.npcs.push(c2); g._lifeKey = null; run('clear');
+        assert.equal(g.npcs.includes(c2), !cold, `${id} の猫`); g.npcs = g.npcs.filter((n) => n !== c2); g.npcsAway = g.npcsAway.filter((n) => n !== c2);
+    }
+    g.mapData = undefined;
+    const noble = { x: 98, z: 0, sprite: {} }; g.lifeRegisterNpc(noble, 'cat_noble_man'); assert.equal(noble.lifeAnimal, false, '猫の獣人の貴族は、動物ではない');
+});
