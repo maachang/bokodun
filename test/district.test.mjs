@@ -390,7 +390,9 @@ test('扉: 壁が高い建物（大神殿など）でも、扉は標準の高さ
 
 test('窓: 普通の建物の外壁（民家・レンガの家・店・宿・神殿の建物）に、1マスおきに窓が付く。地上の部屋の外壁にも窓がある', () => {
     const o = JSON.parse(fs.readFileSync('public/data/objects.json', 'utf8'));
-    for (const id of ['wooden_house', 'brick_house', 'shop_building', 'inn_building', 'temple_building']) {
+    // 店・宿屋の壁（shopWall・innWall）には、窓が絵で描いてある。窓の部品を重ねると「メガネ」のように二重に見えるため、部品は付けない（ユーザー指示 2026-11-29。夜の灯りは、壁の絵の窓に重ねる板: js/game/life.js）
+    for (const id of ['shop_building', 'shop_building_snow', 'inn_building', 'inn_building_snow']) assert.equal(o[id].faceParts, undefined, `${id}: 窓の部品は付けない（壁の絵の窓だけ）`);
+    for (const id of ['wooden_house', 'brick_house', 'temple_building']) {
         assert.ok(o[id].faceParts?.length > 0, `${id}: 外壁の窓の部品`);
         assert.equal(o[id].faceEvery, 2, `${id}: 1マスおき`);
         assert.ok(o[id].faceParts.every(p => Math.abs(p.pos[0]) + p.size[0] / 2 <= 2 && p.pos[1] + p.size[1] / 2 <= 4), `${id}: 窓がマスと壁（高さ4）からはみ出さない`);
