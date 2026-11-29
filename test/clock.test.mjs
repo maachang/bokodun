@@ -555,3 +555,12 @@ test('デバッグで浮いている間（Shift+U）は、時間帯・天気の�
     g.updateDebugCamera(0.016); g.applyTimeOfDay(); assert.equal(g.scene.fog.far, 4000);
     g.player.debugLift = 0; g.updateDebugCamera(0.016); assert.ok(g.scene.fog.far < 200, '戻したら、霧が戻る');
 });
+
+test('屋内の印（environment.indoor）: 外の扱い（open・天井なし）でも、屋内のマップは、雨・時間帯の光の対象外', () => {
+    for (const id of ['village_chief_house', 'village_chief_house_2f', 'village_buttery', 'village_pantry', 'castle_k']) {
+        const m = JSON.parse(fs.readFileSync(`public/data/maps/${id}.json`, 'utf8'));
+        assert.equal((m.environment ?? m).indoor ?? m.indoor, true, `${id}: indoor`);
+    }
+    const src = fs.readFileSync('public/js/game/mapLoad.js', 'utf8');
+    assert.match(src, /this\.envOutdoor = mapData\.type === 'open' && !env\.hasCeiling && !env\.indoor/);
+});

@@ -12,6 +12,7 @@
  "environment": {
   "floorType": "whiteSand",
   "hasCeiling": false,
+  "indoor": true,
   "footstep": "stone",
   "ceilingTexture": "brick",
   "ambientLight": 14471348,
