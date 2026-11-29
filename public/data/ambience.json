@@ -742,6 +742,380 @@
    ],
    "events": [],
    "level": 8.0
+  },
+  "night_open": {
+   "name": "夜（虫とふくろう・草原・町・山）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "lowpass",
+     "freq": 220,
+     "gain": 0.01,
+     "q": 0.7,
+     "lfo": {
+      "rate": 0.08,
+      "depth": 0.4
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "cricket",
+     "every": [
+      0.7,
+      2.2
+     ],
+     "gain": 0.03
+    },
+    {
+     "kind": "owl",
+     "every": [
+      14,
+      32
+     ],
+     "gain": 0.05
+    },
+    {
+     "kind": "howl",
+     "every": [
+      45,
+      100
+     ],
+     "gain": 0.025
+    }
+   ],
+   "level": 5.88
+  },
+  "night_forest": {
+   "name": "夜（大森林: 虫とふくろう）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "bandpass",
+     "freq": 900,
+     "gain": 0.008,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.1,
+      "depth": 0.5
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "cricket",
+     "every": [
+      0.5,
+      1.8
+     ],
+     "gain": 0.03
+    },
+    {
+     "kind": "owl",
+     "every": [
+      7,
+      18
+     ],
+     "gain": 0.055
+    }
+   ],
+   "level": 4.59
+  },
+  "rain_weak": {
+   "name": "小雨",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "highpass",
+     "freq": 4200,
+     "gain": 0.02,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.13,
+      "depth": 0.25
+     }
+    },
+    {
+     "filter": "bandpass",
+     "freq": 2000,
+     "gain": 0.015,
+     "q": 0.4,
+     "lfo": {
+      "rate": 0.09,
+      "depth": 0.3
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "drop",
+     "every": [
+      0.15,
+      0.6
+     ],
+     "gain": 0.025
+    }
+   ],
+   "level": 2.12
+  },
+  "rain_strong": {
+   "name": "大雨",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "bandpass",
+     "freq": 1400,
+     "gain": 0.06,
+     "q": 0.4,
+     "lfo": {
+      "rate": 0.11,
+      "depth": 0.2
+     }
+    },
+    {
+     "filter": "highpass",
+     "freq": 3600,
+     "gain": 0.04,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.17,
+      "depth": 0.25
+     }
+    },
+    {
+     "filter": "lowpass",
+     "freq": 300,
+     "gain": 0.03,
+     "q": 0.7,
+     "lfo": {
+      "rate": 0.07,
+      "depth": 0.3
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "gust",
+     "every": [
+      8,
+      18
+     ],
+     "gain": 0.04
+    }
+   ],
+   "level": 1.45
+  },
+  "storm": {
+   "name": "嵐（大雨・風・雷）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "bandpass",
+     "freq": 1300,
+     "gain": 0.07,
+     "q": 0.4,
+     "lfo": {
+      "rate": 0.13,
+      "depth": 0.3
+     }
+    },
+    {
+     "filter": "highpass",
+     "freq": 3400,
+     "gain": 0.045,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.19,
+      "depth": 0.3
+     }
+    },
+    {
+     "filter": "bandpass",
+     "freq": 420,
+     "gain": 0.06,
+     "q": 1.8,
+     "lfo": {
+      "rate": 0.2,
+      "depth": 0.5,
+      "freqDepth": 0.35
+     },
+     "lfo2": {
+      "rate": 0.06,
+      "depth": 0.4,
+      "freqDepth": 0.2
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "gust",
+     "every": [
+      3,
+      7
+     ],
+     "gain": 0.07
+    },
+    {
+     "kind": "thunder",
+     "every": [
+      7,
+      18
+     ],
+     "gain": 0.12
+    },
+    {
+     "kind": "thunder",
+     "every": [
+      25,
+      60
+     ],
+     "gain": 0.2,
+     "near": true
+    }
+   ],
+   "level": 1.37
+  },
+  "snowfall": {
+   "name": "雪（しんしんと降る）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "lowpass",
+     "freq": 900,
+     "gain": 0.012,
+     "q": 0.7,
+     "lfo": {
+      "rate": 0.06,
+      "depth": 0.4
+     }
+    },
+    {
+     "filter": "highpass",
+     "freq": 5200,
+     "gain": 0.004,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.1,
+      "depth": 0.5
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "gust",
+     "every": [
+      14,
+      30
+     ],
+     "gain": 0.025
+    }
+   ],
+   "level": 5.25
+  },
+  "blizzard": {
+   "name": "吹雪",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "bandpass",
+     "freq": 520,
+     "gain": 0.12,
+     "q": 2.6,
+     "lfo": {
+      "rate": 0.22,
+      "depth": 0.6,
+      "freqDepth": 0.45
+     },
+     "lfo2": {
+      "rate": 0.08,
+      "depth": 0.5,
+      "freqDepth": 0.25
+     }
+    },
+    {
+     "filter": "highpass",
+     "freq": 2400,
+     "gain": 0.035,
+     "q": 0.5,
+     "lfo": {
+      "rate": 0.33,
+      "depth": 0.7
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "gust",
+     "every": [
+      2.5,
+      6
+     ],
+     "gain": 0.09
+    }
+   ],
+   "level": 2.06
+  },
+  "rain_indoor": {
+   "name": "雨（屋内で聞く）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "lowpass",
+     "freq": 1100,
+     "gain": 0.02,
+     "q": 0.6,
+     "lfo": {
+      "rate": 0.1,
+      "depth": 0.3
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "drop",
+     "every": [
+      0.4,
+      1.4
+     ],
+     "gain": 0.015
+    }
+   ],
+   "level": 3.95
+  },
+  "storm_indoor": {
+   "name": "嵐（屋内で聞く）",
+   "overlay": true,
+   "beds": [
+    {
+     "filter": "lowpass",
+     "freq": 900,
+     "gain": 0.03,
+     "q": 0.6,
+     "lfo": {
+      "rate": 0.12,
+      "depth": 0.35
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "drop",
+     "every": [
+      0.4,
+      1.2
+     ],
+     "gain": 0.015
+    },
+    {
+     "kind": "thunder",
+     "every": [
+      9,
+      22
+     ],
+     "gain": 0.08
+    }
+   ],
+   "level": 2.93
   }
  },
  "footsteps": {
@@ -803,5 +1177,101 @@
     "track": "wood"
    }
   ]
+ },
+ "weather": {
+  "_comment": "ゲーム内の時間帯と天気（草案・仮。2026-11-29）。ゲーム内の 1 日 = 現実の 24 分（現実の 1 秒 = ゲーム内の 1 分）。phases: 朝 4〜8 時（4 分）・昼 8〜18 時（10 分）・夕 18〜22 時（4 分）・夜 22〜4 時（6 分）。天気は、全体で 1 つ。kinds の重みで抽選し（rainL 小雨・rainH 大雨・storm 嵐・snow 雪）、hours（ゲーム内の時間）ごとに、決め直す。地域（環境音の名前）ごとに、同じ天気が違う形で出る: climates の map で読み替える（雪の地域では、雨が雪・嵐が吹雪。砂漠は、いつも晴れ）。overlays: 天気ごとの、重ねる環境音（屋外 open・屋内 indoor）。night: 夜に重ねる環境音（環境音の名前ごと）。洞窟・地下（cave）と、night にない場所は、重ねない。見た目（空の色・明かり）は変えない（音だけ）。",
+  "startHour": 8,
+  "phases": [
+   {
+    "name": "morning",
+    "label": "朝",
+    "from": 4,
+    "to": 8
+   },
+   {
+    "name": "day",
+    "label": "昼",
+    "from": 8,
+    "to": 18
+   },
+   {
+    "name": "evening",
+    "label": "夕",
+    "from": 18,
+    "to": 22
+   },
+   {
+    "name": "night",
+    "label": "夜",
+    "from": 22,
+    "to": 4
+   }
+  ],
+  "kinds": {
+   "clear": 55,
+   "rainL": 14,
+   "rainH": 12,
+   "storm": 8,
+   "snow": 11
+  },
+  "hours": [
+   6,
+   18
+  ],
+  "climates": [
+   {
+    "tracks": [
+     "snow"
+    ],
+    "map": {
+     "rainL": "snow",
+     "rainH": "snow",
+     "storm": "blizzard",
+     "snow": "snow"
+    }
+   },
+   {
+    "tracks": [
+     "desert"
+    ],
+    "map": {
+     "rainL": "clear",
+     "rainH": "clear",
+     "storm": "clear",
+     "snow": "clear"
+    }
+   }
+  ],
+  "defaultMap": {
+   "snow": "clear"
+  },
+  "overlays": {
+   "open": {
+    "rainL": "rain_weak",
+    "rainH": "rain_strong",
+    "storm": "storm",
+    "snow": "snowfall",
+    "blizzard": "blizzard"
+   },
+   "indoor": {
+    "rainL": "rain_indoor",
+    "rainH": "rain_indoor",
+    "storm": "storm_indoor"
+   }
+  },
+  "indoorTracks": [
+   "castle",
+   "temple",
+   "tavern",
+   "shop",
+   "smithy",
+   "room"
+  ],
+  "night": {
+   "field": "night_open",
+   "town": "night_open",
+   "mountain": "night_open",
+   "forest": "night_forest"
+  }
  }
 }

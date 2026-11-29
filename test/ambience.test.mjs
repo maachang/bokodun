@@ -9,7 +9,7 @@ import { copyGameModules } from './helpers/game.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf-8'));
 const amb = read('public/data/ambience.json');
-const KINDS = ['chirp', 'rustle', 'gull', 'drip', 'bell', 'crackle', 'clink', 'hammer', 'murmur', 'creak', 'gust'];
+const KINDS = ['chirp', 'rustle', 'gull', 'drip', 'bell', 'crackle', 'clink', 'hammer', 'murmur', 'creak', 'gust', 'cricket', 'owl', 'howl', 'drop', 'thunder'];
 
 test('環境音のデータ: 音の種類・間隔・大きさが正しく、規則の行き先がある', () => {
     for (const [name, t] of Object.entries(amb.tracks)) {
@@ -22,7 +22,7 @@ test('環境音のデータ: 音の種類・間隔・大きさが正しく、規
         for (const e of t.events ?? []) {
             assert.ok(KINDS.includes(e.kind), `${name}: 音の種類 ${e.kind}`);
             assert.ok(e.every[0] > 0 && e.every[0] <= e.every[1], `${name}: 間隔`);
-            assert.ok(e.gain > 0 && e.gain <= 0.1, `${name}: 大きさ`);
+            assert.ok(e.gain > 0 && e.gain <= (e.kind === 'thunder' ? 0.25 : 0.1), `${name}: 大きさ`);
         }
     }
     for (const r of amb.rules) assert.ok(amb.tracks[r.track], `規則の行き先 ${r.track}`);

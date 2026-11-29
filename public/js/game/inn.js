@@ -28,6 +28,7 @@ export const innMethods = {
     restoreAtInn() {
         const p = this.player;
         p.hp = p.maxHp; p.mp = p.maxMp; p.stamina = p.maxStamina; p.staminaExhausted = false;
+        this.clockAfterInnStay?.();   // 夕・夜なら、朝まで進む（js/game/clock.js）
         this.updateUI?.();
     },
 

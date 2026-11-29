@@ -1,0 +1,84 @@
+// ゲーム内の時間と天気。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+// 仕様（ユーザー決定 2026-11-29）: ゲーム内の 1 日 = 現実の 24 分（現実の 1 秒 = ゲーム内の 1 分）。歩いている間だけ進む（会話・メニュー・店・宿の演出中は、update が止まるので進まない）。
+//   朝 4〜8 時・昼 8〜18 時・夕 18〜22 時・夜 22〜4 時（朝 4 分・昼 10 分・夕 4 分・夜 6 分。草案）。宿に泊まると、夕・夜なら、朝 6 時まで進む（草案）。
+//   天気は、全体で 1 つ。kinds の重みで抽選し、ゲーム内の 6〜18 時間ごとに決め直す。地域（環境音の名前）ごとに読み替える（雪の地域では、雨が雪・嵐が吹雪。砂漠は、いつも晴れ）。
+//   今は、音だけに効く（夜の環境音・雨・嵐・雪・吹雪）。空の色・明かり・店・敵は、変えない。数値・読み替えは public/data/ambience.json の weather（草案・仮）。
+//   保存: サーバーの data.world.gameTime（ゲーム内の分。validates/character.js が、すでに持っている項目）。天気は、保存せず、読み込み時に決め直す。
+export const MIN_PER_DAY = 1440;
+
+export const clockMethods = {
+    weatherDef() { return this.ambDef?.weather ?? null; },
+
+    // 現在のゲーム内の分（初めてなら、startHour 時）
+    gameMinutes() {
+        this.gameTime ??= (this.weatherDef()?.startHour ?? 8) * 60;
+        return this.gameTime;
+    },
+
+    // 毎フレーム呼ぶ（update が止まっている間は、呼ばれない）。時計を進め、天気の期限が来たら、決め直す
+    updateClock(dt) {
+        this.gameTime = this.gameMinutes() + dt;   // 現実の 1 秒 = ゲーム内の 1 分
+        if (!this.weather || this.gameTime >= this.weather.until) this.rollWeather();
+    },
+
+    // 0〜24 の時刻（小数）
+    clockHour() { return (this.gameMinutes() % MIN_PER_DAY) / 60; },
+
+    // 時間帯の名前（morning・day・evening・night）
+    clockPhase() {
+        const h = this.clockHour();
+        for (const ph of this.weatherDef()?.phases ?? []) if (ph.from <= ph.to ? (h >= ph.from && h < ph.to) : (h >= ph.from || h < ph.to)) return ph.name;
+        return 'day';
+    },
+
+    // 次に hour 時になるまで、時計を進める（宿・デバッグ用）。天気も決め直す
+    skipToHour(hour) {
+        const now = this.gameMinutes(), target = hour * 60;
+        let next = Math.floor(now / MIN_PER_DAY) * MIN_PER_DAY + target;
+        if (next <= now) next += MIN_PER_DAY;
+        this.gameTime = next;
+        this.rollWeather();
+    },
+
+    // 宿に泊まったとき: 夕・夜（18〜4 時）なら、朝 6 時まで進む。昼・朝は、そのまま
+    clockAfterInnStay() {
+        const ph = this.clockPhase();
+        if (ph === 'evening' || ph === 'night') this.skipToHour(6);
+    },
+
+    // 天気を抽選する（rng: 0〜1 の乱数。テスト用に差し替えられる）。次の決め直しは、6〜18 ゲーム内時間後
+    rollWeather(rng = Math.random) {
+        const def = this.weatherDef();
+        if (!def) return;
+        const entries = Object.entries(def.kinds), total = entries.reduce((a, [, w]) => a + w, 0);
+        let r = rng() * total, kind = entries[0][0];
+        for (const [k, w] of entries) { if (r < w) { kind = k; break; } r -= w; }
+        const [lo, hi] = def.hours ?? [6, 18];
+        this.weather = { kind, until: this.gameMinutes() + (lo + rng() * (hi - lo)) * 60 };
+    },
+
+    // デバッグ・テスト用: 天気を決める（hours 時間続く）
+    setWeather(kind, hours = 12) {
+        this.weather = { kind, until: this.gameMinutes() + hours * 60 };
+    },
+
+    // 今の天気を、その場（環境音の名前 track）での形に読み替える（clear・rainL・rainH・storm・snow・blizzard）
+    weatherHere(track) {
+        const def = this.weatherDef(), kind = this.weather?.kind ?? 'clear';
+        if (!def || kind === 'clear') return 'clear';
+        const map = def.climates?.find((c) => c.tracks.includes(track))?.map ?? def.defaultMap ?? {};
+        return map[kind] ?? kind;
+    },
+
+    // 基本の環境音（track）に重ねる音の名前（天気を優先。なければ、夜の音。なければ null）
+    ambienceOverlayChoose(track) {
+        const def = this.weatherDef();
+        if (!def || !track || track === 'cave') return null;
+        const indoor = this.bgmMapType === 'indoor';
+        if (indoor && !def.indoorTracks?.includes(track)) return null;
+        const w = this.weatherHere(track);
+        const wx = def.overlays?.[indoor ? 'indoor' : 'open']?.[w];
+        if (wx) return wx;
+        return !indoor && this.clockPhase() === 'night' ? (def.night?.[track] ?? null) : null;
+    }
+};

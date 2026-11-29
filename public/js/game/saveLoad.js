@@ -45,7 +45,8 @@ export const saveLoadMethods = {
             accessories: [...(p.accessories ?? [])],
             plus: { ...(p.plus ?? {}) },
             stock: this.buildStockSave(),
-            magics: [...p.magics]
+            magics: [...p.magics],
+            world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) }   // ゲーム内の分（js/game/clock.js）
         };
     },
 
@@ -64,6 +65,7 @@ export const saveLoadMethods = {
             this.syncJob();
         }
         if (isInt(data.gold, 0, Number.MAX_SAFE_INTEGER)) p.gold = data.gold;
+        if (isInt(data.world?.gameTime, 0, Number.MAX_SAFE_INTEGER)) { this.gameTime = data.world.gameTime; this.weather = null; }   // 時刻を戻し、天気は決め直す
         if (data.inventory && typeof data.inventory === 'object') {   // 所持品（定義にある道具だけ。個数は 1〜99）
             p.inventory = {};
             for (const [id, n] of Object.entries(data.inventory)) if (['consumable', 'key'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(p.inventory).length < 99) p.inventory[id] = n;

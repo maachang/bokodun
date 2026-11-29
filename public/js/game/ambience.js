@@ -58,8 +58,9 @@ export const ambienceMethods = {
         if (this.ambTimer > 0 || !this.sound?.playAmbience) return;
         this.ambTimer = 0.5;
         const name = this.ambienceChoose();
-        if (!name || name === this.ambCurrent) return;
-        this.ambCurrent = name;
-        this.sound.playAmbience(name);
+        if (this.sound) this.sound.ambNight = this.clockPhase?.() === 'night';   // 夜は、小鳥が鳴かない
+        if (name && name !== this.ambCurrent) { this.ambCurrent = name; this.sound.playAmbience(name); }
+        const over = (name && this.ambienceOverlayChoose?.(name)) || null;   // 天気・夜の、重ねる音（js/game/clock.js）
+        if (over !== (this.ambOvCurrent ?? null)) { this.ambOvCurrent = over; this.sound.playAmbienceOverlay?.(over); }
     }
 };

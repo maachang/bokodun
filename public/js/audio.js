@@ -22,6 +22,7 @@ export class SoundFX {
         if (this.ctx.state === 'suspended') this.ctx.resume?.();
         if (this._bgmWant && !this._bgm) this.playBgm(this._bgmWant);   // 最初の操作で音が使えるようになったら、待たせていた BGM を鳴らす
         if (this._ambWant && !this._amb) this.playAmbience(this._ambWant);   // 環境音も同じ
+        if (this._ambOvWant && !this._ambOv) this.playAmbienceOverlay(this._ambOvWant);   // 天気・夜の重ねる音も同じ
     }
 
 }
