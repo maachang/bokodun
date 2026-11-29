@@ -1,3 +1,4 @@
+import { showSoundHint } from '/js/soundHint.js';
 import * as THREE from '/js/three.module.js';
 import { RetroTextureGenerator } from '/js/textures.js';
 import { Monster, Projectile } from '/js/entities.js';
@@ -70,6 +71,7 @@ export class GameEngine {
         this.strikeEffects = new StrikeEffectSystem(this.scene, this.textures.firePillar, this.camera);
         this.spellEffects = new SpellEffectSystem(this.scene, this.particles);   // 画像を使わない魔法の演出（spellEffect.js）
         this.initControls();
+        showSoundHint();   // 最初の操作までの案内（音は、操作のあとに鳴り始める）
         this.initEffectTestEvents();
     }
 

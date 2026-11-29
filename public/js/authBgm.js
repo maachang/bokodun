@@ -3,6 +3,7 @@
 //   startAuthBgm(track, sound, doc) : track（bgm.json の曲名）を、最初の操作で鳴らし始める。sound を省くと、新しい MiniSound を作る（create.html は、効果音と同じものを渡す）
 import { MiniSound } from '/js/audio/audioUi.js';
 import { bgmSounds } from '/js/audio/audioBgm.js';
+import { showSoundHint } from '/js/soundHint.js';
 
 Object.assign(MiniSound.prototype, bgmSounds);
 
@@ -10,6 +11,7 @@ export async function startAuthBgm(track, sound = new MiniSound(), doc = documen
     let def;
     try { def = await (await fetch('/data/bgm.json')).json(); } catch { return sound; }   // 曲データがなくても、ページは使える
     sound.setBgmTracks(def);
+    showSoundHint(doc);   // 最初の操作までの案内
     sound.playBgm(track);   // 音がまだ使えない（最初の操作の前）ので、覚えておく
     const start = () => {
         try { sound.init(); if (sound._bgmWant && !sound._bgm) sound.playBgm(sound._bgmWant); } catch { /* 音が使えなくても、ページは使える */ }

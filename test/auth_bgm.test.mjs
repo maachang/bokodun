@@ -25,7 +25,7 @@ function fakeAudioContext() {
 }
 function fakeDoc() {
     const listeners = {}, body = { children: [], appendChild(c) { this.children.push(c); } };
-    return { listeners, body, addEventListener(e, f) { (listeners[e] ??= []).push(f); }, removeEventListener(e, f) { listeners[e] = (listeners[e] ?? []).filter((x) => x !== f); }, createElement: () => ({ style: {}, textContent: '' }) };
+    return { listeners, body, addEventListener(e, f) { (listeners[e] ??= []).push(f); }, removeEventListener(e, f) { listeners[e] = (listeners[e] ?? []).filter((x) => x !== f); }, createElement() { const el = { style: {}, textContent: '', remove() { el.removed = true; } }; return el; } };
 }
 
 test('BGM の曲データ: タイトルと、ログイン後の曲がある', () => {
@@ -42,16 +42,18 @@ test('認証ページの BGM: 最初の操作の前は鳴らさず、操作で�
         const s = await startAuthBgm('title', undefined, doc);
         assert.equal(s.ctx, null, '操作の前は、音を作らない'); assert.equal(s._bgmWant, 'title', '鳴らす曲は、覚えておく'); assert.equal(s._bgm, undefined);
         assert.ok(doc.listeners.pointerdown?.length && doc.listeners.keydown?.length, '最初の操作を待つ');
-        const btn = doc.body.children[0]; assert.equal(btn.textContent, '♪ BGM: ON');
-        doc.listeners.keydown[0]();   // 最初のキー入力
+        const hint = doc.body.children[0]; assert.match(hint.textContent, /音が出ます/, '最初の操作までの案内が出る');
+        const btn = doc.body.children[1]; assert.equal(btn.textContent, '♪ BGM: ON');
+        for (const f of [...doc.listeners.keydown]) f();   // 最初のキー入力
+        assert.ok(hint.removed, '操作で案内が消える');
         assert.ok(s.ctx, '音が使える'); assert.equal(s._bgm?.name, 'title', 'タイトル曲が鳴る');
         assert.equal(doc.listeners.pointerdown.length + doc.listeners.keydown.length, 0, '一度鳴ったら、監視をやめる');
         btn.onclick(); assert.equal(s._bgm, null, 'OFF で止まる'); assert.equal(btn.textContent, '♪ BGM: OFF'); assert.equal(store.bokodunBgmOn, '0', 'ブラウザに保存（ゲームの設定と同じ）');
         btn.onclick(); assert.equal(s._bgm?.name, 'title', 'ON に戻すと、また鳴る'); assert.equal(btn.textContent, '♪ BGM: ON');
         // OFF を保存済みなら、最初の操作でも鳴らない
         const doc2 = fakeDoc(); store.bokodunBgmOn = '0';
-        const s2 = await startAuthBgm('login', undefined, doc2); doc2.listeners.pointerdown[0]();
-        assert.equal(s2._bgm ?? null, null, 'OFF を保存していたら、鳴らない'); assert.equal(doc2.body.children[0].textContent, '♪ BGM: OFF');
+        const s2 = await startAuthBgm('login', undefined, doc2); for (const f of [...doc2.listeners.pointerdown]) f();
+        assert.equal(s2._bgm ?? null, null, 'OFF を保存していたら、鳴らない'); assert.equal(doc2.body.children[1].textContent, '♪ BGM: OFF');
         // 曲データが取れなくても、ページは使える
         globalThis.fetch = async () => { throw new Error('offline'); };
         await assert.doesNotReject(() => startAuthBgm('title', undefined, fakeDoc()));
