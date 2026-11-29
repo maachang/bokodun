@@ -246,3 +246,21 @@ test('時刻と天気の画面表示: パネル clock（画面の上）・屋外
     assert.equal(g.clockLabel().includes('大雨'), false);
     g.gameTime = 7 * 60 + 5; assert.match(g.clockLabel(), /朝 07:05/);
 });
+
+test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・段差の際には出さない。天気が消えると隠れる', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'blizzard']) { const g = amb.weather.visual[k].ground; assert.ok(g.prob > 0 && g.size[1] > g.size[0] && g.alpha > 0, k); }
+    assert.equal(amb.weather.visual.snow.ground.kind, 'snow'); assert.equal(amb.weather.visual.rainH.ground.kind, 'rain');
+    assert.ok(amb.weather.visual.rainH.ground.prob > amb.weather.visual.rainL.ground.prob, '大雨のほうが多い');
+    const { groundFxMethods } = await import(path.join(copyGameModules('groundfx-'), 'game', 'groundFx.js'));
+    const scene = { added: [], add(...o) { this.added.push(...o); } };
+    const g = { ...groundFxMethods, scene, player: { x: 50, z: 50 }, mapData: { tileSize: 4 }, heightStep: 1, isInsideWall: () => false, heightLevelAt: () => 0 };
+    const rain = amb.weather.visual.rainH.ground;
+    g.updateGroundFx(0.1, rain, 1, 1);
+    const shown = g.groundFx.items.filter((m) => m.visible);
+    assert.ok(shown.length > 3, '水たまりが出る'); assert.ok(shown.every((m) => m.material.opacity > 0));
+    g.isInsideWall = () => true; g.groundFx.timer = 0; g.updateGroundFx(0.1, rain, 1, 1);
+    assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '壁の上には出ない');
+    g.updateGroundFx(0.1, null, 0, 1);
+    assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '天気がなければ隠れる');
+});

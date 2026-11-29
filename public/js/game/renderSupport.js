@@ -15,6 +15,7 @@ export const renderSupportMethods = {
         this.scene.add(this.camera);
         if (this.skyFx) this.scene.add(this.skyFx.group);   // 空の太陽・月・星（js/game/skyFx.js）
         if (this.weatherFx) this.scene.add(this.weatherFx.rain.obj, this.weatherFx.snow.obj);   // 雨・雪（js/game/weatherFx.js）は、マップを替えても残す
+        if (this.groundFx) { this.scene.add(...this.groundFx.items); this.groundFx.g = null; }   // 水たまり・雪のまだら（js/game/groundFx.js）。マップが変わるので、場所を選び直す
     },
 
     // 地面の種類から、地面のテクスチャを返す

@@ -88,6 +88,7 @@ export const weatherFxMethods = {
             pr.mat.opacity = (c.alpha ?? 0.5) * k * (0.35 + 0.65 * dayK);   // 夜は、粒も暗く
             pr.step(dt, cam, c, Math.min(pr.max, Math.round((c.count ?? 500) * k)), fx.t);
         }
+        this.updateGroundFx?.(dt, cfg?.ground ? cfg.ground : null, k, dayK);   // 水たまり・雪のまだら（groundFx.js）
         // 雷の光: ぱっと明るくなり、すぐ戻る（光の強さだけ変える。色は、applyTimeOfDay が決める）
         this.lightning = (this.lightning ?? 0) * Math.exp(-dt * 8);
         const f = this.lightning > 0.01 ? this.lightning : 0;
