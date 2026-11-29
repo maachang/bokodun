@@ -937,15 +937,15 @@
    "melody": "A4 - - - F4 - D4 - E4 - - - F4 - - - A4 - - - B4 - A4 - F4 - - - - - . . A4 - - - F4 - D4 - E4 - - - G4 - - - F4 - E4 - D4 - C4 - D4 - - - - - . . D5 - - - C5 - A4 - B4 - - - A4 - - - G4 - - - A4 - B4 - A4 - - - - - . . F5 - - - E5 - D5 - C5 - - - B4 - A4 - G4 - F4 - E4 - F4 - D4 - - - - - - -",
    "voices": {
     "lead": {
-     "type": "bell",
+     "type": "glass",
      "gain": 0.11,
-     "attack": 0.004,
+     "attack": 0.02,
      "decay": 2.4,
      "harmony": 12,
-     "harmonyLevel": 0.4,
+     "harmonyLevel": 0.18,
      "echo": {
       "steps": 3,
-      "level": 0.28
+      "level": 0.2
      }
     },
     "pad": {
