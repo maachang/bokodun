@@ -78,7 +78,8 @@ export const mapLoadMethods = {
         this.visibility = env.visibility ?? 1.0;
         this.scene.background = new THREE.Color(env.skyColor || 0x000000);
         this.envRaw = this.readEnv();   // マップの元の色（時間帯の補正は、この上に掛ける。js/game/timeLight.js）
-        this.envOutdoor = mapData.type === 'open' && !env.hasCeiling;   // 時間帯の見た目が効くのは、外だけ
+        this.envIndoor = !!env.indoor;   // 屋内の印（村長の家など。open の種類でも、天井がなくても、雨・時間帯の見た目は、屋内の扱い）
+        this.envOutdoor = mapData.type === 'open' && !env.hasCeiling && !env.indoor;   // 時間帯の見た目が効くのは、外だけ
         this.envBlend = null;
         if (prevEnv) {
             this.envBlend = { t: 0, dur: 3, from: prevEnv, to: this.envRaw };

@@ -32,7 +32,7 @@ export const lifeMethods = {
     // マップを作る前に呼ぶ: 街（建物・屋台のあるマップ）か。窓・屋台・人の時間の変化は、街だけ
     lifeReset(mapData) {
         const names = Object.values(mapData?.legend ?? {});
-        this.lifeTown = mapData?.type === 'open' && names.some((n) => /_door$|_building$|_house$|^stall/.test(n));
+        this.lifeTown = mapData?.type === 'open' && !mapData?.environment?.indoor && names.some((n) => /_door$|_building$|_house$|^stall/.test(n));
         const tv = this.lifeDef()?.tavern;
         this.lifeTavern = !!tv && new RegExp(tv.match).test(mapData?.id ?? '');   // 酒場・宿屋の中（客が夜に増える）
         this.nightWindows = []; this.stallLamps = []; this.stallCells = []; this.npcsAway = []; this.streetLamps = []; this.indoorGlows = []; this.windowInst = []; this._lifeKey = null;

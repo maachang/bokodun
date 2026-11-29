@@ -13,6 +13,7 @@
   "environment": {
     "floorType": "grass",
     "hasCeiling": false,
+    "indoor": true,
     "ambientLight": 9408660,
     "directionalLight": 16774610,
     "fogColor": 12373460,

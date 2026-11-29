@@ -114,7 +114,7 @@ export const clockMethods = {
     ambienceOverlayChoose(track) {
         const def = this.weatherDef();
         if (!def || !track || track === 'cave') return null;
-        const indoor = this.bgmMapType === 'indoor';
+        const indoor = this.bgmMapType === 'indoor' || !!this.envIndoor;
         if (indoor && !def.indoorTracks?.includes(track)) return null;
         const w = this.weatherHere(track);
         const wx = def.overlays?.[indoor ? 'indoor' : 'open']?.[w];

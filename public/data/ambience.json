@@ -80,6 +80,7 @@
    ],
    "track": "shop"
   },
+  {"id": ["village_chief_house", "village_chief_house_2f", "village_buttery", "village_pantry"], "track": "room"},
   {
    "prefix": [
     "guild_mage",
