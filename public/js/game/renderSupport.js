@@ -13,6 +13,7 @@ export const renderSupportMethods = {
         this.scene.add(this.ambientLight);
         this.scene.add(this.dirLight);
         this.scene.add(this.camera);
+        if (this.skyFx) this.scene.add(this.skyFx.group);   // 空の太陽・月・星（js/game/skyFx.js）
         if (this.weatherFx) this.scene.add(this.weatherFx.rain.obj, this.weatherFx.snow.obj);   // 雨・雪（js/game/weatherFx.js）は、マップを替えても残す
     },
 

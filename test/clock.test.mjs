@@ -201,3 +201,35 @@ test('降る粒: 範囲の外へ出た粒は、反対側へ戻る。雨は線・
     assert.equal(r.geo.drawRange.count, 900 * 2, '大雨の数（線は 1 本 2 点）');
     assert.ok(r.obj.isLineSegments && g.weatherFx.snow.obj.isPoints);
 });
+
+test('空の太陽・月・星: 東から昇って南を通り西へ沈む。夜は月と星・昼は太陽。くもりで隠れ、屋内は無し', async () => {
+    const dir = copyGameModules('sky-');
+    const THREE = await import(path.join(dir, 'three.module.js'));
+    const { skyFxMethods, arcT, arcDir, moonTexture } = await import(path.join(dir, 'game/skyFx.js'));
+    const { timeLightMethods } = await import(path.join(dir, 'game/timeLight.js'));
+    const { clockMethods } = await import(path.join(dir, 'game/clock.js'));
+    // 弧: 5 時＝東の地平線・12.5 時＝南の一番高い所・20 時＝西の地平線。地平線の下は null
+    assert.equal(arcT(4.9, 5, 20), null); assert.equal(arcT(5, 5, 20), 0); assert.ok(Math.abs(arcT(12.5, 5, 20) - 0.5) < 1e-9); assert.equal(arcT(20, 5, 20), 1); assert.equal(arcT(20.1, 5, 20), null);
+    assert.ok(Math.abs(arcT(0, 19.5, 5.5) - 0.45) < 1e-9, '月は、日をまたぐ'); assert.equal(arcT(12, 19.5, 5.5), null);
+    const east = arcDir(0, 0.75), noon = arcDir(0.5, 0.75), west = arcDir(1, 0.75);
+    assert.ok(east.x > 0.99 && Math.abs(east.y) < 0.01, '東（+x）の地平線'); assert.ok(west.x < -0.99, '西（-x）'); assert.ok(noon.y > 0.5 && noon.z > 0, '昼は、高く、南（+z）寄り');
+    const g = Object.assign({}, skyFxMethods, timeLightMethods, clockMethods, { ambDef: amb, scene: { add() {} }, camera: { position: new THREE.Vector3(3, 2, 4) }, envOutdoor: true, gameTime: 0 });
+    const at = (h, extra = {}) => { g.gameTime = 3 * 1440 + h * 60; Object.assign(g, extra); g.updateSkyFx(0.016); return { sun: g.skyFx.sun.material.opacity, moon: g.skyFx.moon.material.opacity, star: g.skyFx.stars[0].material.opacity }; };
+    const day = at(12), night = at(0), dusk = at(19.5);
+    assert.ok(day.sun > 0.9 && day.moon === 0 && day.star === 0, '昼: 太陽だけ');
+    assert.ok(night.sun === 0 && night.moon > 0.9 && night.star > 0.5, '夜: 月と星');
+    assert.ok(dusk.sun > 0.5, '夕方: 太陽が、まだ低く見える'); assert.ok(g.skyFx.sun.material.color.g < 0.8, '低い太陽は、橙');
+    assert.deepEqual(g.skyFx.group.position.toArray(), [3, 2, 4], 'プレイヤーの周りに置く');
+    // 雲（天気）: くもりが強いと、太陽・月・星が見えなくなる
+    g.ambCurrent = 'field'; g.weather = { kind: 'storm', until: Infinity }; g.wxState = { kind: 'storm', cfg: amb.weather.visual.storm, k: 1 };
+    g.wxLook = () => ({ cfg: amb.weather.visual.storm, k: 1, kind: 'storm' });
+    const storm = at(12); assert.ok(storm.sun < 0.1, '嵐の昼は、太陽が見えない'); assert.ok(at(0).star < 0.1, '嵐の夜は、星が見えない');
+    delete g.wxLook;
+    // 屋内は、出さない
+    g.envOutdoor = false; at(0); assert.equal(g.skyFx.group.visible, false);
+    // 満ち欠け: 日が替わるごとに絵が変わる。8 日で 1 周
+    g.envOutdoor = true; const maps = new Set(); for (let d = 0; d < 8; d++) { g.gameTime = d * 1440 + 22 * 60; g.updateSkyFx(0.016); maps.add(g.skyFx.phaseKey); }
+    assert.equal(maps.size, 8, '8 段階');
+    const lit = (phase) => { const t = moonTexture(phase).image.data; let sum = 0; for (let i = 0; i < t.length; i += 4) sum += t[i + 3] * (t[i] > 100 ? 1 : 0); return sum; };
+    assert.ok(lit(0.5) > lit(0.25) * 1.5 && lit(0.25) > lit(0.06) * 1.5, '満月 > 半月 > 三日月（明るい部分の量）');
+});
