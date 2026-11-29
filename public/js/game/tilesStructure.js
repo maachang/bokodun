@@ -8,6 +8,7 @@ export const tilesStructure = {
     block(t) {
         const { c, objDef, r, tileSize, visEnv, wx, wz } = t;
         this.visualBlock(objDef, wx, wz, r, c, visEnv);
+        this.lifeRegisterPaintedWindows?.(t);   // 壁の絵の窓（店・宿屋の壁）に、夜の灯りの重ね板（js/game/life.js）
         if (objDef.solid) {
             this.colliders.push({
                 minX: wx - tileSize / 2,

@@ -415,3 +415,24 @@ test('店の窓: 営業中は、夕方から暖色に灯る・営業時間外は
     run(21); assert.ok(!warm(g.nightWindows[0]), '営業時間外（20 時を過ぎた）は、灯らない');
     assert.ok(g.nightWindows[0].mat.color.g < new THREE.Color('#d0e8f0').g * 0.7, '営業時間外の窓は、暗い');
 });
+
+test('壁の絵の窓（店・宿屋の壁）: 外に向いた面ごとに、灯りの重ね板（黒＝消灯）を足す。営業中・夜は暖色を足す', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const { lifeMethods } = await import(path.join(copyGameModules('life8-'), 'game', 'life.js'));
+    const THREE = await import(path.join(copyGameModules('life9-'), 'three.module.js'));
+    const hourOf = { h: 19 };
+    const lay = ['.....', '.....', '..S..', '.....'];   // 真ん中に店 1 軒（4 方向とも空き）
+    const env = { wallH: 4, charAt: (c, r) => lay[r]?.[c], defOf: (ch) => (ch === 'S' ? { type: 'block' } : { type: 'floor' }), nameOf: (ch) => (ch === 'S' ? 'shop_building' : '') };
+    const item = { nextMap: 'shop', params: { shopId: 'item_shop' } };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => 0.5, currentMapId: 'town_d', lifeTown: true, mapData: { tileSize: 4 }, heightStep: 1, nightWindows: [], npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} }, doors: [{ x: 10, z: 10, link: item }] };
+    g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'shopWall' }, tileSize: 4, visEnv: env, wx: 10, wz: 10 });
+    assert.equal(g.nightWindows.length, 4, '4 方向に 1 つずつ'); assert.ok(g.nightWindows.every((w) => w.overlay && w.shop));
+    g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'innWall' }, tileSize: 4, visEnv: { ...env, nameOf: () => 'inn_building' }, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '宿屋の壁は、窓が 2 つ');
+    g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'brick' }, tileSize: 4, visEnv: env, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '絵の窓のない壁は、足さない');
+    g.nightWindows = g.nightWindows.slice(0, 4); g.lifeLinkWindows();
+    const lit = (w) => w.mat.color.r > 0.01;
+    const run = (h) => { hourOf.h = h; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); };
+    run(12); assert.ok(g.nightWindows.every((w) => !lit(w)), '昼は、足さない');
+    run(19); assert.ok(g.nightWindows.every(lit), '夕方・営業中は、暖色を足す');
+    run(21); assert.ok(g.nightWindows.every((w) => !lit(w)), '営業時間外は、足さない（絵の窓は、暗いまま）');
+});

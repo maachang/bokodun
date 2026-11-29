@@ -7,7 +7,7 @@ import * as THREE from '/js/three.module.js';
 //   新しい種類は、ここに見た目を書けば、両方に出る。当たり判定・対話の登録は、今のマップの側だけ。
 //   env: { rows, cols, wallH, tileSize, brickMat, standardWallGeo, charAt(列, 行)（範囲外は undefined）, defOf(文字)（物体の定義）, add(obj, isStatic) }
 // 窓の rank（0〜1。同じ壁の面の、3 マスの幅は、同じ家として、同じ値＝そろって灯る・消える）
-const windowRank = (c, r, dx, dz) => Math.abs(Math.sin((dz !== 0 ? Math.floor(c / 3) * 7 + dz * 3 : c * 7 + dx * 3) * 12.9898 + (dz !== 0 ? r * 13 + dz * 5 : Math.floor(r / 3) * 13 + dx * 5) * 78.233) * 43758.5453) % 1;
+export const windowRank = (c, r, dx, dz) => Math.abs(Math.sin((dz !== 0 ? Math.floor(c / 3) * 7 + dz * 3 : c * 7 + dx * 3) * 12.9898 + (dz !== 0 ? r * 13 + dz * 5 : Math.floor(r / 3) * 13 + dx * 5) * 78.233) * 43758.5453) % 1;
 // 窓ガラスを、面（face）から外して、環境（env.onWindow）に渡す
 function handOverWindowGlass(glass, face, rank, env, c, r, wx, wz) {
     face.updateMatrixWorld(true);
