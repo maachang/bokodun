@@ -7,12 +7,11 @@ export const updateObjectMethods = {
         if (this.doors && this.doors.length > 0) {
             for (const d of this.doors) {
                 const distToPlayer = Math.hypot(this.player.x - d.x, this.player.z - d.z);
-                if (distToPlayer > 3.4) d.closedShown = false;   // 営業時間外の案内は、近づくたびに 1 回
                 // Open door when approaching within 2.4 units, close when far away (>3.2 units)
                 // 扉が自分の前側（向いている側）にあるときだけ開く。後ろ向きに近づいたり、後ろ移動（S / ↓）中は開かない
                 const inFront = (d.x - this.player.x) * -Math.sin(this.player.angle) + (d.z - this.player.z) * -Math.cos(this.player.angle) > 0;
                 if (distToPlayer < 2.4 && !d.isOpen && inFront && !this.keys.backward && d.link?.nextMap && this.shopClosed?.(d.link)) {   // 営業時間外の店: 扉は閉まったまま
-                    if (!d.closedShown) { d.closedShown = true; const h = this.shopHours(d.link); this.addPopup(`営業時間外です（${h.open}時〜${h.close}時）`, '#fca5a5'); }
+                    // 閉まったまま。案内は、画面下の帯（updateGuidance の closedDoorNotice）に、近くにいる間、出し続ける
                 } else if (distToPlayer < 2.4 && !d.isOpen && inFront && !this.keys.backward) {
                     d.isOpen = true;
                     d.targetY = d.openY;
@@ -86,6 +85,8 @@ export const updateObjectMethods = {
             activeSignMessage = '【Eキー】宝箱を開ける';
         } else if ((activeSignMessage = this.nearbyNpcSpeech()) !== null) {
             activeSignIcon = '💬';
+        } else if ((activeSignMessage = this.closedDoorNotice?.() ?? null) !== null) {   // 営業時間外の店の扉の近く（js/game/life.js）
+            activeSignIcon = '🚪';
         } else if (this.signposts && this.signposts.length > 0) {
             for (const s of this.signposts) {
                 const distToSign = Math.hypot(this.player.x - s.x, this.player.z - s.z);

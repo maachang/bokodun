@@ -126,6 +126,17 @@ export const lifeMethods = {
         return h.open <= h.close ? !(hour >= h.open && hour < h.close) : !(hour >= h.open || hour < h.close);
     },
 
+    // 営業時間外の店の扉の近く（3.4 以内）にいる間、画面下の帯に出す文。なければ null
+    closedDoorNotice() {
+        if (!this.lifeTown) return null;
+        for (const d of this.doors ?? []) {
+            if (!d.link?.nextMap || Math.hypot(this.player.x - d.x, this.player.z - d.z) > 3.4 || !this.shopClosed(d.link)) continue;
+            const h = this.shopHours(d.link);
+            return `営業時間外です（${h.open}時〜${h.close}時）`;
+        }
+        return null;
+    },
+
     // 窓を登録する（mapVisuals の faceParts から。glass: 自ら光る窓ガラスの材質）
     lifeRegisterWindow(mat, color, rank, name) {
         if (!this.nightWindows) return;

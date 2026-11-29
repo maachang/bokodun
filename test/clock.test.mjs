@@ -280,6 +280,10 @@ test('時間による街の変化: 生活の時間帯・街の大きさ・営業
     const item = { nextMap: 'shop', params: { shopId: 'item_shop' } }, inn = { nextMap: 'city_inn' }, adv = { nextMap: 'guild_adv' };
     hourOf.h = 12; assert.equal(g.shopClosed(item), false);
     hourOf.h = 22; assert.equal(g.shopClosed(item), true, '道具屋は夜は閉まる'); assert.equal(g.shopClosed(inn), false, '宿屋は、いつも開く'); assert.equal(g.shopClosed(adv), false, 'ギルドは、夜も開く');
+    // 扉の近くにいる間、案内を出し続ける（近づいた一瞬のポップアップではなく、画面下の帯）
+    g.player = { x: 10, z: 10 }; g.doors = [{ x: 11, z: 10, link: item }, { x: 40, z: 10, link: item }];
+    hourOf.h = 22; assert.equal(g.closedDoorNotice(), '営業時間外です（8時〜20時）'); g.player.x = 30; assert.equal(g.closedDoorNotice(), null, '離れたら、消える'); g.player.x = 10;
+    hourOf.h = 12; assert.equal(g.closedDoorNotice(), null, '営業中は、出ない'); g.doors = [{ x: 11, z: 10, link: inn }]; hourOf.h = 22; assert.equal(g.closedDoorNotice(), null, '宿屋は、いつも開いている');
     hourOf.h = 2; assert.equal(g.shopClosed(adv), true, '深夜は、ギルドも閉まる'); g.lifeTown = false; assert.equal(g.shopClosed(item), false, '街の外では、関係ない'); g.lifeTown = true;
     // 窓: 街は多く・村は灯らない・宿屋は灯る・日中は灯らない
     const THREE = await import(path.join(copyGameModules('life2-'), 'three.module.js'));
