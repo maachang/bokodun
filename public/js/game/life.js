@@ -264,7 +264,7 @@ export const lifeMethods = {
         const frac = def.windows.lit[size]?.[phase] ?? 0, innFrac = def.windows.inn?.[phase] ?? 0;
         const dark = phase !== 'day';   // 明け方・夕方・夜・深夜（昼は、窓は普通の色）
         const outK = this.lifeDaylight(), glow = Math.min(1, (1 - dayK) * 1.8), glowOn = dark ? Math.max(glow, 0.75) : glow;   // 灯る窓は、夕方でも、はっきり暖色
-        const offScale = { dawn: 0.35, day: 1, evening: 0.4, night: 0.08, midnight: 0.06 }[phase] ?? 1;   // 灯らない窓は、夕方から、くすんだ暗い色（線形の倍率。夜は、ほぼ真っ暗）
+        const offScale = { dawn: 0.2, day: 1, evening: 0.12, night: 0.08, midnight: 0.06 }[phase] ?? 1;   // 灯らない窓は、夕方から、くすんだ暗い色（線形の倍率。夜は、ほぼ真っ暗）
         for (const w of this.nightWindows ?? []) {
             if (w.indoor) { w.mat.color.copy(w.base).multiplyScalar(Math.max(0.05, (outK - 0.15) / 0.85)); continue; }   // 屋内から見る窓: 外の明るさ（夜は、外が暗い）
             if (w.overlay && w.always) { w.mat.color.setRGB(0, 0, 0); if (dark) w.mat.color.copy(WARM).multiplyScalar(0.35 * Math.max(0.5, glow)); continue; }   // 障子: 夜は、中の灯りで暖かく光る
