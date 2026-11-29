@@ -22,6 +22,29 @@ export const clockMethods = {
         if (!this.weather || this.gameTime >= this.weather.until) this.rollWeather();
     },
 
+    // 画面に出す、時刻と天気の文字（例: 「🌙 夜 23:40　☔ 大雨」）。天気は、屋外だけ（屋内・洞窟は、時刻だけ）。表示は仮
+    clockLabel() {
+        const h = this.clockHour(), ph = this.clockPhase();
+        const PH = { dawn: ['🌅', '明け方'], morning: ['🌄', '朝'], day: ['☀️', '昼'], evening: ['🌇', '夕方'], night: ['🌙', '夜'] }[ph] ?? ['', ''];
+        const total = Math.floor(this.gameMinutes() % MIN_PER_DAY + 1e-6), hh = Math.floor(total / 60), mm = total % 60;
+        let s = `${PH[0]} ${PH[1]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        if (this.envOutdoor) {
+            const w = this.weatherHere(this.ambCurrent ?? '');
+            const WX = { clear: '☀️ 晴れ', rainL: '🌦 小雨', rainH: '☔ 大雨', storm: '⛈ 嵐', snow: '❄️ 雪', blizzard: '🌨 吹雪' }[w];
+            if (WX) s += `　${WX}`;
+        }
+        return s;
+    },
+
+    // 毎フレーム呼ぶ。文字が変わったときだけ、書き換える
+    updateClockHud() {
+        const text = this.clockLabel();
+        if (text === this._clockText) return;
+        this._clockText = text;
+        const el = document.getElementById('clockText');
+        if (el) el.innerText = text;
+    },
+
     // 0〜24 の時刻（小数）
     clockHour() { return (this.gameMinutes() % MIN_PER_DAY) / 60; },
 

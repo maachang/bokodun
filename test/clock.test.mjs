@@ -233,3 +233,16 @@ test('空の太陽・月・星: 東から昇って南を通り西へ沈む。夜
     const lit = (phase) => { const t = moonTexture(phase).image.data; let sum = 0; for (let i = 0; i < t.length; i += 4) sum += t[i + 3] * (t[i] > 100 ? 1 : 0); return sum; };
     assert.ok(lit(0.5) > lit(0.25) * 1.5 && lit(0.25) > lit(0.06) * 1.5, '満月 > 半月 > 三日月（明るい部分の量）');
 });
+
+test('時刻と天気の画面表示: パネル clock（画面の上）・屋外は天気つき・屋内は時刻だけ', async () => {
+    const { clockMethods } = await import('../public/js/game/clock.js');
+    const { PANELS } = await import('../public/js/layout.js');
+    assert.ok(PANELS.includes('clock'));
+    assert.match(fs.readFileSync('public/index.html', 'utf8'), /id="panel-clock"[\s\S]*?id="clockText"/);
+    const g = { ...clockMethods, ambDef: { weather: { startHour: 8, phases: JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.phases, climates: [], defaultMap: {} } }, weather: { kind: 'rainH', until: 1e9 }, envOutdoor: true, ambCurrent: 'field' };
+    g.gameTime = 23 * 60 + 40;
+    assert.match(g.clockLabel(), /夜 23:40　.*大雨/);
+    g.envOutdoor = false;
+    assert.equal(g.clockLabel().includes('大雨'), false);
+    g.gameTime = 7 * 60 + 5; assert.match(g.clockLabel(), /朝 07:05/);
+});
