@@ -14,12 +14,12 @@ async function mk(over = {}) {
     return Object.assign(Object.create(clockMethods), { ambDef: amb, bgmMapType: 'open', ...over });
 }
 
-test('時計: 現実の 1 秒 = ゲーム内の 1 分（1 日 = 24 分）。朝 4・昼 8・夕 18・夜 22 時に切り替わる', async () => {
+test('時計: 現実の 1 秒 = ゲーム内の 1 分（1 日 = 24 分）。明け方 4・朝 6・昼 8・夕 18・夜 22 時に切り替わる', async () => {
     const g = await mk(); g.gameTime = 8 * 60;
     for (let i = 0; i < 60; i++) g.updateClock(1);
     assert.equal(Math.round(g.clockHour()), 9, '60 秒で 1 時間');
     const at = (h) => { g.gameTime = h * 60; return g.clockPhase(); };
-    assert.deepEqual([3.9, 4, 7.9, 8, 17.9, 18, 21.9, 22, 23, 0, 3].map(at), ['night', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night', 'night', 'night']);
+    assert.deepEqual([3.9, 4, 5.9, 6, 7.9, 8, 17.9, 18, 21.9, 22, 23, 0, 3].map(at), ['night', 'dawn', 'dawn', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night', 'night', 'night']);
     const m = await mk(); assert.equal(m.gameMinutes(), 8 * 60, '最初は、朝 8 時');
     g.gameTime = 23 * 60 + 59.5; g.updateClock(1); assert.ok(g.clockHour() < 1, '24 時を超えたら、翌日の 0 時台');
 });
@@ -100,4 +100,104 @@ test('環境音の更新: 基本の音のほかに、天気・夜の音を重ね
     g.setWeather('clear'); g.gameTime = 23 * 60; g.updateAmbience(1);
     assert.deepEqual(calls.at(-1), ['over', 'night_open']); assert.equal(g.sound.ambNight, true);
     g.gameTime = 12 * 60; g.updateAmbience(1); assert.deepEqual(calls.at(-1), ['over', null]); assert.equal(g.sound.ambNight, false);
+});
+
+test('時間帯の見た目: 時刻ごとの補正をなめらかにつなぐ（昼は元のまま・夜は暗く青く・夕方は橙・明け方は桃色）', async () => {
+    const dir = copyGameModules('tl-');
+    const { lightAt } = await import(path.join(dir, 'game/timeLight.js'));
+    const keys = amb.weather.light.keys;
+    const L = (h) => lightAt(keys, h), lum = (c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1;
+    assert.deepEqual(L(12).amb, [1, 1, 1]); assert.equal(L(12).sky.mix, 0); assert.equal(L(12).fog, 1, '昼は、元のまま');
+    assert.ok(lum(L(0).amb) < 0.5 && L(0).amb[2] > L(0).amb[0], '夜は暗く、青い'); assert.ok(L(0).fog < 0.8, '夜は、視界が狭い');
+    assert.ok(L(19.5).dir[0] > L(19.5).dir[2] * 1.5, '夕方の日差しは、橙'); assert.ok(L(5.5).sky.color[0] > L(5.5).sky.color[2], '明け方の空は、桃色（赤が強い）');
+    assert.ok(lum(L(0).amb) < lum(L(5.5).amb) && lum(L(5.5).amb) < lum(L(9).amb), '夜 < 明け方 < 昼');
+    // 24 時は 0 時につながる。隣り合う時刻で、急に変わらない（0.05 時間 = 3 ゲーム内分ごと）
+    assert.deepEqual(L(24).amb, L(0).amb);
+    for (let h = 0; h < 24; h += 0.05) { const a = L(h), b = L(h + 0.05); assert.ok(a.amb.every((v, i) => Math.abs(v - b.amb[i]) < 0.04) && Math.abs(a.sky.mix - b.sky.mix) < 0.03, `急に変わらない ${h.toFixed(2)}`); }
+});
+
+test('時間帯の見た目の反映: 外のマップだけ。夜は光・空・霧が変わり、屋内は元の色。マップの元の色は、変えない', async () => {
+    const dir = copyGameModules('tl2-');
+    const THREE = await import(path.join(dir, 'three.module.js'));
+    const { timeLightMethods } = await import(path.join(dir, 'game/timeLight.js'));
+    const { clockMethods } = await import(path.join(dir, 'game/clock.js'));
+    const { renderSupportMethods } = await import(path.join(dir, 'game/renderSupport.js'));
+    const g = Object.assign(Object.create(renderSupportMethods), timeLightMethods, clockMethods, { ambDef: amb,
+        ambientLight: new THREE.AmbientLight(0xffffff, 0.8), dirLight: new THREE.DirectionalLight(0xffffff, 0.9), scene: { fog: new THREE.Fog(0x87ceeb, 10, 50), background: new THREE.Color(0x87ceeb) },
+        camera: { position: { y: 2 }, far: 100, updateProjectionMatrix() {} } });
+    g.envRaw = g.readEnv(); g.envOutdoor = true;
+    g.gameTime = 12 * 60; g.applyTimeOfDay();
+    assert.equal(g.scene.background.getHex(), 0x87ceeb, '昼は、元の空'); assert.equal(g.scene.fog.far, 50);
+    g.gameTime = 0; g.applyTimeOfDay();
+    assert.ok(g.scene.background.b < 0.3 && g.scene.background.r < 0.2, '夜の空は、暗い'); assert.ok(g.ambientLight.color.r < 0.5, '夜の環境光は、暗い'); assert.ok(g.scene.fog.far < 40, '夜は、霧が近い');
+    assert.equal(g.envRaw.sky.getHex(), 0x87ceeb, '元の色は、変わらない');
+    g.envOutdoor = false; g.applyTimeOfDay();
+    assert.equal(g.scene.background.getHex(), 0x87ceeb, '屋内は、夜でも元の色'); assert.equal(g.ambientLight.color.getHex(), 0xffffff); assert.equal(g.scene.fog.far, 50);
+    // 端の移動の色の切り替え: 元の色どうしを混ぜてから、補正を掛ける（補正が二重にならない）
+    g.envOutdoor = true; g.gameTime = 0;
+    g.envBlend = { t: 0, dur: 3, from: { ambient: new THREE.Color(0xffffff), dir: new THREE.Color(0xffffff), fogColor: new THREE.Color(0x87ceeb), fogNear: 10, fogFar: 50, sky: new THREE.Color(0x87ceeb) }, to: { ambient: new THREE.Color(0xffffff), dir: new THREE.Color(0xffffff), fogColor: new THREE.Color(0x87ceeb), fogNear: 10, fogFar: 50, sky: new THREE.Color(0x87ceeb) } };
+    g.applyEnvBlend(0.5); const blended = g.scene.background.getHex(); g.applyEnvBlend(1); assert.equal(g.scene.background.getHex(), blended, '同じ色どうしなら、補正は二重にならない');
+});
+
+test('テストモード: 時間帯を選ぶとその時間帯の時刻で時計が止まる（自動で動く）・天気を選ぶと変わらない（自動で抽選に戻る）', async () => {
+    const g = await mk(); g.gameTime = 3 * 24 * 60 + 10 * 60;   // 3 日目の 10 時
+    const want = { dawn: 'dawn', morning: 'morning', day: 'day', evening: 'evening', night: 'night' };
+    for (const [k, phase] of Object.entries(want)) {
+        g.setClockPhase(k); assert.equal(g.clockPhase(), phase, k);
+        const t = g.gameTime; g.updateClock(600); assert.equal(g.gameTime, t, `${k}: 時計は止まる`);
+        assert.equal(Math.floor(g.gameTime / 1440), k === 'night' ? 3 : 3, '日付は変わらない');
+    }
+    g.setClockPhase(''); const t0 = g.gameTime; g.updateClock(60); assert.equal(g.gameTime, t0 + 60, '自動に戻すと、時計が動く');
+    g.setClockPhase('nonexistent'); assert.equal(g.gameTime, t0 + 60, '知らない名前は、何もしない');
+    for (const k of ['clear', 'rainL', 'rainH', 'storm', 'snow']) { g.setWeatherManual(k); g.updateClock(100000); assert.equal(g.weather.kind, k, `${k}: 変わらない`); }
+    g.setWeatherManual(''); assert.ok(Number.isFinite(g.weather.until), '自動に戻すと、期限がある（抽選）');
+    // 画面の選択肢（public/index.html）が、すべての時間帯・天気を持つ
+    const html = fs.readFileSync(path.join(process.cwd(), 'public/index.html'), 'utf-8');
+    for (const v of ['dawn', 'morning', 'day', 'evening', 'night']) assert.ok(html.includes(`<option value="${v}">`), `時間帯 ${v}`);
+    for (const v of ['clear', 'rainL', 'rainH', 'storm', 'snow']) assert.ok(html.includes(`<option value="${v}">`), `天気 ${v}`);
+    assert.ok(html.includes('window.game.setClockPhase(this.value)') && html.includes('window.game.setWeatherManual(this.value)'));
+});
+
+test('天気の見た目: くもり・暗さ・霧が、天気に合わせてなめらかに入る。天気が変わると、消えてから次が入る。屋内は無し', async () => {
+    const dir = copyGameModules('wx-');
+    const THREE = await import(path.join(dir, 'three.module.js'));
+    const { timeLightMethods } = await import(path.join(dir, 'game/timeLight.js'));
+    const { clockMethods } = await import(path.join(dir, 'game/clock.js'));
+    const { weatherFxMethods } = await import(path.join(dir, 'game/weatherFx.js'));
+    const { renderSupportMethods } = await import(path.join(dir, 'game/renderSupport.js'));
+    const children = [];
+    const g = Object.assign(Object.create(renderSupportMethods), timeLightMethods, clockMethods, weatherFxMethods, { ambDef: amb,
+        ambientLight: new THREE.AmbientLight(0xffffff, 0.8), dirLight: new THREE.DirectionalLight(0xffffff, 0.9), scene: { fog: new THREE.Fog(0x87ceeb, 10, 50), background: new THREE.Color(0x87ceeb), add: (...o) => children.push(...o) },
+        camera: { position: new THREE.Vector3(0, 2, 0), far: 100, updateProjectionMatrix() {} }, ambCurrent: 'field' });
+    g.envRaw = g.readEnv(); g.envOutdoor = true; g.gameTime = 12 * 60;
+    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'blizzard']) assert.ok(amb.weather.visual[k], `見た目の設定 ${k}`);
+    // 晴れ: 何も変わらない
+    g.setWeather('clear'); for (let i = 0; i < 200; i++) g.updateWeatherFx(0.05); g.applyTimeOfDay();
+    assert.equal(g.wxLook(), null); assert.equal(g.scene.fog.far, 50); assert.equal(g.weatherFx.rain.obj.visible, false); assert.equal(g.weatherFx.snow.obj.visible, false);
+    // 嵐: 3 秒かけて入る。空はくもり・光は暗く・霧は近く・雨粒が降る
+    g.setWeather('storm'); g.updateWeatherFx(0.02); g.updateWeatherFx(1.5); assert.ok(g.wxLook().k > 0.4 && g.wxLook().k < 0.6, '途中');
+    for (let i = 0; i < 100; i++) g.updateWeatherFx(0.05); g.applyTimeOfDay();
+    assert.equal(g.wxLook().kind, 'storm'); assert.ok(g.scene.fog.far < 30, '霧が近い'); assert.ok(g.ambientLight.color.r < 0.7, '光が暗い'); assert.notEqual(g.scene.background.getHex(), 0x87ceeb, '空がくもる');
+    assert.equal(g.weatherFx.rain.obj.visible, true); assert.equal(g.weatherFx.snow.obj.visible, false); assert.ok(g.weatherFx.rain.mat.opacity > 0.3);
+    assert.equal(g.envRaw.sky.getHex(), 0x87ceeb, '元の色は、変わらない');
+    // 天気が変わる（大雨 → 雪の地域の雪）: いったん消えてから、次が入る
+    g.setWeather('snow'); g.ambCurrent = 'snow'; g.updateWeatherFx(1); assert.equal(g.wxLook().kind, 'storm', '消えている途中は、前の天気のまま'); assert.ok(g.wxLook().k < 1);
+    for (let i = 0; i < 200; i++) g.updateWeatherFx(0.05); assert.equal(g.wxLook().kind, 'snow'); assert.equal(g.weatherFx.snow.obj.visible, true); assert.equal(g.weatherFx.rain.obj.visible, false);
+    // 雷: 外で、天気の見た目があるときだけ光り、すぐ戻る
+    g.lightning = 0; g.flashLightning(1); assert.equal(g.lightning, 1); g.updateWeatherFx(0.016); assert.ok(g.ambientLight.intensity > 1.5, '光る'); for (let i = 0; i < 60; i++) g.updateWeatherFx(0.05); assert.ok(Math.abs(g.ambientLight.intensity - 0.8) < 0.05, '戻る');
+    g.envOutdoor = false; g.lightning = 0; g.flashLightning(1); assert.equal(g.lightning, 0, '屋内は、光らない');
+    g.applyTimeOfDay(); assert.equal(g.scene.fog.far, 50, '屋内は、元の色・霧');
+});
+
+test('降る粒: 範囲の外へ出た粒は、反対側へ戻る。雨は線・雪は点。数だけ使う', async () => {
+    const dir = copyGameModules('wx2-');
+    const { weatherFxMethods } = await import(path.join(dir, 'game/weatherFx.js'));
+    const THREE = await import(path.join(dir, 'three.module.js'));
+    const g = Object.assign({}, weatherFxMethods, { ambDef: amb, envOutdoor: true, ambCurrent: 'field', weatherHere: () => 'rainH', scene: { add() {} }, camera: { position: new THREE.Vector3(100, 2, 100) }, ambientLight: { intensity: 0 }, dirLight: { intensity: 0 } });
+    for (let i = 0; i < 400; i++) g.updateWeatherFx(0.05);
+    const r = g.weatherFx.rain, p = r.pos; let out = 0;
+    for (let i = 0; i < 900; i++) if (Math.abs(p[i * 3] - 100) > 14 || Math.abs(p[i * 3 + 2] - 100) > 14 || p[i * 3 + 1] < -2.1 || p[i * 3 + 1] > 14.1) out++;
+    assert.equal(out, 0, '粒は、プレイヤーの周りの箱の中に収まる');
+    assert.equal(r.geo.drawRange.count, 900 * 2, '大雨の数（線は 1 本 2 点）');
+    assert.ok(r.obj.isLineSegments && g.weatherFx.snow.obj.isPoints);
 });

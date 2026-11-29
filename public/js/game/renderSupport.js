@@ -13,6 +13,7 @@ export const renderSupportMethods = {
         this.scene.add(this.ambientLight);
         this.scene.add(this.dirLight);
         this.scene.add(this.camera);
+        if (this.weatherFx) this.scene.add(this.weatherFx.rain.obj, this.weatherFx.snow.obj);   // 雨・雪（js/game/weatherFx.js）は、マップを替えても残す
     },
 
     // 地面の種類から、地面のテクスチャを返す
@@ -34,30 +35,21 @@ export const renderSupportMethods = {
         return this.textures.floorStone;
     },
 
-    // 今の空・霧・光の色を控える（端の移動で、色を滑らかに切り替えるため）
+    // 今の空・霧・光の元の色を控える（端の移動で、色を滑らかに切り替えるため）。時間帯の補正（js/game/timeLight.js）を掛ける前の、マップの色
     snapshotEnv() {
-        const fog = this.scene.fog;
-        return {
-            ambient: this.ambientLight.color.clone(),
-            dir: this.dirLight.color.clone(),
-            fogColor: fog ? fog.color.clone() : new THREE.Color(0),
-            fogNear: fog ? fog.near : 10,
-            fogFar: fog ? fog.far : 50,
-            sky: this.scene.background?.isColor ? this.scene.background.clone() : new THREE.Color(0)
-        };
+        return this.envRaw ?? this.readEnv();
     },
 
-    // 色の切り替えを、k（0〜1）の分だけ進める
+    // 元の色の切り替えを、k（0〜1）の分だけ進め、時間帯の補正を掛けて反映する
     applyEnvBlend(k) {
         const b = this.envBlend;
         if (!b) return;
-        this.ambientLight.color.copy(b.from.ambient).lerp(b.to.ambient, k);
-        this.dirLight.color.copy(b.from.dir).lerp(b.to.dir, k);
-        this.scene.fog.color.copy(b.from.fogColor).lerp(b.to.fogColor, k);
-        this.scene.fog.near = b.from.fogNear + (b.to.fogNear - b.from.fogNear) * k;
-        this.scene.fog.far = b.from.fogFar + (b.to.fogFar - b.from.fogFar) * k;
-        this.scene.background = b.from.sky.clone().lerp(b.to.sky, k);
-        this.fitCameraFar();
+        this.envRaw = {
+            ambient: b.from.ambient.clone().lerp(b.to.ambient, k), dir: b.from.dir.clone().lerp(b.to.dir, k),
+            fogColor: b.from.fogColor.clone().lerp(b.to.fogColor, k), fogNear: b.from.fogNear + (b.to.fogNear - b.from.fogNear) * k, fogFar: b.from.fogFar + (b.to.fogFar - b.from.fogFar) * k,
+            sky: b.from.sky.clone().lerp(b.to.sky, k)
+        };
+        this.applyTimeOfDay();
     },
 
     // 霧で見えなくなる距離より先は描画しない（カメラの描画距離を霧の終わりに合わせる。CPU 負荷の軽減）

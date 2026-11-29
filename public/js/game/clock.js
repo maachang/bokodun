@@ -5,6 +5,7 @@
 //   今は、音だけに効く（夜の環境音・雨・嵐・雪・吹雪）。空の色・明かり・店・敵は、変えない。数値・読み替えは public/data/ambience.json の weather（草案・仮）。
 //   保存: サーバーの data.world.gameTime（ゲーム内の分。validates/character.js が、すでに持っている項目）。天気は、保存せず、読み込み時に決め直す。
 export const MIN_PER_DAY = 1440;
+const PHASE_HOUR = { dawn: 5.5, morning: 7, day: 13, evening: 19.5, night: 0 };   // テストモードで時間帯を選んだときの時刻（各時間帯の、見た目がわかりやすい時刻）
 
 export const clockMethods = {
     weatherDef() { return this.ambDef?.weather ?? null; },
@@ -17,7 +18,7 @@ export const clockMethods = {
 
     // 毎フレーム呼ぶ（update が止まっている間は、呼ばれない）。時計を進め、天気の期限が来たら、決め直す
     updateClock(dt) {
-        this.gameTime = this.gameMinutes() + dt;   // 現実の 1 秒 = ゲーム内の 1 分
+        if (!this.clockFrozen) this.gameTime = this.gameMinutes() + dt;   // 現実の 1 秒 = ゲーム内の 1 分（テストモードで時間帯を選んだ間は、止める）
         if (!this.weather || this.gameTime >= this.weather.until) this.rollWeather();
     },
 
@@ -55,6 +56,22 @@ export const clockMethods = {
         for (const [k, w] of entries) { if (r < w) { kind = k; break; } r -= w; }
         const [lo, hi] = def.hours ?? [6, 18];
         this.weather = { kind, until: this.gameMinutes() + (lo + rng() * (hi - lo)) * 60 };
+    },
+
+    // テストモード用（public/index.html の「時間帯」の選択）: 時間帯（dawn・morning・day・evening・night）を選ぶと、その時間帯の時刻にして、時計を止める。空（''）なら、時計を動かす
+    setClockPhase(name) {
+        if (!name) { this.clockFrozen = false; return; }
+        const hour = PHASE_HOUR[name];
+        if (hour === undefined) return;
+        this.gameTime = Math.floor(this.gameMinutes() / MIN_PER_DAY) * MIN_PER_DAY + hour * 60;
+        this.clockFrozen = true;
+        this.applyTimeOfDay?.();   // 見た目は、すぐ反映する（音は、0.5 秒以内に切り替わる）
+    },
+
+    // テストモード用（「天気」の選択）: 天気（clear・rainL・rainH・storm・snow）を決め、変わらないようにする。空（''）なら、自動（抽選）に戻す
+    setWeatherManual(kind) {
+        if (!kind) { this.rollWeather(); return; }
+        this.setWeather(kind, Infinity);
     },
 
     // デバッグ・テスト用: 天気を決める（hours 時間続く）

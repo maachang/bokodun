@@ -76,11 +76,13 @@ export const mapLoadMethods = {
         // 地形ごとの視界係数（敵の感知距離・未発見の敵の描画距離に掛かる。未指定は 1.0）
         this.visibility = env.visibility ?? 1.0;
         this.scene.background = new THREE.Color(env.skyColor || 0x000000);
+        this.envRaw = this.readEnv();   // マップの元の色（時間帯の補正は、この上に掛ける。js/game/timeLight.js）
+        this.envOutdoor = mapData.type === 'open' && !env.hasCeiling;   // 時間帯の見た目が効くのは、外だけ
         this.envBlend = null;
         if (prevEnv) {
-            this.envBlend = { t: 0, dur: 3, from: prevEnv, to: this.snapshotEnv() };
+            this.envBlend = { t: 0, dur: 3, from: prevEnv, to: this.envRaw };
             this.applyEnvBlend(0);
-        }
+        } else this.applyTimeOfDay();
         return { env };
     },
 

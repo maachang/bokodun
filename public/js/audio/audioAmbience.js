@@ -204,6 +204,7 @@ export const ambienceSounds = {
                 break;
             }
             case 'thunder': {  // 雷: 遠い（低くうなる）。near なら、先に鋭い一撃（バリッ）
+                this.onAmbThunder?.(p.near ? 1 : 0.5);   // 画面の稲光（js/game/weatherFx.js）
                 if (p.near) this._ambPuff(st, t, { filter: 'highpass', freq: 1800, dur: 0.09, gain: g * 1.1, attack: 0.002 });
                 const d = rnd(2.6, 4.2), at = p.near ? 0.08 : 0;
                 this._ambPuff(st, t + at, { filter: 'lowpass', freq: 160, f1: 70, q: 0.7, dur: d, gain: g, attack: d * 0.12 });

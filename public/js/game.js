@@ -44,6 +44,8 @@ import { ambienceMethods } from '/js/game/ambience.js';
 import { innMethods } from '/js/game/inn.js';
 import { sellMethods } from '/js/game/sell.js';
 import { clockMethods } from '/js/game/clock.js';
+import { timeLightMethods } from '/js/game/timeLight.js';
+import { weatherFxMethods } from '/js/game/weatherFx.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TEST_RUN_SPEED_SCALE, CLIMB_RISE, CLIMB_SEC, CLIMB_HOLD_SEC, compassDirection, NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE, CULL_CHUNK, FOOTSTEP_STRIDE, effectPower, HIT_FEEDBACK, SHOP_PAGE_SIZE } from '/js/game/constants.js';
 import { mapLoadMethods } from '/js/game/mapLoad.js';
 import { stateInitMethods } from '/js/game/stateInit.js';
@@ -57,6 +59,7 @@ export class GameEngine {
         this.minimapCtx = this.minimapCanvas.getContext('2d');
 
         this.sound = new SoundFX();
+        this.sound.onAmbThunder = (power) => this.flashLightning?.(power);   // 嵐の雷の音と同時に、ぱっと明るくなる
         this.sdManager = new SDAssetManager();
 
         // Screen low-res retro setup
@@ -317,6 +320,8 @@ export class GameEngine {
         this.strikeEffects.update(dt);
         this.spellEffects.update(dt);
         this.updateClock(dt);   // ゲーム内の時間・天気（js/game/clock.js。歩いている間だけ進む）
+        this.updateTimeOfDay(dt);   // 空・光・霧の、時間帯の色（js/game/timeLight.js）
+        this.updateWeatherFx(dt);   // 天気の見た目（くもり・雨・雪・雷。js/game/weatherFx.js）
         this.updateBgm(dt);   // BGM（場面・ボスで、曲を切り替える）
         this.updateAmbience(dt);   // 環境音（場面で、風・波・鳥・水滴などを切り替える）
 
@@ -362,4 +367,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
