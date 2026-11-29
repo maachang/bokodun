@@ -99,6 +99,11 @@
    "track": "posttown"
   },
   {
+   "prefix": ["rs_"],
+   "name": "村$",
+   "track": "village"
+  },
+  {
    "prefix": [
     "rs_"
    ],
@@ -147,6 +152,10 @@
   {
    "regex": "^(city_inn|village_pub|town_pub)",
    "track": "inn"
+  },
+  {
+   "prefix": ["village"],
+   "track": "village"
   },
   {
    "prefix": [
@@ -525,6 +534,105 @@
     }
    },
    "level": 0.94
+  },
+  "village": {
+   "name": "村（ノスタルジックで、のどかな暮らし）",
+   "bpm": 66,
+   "dynamics": [
+    0.65,
+    0.68,
+    0.7,
+    0.72,
+    0.72,
+    0.75,
+    0.78,
+    0.8,
+    0.8,
+    0.82,
+    0.85,
+    0.85,
+    0.8,
+    0.78,
+    0.72,
+    0.62
+   ],
+   "chords": [
+    "G",
+    "Em7",
+    "C",
+    "D",
+    "G",
+    "Bm",
+    "C",
+    "D",
+    "Em7",
+    "Am",
+    "D",
+    "G",
+    "C",
+    "G",
+    "D",
+    "G"
+   ],
+   "melody": "D5 - - - B4 - D5 - E5 - D5 - B4 - G4 - E5 - - - G5 - E5 - D5 - - - - - . . G5 - D5 - B4 - D5 - D5 - B4 - F#4 - B4 - C5 - E5 - G5 - E5 C5 A4 - D5 - F#5 - - . G5 - F#5 - E5 - D5 - E5 - C5 - A4 - C5 - D5 - F#5 - A5 - F#5 D5 B4 - D5 - G5 - - . E5 - G5 - E5 - D5 C5 B4 - D5 - G5 - D5 B4 A4 - C5 - D5 - F#5 - G4 - - - - - - -",
+   "voices": {
+    "lead": {
+     "type": "flute",
+     "gain": 0.12,
+     "attack": 0.08,
+     "vibrato": 4.5,
+     "echo": {
+      "steps": 4,
+      "level": 0.4
+     }
+    },
+    "lead2": {
+     "type": "accordion",
+     "gain": 0.035,
+     "attack": 0.1,
+     "vibrato": 3,
+     "bars": [
+      8,
+      16
+     ]
+    },
+    "arp": {
+     "type": "pluck",
+     "gain": 0.04,
+     "pattern": "0 . 1 . 2 . 1 .",
+     "decay": 0.5,
+     "octave": 1,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "pad": {
+     "type": "strings",
+     "gain": 0.03,
+     "attack": 0.8,
+     "octave": 0,
+     "bars": [
+      4,
+      16
+     ]
+    },
+    "bass": {
+     "type": "cello",
+     "gain": 0.1,
+     "pattern": "R . . . . . . .",
+     "len": 6,
+     "bars": [
+      2,
+      16
+     ]
+    },
+    "wind": {
+     "freq": 300,
+     "gain": 0.02
+    }
+   },
+   "level": 1.28
   },
   "town": {
    "name": "街・町・村（のどかな暮らし）",
