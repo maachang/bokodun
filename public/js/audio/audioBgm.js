@@ -19,6 +19,7 @@ export const TIMBRES = {
     harp: { oscs: [{ type: 'triangle' }, { type: 'sine', mult: 2, level: 0.35 }, { type: 'sine', mult: 3, level: 0.12 }], release: 0.1 },   // ハープ・撥弦（decay と組み合わせる）
     pluck: { oscs: [{ type: 'sawtooth' }, { type: 'triangle', mult: 2, level: 0.3 }], lp: [7, 1.6], swell: 0.22, attack: 0.004, release: 0.1, q: 1.2 },   // 撥弦（ウード・琵琶・三味線・リュート）: 音の頭は明るく、すぐ丸くなる
     bell: { oscs: [{ type: 'sine' }, { type: 'sine', mult: 2.76, level: 0.45 }, { type: 'sine', mult: 5.4, level: 0.22 }], attack: 0.003, release: 0.25 },   // 鐘・銅鑼（ずれた倍音）（decay と組み合わせる）
+    glass: { oscs: [{ type: 'sine' }, { type: 'sine', mult: 2, level: 0.22 }, { type: 'sine', mult: 3, level: 0.07 }, { type: 'sine', mult: 4.01, level: 0.03 }], attack: 0.01, release: 0.5 },   // 氷・ガラスの澄んだ音（鐘のようにずれた倍音を使わず、整った倍音だけ。decay と組み合わせる）
     organ: { oscs: [{ type: 'sine' }, { type: 'sine', mult: 2, level: 0.6 }, { type: 'sine', mult: 3, level: 0.35 }, { type: 'sine', mult: 4, level: 0.2 }, { type: 'sine', mult: 0.5, level: 0.5 }], attack: 0.05, release: 0.12 },   // パイプオルガン・笙
     accordion: { peak: 1.1, sustain: 0.9, settle: 0.1, bend: 0.15, bendTime: 0.04, oscs: [{ type: 'sawtooth', detune: -9 }, { type: 'sawtooth', detune: 9 }], lp: [3, 3], swell: 0.05, attack: 0.04, release: 0.06, q: 0.8 },   // アコーディオン（2 つの音をずらす）
     choir: { peak: 0.75, sustain: 1, settle: 0.4, bend: 0.25, bendTime: 0.1, oscs: [{ type: 'sine' }, { type: 'triangle', detune: 8, level: 0.6 }, { type: 'sine', mult: 2, level: 0.25 }], attack: 0.35, release: 0.4 },   // 合唱・声

@@ -896,8 +896,8 @@
    "level": 1.08
   },
   "snow": {
-   "name": "極寒（北の雪山・雪原）",
-   "bpm": 66,
+   "name": "極寒（北の雪山・雪原。澄んだ冷たい空気・凍った景色）",
+   "bpm": 60,
    "dynamics": [
     0.7,
     0.75,
@@ -917,59 +917,75 @@
     0.7
    ],
    "chords": [
-    "Dm",
-    "Am",
-    "Dm",
+    "Dm7",
+    "Am7",
+    "Dm7",
     "F",
-    "Dm",
+    "Dm7",
     "C",
-    "Dm",
-    "Gm",
-    "Dm",
+    "Dm7",
+    "Gm7",
+    "Dm7",
     "F",
     "C",
     "F",
     "Bb",
     "F",
-    "C",
-    "Dm"
+    "Csus4",
+    "Dm7"
    ],
    "melody": "A4 - - - F4 - D4 - E4 - - - F4 - - - A4 - - - B4 - A4 - F4 - - - - - . . A4 - - - F4 - D4 - E4 - - - G4 - - - F4 - E4 - D4 - C4 - D4 - - - - - . . D5 - - - C5 - A4 - B4 - - - A4 - - - G4 - - - A4 - B4 - A4 - - - - - . . F5 - - - E5 - D5 - C5 - - - B4 - A4 - G4 - F4 - E4 - F4 - D4 - - - - - - -",
    "voices": {
     "lead": {
      "type": "bell",
-     "gain": 0.12,
+     "gain": 0.11,
      "attack": 0.004,
-     "decay": 1.8,
+     "decay": 2.4,
      "harmony": 12,
-     "harmonyLevel": 0.3
+     "harmonyLevel": 0.4,
+     "echo": {
+      "steps": 3,
+      "level": 0.28
+     }
     },
     "pad": {
      "type": "choir",
-     "gain": 0.045,
-     "attack": 1.2,
-     "octave": 0,
+     "gain": 0.04,
+     "attack": 2.0,
+     "octave": 1,
      "bars": [
-      4,
+      2,
       16
      ]
     },
     "bass": {
      "type": "cello",
-     "gain": 0.12,
+     "gain": 0.09,
      "pattern": "R . . . . . . .",
-     "len": 6,
+     "len": 8,
      "bars": [
       8,
       16
      ]
     },
     "wind": {
-     "freq": 420,
-     "gain": 0.05
+     "freq": 520,
+     "gain": 0.045
+    },
+    "arp": {
+     "type": "glass",
+     "gain": 0.04,
+     "pattern": ". . 2 . . 1 . .",
+     "decay": 2.6,
+     "octave": 2,
+     "len": 0.8,
+     "bars": [
+      4,
+      16
+     ]
     }
    },
-   "level": 1.8
+   "level": 1.95
   },
   "forest": {
    "name": "大森林（樹海）",
