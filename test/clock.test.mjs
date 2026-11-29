@@ -268,6 +268,9 @@ test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・
     assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '天気がなければ隠れる');
 });
 
+// 窓のテスト用の小さなマップ: 店（S）が (2,2) に 1 軒。扉のリンクは、店のすぐ下のマス (2,3)
+const SHOP_MAP = { id: 'town_d', tileSize: 4, layout: ['.....', '.....', '..S..', '.....', '.....'], legend: { S: 'shop_building' }, links: { '2,3': { nextMap: 'shop', params: { shopId: 'item_shop' } } } };
+
 test('時間による街の変化: 生活の時間帯・街の大きさ・営業時間外・窓・屋台・人', async () => {
     const { lifeMethods } = await import(path.join(copyGameModules('life-'), 'game', 'life.js'));
     const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
@@ -290,7 +293,7 @@ test('時間による街の変化: 生活の時間帯・街の大きさ・営業
     const wins = (inn) => Array.from({ length: 100 }, (_, i) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#bcdcf0'), rank: i / 100, inn }));
     const warmCount = (ws) => ws.filter((w) => w.mat.color.r > w.mat.color.b).length;
     g.wxDaylight = () => 0.2;
-    for (const [map, hour, lo, hi] of [['town_d', 20, 70, 100], ['rs_05', 20, 40, 80], ['w_01_01', 20, 0, 0], ['town_d', 1, 0, 0]]) {
+    for (const [map, hour, lo, hi] of [['town_d', 20, 100, 100], ['rs_05', 20, 100, 100], ['w_01_01', 20, 0, 0], ['town_d', 1, 0, 0]]) {
         g.currentMapId = map; hourOf.h = hour; g.nightWindows = wins(false); g._lifeT = 0; g._lifeKey = null; g.updateLife(1);
         const n = warmCount(g.nightWindows); assert.ok(n >= lo && n <= hi, `${map} ${hour}時: 灯る窓 ${n}`);
     }
@@ -402,16 +405,15 @@ test('店の窓: 営業中は、夕方から暖色に灯る・営業時間外は
     const THREE = await import(path.join(copyGameModules('life7-'), 'three.module.js'));
     const hourOf = { h: 12 };
     const item = { nextMap: 'shop', params: { shopId: 'item_shop' } };   // 8〜20 時
-    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => (hourOf.h >= 18 ? 0.7 : 1), currentMapId: 'town_d', lifeTown: true, mapData: { tileSize: 4 }, npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} },
-        doors: [{ x: 10, z: 10, link: item }] };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => (hourOf.h >= 18 ? 0.7 : 1), currentMapId: 'town_d', lifeTown: true, mapData: SHOP_MAP, npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} } };
     const mkW = (x, shop, rank = 0.99) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#d0e8f0'), rank, inn: false, shop, x, z: 10, link: null });
-    g.nightWindows = [mkW(12, true), mkW(12, false), mkW(80, true)];   // 近くの店の窓・ただの家・店だが、扉が遠い
+    g.nightWindows = [mkW(10, true), mkW(10, false), mkW(70, true)];   // 店の建物の窓・ただの家（店の建物の窓でも shop でない）・建物のないマスの窓
     g.lifeLinkWindows();
-    assert.equal(g.nightWindows[0].link, item); assert.equal(g.nightWindows[1].link, null, '家は、ひも付けない'); assert.equal(g.nightWindows[2].link, null, '遠い窓は、ひも付けない');
+    assert.deepEqual(g.nightWindows[0].link, SHOP_MAP.links['2,3'], '店の建物の窓は、店の扉（営業時間）に結びつく'); assert.equal(g.nightWindows[1].link, null, 'shop でない窓は、結びつけない'); assert.equal(g.nightWindows[2].link, null, '建物のないマスの窓は、結びつけない');
     const warm = (w) => w.mat.color.r > w.mat.color.b * 1.2;
     const run = (h) => { hourOf.h = h; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); };
     run(12); assert.ok(!warm(g.nightWindows[0]), '昼は、普通の色');
-    run(19); assert.ok(warm(g.nightWindows[0]), '夕方、営業中の店の窓は、灯る'); assert.ok(!warm(g.nightWindows[1]), '家（rank 高）は、灯らない');
+    run(19); assert.ok(warm(g.nightWindows[0]), '夕方、営業中の店の窓は、灯る'); assert.ok(warm(g.nightWindows[1]), '街のふつうの家は、夕方は必ず灯る（ランダムに消さない）');
     run(21); assert.ok(!warm(g.nightWindows[0]), '営業時間外（20 時を過ぎた）は、灯らない');
     assert.ok(g.nightWindows[0].mat.color.g < new THREE.Color('#d0e8f0').g * 0.7, '営業時間外の窓は、暗い');
 });
@@ -424,7 +426,7 @@ test('壁の絵の窓（店・宿屋の壁）: 外に向いた面ごとに、灯
     const lay = ['.....', '.....', '..S..', '.....'];   // 真ん中に店 1 軒（4 方向とも空き）
     const env = { wallH: 4, charAt: (c, r) => lay[r]?.[c], defOf: (ch) => (ch === 'S' ? { type: 'block' } : { type: 'floor' }), nameOf: (ch) => (ch === 'S' ? 'shop_building' : '') };
     const item = { nextMap: 'shop', params: { shopId: 'item_shop' } };
-    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => 0.5, currentMapId: 'town_d', lifeTown: true, mapData: { tileSize: 4 }, heightStep: 1, nightWindows: [], npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} }, doors: [{ x: 10, z: 10, link: item }] };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => 0.5, currentMapId: 'town_d', lifeTown: true, mapData: SHOP_MAP, heightStep: 1, nightWindows: [], npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} } };
     g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'shopWall' }, tileSize: 4, visEnv: env, wx: 10, wz: 10 });
     assert.equal(g.nightWindows.length, 4, '4 方向に 1 つずつ'); assert.ok(g.nightWindows.every((w) => w.overlay && w.shop));
     g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'innWall' }, tileSize: 4, visEnv: { ...env, nameOf: () => 'inn_building' }, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '宿屋の壁は、窓が 2 つ');
@@ -450,8 +452,9 @@ test('窓の見直し: 王城の中庭は街・屋内の窓は夜に暗い（外
     run(12); const dayG = g.nightWindows[0].mat.color.g; assert.ok(dayG > 0.5, '昼は、屋内の窓から、明るい外が見える'); assert.equal(g.nightWindows[1].mat.color.r, 0, '昼は、障子は光らない');
     run(1); assert.ok(g.nightWindows[0].mat.color.g < dayG * 0.15, '夜は、屋内の窓の外は、暗い'); assert.ok(g.nightWindows[1].mat.color.r > 0.05, '夜は、障子が暖かく光る');
     // 村: 酒場の扉の近くの窓は、酒場の窓として灯る
-    const v = { ...g, currentMapId: 'village', lifeTown: true, doors: [{ x: 12, z: 10, link: { nextMap: 'village_pub' } }, { x: 100, z: 100, link: { nextMap: 'shop', params: { shopId: 'item_shop' } } }] };
-    v.nightWindows = [w({ x: 10 }), w({ x: 60 })]; v.lifeLinkWindows();
+    const VMAP = { id: 'village', tileSize: 4, layout: ['.....', '.....', '..H.H', '.....', '.....'], legend: { H: 'wooden_house' }, links: { '2,3': { nextMap: 'village_pub' } } };
+    const v = { ...g, currentMapId: 'village', lifeTown: true, mapData: VMAP };
+    v.nightWindows = [w({ x: 10 }), w({ x: 18 })]; v.lifeLinkWindows();   // 酒場の扉のある家（列 2）と、ほかの家（列 4）
     assert.equal(v.nightWindows[0].inn, true, '酒場の近く'); assert.equal(v.nightWindows[1].inn, false, '遠い家');
     hourOf.h = 21; v._lifeT = 0; v._lifeKey = null; v.wxDaylight = () => 0.2; v.updateLife(1);
     assert.ok(v.nightWindows[0].mat.color.r > v.nightWindows[0].mat.color.b, '村の酒場の窓は、灯る'); assert.ok(!(v.nightWindows[1].mat.color.r > v.nightWindows[1].mat.color.b), '村のほかの家は、灯らない');
@@ -477,4 +480,39 @@ test('窓の漏れ検査: 窓に見える建物・壁の物は、すべて weath
     for (const [n, d] of Object.entries(kinds)) { assert.ok(o[n], `宣言した ${n} が、objects.json にない`); assert.ok(['parts', 'painted', 'indoor', 'none', 'todo'].includes(d.kind), `${n}: kind`); }
     // 窓として制御する建物（parts・painted・indoor）には、灯り方（lit）がある
     for (const [n, d] of Object.entries(kinds)) if (['parts', 'painted', 'indoor'].includes(d.kind)) assert.ok(['house', 'shop', 'guild', 'temple', 'inn', 'always', 'outside'].includes(d.lit), `${n}: lit`);
+});
+
+test('窓の漏れ検査（建物のグループ）: 店・ギルド・神殿の建物は、営業時間のある扉（か酒場の扉）に結びつく。結びつかないものは、理由つきの例外だけ', async () => {
+    const { buildingGroups, groupLinks, isPubLink } = await import(path.join(copyGameModules('wg-'), 'game', 'windowGroups.js'));
+    const life = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life;
+    const hoursOf = (l) => life.hours.find((h) => new RegExp(h.match).test(`${l.nextMap ?? ''}|${l.params?.shopId ?? ''}`)) ?? null;
+    // 結びつかなくてよい建物（理由）。窓は、ふつうの家の規則（街・町の夕方〜夜は灯り、深夜は消える）で動く
+    const EXCEPT = {
+        'w_12_09:mideast_shop': '町の外の、中東風の街並みの遠景（入口のない、広い建物の列）', 'w_12_11:mideast_shop': '同じ（遠景）',
+        'rs_06:temple_building': '道沿いの村の神殿。入口なしの、飾りの建物', 'rs_08:temple_building': '同じ', 'rs_19:temple_building': '同じ', 'rs_20:temple_building': '同じ', 'rs_21:temple_building': '同じ', 'rs_22:temple_building': '同じ',
+        'town_k1:edo_shop': '渡し場の建物（営業時間なし）', 'town_e:shop_building': '渡し場の建物（営業時間なし）',
+        'city_slum:shop_building': '盗賊ギルド（営業時間なし）'
+    };
+    const problems = [], used = new Set();
+    for (const f of fs.readdirSync('public/data/maps')) {
+        const d = JSON.parse(fs.readFileSync(`public/data/maps/${f}`, 'utf8'));
+        if (d.type !== 'open') continue;
+        const { groups } = buildingGroups(d, life.windowKinds);
+        if (!groups.length) continue;
+        const gl = groupLinks(groups, d.links, hoursOf, isPubLink);
+        groups.forEach((g, i) => {
+            const lit = life.windowKinds[g.name].lit;
+            if (!['shop', 'guild', 'temple'].includes(lit) || gl[i].link || gl[i].pub) return;
+            const key = `${d.id}:${g.name}`;
+            if (EXCEPT[key]) used.add(key); else problems.push(`${key}（${g.tiles.length}マス）@${g.tiles[0]}`);
+        });
+        // 営業時間のある扉・酒場の扉に、窓の建物が隣り合っているか
+        for (const [k, l] of Object.entries(d.links ?? {})) {
+            if (!l.nextMap || !(hoursOf(l) || isPubLink(l))) continue;
+            const [lc, lr] = k.split(',').map(Number);
+            if (!groups.some((g) => g.tiles.some(([c, r]) => Math.max(Math.abs(c - lc), Math.abs(r - lr)) <= 1))) problems.push(`${d.id}: 扉 ${k} → ${l.nextMap} に、窓の建物が隣り合っていない`);
+        }
+    }
+    assert.deepEqual(problems, [], '結びつかない建物・扉（windowKinds に宣言するか、例外に理由を書く）');
+    assert.deepEqual(Object.keys(EXCEPT).filter((k) => !used.has(k)), [], '使われていない例外（地図が直ったので、消す）');
 });

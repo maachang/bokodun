@@ -1540,35 +1540,11 @@
    ],
    "windows": {
     "lit": {
-     "city": {
-      "dawn": 0.3,
-      "day": 0,
-      "evening": 0.85,
-      "night": 0.65,
-      "midnight": 0
-     },
-     "town": {
-      "dawn": 0.2,
-      "day": 0,
-      "evening": 0.6,
-      "night": 0.4,
-      "midnight": 0
-     },
-     "village": {
-      "dawn": 0,
-      "day": 0,
-      "evening": 0,
-      "night": 0,
-      "midnight": 0
-     }
+     "city": {"dawn": 1, "day": 0, "evening": 1, "night": 1, "midnight": 0},
+     "town": {"dawn": 1, "day": 0, "evening": 1, "night": 1, "midnight": 0},
+     "village": {"dawn": 0, "day": 0, "evening": 0, "night": 0, "midnight": 0}
     },
-    "inn": {
-     "dawn": 0.6,
-     "day": 0,
-     "evening": 1,
-     "night": 1,
-     "midnight": 0.7
-    }
+    "inn": {"dawn": 1, "day": 0, "evening": 1, "night": 1, "midnight": 1}
    },
    "hours": [
     {
@@ -1592,9 +1568,9 @@
      "close": 18
     },
     {
-     "match": "^temple",
-     "open": 6,
-     "close": 20
+     "match": "^(temple|shrine)",
+    "open": 6,
+    "close": 20
     }
    ],
    "crowd": {

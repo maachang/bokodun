@@ -4,6 +4,7 @@
 import * as THREE from '/js/three.module.js';
 import { windowRank } from '/js/game/mapVisuals.js';
 import { lightAt } from '/js/game/timeLight.js';
+import { buildingGroups, groupLinks, isPubLink } from '/js/game/windowGroups.js';
 
 const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const WARM = new THREE.Color('#ffd27a');   // 灯りの窓の色
@@ -213,15 +214,16 @@ export const lifeMethods = {
 
     // 店・ギルド・神殿の建物の窓に、いちばん近い扉の行き先（営業時間のある扉）をひも付ける（マップを作った直後に 1 回）。営業時間に合わせて、窓を灯す・消すため
     lifeLinkWindows() {
-        const ts = this.mapData?.tileSize || 4, doors = (this.doors ?? []).filter((d) => d.link?.nextMap && this.shopHours(d.link));
-        const pubs = (this.doors ?? []).filter((d) => /pub|inn/.test(d.link?.nextMap ?? ''));   // 酒場・宿屋の扉（村では、ふつうの家の姿の酒場）
+        const ts = this.mapData?.tileSize || 4, kinds = this.lifeDef()?.windowKinds;
+        const { groups, groupOf } = buildingGroups(this.mapData, kinds);
+        const gl = groupLinks(groups, this.mapData?.links, (l) => this.shopHours(l), isPubLink);   // 同じ建物の窓は、同じ扉（営業時間・酒場）に結びつく
         for (const w of this.nightWindows ?? []) {
             if (w.x === undefined) continue;
-            if (!w.inn && pubs.some((d) => Math.hypot(d.x - w.x, d.z - w.z) < ts * 2.6)) w.inn = true;   // 酒場の扉の近くの窓は、酒場の窓（夜に灯る）
-            if (!w.shop) continue;
-            let best = null, bd = ts * 3.5;
-            for (const d of doors) { const dd = Math.hypot(d.x - w.x, d.z - w.z); if (dd < bd) { bd = dd; best = d.link; } }
-            w.link = best;
+            const gid = groupOf.get(`${Math.floor(w.x / ts)},${Math.floor(w.z / ts)}`);
+            if (gid === undefined) continue;
+            w.group = gid;
+            if (gl[gid].pub) w.inn = true;   // 酒場・宿屋の扉のある建物は、酒場の窓（村では、ふつうの家の姿の酒場）
+            if (w.shop) w.link = gl[gid].link;
         }
     },
 
