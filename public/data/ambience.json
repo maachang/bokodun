@@ -1504,7 +1504,132 @@
     }
    ]
   },
-  "visual": {
+  "life": {
+   "_comment": "時間による街の変化（草案・仮。2026-11-29。ユーザー指示「夜は明るく・夜中は暗く、街は多くの店・町はまばら・村は酒場以外は暗く。営業時間外は入れない。屋台は夕方・夜は明るく深夜は真っ暗。人は夜は減り、夜中は 0 人」）。生活の時間帯 phases（時）: dawn 明け方・day 昼（朝を含む）・evening 夕・night 夜・midnight 深夜。size: マップの名前（正規表現）から、街 city・町 town・村 village（どれにも合わなければ village）。windows.lit: 窓の灯る割合（時間帯 × 街の大きさ）・windows.inn: 宿屋・酒場（いつも点く）。hours: 店の営業時間（match は「行き先の map|店の種類」への正規表現。最初に合ったものが有効。合わなければ、いつも開いている）。crowd: 街の人が残る割合（衛兵は残す。屋台のそばの人は stall の割合）。stall: 屋台の提灯の明るさ（深夜は消す）。",
+   "phases": {
+    "dawn": [
+     4,
+     6
+    ],
+    "day": [
+     6,
+     17
+    ],
+    "evening": [
+     17,
+     22
+    ],
+    "night": [
+     22,
+     24
+    ],
+    "midnight": [
+     0,
+     4
+    ]
+   },
+   "size": [
+    {
+     "match": "^(city|town_)",
+     "size": "city"
+    },
+    {
+     "match": "^(rs_|town$)",
+     "size": "town"
+    }
+   ],
+   "windows": {
+    "lit": {
+     "city": {
+      "dawn": 0.3,
+      "day": 0,
+      "evening": 0.85,
+      "night": 0.65,
+      "midnight": 0.2
+     },
+     "town": {
+      "dawn": 0.2,
+      "day": 0,
+      "evening": 0.6,
+      "night": 0.4,
+      "midnight": 0.08
+     },
+     "village": {
+      "dawn": 0,
+      "day": 0,
+      "evening": 0,
+      "night": 0,
+      "midnight": 0
+     }
+    },
+    "inn": {
+     "dawn": 0.6,
+     "day": 0,
+     "evening": 1,
+     "night": 1,
+     "midnight": 0.7
+    }
+   },
+   "hours": [
+    {
+     "match": "^(shop[a-z_]*)\\|item_shop",
+     "open": 8,
+     "close": 20
+    },
+    {
+     "match": "^(shop[a-z_]*)\\|weapon_shop",
+     "open": 9,
+     "close": 19
+    },
+    {
+     "match": "^guild_adv",
+     "open": 6,
+     "close": 23
+    },
+    {
+     "match": "^guild_(mage|merchant|smith|training)",
+     "open": 9,
+     "close": 18
+    },
+    {
+     "match": "^temple",
+     "open": 6,
+     "close": 20
+    }
+   ],
+   "crowd": {
+    "dawn": 0.3,
+    "day": 1,
+    "evening": 0.6,
+    "night": 0.25,
+    "midnight": 0
+   },
+   "lamps": {"spacing": {"city": 7, "town": 10, "village": 0}, "glow": {"dawn": 0.3, "day": 0, "evening": 0.9, "night": 1, "midnight": 0.7}},
+   "tavern": {
+    "match": "^(town_pub|city_inn)(?!_2f)", "staff": "^(innkeeper|inn_cook|inn_waitress)$",
+    "customers": {"dawn": 0.2, "day": 0.4, "evening": 1, "night": 1, "midnight": 0.5},
+    "extra": {"dawn": 0, "day": 0, "evening": 3, "night": 5, "midnight": 2},
+    "outside": {"dawn": 0, "day": 0, "evening": 2, "night": 3, "midnight": 1},
+    "pool": ["adv_swordsman", "adv_mage", "adv_warrior", "adv_wizard", "traveler_man", "traveler_merchant", "drunk_old"]
+   },
+   "stall": {
+    "crowd": {
+     "dawn": 0,
+     "day": 1,
+     "evening": 1,
+     "night": 0.8,
+     "midnight": 0
+    },
+    "lamp": {
+     "dawn": 0,
+     "day": 0,
+     "evening": 0.8,
+     "night": 1,
+     "midnight": 0
+    }
+   }
+  },
+   "visual": {
    "_comment": "天気の見た目（草案・仮。2026-11-29。ユーザー指示「雨・嵐・雪の天気の見た目」）。外のマップだけ。sky: 空と霧を寄せる色（sRGB。夜は暗くなる）と mix の割合・dim: 光の明るさの倍率（環境光・太陽光）・fog: 霧の遠さの倍率。rain（雨粒の線）・snow（雪の点）: count 粒の数・speed 落ちる速さ・len 雨の線の長さ・wind 横へ流れる速さ・sway 雪の横ゆれ・alpha 濃さ。嵐は、音の雷と同時に光る。",
    "rainL": {
     "ground": {"kind": "rain", "prob": 0.16, "size": [0.7, 1.6], "color": [0.16, 0.22, 0.3], "alpha": 0.5},

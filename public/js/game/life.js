@@ -1,0 +1,176 @@
+// 時間による街の変化。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+//   ユーザー指示 2026-11-29: 夜は窓が灯り（街＝多く・町＝まばら・村＝酒場だけ・深夜は一部だけ）・営業時間外の店は扉が閉まる・街の人は夕方に減り夜は少し深夜は 0 人・屋台は夕方〜夜は提灯で明るく深夜は店じまい。
+//   数値（時間帯・割合・営業時間）は ambience.json の weather.life（草案・仮）。屋外の街（settlement）だけ。生活の時間帯: dawn・day・evening・night・midnight。
+import * as THREE from '/js/three.module.js';
+
+const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const WARM = new THREE.Color('#ffd27a');   // 灯りの窓の色
+const GUARD = /guard|soldier/;             // 夜も立つ人（衛兵）
+
+export const lifeMethods = {
+    lifeDef() { return this.ambDef?.weather?.life ?? null; },
+
+    // 今の生活の時間帯（dawn・day・evening・night・midnight）
+    lifePhase(hour = this.clockHour?.() ?? 12) {
+        const ph = this.lifeDef()?.phases;
+        if (!ph) return 'day';
+        for (const [name, [a, b]] of Object.entries(ph)) if (hour >= a && hour < b) return name;
+        return 'day';
+    },
+
+    // 今のマップの、街の大きさ（city・town・village）
+    lifeSize(mapId = this.currentMapId ?? '') {
+        for (const r of this.lifeDef()?.size ?? []) if (new RegExp(r.match).test(mapId)) return r.size;
+        return 'village';
+    },
+
+    // マップを作る前に呼ぶ: 街（建物・屋台のあるマップ）か。窓・屋台・人の時間の変化は、街だけ
+    lifeReset(mapData) {
+        const names = Object.values(mapData?.legend ?? {});
+        this.lifeTown = mapData?.type === 'open' && names.some((n) => /_door$|_building$|_house$|^stall/.test(n));
+        const tv = this.lifeDef()?.tavern;
+        this.lifeTavern = !!tv && new RegExp(tv.match).test(mapData?.id ?? '');   // 酒場・宿屋の中（客が夜に増える）
+        this.nightWindows = []; this.stallLamps = []; this.stallCells = []; this.npcsAway = []; this.streetLamps = []; this._lifeKey = null;
+    },
+
+    // 街灯を、大通り（石畳の道・広場）の脇に、決まった間隔で自動に並べる（街・町だけ。間隔は weather.life.lamps.spacing）。マップを作り終えたあとに呼ぶ
+    lifeBuildLamps(mapData, tileSize) {
+        const gap = this.lifeDef()?.lamps?.spacing?.[this.lifeSize(mapData.id)] ?? 0;
+        if (!this.lifeTown || !gap) return;
+        const leg = mapData.legend ?? {}, lay = mapData.layout, rows = lay.length, cols = lay[0].length;
+        const nameAt = (c, r) => leg[lay[r]?.[c]];
+        const road = (c, r) => /^(paved_road|plaza_stone)$/.test(nameAt(c, r) ?? '');
+        const solid = (c, r) => { const d = this.objectDefinitions?.[nameAt(c, r)]; return !!d && (d.solid || d.type === 'block' || d.type === 'tree'); };
+        const links = new Set(Object.keys(mapData.links ?? {}));
+        const glow = this.getGlowTexture(), placed = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            if (!road(c, r) || [...links].some((k) => { const [lc, lr] = k.split(',').map(Number); return Math.abs(lc - c) + Math.abs(lr - r) <= 1; })) continue;
+            const side = [[0, -1], [1, 0], [0, 1], [-1, 0]].find(([dx, dz]) => solid(c + dx, r + dz));   // 建物・木の際（道の端）
+            if (!side || placed.some(([pc, pr]) => Math.hypot(pc - c, pr - r) < gap)) continue;
+            placed.push([c, r]);
+            const x = c * tileSize + tileSize / 2 + side[0] * tileSize * 0.36, z = r * tileSize + tileSize / 2 + side[1] * tileSize * 0.36;
+            const y = (this.heightLevelAtTile?.(r, c) ?? 0) * (this.heightStep || 1);
+            const g = new THREE.Group();
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.5, 0.12), new THREE.MeshLambertMaterial({ color: 0x2a2a2e })); post.position.y = 1.25;
+            const lm = new THREE.MeshBasicMaterial({ color: 0x5a4a30 });
+            const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.36), lm); lantern.position.y = 2.7;
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.5), new THREE.MeshLambertMaterial({ color: 0x2a2a2e })); cap.position.y = 2.98;
+            const hm = new THREE.SpriteMaterial({ map: glow, color: new THREE.Color('#ffc060'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const halo = new THREE.Sprite(hm); halo.scale.set(3.2, 3.2, 1); halo.position.y = 2.7; halo.visible = false;
+            const pm = new THREE.MeshBasicMaterial({ map: glow, color: new THREE.Color('#ffb050'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const pool = new THREE.Mesh(new THREE.PlaneGeometry(tileSize * 2.4, tileSize * 2.4), pm); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.06; pool.visible = false;
+            g.add(post, lantern, cap, halo, pool); g.position.set(x, y, z);
+            this.scene.add(g); this.streetLamps.push({ lm, hm, pm, halo, pool });
+        }
+    },
+
+    // 酒場・宿屋に、夜に増えるお客と、街の外の扉の前に立つ人を足す（spawnNpcs が、いつもの NPC に続けて、置く）。置き場所は、歩ける空いたマス。lifeExtra: 何番目か・どの組か
+    lifeExtraNpcs(mapData, tileSize) {
+        const tv = this.lifeDef()?.tavern;
+        if (!tv) return [];
+        const out = [], taken = (x, z) => out.some((o) => o.x === x && o.z === z) || (mapData.npcs ?? []).some((n) => n.x === x && n.z === z);
+        const free = (x, z) => x >= 0 && z >= 0 && z < mapData.layout.length && x < mapData.layout[0].length && !this.isInsideWall(x * tileSize + tileSize / 2, z * tileSize + tileSize / 2) && !taken(x, z);
+        const links = Object.entries(mapData.links ?? {}).map(([k, l]) => ({ x: Number(k.split(',')[0]), z: Number(k.split(',')[1]), l }));
+        if (this.lifeTavern) {   // 中: 出入口から離れた、空いたマス
+            const staffRe = new RegExp(tv.staff), pool = (mapData.npcs ?? []).map((n) => n.id).filter((id) => !staffRe.test(id)), ids = pool.length ? pool : tv.pool;
+            let idx = 0;
+            for (let z = 2; z < mapData.layout.length - 1 && idx < 8; z++) for (let x = 1; x < mapData.layout[0].length - 1 && idx < 8; x++) {
+                if (hash(x * 3 + 1, z * 5 + 2) > 0.22 || !free(x, z) || links.some((k) => Math.abs(k.x - x) + Math.abs(k.z - z) < 3)) continue;
+                if (out.some((o) => Math.abs(o.x - x) + Math.abs(o.z - z) < 3)) continue;
+                out.push({ id: ids[idx % ids.length], x, z, lifeExtra: { group: 'extra', idx: idx++ } });
+            }
+        } else if (this.lifeTown) {   // 外: 酒場・宿屋の扉の前
+            const re = new RegExp(tv.match);
+            let idx = 0;
+            for (const k of links) {
+                if (!re.test(k.l.nextMap ?? '') || !k.l.back) continue;
+                let n = 0;
+                for (const [dx, dz] of [[-1, 1], [1, 1], [0, 2], [-2, 1], [2, 1]]) {
+                    if (n >= 3 || !free(k.l.back.x + dx, k.l.back.z + dz)) continue;
+                    out.push({ id: tv.pool[(idx + n) % tv.pool.length], x: k.l.back.x + dx, z: k.l.back.z + dz, lifeExtra: { group: 'outside', idx: n } }); n++;
+                }
+                idx += 3;
+            }
+        }
+        return out;
+    },
+
+    // 行き先の扉の営業時間（link: マップの links の 1 つ）。なければ null（いつも開いている）
+    shopHours(link) {
+        const key = `${link?.nextMap ?? ''}|${link?.params?.shopId ?? ''}`;
+        for (const h of this.lifeDef()?.hours ?? []) if (new RegExp(h.match).test(key)) return h;
+        return null;
+    },
+
+    // 今、この扉の店は、営業時間外か
+    shopClosed(link) {
+        const h = this.shopHours(link);
+        if (!h || !this.lifeTown) return false;
+        const hour = this.clockHour();
+        return h.open <= h.close ? !(hour >= h.open && hour < h.close) : !(hour >= h.open || hour < h.close);
+    },
+
+    // 窓を登録する（mapVisuals の faceParts から。glass: 自ら光る窓ガラスの材質）
+    lifeRegisterWindow(mat, color, rank, name) {
+        if (!this.nightWindows) return;
+        this.nightWindows.push({ mat, base: new THREE.Color(color), rank, inn: /inn|pub|chaya/.test(name ?? '') });
+    },
+
+    // 屋台を登録する（街の地図の、stall で始まる家具から）: 提灯の光と、屋台のそばの人の判定に使う
+    lifeRegisterStall(t) {
+        if (!this.lifeTown || !/^stall/.test(t.mapData.legend?.[t.char] ?? '')) return;
+        this.stallCells.push({ x: t.wx, z: t.wz });
+        const m = new THREE.SpriteMaterial({ map: this.getGlowTexture(), color: new THREE.Color('#ffb050'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+        const lamp = new THREE.Sprite(m); lamp.scale.set(3.4, 3.4, 1); lamp.position.set(t.wx, 2.3, t.wz); lamp.visible = false;
+        this.scene.add(lamp); this.stallLamps.push(lamp);
+    },
+
+    // 街の人を登録する（spawnNpcs から）。rank: 夜に残るかを決める固定の値・stall: 屋台のそばの人
+    lifeRegisterNpc(npc, id, src) {
+        if (src?.lifeExtra) { npc.lifeExtra = src.lifeExtra; npc.lifeRank = 0; npc.lifeGuard = false; npc.lifeStall = false; return; }   // 夜に増える客・扉の前の人
+        if (this.lifeTavern) { npc.lifeRank = hash(npc.x * 0.37, npc.z * 0.53); npc.lifeGuard = new RegExp(this.lifeDef().tavern.staff).test(id); npc.lifeTavernGuest = !npc.lifeGuard; npc.lifeStall = false; return; }   // 酒場の中のいつものお客（昼は少ない）
+        npc.lifeRank = hash(npc.x * 0.37, npc.z * 0.53);
+        npc.lifeGuard = GUARD.test(id);
+        npc.lifeStall = (this.stallCells ?? []).some((s) => Math.hypot(s.x - npc.x, s.z - npc.z) < 10);
+    },
+
+    // 毎フレーム呼ぶ。1 秒ごとに、窓・屋台・人を、今の時間帯に合わせる
+    updateLife(dt) {
+        const def = this.lifeDef();
+        if (!def || !(this.lifeTown || this.lifeTavern)) return;
+        this._lifeT = (this._lifeT ?? 0) - dt;
+        if (this._lifeT > 0) return;
+        this._lifeT = 1;
+        const phase = this.lifePhase(), size = this.lifeSize(), dayK = this.wxDaylight?.() ?? 1;
+        if (this.lifeTavern) { this.lifeKeepNpcs(def, phase); return; }
+        // 窓: 灯る割合（rank が割合より小さい窓が点く。夜が深くなるほど、少しずつ消える）。灯った窓は暖色・灯らない窓は、暗い夜の色
+        const frac = def.windows.lit[size]?.[phase] ?? 0, innFrac = def.windows.inn?.[phase] ?? 0;
+        const glow = Math.min(1, (1 - dayK) * 1.8);
+        for (const w of this.nightWindows ?? []) {
+            const lit = w.rank < (w.inn ? innFrac : frac);
+            w.mat.color.copy(w.base).multiplyScalar(0.3 + 0.7 * dayK);
+            if (lit) w.mat.color.lerp(WARM, glow);
+        }
+        // 屋台の提灯: 夕方・夜は明るく、深夜は消す
+        const lamp = (def.stall.lamp[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
+        for (const l of this.stallLamps ?? []) { l.visible = lamp > 0.01; l.material.opacity = lamp * 0.8; }
+        // 街灯: 夕方〜夜は点き、深夜は少し弱く
+        const lg = (def.lamps?.glow?.[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
+        for (const l of this.streetLamps ?? []) { l.halo.visible = l.pool.visible = lg > 0.01; l.hm.opacity = lg * 0.9; l.pm.opacity = lg * 0.55; l.lm.color.set(lg > 0.01 ? '#ffd890' : '#5a4a30'); }
+        this.lifeKeepNpcs(def, phase);
+    },
+
+    // 人: 残る割合より rank が大きい人は、いなくなる（衛兵は残す）。屋台のそばの人は、屋台の割合。酒場・宿屋: 客の割合・夜に増える客・扉の前の人
+    lifeKeepNpcs(def, phase) {
+        if (phase === this._lifeKey) return;
+        this._lifeKey = phase;
+        const tv = def.tavern;
+        const keep = (n) => {
+            if (n.lifeExtra) return n.lifeExtra.idx < (tv[n.lifeExtra.group]?.[phase] ?? 0);
+            if (n.lifeTavernGuest) return n.lifeRank < (tv.customers[phase] ?? 1);
+            return n.lifeGuard || n.lifeRank < (n.lifeStall ? def.stall.crowd : def.crowd)[phase];
+        };
+        for (const n of [...this.npcs]) if (n.lifeRank !== undefined && !keep(n)) { this.npcs.splice(this.npcs.indexOf(n), 1); this.scene.remove(n.sprite); this.npcsAway.push(n); }
+        for (const n of [...this.npcsAway]) if (keep(n)) { this.npcsAway.splice(this.npcsAway.indexOf(n), 1); this.npcs.push(n); this.scene.add(n.sprite); }
+    }
+};

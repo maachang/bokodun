@@ -89,6 +89,7 @@ export const mapVisualMethods = {
                         const pm = p.basic ? new THREE.MeshBasicMaterial({ color: p.color }) : new THREE.MeshLambertMaterial({ color: p.color });
                         const pmesh = new THREE.Mesh(new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]), pm);
                         pmesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+                        if (p.basic) env.onWindow?.(pm, p.color, Math.abs(Math.sin((c * 7 + dx * 3) * 12.9898 + (r * 13 + dz * 5) * 78.233) * 43758.5453) % 1, env.nameOf?.(env.charAt(c, r)));   // 窓ガラス: 夜に灯る
                         face.add(pmesh);
                     }
                     face.position.set(wx + dx * env.tileSize / 2, 0, wz + dz * env.tileSize / 2);

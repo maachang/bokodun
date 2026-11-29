@@ -141,7 +141,7 @@ test('時間帯の見た目の反映: 外のマップだけ。夜は光・空・
 
 test('テストモード: 時間帯を選ぶとその時間帯の時刻で時計が止まる（自動で動く）・天気を選ぶと変わらない（自動で抽選に戻る）', async () => {
     const g = await mk(); g.gameTime = 3 * 24 * 60 + 10 * 60;   // 3 日目の 10 時
-    const want = { dawn: 'dawn', morning: 'morning', day: 'day', evening: 'evening', night: 'night' };
+    const want = { dawn: 'dawn', morning: 'morning', day: 'day', evening: 'evening', night: 'night', midnight: 'night' };
     for (const [k, phase] of Object.entries(want)) {
         g.setClockPhase(k); assert.equal(g.clockPhase(), phase, k);
         const t = g.gameTime; g.updateClock(600); assert.equal(g.gameTime, t, `${k}: 時計は止まる`);
@@ -153,7 +153,7 @@ test('テストモード: 時間帯を選ぶとその時間帯の時刻で時計
     g.setWeatherManual(''); assert.ok(Number.isFinite(g.weather.until), '自動に戻すと、期限がある（抽選）');
     // 画面の選択肢（public/index.html）が、すべての時間帯・天気を持つ
     const html = fs.readFileSync(path.join(process.cwd(), 'public/index.html'), 'utf-8');
-    for (const v of ['dawn', 'morning', 'day', 'evening', 'night']) assert.ok(html.includes(`<option value="${v}">`), `時間帯 ${v}`);
+    for (const v of ['dawn', 'morning', 'day', 'evening', 'night', 'midnight']) assert.ok(html.includes(`<option value="${v}">`), `時間帯 ${v}`);
     for (const v of ['clear', 'rainL', 'rainH', 'storm', 'snow']) assert.ok(html.includes(`<option value="${v}">`), `天気 ${v}`);
     assert.ok(html.includes('window.game.setClockPhase(this.value)') && html.includes('window.game.setWeatherManual(this.value)'));
 });
@@ -263,4 +263,56 @@ test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・
     assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '壁の上には出ない');
     g.updateGroundFx(0.1, null, 0, 1);
     assert.equal(g.groundFx.items.filter((m) => m.visible).length, 0, '天気がなければ隠れる');
+});
+
+test('時間による街の変化: 生活の時間帯・街の大きさ・営業時間外・窓・屋台・人', async () => {
+    const { lifeMethods } = await import(path.join(copyGameModules('life-'), 'game', 'life.js'));
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const hourOf = { h: 12 };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => 1, currentMapId: 'town_d', lifeTown: true, npcs: [], npcsAway: [], nightWindows: [], stallLamps: [], stallCells: [], scene: { add() {}, remove() {} } };
+    const at = (h) => { hourOf.h = h; return g.lifePhase(); };
+    assert.deepEqual([3, 4, 5.9, 6, 12, 17, 21.9, 22, 23.9, 0, 3.9].map(at), ['midnight', 'dawn', 'dawn', 'day', 'day', 'evening', 'evening', 'night', 'night', 'midnight', 'midnight']);
+    assert.equal(g.lifeSize('town_d'), 'city'); assert.equal(g.lifeSize('city_slum'), 'city'); assert.equal(g.lifeSize('rs_05'), 'town'); assert.equal(g.lifeSize('town'), 'town'); assert.equal(g.lifeSize('w_01_01'), 'village');
+    // 営業時間外
+    const item = { nextMap: 'shop', params: { shopId: 'item_shop' } }, inn = { nextMap: 'city_inn' }, adv = { nextMap: 'guild_adv' };
+    hourOf.h = 12; assert.equal(g.shopClosed(item), false);
+    hourOf.h = 22; assert.equal(g.shopClosed(item), true, '道具屋は夜は閉まる'); assert.equal(g.shopClosed(inn), false, '宿屋は、いつも開く'); assert.equal(g.shopClosed(adv), false, 'ギルドは、夜も開く');
+    hourOf.h = 2; assert.equal(g.shopClosed(adv), true, '深夜は、ギルドも閉まる'); g.lifeTown = false; assert.equal(g.shopClosed(item), false, '街の外では、関係ない'); g.lifeTown = true;
+    // 窓: 街は多く・村は灯らない・宿屋は灯る・日中は灯らない
+    const THREE = await import(path.join(copyGameModules('life2-'), 'three.module.js'));
+    const wins = (inn) => Array.from({ length: 100 }, (_, i) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#bcdcf0'), rank: i / 100, inn }));
+    const warmCount = (ws) => ws.filter((w) => w.mat.color.r > w.mat.color.b).length;
+    g.wxDaylight = () => 0.2;
+    for (const [map, hour, lo, hi] of [['town_d', 20, 70, 100], ['rs_05', 20, 40, 80], ['w_01_01', 20, 0, 0], ['town_d', 1, 5, 40]]) {
+        g.currentMapId = map; hourOf.h = hour; g.nightWindows = wins(false); g._lifeT = 0; g._lifeKey = null; g.updateLife(1);
+        const n = warmCount(g.nightWindows); assert.ok(n >= lo && n <= hi, `${map} ${hour}時: 灯る窓 ${n}`);
+    }
+    g.currentMapId = 'w_01_01'; hourOf.h = 20; g.nightWindows = wins(true); g._lifeT = 0; g._lifeKey = null; g.updateLife(1); assert.ok(warmCount(g.nightWindows) > 90, '村でも、宿屋・酒場の窓は灯る');
+    // 人: 昼は全員・深夜は衛兵だけ・屋台のそばは夜も多い
+    g.currentMapId = 'town_d';
+    const mkN = () => { g.npcs = []; g.npcsAway = []; for (let i = 0; i < 40; i++) { const n = { x: i, z: 0, sprite: {} }; g.lifeRegisterNpc(n, i === 0 ? 'guard_spear' : 'town_man'); n.lifeRank = i / 40; g.npcs.push(n); } };
+    for (const [h, lo, hi] of [[12, 40, 40], [19, 20, 28], [23, 5, 14], [1, 1, 1]]) { mkN(); hourOf.h = h; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); assert.ok(g.npcs.length >= lo && g.npcs.length <= hi, `${h}時: 人 ${g.npcs.length}`); }
+    assert.ok(g.npcs[0].lifeGuard && g.npcs.length === 1, '深夜は、衛兵だけ残る');
+    hourOf.h = 12; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); assert.equal(g.npcs.length, 40, '朝になれば、戻る');
+});
+
+test('街灯・酒場の夜: 街灯は街・町だけ（村は無し）・酒場の客は夜に増える・扉の前にも人が立つ', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life;
+    assert.ok(amb.lamps.spacing.city > 0 && amb.lamps.spacing.town > amb.lamps.spacing.city && amb.lamps.spacing.village === 0, '街灯の間隔: 街 < 町・村は無し');
+    assert.ok(amb.lamps.glow.night > amb.lamps.glow.midnight && amb.lamps.glow.day === 0, '街灯: 昼は消え・夜が最も明るい');
+    const tv = amb.tavern, re = new RegExp(tv.match);
+    for (const id of ['town_pub', 'city_inn', 'city_inn_a', 'city_inn_k']) assert.ok(re.test(id), id);
+    assert.equal(re.test('city_inn_2f'), false, '2 階は、対象外'); assert.equal(re.test('city_inn_2f_a'), false);
+    assert.ok(tv.customers.night > tv.customers.day && tv.extra.night > tv.extra.evening && tv.extra.evening > tv.extra.midnight && tv.extra.day === 0 && tv.outside.night > tv.outside.midnight, '酒場: 夜に増える');
+    const { lifeMethods } = await import(path.join(copyGameModules('life3-'), 'game', 'life.js'));
+    const mapOf = (id) => JSON.parse(fs.readFileSync(`public/data/maps/${id}.json`, 'utf8'));
+    const g = { ...lifeMethods, ambDef: { weather: { life: amb } }, isInsideWall: () => false };
+    // 酒場の中: 夜に増える客（出入口から離れた所に）
+    const pub = mapOf('town_pub'); g.lifeTown = false; g.lifeTavern = true;
+    const inside = g.lifeExtraNpcs(pub, 4); assert.ok(inside.length >= 3 && inside.every((e) => e.lifeExtra.group === 'extra'), `酒場の中の客 ${inside.length}`);
+    assert.deepEqual(inside.map((e) => e.lifeExtra.idx), inside.map((_, i) => i), '番号は、0 から順');
+    // 街の外: 酒場・宿屋の扉の前
+    g.lifeTavern = false; g.lifeTown = true;
+    const out = g.lifeExtraNpcs(mapOf('town_d'), 4); assert.ok(out.length >= 2 && out.every((e) => e.lifeExtra.group === 'outside'), `扉の前の人 ${out.length}`);
+    const door = mapOf('town_d').links['13,4'].back; assert.ok(out.every((e) => Math.abs(e.x - door.x) <= 2 && Math.abs(e.z - door.z) <= 2), '扉の前に立つ');
 });

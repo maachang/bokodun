@@ -264,6 +264,7 @@ export const tilesNature = {
     furniture(t) {
         const { c, mapData, objDef, r, tileSize, visEnv, wallH, wx, wz } = t;
         const { fOffX, fOffZ, fCw, fCd } = this.visualFurniture(objDef, wx, wz, r, c, visEnv);
+        this.lifeRegisterStall?.(t);   // 屋台なら、夜の提灯（js/game/life.js）
         const furnitureFloor = objDef.floorTexture ?? mapData.decorFloor;   // 屋外の街では、飾りの下も石畳（map の decorFloor）
         if (furnitureFloor && !objDef.waterBelow) this.addFloorTile(wx, wz, tileSize, furnitureFloor);
         if (objDef.ceilingTexture) this.addCeilingTile(wx, wz, tileSize, wallH, objDef.ceilingTexture);

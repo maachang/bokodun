@@ -60,6 +60,7 @@ export const mapLoadMethods = {
         this.doors = [];
         this.signposts = [];
         this.npcs = [];
+        this.lifeReset?.(this.mapData);   // 街の窓・屋台・人の、時間の変化の準備（js/game/life.js）
         this.npcTextures = this.npcTextures || {};
         this.activeEnemyCards = [];
         const enemyListEl = document.getElementById('enemyHudList');
@@ -189,6 +190,8 @@ export const mapLoadMethods = {
             rows, cols, wallH, tileSize, brickMat, standardWallGeo,
             charAt: (cc, rr) => mapData.layout[rr]?.[cc],
             defOf: (ch) => this.objectDefinitions[mapData.legend?.[ch]],
+            nameOf: (ch) => mapData.legend?.[ch],
+            onWindow: (mat, color, rank, name) => this.lifeRegisterWindow?.(mat, color, rank, name),   // 夜に灯る窓（js/game/life.js）
             add: (o, isStatic) => { if (isStatic) o.userData.static = true; this.scene.add(o); }
         };
         const origSceneAdd = this.scene.add;
@@ -264,7 +267,8 @@ export const mapLoadMethods = {
 
     spawnNpcs(mapData, tileSize) {
         const shop = this.shops?.[this.mapParams.shopId];   // 汎用の店マップ: 入った店の種類（店名・店主）
-        for (const n of mapData.npcs || []) {
+        this.lifeBuildLamps?.(mapData, tileSize);   // 夜に灯る街灯（js/game/life.js）
+        for (const n of [...(mapData.npcs || []), ...(this.lifeExtraNpcs?.(mapData, tileSize) ?? [])]) {   // 夜に増える客・扉の前の人も、続けて置く
             const npcId = n.id === '$shopkeeper' ? (shop?.keeper ?? 'merchant_man') : n.id;   // '$shopkeeper' は店ごとの店主に置き換える
             const npcDef = this.npcDefinitions?.[npcId];
             if (!npcDef) continue;
@@ -282,6 +286,7 @@ export const mapLoadMethods = {
             else if (n.shopId && this.shops?.[n.shopId]) npc.shopId = n.shopId;      // マップに直接置く店主（神殿の司祭など。店の種類は shops.json の ID）
             else if (npcDef.shopId && this.shops?.[npcDef.shopId]) npc.shopId = npcDef.shopId;   // 定義に店の種類がある人（宿屋の主人など）
             this.npcs.push(npc);
+            this.lifeRegisterNpc?.(npc, npcId, n);
             this.scene.add(npc.sprite);
         }
         return { shop };

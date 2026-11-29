@@ -5,7 +5,7 @@
 //   今は、音だけに効く（夜の環境音・雨・嵐・雪・吹雪）。空の色・明かり・店・敵は、変えない。数値・読み替えは public/data/ambience.json の weather（草案・仮）。
 //   保存: サーバーの data.world.gameTime（ゲーム内の分。validates/character.js が、すでに持っている項目）。天気は、保存せず、読み込み時に決め直す。
 export const MIN_PER_DAY = 1440;
-const PHASE_HOUR = { dawn: 5.5, morning: 7, day: 13, evening: 19.5, night: 0 };   // テストモードで時間帯を選んだときの時刻（各時間帯の、見た目がわかりやすい時刻）
+const PHASE_HOUR = { dawn: 5.5, morning: 7, day: 13, evening: 19.5, night: 23, midnight: 1 };   // テストモードで時間帯を選んだときの時刻（各時間帯の、見た目がわかりやすい時刻）
 
 export const clockMethods = {
     weatherDef() { return this.ambDef?.weather ?? null; },

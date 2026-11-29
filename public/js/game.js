@@ -48,6 +48,7 @@ import { timeLightMethods } from '/js/game/timeLight.js';
 import { weatherFxMethods } from '/js/game/weatherFx.js';
 import { skyFxMethods } from '/js/game/skyFx.js';
 import { groundFxMethods } from '/js/game/groundFx.js';
+import { lifeMethods } from '/js/game/life.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TEST_RUN_SPEED_SCALE, CLIMB_RISE, CLIMB_SEC, CLIMB_HOLD_SEC, compassDirection, NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE, CULL_CHUNK, FOOTSTEP_STRIDE, effectPower, HIT_FEEDBACK, SHOP_PAGE_SIZE } from '/js/game/constants.js';
 import { mapLoadMethods } from '/js/game/mapLoad.js';
 import { stateInitMethods } from '/js/game/stateInit.js';
@@ -324,6 +325,7 @@ export class GameEngine {
         this.updateClock(dt);   // ゲーム内の時間・天気（js/game/clock.js。歩いている間だけ進む）
         this.updateTimeOfDay(dt);   // 空・光・霧の、時間帯の色（js/game/timeLight.js）
         this.updateWeatherFx(dt);   // 天気の見た目（くもり・雨・雪・雷。js/game/weatherFx.js）
+        this.updateLife(dt);   // 時間による、街の窓・屋台・人の変化（js/game/life.js）
         this.updateSkyFx(dt);   // 空の太陽・月・星（js/game/skyFx.js）
         this.updateBgm(dt);   // BGM（場面・ボスで、曲を切り替える）
         this.updateAmbience(dt);   // 環境音（場面で、風・波・鳥・水滴などを切り替える）
@@ -370,4 +372,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
