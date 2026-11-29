@@ -173,7 +173,7 @@ export const interactMethods = {
         }
     },
 
-    // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るの処理はまだ無い
+    // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るは js/game/inventory.js・gear.js・sell.js
     openShopMenu(shopId) {
         this.shopMenu = { shopId, screen: 'top', index: 0, note: '' };
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
@@ -214,9 +214,7 @@ export const interactMethods = {
             if (m.page < pages - 1) goods.push({ label: '次のページ ▶', act: turn(1) });
             return [...goods, { label: 'もどる', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }];
         }
-        if (m.screen === 'sell') {
-            return [{ label: 'もどる', act: () => { m.screen = 'top'; m.index = 1; m.note = ''; } }];
-        }
+        if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, shop);   // 売る（js/game/sell.js）
         if (shop.inn) {   // 宿屋: 泊まる（HP・MP・スタミナの全回復。宿代は、場所で変わる）
             const price = this.innPrice(shop);
             return [{ label: `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
@@ -239,9 +237,9 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const title = shop.training ? this.trainingTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）' }[m.screen];
+        const title = shop.training ? this.trainingTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const choices = this.shopMenuChoices();
-        const body = m.screen === 'sell' ? '<div style="margin:6px 0;color:#94a3b8">（ダミー）売れる持ち物の一覧は準備中です</div>' : m.screen === 'weight' ? this.equipShopInfo(m) : '';
+        const body = (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
         this.shopMenuEl.innerHTML = `<div class="who" style="flex:none">${esc(title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>${body}` +
             choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
             (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
@@ -259,13 +257,16 @@ export const interactMethods = {
             const [lo, hi] = this.equipDefOf(m.good.equipId).range;
             m.weight = Math.max(lo, Math.min(hi, m.weight + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
         }
+        else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'sellQty') {   // 売る個数を 1 ずつ変える
+            m.qty = Math.max(1, Math.min(this.itemCount(m.sellId), (m.qty ?? 1) + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
+        }
         else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'buy') {
             const all = this.shops?.[m.shopId]?.goods ?? [], pages = Math.ceil(all.length / SHOP_PAGE_SIZE);
             m.page = Math.max(0, Math.min(pages - 1, (m.page ?? 0) + (e.code === 'ArrowLeft' ? -1 : 1)));
             m.index = 0; m.note = '';
         }
         else if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); }
-        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else { m.screen = 'top'; m.index = 0; m.note = ''; } }
+        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else if (m.screen === 'sellQty') { m.screen = 'sell'; m.index = 0; m.note = ''; } else { m.screen = 'top'; m.index = 0; m.note = ''; } }
         else return;
         e.preventDefault();
         this.renderShopMenu();
