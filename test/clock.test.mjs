@@ -428,7 +428,7 @@ test('壁の絵の窓（店・宿屋の壁）: 外に向いた面ごとに、灯
     g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'shopWall' }, tileSize: 4, visEnv: env, wx: 10, wz: 10 });
     assert.equal(g.nightWindows.length, 4, '4 方向に 1 つずつ'); assert.ok(g.nightWindows.every((w) => w.overlay && w.shop));
     g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'innWall' }, tileSize: 4, visEnv: { ...env, nameOf: () => 'inn_building' }, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '宿屋の壁は、窓が 2 つ');
-    g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'brick' }, tileSize: 4, visEnv: env, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '絵の窓のない壁は、足さない');
+    g.lifeRegisterPaintedWindows({ c: 2, r: 2, objDef: { texture: 'brick' }, tileSize: 4, visEnv: { ...env, nameOf: () => 'brick_house' }, wx: 10, wz: 10 }); assert.equal(g.nightWindows.length, 12, '絵の窓のない壁は、足さない');
     g.nightWindows = g.nightWindows.slice(0, 4); g.lifeLinkWindows();
     const lit = (w) => w.mat.color.r > 0.01;
     const run = (h) => { hourOf.h = h; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); };
@@ -455,4 +455,26 @@ test('窓の見直し: 王城の中庭は街・屋内の窓は夜に暗い（外
     assert.equal(v.nightWindows[0].inn, true, '酒場の近く'); assert.equal(v.nightWindows[1].inn, false, '遠い家');
     hourOf.h = 21; v._lifeT = 0; v._lifeKey = null; v.wxDaylight = () => 0.2; v.updateLife(1);
     assert.ok(v.nightWindows[0].mat.color.r > v.nightWindows[0].mat.color.b, '村の酒場の窓は、灯る'); assert.ok(!(v.nightWindows[1].mat.color.r > v.nightWindows[1].mat.color.b), '村のほかの家は、灯らない');
+});
+
+test('窓の漏れ検査: 窓に見える建物・壁の物は、すべて weather.life.windowKinds に宣言がある（宣言のない窓は、夜の灯りの制御から漏れる）', () => {
+    const o = JSON.parse(fs.readFileSync('public/data/objects.json', 'utf8'));
+    const kinds = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life.windowKinds;
+    const PAINTED_TEX = new Set(['shopWall', 'innWall', 'shoji']);
+    const used = new Set();
+    for (const f of fs.readdirSync('public/data/maps')) for (const n of Object.values(JSON.parse(fs.readFileSync(`public/data/maps/${f}`, 'utf8')).legend ?? {})) used.add(n);
+    const missing = [];
+    for (const n of used) {
+        const v = o[n]; if (!v || typeof v !== 'object') continue;
+        const why = [];
+        if ((v.faceParts ?? []).some((p) => p.basic)) why.push('窓ガラスの部品');
+        if ((v.parts ?? []).some((p) => p.basic) && /window/.test(n)) why.push('壁の窓');
+        if ([v.texture, v.wallTexture, v.frameTexture].some((t) => PAINTED_TEX.has(t))) why.push('絵の窓のテクスチャ');
+        if (/window|glass/.test(n)) why.push('名前');
+        if (why.length && !kinds[n]) missing.push(`${n}（${why.join('・')}）`);
+    }
+    assert.deepEqual(missing, [], '窓の宣言がない建物・物（weather.life.windowKinds に足す。窓でなければ kind: none と理由）');
+    for (const [n, d] of Object.entries(kinds)) { assert.ok(o[n], `宣言した ${n} が、objects.json にない`); assert.ok(['parts', 'painted', 'indoor', 'none', 'todo'].includes(d.kind), `${n}: kind`); }
+    // 窓として制御する建物（parts・painted・indoor）には、灯り方（lit）がある
+    for (const [n, d] of Object.entries(kinds)) if (['parts', 'painted', 'indoor'].includes(d.kind)) assert.ok(['house', 'shop', 'guild', 'temple', 'inn', 'always', 'outside'].includes(d.lit), `${n}: lit`);
 });

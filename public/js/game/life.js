@@ -141,11 +141,14 @@ export const lifeMethods = {
         return null;
     },
 
+    // 建物の種類（legend の名前）の、窓の宣言（weather.life.windowKinds）。kind: parts（立体の窓ガラス）・painted（壁のテクスチャの絵の窓）・indoor（屋内から見る壁の窓）・none（窓として扱わない）。lit: house・shop・guild・temple・inn・always・outside
+    windowKind(name) { return this.lifeDef()?.windowKinds?.[name]; },
+
     // 窓を登録する（mapVisuals の faceParts から。glass: 自ら光る窓ガラスの材質）
     lifeRegisterWindow(mesh, color, rank, name, x, z) {
         if (!this.nightWindows) return;
         const g = mesh.geometry.parameters;   // 窓ガラスの箱の大きさ
-        this.nightWindows.push({ mat: { color: new THREE.Color(color) }, size: [g.width, g.height, g.depth], matrix: mesh.matrixWorld.clone(), base: new THREE.Color(color), rank, inn: /inn|pub|chaya/.test(name ?? ''), shop: /shop|guild|temple|chapel/.test(name ?? ''), x, z, link: null });
+        this.nightWindows.push({ mat: { color: new THREE.Color(color) }, size: [g.width, g.height, g.depth], matrix: mesh.matrixWorld.clone(), base: new THREE.Color(color), rank, inn: this.windowKind(name)?.lit === 'inn', shop: ['shop', 'guild', 'temple'].includes(this.windowKind(name)?.lit), x, z, link: null });   // 宣言のない建物は、ふつうの家の窓として扱う（漏れは、テストが見つける）
     },
 
     // 屋内の壁の窓（wall_deco の wall_window_*）の窓ガラスを登録する（tilesStructure の wall_deco から）。屋内から見る窓: 夜は、外が暗い色になる（灯らない）
@@ -169,9 +172,10 @@ export const lifeMethods = {
 
     // 壁のテクスチャに絵で描いてある窓（shopWall・innWall）に、灯りの重ね板を足す（tilesStructure の block から）。外に向いた面ごと
     lifeRegisterPaintedWindows(t) {
-        const { c, r, objDef, tileSize: ts, visEnv: env, wx, wz } = t, wins = PAINTED[objDef.texture];
+        const { c, r, objDef, tileSize: ts, visEnv: env, wx, wz } = t, name = env.nameOf?.(env.charAt(c, r)) ?? '', decl = this.windowKind(name);
+        const wins = decl?.kind === 'painted' ? PAINTED[decl.texture] : null;   // 壁の絵の窓の位置は、宣言の texture から
         if (!wins || !this.nightWindows) return;
-        const wallH = env.wallH * (objDef.hasRoof ? 0.92 : 1), name = env.nameOf?.(env.charAt(c, r)) ?? '';
+        const wallH = env.wallH * (objDef.hasRoof ? 0.92 : 1);
         const y0 = (this.heightLevelAtTile?.(r, c) ?? 0) * (this.heightStep || 1);
         for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
             const nt = env.defOf(env.charAt(c + dx, r + dz));
@@ -181,7 +185,7 @@ export const lifeMethods = {
                 o.position.set(wx + dx * (ts / 2 + 0.03), y0 + wallH * (1 - (py + ph / 2) / 64), wz + dz * (ts / 2 + 0.03));
                 o.rotation.y = Math.atan2(dx, dz); o.updateMatrix();
                 const mx = o.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(((px + pw / 2) / 64 - 0.5) * ts, 0, 0));   // 面の中の、窓の横の位置
-                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, always: objDef.texture === 'shoji', rank: windowRank(c, r, dx, dz), inn: /inn/.test(name), shop: /shop|guild|temple|chapel/.test(name), x: wx, z: wz, link: null });
+                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, always: decl.lit === 'always', rank: windowRank(c, r, dx, dz), inn: decl.lit === 'inn', shop: ['shop', 'guild', 'temple'].includes(decl.lit), x: wx, z: wz, link: null });
             }
         }
     },

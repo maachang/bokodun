@@ -424,7 +424,7 @@ export const tilesStructure = {
                 const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]), mat);
                 mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
                 face.add(mesh);
-                if (p.basic && /^wall_window/.test(mapData.legend?.[t.char] ?? '')) glass.push({ pmesh: mesh, color: p.color });   // 窓ガラス: 屋内から見る窓。夜は、外が暗い色（js/game/life.js）
+                if (p.basic && this.windowKind?.(mapData.legend?.[t.char] ?? '')?.kind === 'indoor') glass.push({ pmesh: mesh, color: p.color });   // 窓ガラス: 屋内から見る窓。夜は、外が暗い色（js/game/life.js）
             }
             face.position.set(wx + dx * tileSize / 2, 0, wz + dz * tileSize / 2);
             face.rotation.y = Math.atan2(dx, dz);   // ローカルの +Z（手前）を、開いた隣のマスのほうへ
