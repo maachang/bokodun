@@ -77,6 +77,10 @@
    "track": "castle_k"
   },
   {
+   "regex": "(^|_)k1(_|$)",
+   "track": "town_k1"
+  },
+  {
    "regex": "(^|_)k(_|$)",
    "track": "town_k"
   },
@@ -1354,6 +1358,99 @@
     }
    },
    "level": 1.59
+  },
+  "town_k1": {
+   "name": "K コマチ港町（江戸風の港。波止場と潮風）",
+   "bpm": 86,
+   "dynamics": [
+    0.72,
+    0.75,
+    0.78,
+    0.8,
+    0.8,
+    0.82,
+    0.85,
+    0.88,
+    0.88,
+    0.9,
+    0.95,
+    1.0,
+    0.95,
+    0.9,
+    0.85,
+    0.72
+   ],
+   "chords": [
+    "Em",
+    "D",
+    "Em",
+    "G",
+    "Am",
+    "Em",
+    "D",
+    "Em",
+    "G",
+    "D",
+    "Em",
+    "Am",
+    "Em",
+    "D",
+    "G",
+    "Em"
+   ],
+   "melody": "E4 - G4 - B4 - A4 G4 A4 - D5 - E5 - D5 - B4 - G4 - E4 - G4 - A4 - B4 - D5 - - . E5 - D5 - B4 - A4 - G4 - B4 - E5 - D5 B4 A4 - B4 - A4 - G4 - E4 - G4 - E4 - - . D5 - E5 - G5 - E5 D5 E5 - D5 - B4 - A4 - G4 - B4 - D5 - E5 - A4 - E5 - D5 - - . B4 - E5 - G5 - E5 B4 A4 - D5 - E5 - G5 - G5 - E5 - D5 - B4 - E5 - - - - - - -",
+   "voices": {
+    "lead": {
+     "type": "pluck",
+     "gain": 0.12,
+     "attack": 0.004,
+     "decay": 0.55
+    },
+    "lead2": {
+     "type": "flute",
+     "gain": 0.08,
+     "attack": 0.07,
+     "vibrato": 4.5,
+     "bars": [
+      8,
+      16
+     ]
+    },
+    "arp": {
+     "type": "harp",
+     "gain": 0.045,
+     "pattern": "0 . 1 . 2 . 1 .",
+     "decay": 0.3,
+     "octave": 1,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "bass": {
+     "type": "cello",
+     "gain": 0.12,
+     "pattern": "R . . . 5 . . .",
+     "len": 2,
+     "bars": [
+      4,
+      16
+     ]
+    },
+    "wind": {
+     "freq": 320,
+     "gain": 0.04
+    },
+    "drums": {
+     "tom": "x.......",
+     "gain": 0.04,
+     "bars": [
+      8,
+      16
+     ]
+    }
+   },
+   "level": 1.9
   },
   "town_k": {
    "name": "マカヒキ国の町・店・ギルド",
