@@ -66,12 +66,16 @@ export const weatherFxMethods = {
     // 毎フレーム呼ぶ。天気の見た目の強さをなめらかに変え、雨・雪を降らせ、雷の光を出す
     updateWeatherFx(dt) {
         const st = (this.wxState ??= { kind: 'clear', cfg: null, k: 0 });
-        const want = this.wxTarget();
+        const want = this.wxTarget(), outdoor = !!this.envOutdoor;
+        if (st.outdoor !== undefined && outdoor !== st.outdoor) {   // 建物へ入った・出た: 雨・雪は、すぐ切り替える（入れば、降らない・水たまりも消える。出れば、すぐ降っている）
+            st.kind = want.kind; st.cfg = want.cfg; st.k = want.cfg ? 1 : 0;
+        }
+        st.outdoor = outdoor;
         if (want.kind !== st.kind) {   // 天気が変わった: 今のを消してから、次を入れる
             if (st.cfg) st.k = Math.max(0, st.k - dt / FADE);   // 前の天気が見えているときだけ、消えるのを待つ（晴れからは、すぐ入る）
             else st.k = 0;
             if (st.k <= 0) { st.kind = want.kind; st.cfg = want.cfg; }
-        } else st.k = Math.min(1, st.k + dt / FADE);
+        } else st.k = st.cfg ? Math.min(1, st.k + dt / FADE) : 0;   // 晴れ（見た目なし）は、0 のまま
         if (!this.weatherFx) {
             this.weatherFx = { rain: new Precip(1200, true), snow: new Precip(1200, false), t: 0 };
             this.scene.add(this.weatherFx.rain.obj, this.weatherFx.snow.obj);

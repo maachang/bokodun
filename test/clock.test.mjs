@@ -341,3 +341,18 @@ test('天気で街の人が減る: 嵐はほとんどいない・雪はあまり
     g.mapData = undefined;
     const noble = { x: 98, z: 0, sprite: {} }; g.lifeRegisterNpc(noble, 'cat_noble_man'); assert.equal(noble.lifeAnimal, false, '猫の獣人の貴族は、動物ではない');
 });
+
+test('建物の出入り: 入ると雨・雪・水たまりはすぐ消え、出るとすぐ降っている（ゆっくり出入りしない）。外で天気が変わるときは、ゆっくり', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const THREE = await import(path.join(copyGameModules('wxio-'), 'three.module.js'));
+    const { weatherFxMethods } = await import(path.join(copyGameModules('wxio2-'), 'game', 'weatherFx.js'));
+    const g = { ...weatherFxMethods, ambDef: amb, envOutdoor: true, ambCurrent: 'field', weatherHere: () => 'rainH', scene: { add() {} }, camera: { position: { x: 0, y: 1, z: 0 } }, ambientLight: { intensity: 1 }, dirLight: { intensity: 1 }, updateGroundFx() {}, wxDaylight: () => 1 };
+    g.updateWeatherFx(0.016); assert.ok(g.wxState.k < 0.1, '外で降り始めるときは、ゆっくり');
+    for (let i = 0; i < 400; i++) g.updateWeatherFx(0.016);
+    assert.equal(g.wxState.k, 1); assert.ok(g.weatherFx.rain.obj.visible);
+    g.envOutdoor = false; g.updateWeatherFx(0.016);
+    assert.equal(g.wxState.k, 0, '建物に入ると、すぐ降らない'); assert.equal(g.weatherFx.rain.obj.visible, false); assert.equal(g.wxLook(), null);
+    for (let i = 0; i < 5; i++) g.updateWeatherFx(0.016); assert.equal(g.wxState.k, 0, '中にいる間は、降らない');
+    g.envOutdoor = true; g.updateWeatherFx(0.016);
+    assert.equal(g.wxState.k, 1, '建物から出ると、すぐ降っている'); assert.ok(g.weatherFx.rain.obj.visible);
+});
