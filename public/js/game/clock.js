@@ -78,7 +78,7 @@ export const clockMethods = {
         let r = rng() * total, kind = entries[0][0];
         for (const [k, w] of entries) { if (r < w) { kind = k; break; } r -= w; }
         const [lo, hi] = def.hours ?? [6, 18];
-        this.weather = { kind, until: this.gameMinutes() + (lo + rng() * (hi - lo)) * 60 };
+        this.weather = { kind, auto: true, until: this.gameMinutes() + (lo + rng() * (hi - lo)) * 60 };   // auto: 天気は、地域ごとに決まる（weatherKindOf）。kind は、これまでの互換
     },
 
     // テストモード用（public/index.html の「時間帯」の選択）: 時間帯（dawn・morning・day・evening・night）を選ぶと、その時間帯の時刻にして、時計を止める。空（''）なら、時計を動かす
@@ -104,11 +104,30 @@ export const clockMethods = {
 
     // 今の天気を、その場（環境音の名前 track）での形に読み替える（clear・rainL・rainH・storm・snow・snowH＝大雪・blizzard＝吹雪）
     weatherHere(track) {
-        const def = this.weatherDef(), kind = this.weather?.kind ?? 'clear';
-        if (!def || kind === 'clear') return 'clear';
-        const mapId = this.currentMapId ?? '';   // 気候は、環境音の名前（track）か、マップの名前（mapMatch。北の地域・寒い町）で決まる
-        const map = def.climates?.find((c) => c.tracks.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId)))?.map ?? def.defaultMap ?? {};
-        return map[kind] ?? kind;
+        const def = this.weatherDef();
+        if (!def) return 'clear';
+        const climate = this.weatherClimate(track), kind = this.weatherKindOf(climate);
+        if (kind === 'clear') return 'clear';
+        return (climate.map ?? def.defaultMap ?? {})[kind] ?? kind;
+    },
+
+    // 今の場所の気候（地域）: climates の先頭から、環境音の名前（tracks）か、マップの名前（mapMatch。北の地域・寒い町・国の街）が当たるもの。なければ defaultClimate
+    weatherClimate(track) {
+        const def = this.weatherDef(), mapId = this.currentMapId ?? '';
+        return def.climates?.find((c) => c.tracks?.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId))) ?? def.defaultClimate ?? { id: 'default', map: def.defaultMap };
+    },
+
+    // 気候ごとの、今の天気（読み替える前）。自動: 地域ごと・8 ゲーム内時間（slotHours）ごとに、その気候の重み（weights）で、決まった抽選（同じ時間・同じ地域なら、いつも同じ天気）。
+    //   手動（テストモードで天気を選んだ）: 全地域で、選んだ天気
+    weatherKindOf(climate) {
+        const def = this.weatherDef(), w = this.weather;
+        if (w && !w.auto) return w.kind ?? 'clear';
+        const entries = Object.entries(climate.weights ?? def.kinds ?? { clear: 1 }), total = entries.reduce((a, [, v]) => a + v, 0);
+        const slot = Math.floor(this.gameMinutes() / ((def.slotHours ?? 8) * 60)), idh = [...(climate.id ?? 'x')].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
+        const x = Math.sin(slot * 12.9898 + idh * 0.0137) * 43758.5453, u = x - Math.floor(x);
+        let r = u * total;
+        for (const [k, v] of entries) { if (r < v) return k; r -= v; }
+        return entries[0][0];
     },
 
     // 基本の環境音（track）に重ねる音の名前（天気を優先。なければ、夜の音。なければ null）

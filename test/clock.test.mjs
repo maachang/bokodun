@@ -575,3 +575,28 @@ test('大雪: 雪より強く・吹雪より弱い（見た目・人の数・音
     assert.ok(w.life.weatherCrowd.snowH < w.life.weatherCrowd.snow && w.life.weatherCrowd.snowH > w.life.weatherCrowd.blizzard, '人: 吹雪 < 大雪 < 雪');
     assert.equal(w.overlays.open.snowH, 'snowfall'); assert.equal(w.overlays.indoor.snowH, undefined, '屋内は、雪の音なし');
 });
+
+test('地域ごとの天気（自動）: 砂漠は雨なし・森・山・海岸は多い・北は雪・同じ時間と地域なら、いつも同じ天気・テストモードの手動は、全地域で選んだ天気', async () => {
+    const { clockMethods } = await import(path.join(copyGameModules('regw-'), 'game', 'clock.js'));
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const g = { ...clockMethods, ambDef: amb, weather: { auto: true, until: Infinity }, currentMapId: '' };
+    const stat = (track, mapId = '') => {
+        g.currentMapId = mapId; const c = {};
+        for (let slot = 0; slot < 3000; slot++) { g.gameTime = slot * 8 * 60 + 5; const w = g.weatherHere(track); c[w] = (c[w] ?? 0) + 1; }
+        return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v / 3000]));
+    };
+    const field = stat('field', 'w_10_08'), desert = stat('desert', 'w_05_10'), forest = stat('forest', 'w_07_03'), mountain = stat('mountain', 'w_04_12'), coast = stat('coast', 'w_12_03'), north = stat('snow', 'w_02_06');
+    const rain = (s) => (s.rainL ?? 0) + (s.rainH ?? 0) + (s.storm ?? 0);
+    assert.deepEqual(Object.keys(desert), ['clear'], '砂漠は、いつも晴れ（雨も雪も降らない）');
+    assert.ok(rain(forest) > rain(field) + 0.1, `森は、ふつうより、雨が多い（${rain(forest).toFixed(2)} > ${rain(field).toFixed(2)}）`);
+    assert.ok((mountain.storm ?? 0) > (field.storm ?? 0) * 2, `山は、雷雨（嵐）が、ふつうの 2 倍以上（${mountain.storm} / ${field.storm}）`);
+    assert.ok((coast.storm ?? 0) > (field.storm ?? 0) * 1.5, '海岸は、嵐が多い');
+    assert.ok(Math.abs((field.clear ?? 0) - 0.64) < 0.04 && Math.abs((forest.clear ?? 0) - 0.35) < 0.04, '割合は、設定どおり（ふつう 64%・森 35%）');
+    assert.ok(!north.rainL && !north.rainH && !north.storm, '北は、雨が降らない（雪・大雪・吹雪になる）'); assert.ok(north.snowH > 0.1 && north.blizzard > 0.05, '大雪と吹雪が出る');
+    assert.ok(Math.abs((north.snow ?? 0) - (0.24 + 0.08)) < 0.04, '北の雪＝小雨 24% ＋ 雪 8%');
+    // 同じ時間・同じ地域なら、いつも同じ。地域が違えば、違う天気になりうる
+    g.currentMapId = 'w_10_08'; g.gameTime = 1234; const a = g.weatherHere('field'); assert.equal(g.weatherHere('field'), a);
+    let differ = 0; for (let slot = 0; slot < 400; slot++) { g.gameTime = slot * 480 + 1; g.currentMapId = 'w_10_08'; const x = g.weatherHere('field'); g.currentMapId = 'w_07_03'; if (g.weatherHere('forest') !== x) differ++; } assert.ok(differ > 50, `地域が違えば、天気も違う（${differ}/400）`);
+    // 手動（テストモード）: 全地域で、選んだ天気。砂漠は、雨が降らない決定のまま、晴れに読み替える
+    g.weather = { kind: 'rainH', until: Infinity }; g.currentMapId = 'w_07_03'; assert.equal(g.weatherHere('forest'), 'rainH'); g.currentMapId = 'w_05_10'; assert.equal(g.weatherHere('desert'), 'clear', '砂漠は、手動でも晴れ');
+});

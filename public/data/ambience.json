@@ -1226,30 +1226,13 @@
    18
   ],
   "climates": [
-   {
-    "tracks": [
-     "snow"
-    ],
-    "mapMatch": "^(w_0[0-3]_|town_a$|rs_02$|rs_18$|rs_26$)",
-    "map": {
-     "rainL": "snow",
-     "rainH": "snowH",
-     "storm": "blizzard",
-     "snow": "snow"
-    }
-   },
-   {
-    "tracks": [
-     "desert"
-    ],
-    "map": {
-     "rainL": "clear",
-     "rainH": "clear",
-     "storm": "clear",
-     "snow": "clear"
-    }
-   }
+   {"id": "snow", "name": "北の雪の地域", "tracks": ["snow"], "mapMatch": "^(w_0[0-3]_|town_a$|rs_02$|rs_18$|rs_26$)", "weights": {"clear": 35, "rainL": 24, "rainH": 20, "storm": 13, "snow": 8}, "map": {"rainL": "snow", "rainH": "snowH", "storm": "blizzard", "snow": "snow"}},
+   {"id": "desert", "name": "砂漠", "tracks": ["desert"], "mapMatch": "^town_c$", "weights": {"clear": 100}, "map": {"rainL": "clear", "rainH": "clear", "storm": "clear", "snow": "clear"}},
+   {"id": "forest", "name": "大森林・樹海・南国（湿っている）", "tracks": ["forest"], "mapMatch": "^town_g$", "weights": {"clear": 35, "rainL": 28, "rainH": 22, "storm": 15}, "map": {"snow": "clear"}},
+   {"id": "mountain", "name": "山（雲が湧きやすい。雷雨が多い）", "tracks": ["mountain"], "mapMatch": "^town_f$", "weights": {"clear": 40, "rainL": 20, "rainH": 15, "storm": 25}, "map": {"snow": "clear"}},
+   {"id": "coast", "name": "海岸（風・嵐が多い）", "tracks": ["coast"], "weights": {"clear": 55, "rainL": 15, "rainH": 12, "storm": 18}, "map": {"snow": "clear"}}
   ],
+  "slotHours": 8, "defaultClimate": {"id": "default", "name": "ふつうの地域（草原・街・村）", "weights": {"clear": 64, "rainL": 16, "rainH": 12, "storm": 8}, "map": {"snow": "clear"}},
   "defaultMap": {
    "snow": "clear"
   },
