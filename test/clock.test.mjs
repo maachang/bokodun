@@ -388,3 +388,10 @@ test('マップを作った直後: 1 秒待たずに、今の時間帯の人数�
     for (let i = 0; i < 12; i++) { const n = { x: i, z: 0, sprite: {} }; t2.lifeRegisterNpc(n, i < 3 ? 'innkeeper' : 'adv_mage'); n.lifeRank = i / 12; t2.npcs.push(n); }
     t2.applyTimeOfDay = () => {}; t2.lifeApplyNow(); assert.ok(t2.npcs.length >= 3 && t2.npcs.length < 12, `酒場の深夜 ${t2.npcs.length}`);
 });
+
+test('屋台: 夕方まで売り子・客がいて提灯が点く。夜（22 時）から売り子は帰り、提灯も消える', () => {
+    const st = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life.stall;
+    assert.equal(st.crowd.day, 1); assert.equal(st.crowd.evening, 1);
+    assert.equal(st.crowd.night, 0, '夜は、売り子・客がいない'); assert.equal(st.crowd.midnight, 0);
+    assert.ok(st.lamp.evening > 0 && st.lamp.night === 0 && st.lamp.midnight === 0, '提灯は、夕方だけ');
+});

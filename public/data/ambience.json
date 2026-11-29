@@ -1620,14 +1620,14 @@
      "dawn": 0,
      "day": 1,
      "evening": 1,
-     "night": 0.8,
+     "night": 0,
      "midnight": 0
     },
     "lamp": {
      "dawn": 0,
      "day": 0,
      "evening": 0.8,
-     "night": 1,
+     "night": 0,
      "midnight": 0
     }
    }
