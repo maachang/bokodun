@@ -9,7 +9,7 @@ import { buildingGroups, groupLinks, isPubLink } from '/js/game/windowGroups.js'
 const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const WARM = new THREE.Color('#ffd27a');   // 灯りの窓の色
 // 壁のテクスチャ（64×64）に、絵で描いてある窓の位置（px。x, y, 幅, 高さ。左上が原点）。夜は、この上に、灯りの重ね板を置く
-const PAINTED = { shopWall: [[15, 25, 34, 26]], innWall: [[12, 22, 16, 20], [36, 22, 16, 20]], shoji: [[4, 4, 56, 56]] };   // shoji（K の城の障子）: 夜は、中の灯りで、和紙が暖かく光る（営業時間なし。夜はずっと）
+const PAINTED = { shopWall: [[15, 25, 34, 26]], innWall: [[12, 22, 16, 20], [36, 22, 16, 20]], shoji: [[4, 4, 56, 56]], brickWindow: [[18, 12, 28, 38]] };   // shoji（K の城の障子）: 夜は、中の灯りで、和紙が暖かく光る（営業時間なし。夜はずっと）
 const GUARD = /guard|soldier/;             // 夜も立つ人（衛兵）
 
 export const lifeMethods = {
@@ -163,6 +163,12 @@ export const lifeMethods = {
         }
     },
 
+    // 壁の画像の窓（ステンドグラス）を登録する（tilesStructure の wall_image から）。屋内から見る窓: 夜は、外が暗いので、暗くなる（絵は、見える程度に残す）
+    lifeRegisterImageGlass(name, imgMat) {
+        if (!this.nightWindows || this.windowKind(name)?.kind !== 'image') return;
+        this.nightWindows.push({ mat: { color: new THREE.Color(0xffffff) }, base: new THREE.Color(0xffffff), direct: imgMat, indoor: true, rank: 0, inn: false, shop: false, x: undefined, z: undefined, link: null });
+    },
+
     // 外の明るさ（時間帯。0.15〜1。屋内でも、外の時間で決まる）。窓の外が、明るいか暗いか
     lifeDaylight() {
         const keys = this.ambDef?.weather?.light?.keys;
@@ -186,7 +192,7 @@ export const lifeMethods = {
                 o.position.set(wx + dx * (ts / 2 + 0.03), y0 + wallH * (1 - (py + ph / 2) / 64), wz + dz * (ts / 2 + 0.03));
                 o.rotation.y = Math.atan2(dx, dz); o.updateMatrix();
                 const mx = o.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(((px + pw / 2) / 64 - 0.5) * ts, 0, 0));   // 面の中の、窓の横の位置
-                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, always: decl.lit === 'always', rank: windowRank(c, r, dx, dz), inn: decl.lit === 'inn', shop: ['shop', 'guild', 'temple'].includes(decl.lit), x: wx, z: wz, link: null });
+                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, always: decl.lit === 'always', dim: decl.lit === 'outside', rank: windowRank(c, r, dx, dz), inn: decl.lit === 'inn', shop: ['shop', 'guild', 'temple'].includes(decl.lit), x: wx, z: wz, link: null });
             }
         }
     },
@@ -195,11 +201,12 @@ export const lifeMethods = {
     lifeBuildWindowMeshes() {
         this.windowInst = [];
         const bySize = new Map();
-        for (const w of this.nightWindows ?? []) { const k = w.size.join('|') + (w.overlay ? '|o' : ''); if (!bySize.has(k)) bySize.set(k, []); bySize.get(k).push(w); }
+        for (const w of this.nightWindows ?? []) { if (w.direct) continue; const k = w.size.join('|') + (w.dim ? '|d' : w.overlay ? '|o' : ''); if (!bySize.has(k)) bySize.set(k, []); bySize.get(k).push(w); }
         for (const [k, ws] of bySize) {
-            const [sx, sy, sz] = ws[0].size, ov = !!ws[0].overlay;   // overlay: 壁の絵の窓の上に重ねる灯り（加算。消えているときは黒）
-            const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial(ov ? { color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } : { color: 0xffffff }), ws.length);
-            if (ov) inst.renderOrder = 3;
+            const [sx, sy, sz] = ws[0].size, ov = !!ws[0].overlay, dim = !!ws[0].dim;   // overlay: 壁の絵の窓の上に重ねる灯り（加算。消えているときは黒）・dim: 昼以外に、窓を暗くする板（通常の重ね。夜の外の色）
+            const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial(dim ? { color: 0x060b16, transparent: true, opacity: 0, depthWrite: false } : ov ? { color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } : { color: 0xffffff }), ws.length);
+            if (ov || dim) inst.renderOrder = 3;
+            inst.userData.dim = dim;
             ws.forEach((w, i) => { inst.setMatrixAt(i, w.matrix); inst.setColorAt(i, w.base); w.inst = inst; w.idx = i; });
             inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true; inst.frustumCulled = false;
             this.scene.add(inst); this.windowInst.push(inst);
@@ -208,7 +215,8 @@ export const lifeMethods = {
 
     // 窓の色を、INSTANCE に反映する
     lifeFlushWindows() {
-        for (const w of this.nightWindows ?? []) if (w.inst) w.inst.setColorAt(w.idx, w.mat.color);
+        for (const w of this.nightWindows ?? []) { if (w.inst) w.inst.setColorAt(w.idx, w.mat.color); if (w.direct) w.direct.color.copy(w.mat.color); }
+        for (const inst of this.windowInst ?? []) if (inst.userData.dim) inst.material.opacity = this._dimAlpha ?? 0;   // 暗くする板の濃さ
         for (const inst of this.windowInst ?? []) if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     },
 
@@ -271,7 +279,11 @@ export const lifeMethods = {
         const dark = phase !== 'day';   // 明け方・夕方・夜・深夜（昼は、窓は普通の色）
         const outK = this.lifeDaylight(), glow = Math.min(1, (1 - dayK) * 1.8), glowOn = dark ? Math.max(glow, 0.75) : glow;   // 灯る窓は、夕方でも、はっきり暖色
         const offScale = { dawn: 0.2, day: 1, evening: 0.12, night: 0.08, midnight: 0.06 }[phase] ?? 1;   // 灯らない窓は、夕方から、くすんだ暗い色（線形の倍率。夜は、ほぼ真っ暗）
+        const outScale = Math.max(0.25, (outK - 0.15) / 0.85);   // 外の明るさ（夜でも、絵が見える程度に残す）
+        this._dimAlpha = 1 - outScale;
         for (const w of this.nightWindows ?? []) {
+            if (w.dim) { w.mat.color.setRGB(0, 0, 0); continue; }   // 神殿の窓（絵）を暗くする板: 濃さは、_dimAlpha
+            if (w.direct) { w.mat.color.setScalar(outScale); continue; }   // ステンドグラス: 外の明るさ
             if (w.indoor) { w.mat.color.copy(w.base).multiplyScalar(Math.max(0.05, (outK - 0.15) / 0.85)); continue; }   // 屋内から見る窓: 外の明るさ（夜は、外が暗い）
             if (w.overlay && w.always) { w.mat.color.setRGB(0, 0, 0); if (dark) w.mat.color.copy(WARM).multiplyScalar(0.35 * Math.max(0.5, glow)); continue; }   // 障子: 夜は、中の灯りで暖かく光る
             // 店・ギルド・神殿: 営業中なら灯り、営業時間外なら灯らない（ほかの窓・宿屋は、割合で決める）

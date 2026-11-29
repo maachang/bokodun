@@ -349,6 +349,7 @@ export const tilesStructure = {
             return !t || !['block', 'door', 'wall_image'].includes(t.type);   // 像・家具の後ろの壁にも、画像を貼る
         };
         const imgMat = new THREE.MeshBasicMaterial({ map: this.getObjectImageTexture(objDef.imageFile), transparent: true, alphaTest: 0.05, side: THREE.DoubleSide });
+        this.lifeRegisterImageGlass?.(mapData.legend?.[t.char] ?? '', imgMat);   // ステンドグラスは、夜に暗くなる（js/game/life.js）
         let ih = objDef.height, iw = ih * (objDef.aspect || 0.5), imgY = (objDef.bottom ?? 1.0) + ih / 2;
         const off = tileSize / 2 + 0.02;
         // paper: true（地図など）: 壁の面いっぱいに、白い紙の四角を貼り、その中に、画像を縦横比のまま収まる最大の大きさで置く（画像の透明な背景は、紙の色が透ける）

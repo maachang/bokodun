@@ -463,7 +463,7 @@ test('窓の見直し: 王城の中庭は街・屋内の窓は夜に暗い（外
 test('窓の漏れ検査: 窓に見える建物・壁の物は、すべて weather.life.windowKinds に宣言がある（宣言のない窓は、夜の灯りの制御から漏れる）', () => {
     const o = JSON.parse(fs.readFileSync('public/data/objects.json', 'utf8'));
     const kinds = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life.windowKinds;
-    const PAINTED_TEX = new Set(['shopWall', 'innWall', 'shoji']);
+    const PAINTED_TEX = new Set(['shopWall', 'innWall', 'shoji', 'brickWindow']);
     const used = new Set();
     for (const f of fs.readdirSync('public/data/maps')) for (const n of Object.values(JSON.parse(fs.readFileSync(`public/data/maps/${f}`, 'utf8')).legend ?? {})) used.add(n);
     const missing = [];
@@ -477,9 +477,9 @@ test('窓の漏れ検査: 窓に見える建物・壁の物は、すべて weath
         if (why.length && !kinds[n]) missing.push(`${n}（${why.join('・')}）`);
     }
     assert.deepEqual(missing, [], '窓の宣言がない建物・物（weather.life.windowKinds に足す。窓でなければ kind: none と理由）');
-    for (const [n, d] of Object.entries(kinds)) { assert.ok(o[n], `宣言した ${n} が、objects.json にない`); assert.ok(['parts', 'painted', 'indoor', 'none', 'todo'].includes(d.kind), `${n}: kind`); }
+    for (const [n, d] of Object.entries(kinds)) { assert.ok(o[n], `宣言した ${n} が、objects.json にない`); assert.ok(['parts', 'painted', 'indoor', 'image', 'none', 'todo'].includes(d.kind), `${n}: kind`); }
     // 窓として制御する建物（parts・painted・indoor）には、灯り方（lit）がある
-    for (const [n, d] of Object.entries(kinds)) if (['parts', 'painted', 'indoor'].includes(d.kind)) assert.ok(['house', 'shop', 'guild', 'temple', 'inn', 'always', 'outside'].includes(d.lit), `${n}: lit`);
+    for (const [n, d] of Object.entries(kinds)) if (['parts', 'painted', 'indoor', 'image'].includes(d.kind)) assert.ok(['house', 'shop', 'guild', 'temple', 'inn', 'always', 'outside'].includes(d.lit), `${n}: lit`);
 });
 
 test('窓の漏れ検査（建物のグループ）: 店・ギルド・神殿の建物は、営業時間のある扉（か酒場の扉）に結びつく。結びつかないものは、理由つきの例外だけ', async () => {
@@ -515,4 +515,23 @@ test('窓の漏れ検査（建物のグループ）: 店・ギルド・神殿の
     }
     assert.deepEqual(problems, [], '結びつかない建物・扉（windowKinds に宣言するか、例外に理由を書く）');
     assert.deepEqual(Object.keys(EXCEPT).filter((k) => !used.has(k)), [], '使われていない例外（地図が直ったので、消す）');
+});
+
+test('神殿の窓（ステンドグラス・レンガ壁の窓）: 昼は今のまま・夜は、外が暗いので暗くなる（絵は、見える程度に残す）', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const kinds = amb.weather.life.windowKinds;
+    assert.ok(Object.entries(kinds).filter(([n]) => n.startsWith('stained_glass_')).every(([, d]) => d.kind === 'image' && d.lit === 'outside'), 'ステンドグラス 8 種は、image');
+    assert.deepEqual(kinds.temple_brick_window, { kind: 'painted', lit: 'outside', texture: 'brickWindow' });
+    assert.equal(Object.values(kinds).filter((d) => d.kind === 'todo').length, 0, '未対応は、なくなった');
+    const { lifeMethods } = await import(path.join(copyGameModules('life12-'), 'game', 'life.js'));
+    const THREE = await import(path.join(copyGameModules('life13-'), 'three.module.js'));
+    const hourOf = { h: 12 };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, currentMapId: 'temple', lifeTown: false, mapData: { tileSize: 4 }, npcs: [], npcsAway: [], doors: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} }, nightWindows: [], windowInst: [] };
+    const imgMat = { color: new THREE.Color(0xffffff) };
+    g.lifeRegisterImageGlass('stained_glass_plain', imgMat); g.lifeRegisterImageGlass('brick_house', { color: new THREE.Color(0xffffff) });
+    assert.equal(g.nightWindows.length, 1, 'ステンドグラスだけ登録する（宣言のない物は、対象外）');
+    const run = (h) => { hourOf.h = h; g._lifeT = 0; g.updateLife(1); return imgMat.color.g; };
+    const day = run(12), night = run(1), nightAlpha = g._dimAlpha, evening = run(19);
+    assert.ok(day > 0.99, '昼は、今のまま'); assert.ok(night < 0.4 && night > 0.2, `夜は、暗いが、絵が見える（${night}）`); assert.ok(evening < day && evening > night, '夕方は、その間');
+    assert.ok(nightAlpha > 0.6, '夜は、レンガ壁の窓を暗くする板が濃い');
 });
