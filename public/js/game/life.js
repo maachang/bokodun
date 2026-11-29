@@ -152,6 +152,14 @@ export const lifeMethods = {
         npc.lifeStall = (this.stallCells ?? []).some((s) => Math.hypot(s.x - npc.x, s.z - npc.z) < 10);
     },
 
+    // マップを作った直後に呼ぶ（spawnNpcs の最後）: 1 秒の待ちなしに、すぐ、今の時間帯・天気に合わせる（入った・出たとき、一瞬、昼の人数・窓が見えて、すぐ消えるのを防ぐ）
+    lifeApplyNow() {
+        if (!this.lifeDef() || !(this.lifeTown || this.lifeTavern)) return;
+        this._lifeTrack = this.ambienceChoose?.() ?? this.ambCurrent;   // 環境音の名前（天気の読み替えに使う。まだ ambCurrent は前のマップのまま）
+        this._lifeT = 0; this._lifeKey = null;
+        try { this.updateLife(0); } finally { this._lifeTrack = undefined; }
+    },
+
     // 毎フレーム呼ぶ。1 秒ごとに、窓・屋台・人を、今の時間帯に合わせる
     updateLife(dt) {
         const def = this.lifeDef();
@@ -186,7 +194,7 @@ export const lifeMethods = {
     // 人: 残る割合より rank が大きい人は、いなくなる（衛兵は残す）。屋台のそばの人は、屋台の割合。酒場・宿屋: 客の割合・夜に増える客・扉の前の人
     lifeKeepNpcs(def, phase) {
         // 天気: 外の街では、雨・嵐で外にいる人が減る（嵐はほとんどいない。雪は、あまり減らない。weather.life.weatherCrowd。酒場の中は、天気に関わらない）
-        const wx = this.lifeTown ? this.weatherHere?.(this.ambCurrent ?? '') ?? 'clear' : 'clear', wk = def.weatherCrowd?.[wx] ?? 1;
+        const wx = this.lifeTown ? this.weatherHere?.(this._lifeTrack ?? this.ambCurrent ?? '') ?? 'clear' : 'clear', wk = def.weatherCrowd?.[wx] ?? 1;
         const key = `${phase}|${wx}`;
         if (key === this._lifeKey) return;
         this._lifeKey = key;

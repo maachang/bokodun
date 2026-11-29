@@ -371,3 +371,16 @@ test('酒場・宿屋の中の夜: 昼はそのまま・夕方から夜は暗く
     assert.ok(amb.glow.night > amb.glow.day && amb.glow.evening > amb.glow.day, '光の輪は、夜に強い');
     assert.ok(new RegExp(amb.match).test('wall_sconce_wood') && new RegExp(amb.match).test('hearth') && !new RegExp(amb.match).test('table'));
 });
+
+test('マップを作った直後: 1 秒待たずに、今の時間帯の人数・天気に合わせる（入った・出たとき、一瞬だけ多くの人が見えない）', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const { lifeMethods } = await import(path.join(copyGameModules('life5-'), 'game', 'life.js'));
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => 1, wxDaylight: () => 0.2, currentMapId: 'town_d', lifeTown: true, npcs: [], npcsAway: [], nightWindows: [], stallLamps: [], stallCells: [], streetLamps: [], scene: { add() {}, remove() {} }, weatherHere: () => 'clear', ambienceChoose: () => 'town' };
+    for (let i = 0; i < 40; i++) { const n = { x: i, z: 0, sprite: {} }; g.lifeRegisterNpc(n, i === 0 ? 'guard_spear' : 'town_man'); n.lifeRank = i / 40; g.npcs.push(n); }
+    g.lifeApplyNow();
+    assert.equal(g.npcs.length, 1, '深夜は、最初のフレームから、衛兵だけ'); assert.equal(g._lifeTrack, undefined);
+    // 酒場: 深夜の客の数も、すぐ
+    const t2 = { ...g, lifeTown: false, lifeTavern: true, npcs: [], npcsAway: [], indoorGlows: [], _lifeKey: null, _lifeT: 0 };
+    for (let i = 0; i < 12; i++) { const n = { x: i, z: 0, sprite: {} }; t2.lifeRegisterNpc(n, i < 3 ? 'innkeeper' : 'adv_mage'); n.lifeRank = i / 12; t2.npcs.push(n); }
+    t2.applyTimeOfDay = () => {}; t2.lifeApplyNow(); assert.ok(t2.npcs.length >= 3 && t2.npcs.length < 12, `酒場の深夜 ${t2.npcs.length}`);
+});

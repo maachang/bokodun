@@ -289,6 +289,7 @@ export const mapLoadMethods = {
             this.lifeRegisterNpc?.(npc, npcId, n);
             this.scene.add(npc.sprite);
         }
+        this.lifeApplyNow?.();   // 入った・出たとき、一瞬だけ昼の人数・窓が見えるのを防ぐ（js/game/life.js）
         return { shop };
     },
 
