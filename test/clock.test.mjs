@@ -542,3 +542,16 @@ test('テストモードの時間帯・天気の選択は、リロードのた�
     assert.match(fs.readFileSync('public/js/game.js', 'utf8'), /querySelectorAll\('select\.sel-scene'\)\) s\.selectedIndex = 0/, '起動時に、選択を初期値へ');
     assert.match(html, /<select class="sel-scene" autocomplete="off" title="時間帯[\s\S]*?<option value="">/, '先頭の選択肢が、自動');
 });
+
+test('デバッグで浮いている間（Shift+U）は、時間帯・天気の補正をかけても、霧は出ない。戻したら、霧が戻る', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const THREE = await import(path.join(copyGameModules('dbgfog-'), 'three.module.js'));
+    const { timeLightMethods } = await import(path.join(copyGameModules('dbgfog2-'), 'game', 'timeLight.js'));
+    const { updatePlayerMethods } = await import(path.join(copyGameModules('dbgfog3-'), 'game', 'updatePlayer.js'));
+    const raw = { ambient: new THREE.Color(0x888888), dir: new THREE.Color(0xffffff), fogColor: new THREE.Color(0x99aabb), fogNear: 22, fogFar: 80, sky: new THREE.Color(0x99aabb) };
+    const g = { ...timeLightMethods, ...updatePlayerMethods, ambDef: amb, envRaw: raw, envOutdoor: true, clockHour: () => 12, wxLook: () => null, fitCameraFar() {}, scene: { fog: new THREE.Fog(0x99aabb, 22, 80), background: new THREE.Color() }, ambientLight: new THREE.Light(0x888888), dirLight: new THREE.Light(0xffffff), player: { debugLift: 0 }, keys: {} };
+    g.applyTimeOfDay(); assert.ok(g.scene.fog.far < 200, '地上は、霧がある');
+    g.player.debugLift = 30; g.applyTimeOfDay(); assert.equal(g.scene.fog.far, 4000, '浮いている間は、時間帯の補正をかけても、霧は出ない');
+    g.updateDebugCamera(0.016); g.applyTimeOfDay(); assert.equal(g.scene.fog.far, 4000);
+    g.player.debugLift = 0; g.updateDebugCamera(0.016); assert.ok(g.scene.fog.far < 200, '戻したら、霧が戻る');
+});

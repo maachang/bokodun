@@ -21,7 +21,7 @@ export const updatePlayerMethods = {
         const lifted = (this.player.debugLift || 0) > 0;
         if (lifted && !this._dbgFog) { this._dbgFog = { fog, near: fog.near, far: fog.far }; }
         if (lifted && this._dbgFog) { if (this._dbgFog.fog !== fog) this._dbgFog = { fog, near: fog.near, far: fog.far }; fog.near = 2000; fog.far = 4000; }
-        else if (!lifted && this._dbgFog) { if (this._dbgFog.fog === fog) { fog.near = this._dbgFog.near; fog.far = this._dbgFog.far; } this._dbgFog = null; }
+        else if (!lifted && this._dbgFog) { const same = this._dbgFog.fog === fog; this._dbgFog = null; if (same) this.applyTimeOfDay?.(); }   // 戻したら、霧を、今の時間帯・天気の値に作り直す
     },
 
     updatePlayerMovement(dt) {

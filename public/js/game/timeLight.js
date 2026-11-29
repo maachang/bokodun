@@ -63,6 +63,7 @@ export const timeLightMethods = {
             sky.lerp(tmp, (wx.cfg.mix ?? 0.5) * wx.k); this.scene.fog.color.lerp(tmp, (wx.cfg.mix ?? 0.5) * wx.k);
             const fs = lerp(1, wx.cfg.fog ?? 1, wx.k); this.scene.fog.near *= fs; this.scene.fog.far *= fs;
         }
+        if ((this.player?.debugLift || 0) > 0) { this.scene.fog.near = 2000; this.scene.fog.far = 4000; }   // デバッグで浮いている間（Shift+U）は、霧を出さない（時間帯・天気の霧の補正で、霧が戻らないように）
         this.fitCameraFar();
     },
 
