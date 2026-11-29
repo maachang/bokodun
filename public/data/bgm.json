@@ -234,6 +234,10 @@
    "track": "town_g"
   },
   {
+   "regex": "^(town|shop|city_inn|elder_house)(_2f)?_j(_2f)?$",
+   "track": "town_j"
+  },
+  {
    "id": [
     "castle_prison",
     "castle_basement",
@@ -1891,6 +1895,99 @@
     }
    },
    "level": 1.25
+  },
+  "town_j": {
+   "name": "J カラー魔導国の町（魔法の街。研究と学び）",
+   "bpm": 88,
+   "dynamics": [
+    0.75,
+    0.78,
+    0.8,
+    0.82,
+    0.8,
+    0.82,
+    0.85,
+    0.88,
+    0.9,
+    0.92,
+    0.95,
+    1.0,
+    0.95,
+    0.9,
+    0.85,
+    0.75
+   ],
+   "chords": [
+    "Em",
+    "C",
+    "Am",
+    "B7",
+    "Em",
+    "Am",
+    "F#dim",
+    "B7",
+    "Em",
+    "G",
+    "Am",
+    "B7",
+    "C",
+    "F#dim",
+    "B7",
+    "Em"
+   ],
+   "melody": "E4 - G4 - B4 - E5 - D5 - C5 - B4 - G4 - A4 - C5 - E5 - D5 C5 B4 - D#5 - F#5 - - . E5 - D#5 - E5 - G5 - F#5 - E5 - D5 - C5 - A4 - C5 - D#5 - C5 A4 B4 - A4 - F#4 - D#4 - G4 - B4 - E5 - B4 - D5 - B4 - G4 - B4 D5 C5 - E5 - A5 - G5 E5 F#5 - D#5 - B4 - - . E5 - G5 - E5 - C5 - C5 - A4 - F#4 - A4 - D#5 - F#5 - A5 - F#5 D#5 E5 - - - - - - -",
+   "voices": {
+    "lead": {
+     "type": "glass",
+     "gain": 0.11,
+     "attack": 0.02,
+     "decay": 1.4,
+     "echo": {
+      "steps": 3,
+      "level": 0.3
+     }
+    },
+    "lead2": {
+     "type": "pulse25",
+     "gain": 0.035,
+     "attack": 0.01,
+     "decay": 0.35,
+     "harmony": 12,
+     "harmonyLevel": 0.5,
+     "bars": [
+      8,
+      16
+     ]
+    },
+    "arp": {
+     "type": "harp",
+     "gain": 0.055,
+     "pattern": "0 2 1 3 2 1 3 2",
+     "decay": 0.5,
+     "octave": 2,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "pad": {
+     "type": "choir",
+     "gain": 0.04,
+     "attack": 1.0,
+     "octave": 0
+    },
+    "bass": {
+     "type": "cello",
+     "gain": 0.11,
+     "pattern": "R . . . . . 5 .",
+     "len": 3,
+     "bars": [
+      4,
+      16
+     ]
+    }
+   },
+   "level": 1.5
   },
   "town_g": {
    "name": "G デイラミ精霊国の町（エルフ）",
