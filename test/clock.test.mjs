@@ -535,3 +535,10 @@ test('神殿の窓（ステンドグラス・レンガ壁の窓）: 昼は今の
     assert.ok(day > 0.99, '昼は、今のまま'); assert.ok(night < 0.4 && night > 0.2, `夜は、暗いが、絵が見える（${night}）`); assert.ok(evening < day && evening > night, '夕方は、その間');
     assert.ok(nightAlpha > 0.6, '夜は、レンガ壁の窓を暗くする板が濃い');
 });
+
+test('テストモードの時間帯・天気の選択は、リロードのたびに初期値（自動）に戻る', () => {
+    const html = fs.readFileSync('public/index.html', 'utf8');
+    for (const title of ['時間帯（選ぶと、その時刻で時計が止まる）', '天気（選ぶと、その天気のまま変わらない）']) assert.ok(html.includes(`<select class="sel-scene" autocomplete="off" title="${title}"`), `${title}: ブラウザの復元をさせない`);
+    assert.match(fs.readFileSync('public/js/game.js', 'utf8'), /querySelectorAll\('select\.sel-scene'\)\) s\.selectedIndex = 0/, '起動時に、選択を初期値へ');
+    assert.match(html, /<select class="sel-scene" autocomplete="off" title="時間帯[\s\S]*?<option value="">/, '先頭の選択肢が、自動');
+});

@@ -622,7 +622,7 @@
         <section id="panel-areaNav" style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div style="pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                 <!-- 時間帯・天気（テストモード。時間帯を選ぶと、その時刻で時計が止まる。「自動」で、時計が動く・天気は抽選に戻る） -->
-                <select class="sel-scene" title="時間帯（選ぶと、その時刻で時計が止まる）" onchange="window.game.setClockPhase(this.value); this.blur();">
+                <select class="sel-scene" autocomplete="off" title="時間帯（選ぶと、その時刻で時計が止まる）" onchange="window.game.setClockPhase(this.value); this.blur();">
                     <option value="">時間帯（自動）</option>
                     <option value="dawn">明け方</option>
                     <option value="morning">朝</option>
@@ -631,7 +631,7 @@
                     <option value="night">夜</option>
                     <option value="midnight">深夜</option>
                 </select>
-                <select class="sel-scene" title="天気（選ぶと、その天気のまま変わらない）" onchange="window.game.setWeatherManual(this.value); this.blur();">
+                <select class="sel-scene" autocomplete="off" title="天気（選ぶと、その天気のまま変わらない）" onchange="window.game.setWeatherManual(this.value); this.blur();">
                     <option value="">天気（自動）</option>
                     <option value="clear">晴れ</option>
                     <option value="rainL">小雨</option>

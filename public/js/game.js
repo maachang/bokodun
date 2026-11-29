@@ -79,6 +79,7 @@ export class GameEngine {
         this.strikeEffects = new StrikeEffectSystem(this.scene, this.textures.firePillar, this.camera);
         this.spellEffects = new SpellEffectSystem(this.scene, this.particles);   // 画像を使わない魔法の演出（spellEffect.js）
         this.initControls();
+        for (const s of document.querySelectorAll('select.sel-scene')) s.selectedIndex = 0;   // テストモードの選択（時間帯・天気など）は、リロードのたびに初期値（ブラウザが、前の選択を復元するのを防ぐ。ゲームの状態は、自動に戻っている）
         showSoundHint();   // 最初の操作までの案内（音は、操作のあとに鳴り始める）
         this.initEffectTestEvents();
     }
