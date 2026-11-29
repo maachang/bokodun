@@ -6,6 +6,14 @@ import * as THREE from '/js/three.module.js';
 //   今のマップの描画（タイルのループ）と、隣のマップの先読み描画（buildNeighborDecor）が、同じ関数で見た目を作る。
 //   新しい種類は、ここに見た目を書けば、両方に出る。当たり判定・対話の登録は、今のマップの側だけ。
 //   env: { rows, cols, wallH, tileSize, brickMat, standardWallGeo, charAt(列, 行)（範囲外は undefined）, defOf(文字)（物体の定義）, add(obj, isStatic) }
+// 窓の rank（0〜1。同じ壁の面の、3 マスの幅は、同じ家として、同じ値＝そろって灯る・消える）
+const windowRank = (c, r, dx, dz) => Math.abs(Math.sin((dz !== 0 ? Math.floor(c / 3) * 7 + dz * 3 : c * 7 + dx * 3) * 12.9898 + (dz !== 0 ? r * 13 + dz * 5 : Math.floor(r / 3) * 13 + dx * 5) * 78.233) * 43758.5453) % 1;
+// 窓ガラスを、面（face）から外して、環境（env.onWindow）に渡す
+function handOverWindowGlass(glass, face, rank, env, c, r, wx, wz) {
+    face.updateMatrixWorld(true);
+    for (const g of glass) { env.onWindow(g.pmesh, g.color, rank, env.nameOf?.(env.charAt(c, r)), wx, wz); face.remove(g.pmesh); }
+}
+
 export const mapVisualMethods = {
     // 壁・家（block）
     visualBlock(objDef, wx, wz, r, c, env) {
@@ -85,16 +93,18 @@ export const mapVisualMethods = {
                     const nt = env.defOf(env.charAt(cc, rr));
                     if (nt && ['block', 'door', 'wall_image', 'wall_deco'].includes(nt.type)) continue;
                     const face = new THREE.Group();
+                    const glass = [];   // 窓ガラス（夜に灯る。1 つずつ色を変えるため、まとめて描く mergeStaticMeshes には混ぜず、別に、色つきの INSTANCE にする）
                     for (const p of objDef.faceParts) {
                         const pm = p.basic ? new THREE.MeshBasicMaterial({ color: p.color }) : new THREE.MeshLambertMaterial({ color: p.color });
                         const pmesh = new THREE.Mesh(new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]), pm);
                         pmesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
-                        if (p.basic) env.onWindow?.(pm, p.color, Math.abs(Math.sin((dz !== 0 ? Math.floor(c / 3) * 7 + dz * 3 : c * 7 + dx * 3) * 12.9898 + (dz !== 0 ? r * 13 + dz * 5 : Math.floor(r / 3) * 13 + dx * 5) * 78.233) * 43758.5453) % 1, env.nameOf?.(env.charAt(c, r)));   // 窓ガラス: 夜に灯る（同じ壁の面の、3 マスの幅は、同じ家として、そろって灯る・消える）
                         face.add(pmesh);
+                        if (p.basic && env.onWindow) glass.push({ pmesh, color: p.color });
                     }
                     face.position.set(wx + dx * env.tileSize / 2, 0, wz + dz * env.tileSize / 2);
                     face.rotation.y = Math.atan2(dx, dz);
                     env.add(face, true);
+                    if (glass.length) handOverWindowGlass(glass, face, windowRank(c, r, dx, dz), env, c, r, wx, wz);   // 窓ガラス: 夜に灯る（js/game/life.js が、色つきの INSTANCE として描く）
                 }
             }
         } else {

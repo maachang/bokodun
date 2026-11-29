@@ -191,7 +191,7 @@ export const mapLoadMethods = {
             charAt: (cc, rr) => mapData.layout[rr]?.[cc],
             defOf: (ch) => this.objectDefinitions[mapData.legend?.[ch]],
             nameOf: (ch) => mapData.legend?.[ch],
-            onWindow: (mat, color, rank, name) => this.lifeRegisterWindow?.(mat, color, rank, name),   // 夜に灯る窓（js/game/life.js）
+            onWindow: (mesh, color, rank, name, x, z) => this.lifeRegisterWindow?.(mesh, color, rank, name, x, z),   // 夜に灯る窓（js/game/life.js）
             add: (o, isStatic) => { if (isStatic) o.userData.static = true; this.scene.add(o); }
         };
         const origSceneAdd = this.scene.add;

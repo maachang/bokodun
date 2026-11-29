@@ -395,3 +395,23 @@ test('屋台: 夕方まで売り子・客がいて提灯が点く。夜（22 時
     assert.equal(st.crowd.night, 0, '夜は、売り子・客がいない'); assert.equal(st.crowd.midnight, 0);
     assert.ok(st.lamp.evening > 0 && st.lamp.night === 0 && st.lamp.midnight === 0, '提灯は、夕方だけ');
 });
+
+test('店の窓: 営業中は、夕方から暖色に灯る・営業時間外は灯らず暗い（昼は、どちらも普通の色）', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const { lifeMethods } = await import(path.join(copyGameModules('life6-'), 'game', 'life.js'));
+    const THREE = await import(path.join(copyGameModules('life7-'), 'three.module.js'));
+    const hourOf = { h: 12 };
+    const item = { nextMap: 'shop', params: { shopId: 'item_shop' } };   // 8〜20 時
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, wxDaylight: () => (hourOf.h >= 18 ? 0.7 : 1), currentMapId: 'town_d', lifeTown: true, mapData: { tileSize: 4 }, npcs: [], npcsAway: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} },
+        doors: [{ x: 10, z: 10, link: item }] };
+    const mkW = (x, shop, rank = 0.99) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#d0e8f0'), rank, inn: false, shop, x, z: 10, link: null });
+    g.nightWindows = [mkW(12, true), mkW(12, false), mkW(80, true)];   // 近くの店の窓・ただの家・店だが、扉が遠い
+    g.lifeLinkWindows();
+    assert.equal(g.nightWindows[0].link, item); assert.equal(g.nightWindows[1].link, null, '家は、ひも付けない'); assert.equal(g.nightWindows[2].link, null, '遠い窓は、ひも付けない');
+    const warm = (w) => w.mat.color.r > w.mat.color.b * 1.2;
+    const run = (h) => { hourOf.h = h; g._lifeT = 0; g._lifeKey = null; g.updateLife(1); };
+    run(12); assert.ok(!warm(g.nightWindows[0]), '昼は、普通の色');
+    run(19); assert.ok(warm(g.nightWindows[0]), '夕方、営業中の店の窓は、灯る'); assert.ok(!warm(g.nightWindows[1]), '家（rank 高）は、灯らない');
+    run(21); assert.ok(!warm(g.nightWindows[0]), '営業時間外（20 時を過ぎた）は、灯らない');
+    assert.ok(g.nightWindows[0].mat.color.g < new THREE.Color('#d0e8f0').g * 0.7, '営業時間外の窓は、暗い');
+});
