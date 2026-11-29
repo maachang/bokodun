@@ -30,11 +30,12 @@ export const lifeMethods = {
         this.lifeTown = mapData?.type === 'open' && names.some((n) => /_door$|_building$|_house$|^stall/.test(n));
         const tv = this.lifeDef()?.tavern;
         this.lifeTavern = !!tv && new RegExp(tv.match).test(mapData?.id ?? '');   // 酒場・宿屋の中（客が夜に増える）
-        this.nightWindows = []; this.stallLamps = []; this.stallCells = []; this.npcsAway = []; this.streetLamps = []; this._lifeKey = null;
+        this.nightWindows = []; this.stallLamps = []; this.stallCells = []; this.npcsAway = []; this.streetLamps = []; this.indoorGlows = []; this._lifeKey = null;
     },
 
     // 街灯を、大通り（石畳の道・広場）の脇に、決まった間隔で自動に並べる（街・町だけ。間隔は weather.life.lamps.spacing）。マップを作り終えたあとに呼ぶ
     lifeBuildLamps(mapData, tileSize) {
+        if (this.lifeTavern) { this.lifeBuildIndoorGlows(mapData, tileSize); return; }
         const gap = this.lifeDef()?.lamps?.spacing?.[this.lifeSize(mapData.id)] ?? 0;
         if (!this.lifeTown || !gap) return;
         const leg = mapData.legend ?? {}, lay = mapData.layout, rows = lay.length, cols = lay[0].length;
@@ -61,6 +62,21 @@ export const lifeMethods = {
             const pool = new THREE.Mesh(new THREE.PlaneGeometry(tileSize * 2.4, tileSize * 2.4), pm); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.06; pool.visible = false;
             g.add(post, lantern, cap, halo, pool); g.position.set(x, y, z);
             this.scene.add(g); this.streetLamps.push({ lm, hm, pm, halo, pool });
+        }
+    },
+
+    // 酒場・宿屋の中の、壁灯・燭台・暖炉に、光の輪を置く（明るさは、updateLife が、時間帯で変える）
+    lifeBuildIndoorGlows(mapData, tileSize) {
+        const re = new RegExp(this.lifeDef().tavernLight.match), glow = this.getGlowTexture();
+        const lay = mapData.layout, leg = mapData.legend ?? {};
+        for (let r = 0; r < lay.length; r++) for (let c = 0; c < lay[0].length; c++) {
+            if (!re.test(leg[lay[r][c]] ?? '')) continue;
+            const x = c * tileSize + tileSize / 2, z = r * tileSize + tileSize / 2, y = (this.heightLevelAtTile?.(r, c) ?? 0) * (this.heightStep || 1);
+            const hm = new THREE.SpriteMaterial({ map: glow, color: new THREE.Color('#ffb860'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const halo = new THREE.Sprite(hm); halo.scale.set(4.2, 4.2, 1); halo.position.set(x, y + 2.0, z);
+            const pm = new THREE.MeshBasicMaterial({ map: glow, color: new THREE.Color('#ffa848'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const pool = new THREE.Mesh(new THREE.PlaneGeometry(tileSize * 2.4, tileSize * 2.4), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(x, y + 0.06, z);
+            this.scene.add(halo, pool); (this.indoorGlows ??= []).push({ hm, pm });
         }
     },
 
@@ -144,7 +160,12 @@ export const lifeMethods = {
         if (this._lifeT > 0) return;
         this._lifeT = 1;
         const phase = this.lifePhase(), size = this.lifeSize(), dayK = this.wxDaylight?.() ?? 1;
-        if (this.lifeTavern) { this.lifeKeepNpcs(def, phase); return; }
+        if (this.lifeTavern) {   // 酒場・宿屋の中: 光（暗く・暖色）と、壁灯・暖炉の光の輪
+            this.applyTimeOfDay?.();
+            const g = def.tavernLight.glow[phase] ?? 0.25;
+            for (const l of this.indoorGlows ?? []) { l.hm.opacity = g * 0.55; l.pm.opacity = g * 0.4; }
+            this.lifeKeepNpcs(def, phase); return;
+        }
         // 窓: 灯る割合（rank が割合より小さい窓が点く。夜が深くなるほど、少しずつ消える）。灯った窓は暖色・灯らない窓は、暗い夜の色
         const frac = def.windows.lit[size]?.[phase] ?? 0, innFrac = def.windows.inn?.[phase] ?? 0;
         const glow = Math.min(1, (1 - dayK) * 1.8);

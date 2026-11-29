@@ -49,6 +49,12 @@ export const timeLightMethods = {
             sky.lerp(tmp, L.sky.mix); this.scene.fog.color.lerp(tmp, L.sky.mix);
             this.scene.fog.near *= L.fog; this.scene.fog.far *= L.fog;
         }
+        const tv = this.lifeTavern ? this.lifeDef?.()?.tavernLight : null;   // 酒場・宿屋の中: 夜は、暗く・暖色に（js/game/life.js）
+        if (tv) {
+            const T = lightAt(tv.keys, this.clockHour());
+            this.ambientLight.color.multiply(tmp.setRGB(...T.amb)); this.dirLight.color.multiply(tmp.setRGB(...T.dir));
+            const m = 0.4 + 0.6 * T.amb[1]; this.scene.fog.color.multiplyScalar(m); sky.multiplyScalar(m);   // 霧・背景の色も、暗く
+        }
         const wx = this.envOutdoor ? this.wxLook?.() : null;   // 天気の見た目（js/game/weatherFx.js）: くもり・暗さ・霧
         if (wx) {
             const dim = lerp(1, wx.cfg.dim ?? 1, wx.k), day = Math.max(0.15, L ? (L.amb[0] * 0.3 + L.amb[1] * 0.6 + L.amb[2] * 0.1) : 1);   // 夜は、くもりの色も暗く

@@ -356,3 +356,15 @@ test('建物の出入り: 入ると雨・雪・水たまりはすぐ消え、出
     g.envOutdoor = true; g.updateWeatherFx(0.016);
     assert.equal(g.wxState.k, 1, '建物から出ると、すぐ降っている'); assert.ok(g.weatherFx.rain.obj.visible);
 });
+
+test('酒場・宿屋の中の夜: 昼はそのまま・夕方から夜は暗く暖色・深夜が最も暗い。壁灯・暖炉の光の輪は、夜に強い', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather.life.tavernLight;
+    const { lightAt } = await import(path.join(copyGameModules('tvl-'), 'game', 'timeLight.js'));
+    const at = (h) => lightAt(amb.keys, h).amb;
+    assert.deepEqual(at(12), [1, 1, 1], '昼は、今のまま');
+    const ev = at(20), mid = at(1);
+    for (const c of [ev, mid]) assert.ok(c[0] > c[1] && c[1] > c[2] && c[0] < 1, '暖色で、暗い');
+    assert.ok(mid[1] < ev[1], '深夜が、最も暗い');
+    assert.ok(amb.glow.night > amb.glow.day && amb.glow.evening > amb.glow.day, '光の輪は、夜に強い');
+    assert.ok(new RegExp(amb.match).test('wall_sconce_wood') && new RegExp(amb.match).test('hearth') && !new RegExp(amb.match).test('table'));
+});
