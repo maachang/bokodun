@@ -1230,9 +1230,10 @@
     "tracks": [
      "snow"
     ],
+    "mapMatch": "^(w_0[0-3]_|town_a$|rs_02$|rs_18$|rs_26$)",
     "map": {
      "rainL": "snow",
-     "rainH": "snow",
+     "rainH": "snowH",
      "storm": "blizzard",
      "snow": "snow"
     }
@@ -1257,7 +1258,7 @@
     "rainL": "rain_weak",
     "rainH": "rain_strong",
     "storm": "storm",
-    "snow": "snowfall",
+    "snow": "snowfall", "snowH": "snowfall",
     "blizzard": "blizzard"
    },
    "indoor": {
@@ -1581,7 +1582,7 @@
     "night": 0.25,
     "midnight": 0
    },
-   "weatherCrowd": {"clear": 1, "rainL": 0.7, "rainH": 0, "storm": 0, "snow": 0.9, "blizzard": 0},
+   "weatherCrowd": {"clear": 1, "rainL": 0.7, "rainH": 0, "storm": 0, "snow": 0.9, "snowH": 0.3, "blizzard": 0},
    "animals": {"match": "^(black_)?cat_(walk|walk_tail|sleep)$", "hideIn": ["rainL", "rainH", "storm", "blizzard"], "coldMaps": ["town_a", "rs_02", "rs_18", "rs_26"]},
    "tavernLight": {"_comment": "酒場・宿屋の中の光（ユーザー指示 2026-11-29「酒場の中の見た目も夜に変えて」。全体を暗く・暖色に）。keys は weather.light と同じ形（amb・dir は、環境光・日光に掛ける色。sky・fog は使わない）。glow: 壁灯・燭台・暖炉の光の輪の強さ（時間帯ごと。昼は弱く）。match: 光の輪を置く物（legend の名前）。草案・仮。", "keys": [{"h": 0, "amb": [0.35, 0.24, 0.14], "dir": [0.35, 0.24, 0.14], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 4, "amb": [0.4, 0.28, 0.17], "dir": [0.4, 0.28, 0.17], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 6, "amb": [0.85, 0.72, 0.58], "dir": [0.85, 0.72, 0.58], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 8, "amb": [1, 1, 1], "dir": [1, 1, 1], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 16, "amb": [1, 1, 1], "dir": [1, 1, 1], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 19, "amb": [0.62, 0.45, 0.3], "dir": [0.62, 0.45, 0.3], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}, {"h": 22, "amb": [0.45, 0.32, 0.2], "dir": [0.45, 0.32, 0.2], "sky": {"color": [0, 0, 0], "mix": 0}, "fog": 1}], "glow": {"dawn": 0.6, "day": 0.25, "evening": 0.85, "night": 1, "midnight": 0.8}, "match": "sconce|hearth|lantern|candle"},
    "windowKinds": {"brick_house": {"kind": "parts", "lit": "house"}, "brick_house_snow": {"kind": "parts", "lit": "house"}, "wooden_house": {"kind": "parts", "lit": "house"}, "wooden_house_window": {"kind": "parts", "lit": "house"}, "village_house": {"kind": "parts", "lit": "house"}, "rock_house": {"kind": "parts", "lit": "house"}, "lake_house": {"kind": "parts", "lit": "house"}, "mage_house": {"kind": "parts", "lit": "house"}, "white_house": {"kind": "parts", "lit": "house"}, "mideast_house": {"kind": "parts", "lit": "house"}, "mideast_mansion": {"kind": "parts", "lit": "house"}, "edo_house": {"kind": "parts", "lit": "house"}, "edo_nagaya": {"kind": "parts", "lit": "house"}, "edo_kura": {"kind": "parts", "lit": "house"}, "mideast_shop": {"kind": "parts", "lit": "shop"}, "white_shop": {"kind": "parts", "lit": "shop"}, "edo_shop": {"kind": "parts", "lit": "shop"}, "mideast_guild": {"kind": "parts", "lit": "guild"}, "mideast_inn": {"kind": "parts", "lit": "inn"}, "white_inn": {"kind": "parts", "lit": "inn"}, "edo_inn": {"kind": "parts", "lit": "inn"}, "edo_chaya": {"kind": "parts", "lit": "inn"}, "temple_building": {"kind": "parts", "lit": "temple"}, "temple_building_snow": {"kind": "parts", "lit": "temple"}, "mideast_temple": {"kind": "parts", "lit": "temple"}, "chapel_building": {"kind": "parts", "lit": "temple"}, "edo_shrine": {"kind": "parts", "lit": "temple"}, "shop_building": {"kind": "painted", "lit": "shop", "texture": "shopWall"}, "shop_building_snow": {"kind": "painted", "lit": "shop", "texture": "shopWall"}, "inn_building": {"kind": "painted", "lit": "inn", "texture": "innWall"}, "inn_building_snow": {"kind": "painted", "lit": "inn", "texture": "innWall"}, "shoji_wall": {"kind": "painted", "lit": "always", "texture": "shoji"}, "wall_window_wood": {"kind": "indoor", "lit": "outside"}, "wall_window_stone": {"kind": "indoor", "lit": "outside"}, "wall_window_curtain_marble": {"kind": "indoor", "lit": "outside"}, "thief_door": {"kind": "none", "reason": "盗賊の扉（壁の絵の窓の模様が出るが、窓には見えない。ユーザー確認済み）"}, "edo_yagura": {"kind": "none", "reason": "櫓（窓の部品なし）"}, "wall_window_curtain": {"kind": "indoor", "lit": "outside"}, "shop_door": {"kind": "none", "reason": "店の扉の枠に、壁の絵が圧縮されて出る（窓には見えない。ユーザー確認済み 2026-11-30）"}, "inn_door": {"kind": "none", "reason": "宿屋の扉の枠に、壁の絵が圧縮されて出る（窓には見えない。ユーザー確認済み 2026-11-30）"}, "stained_glass_angel": {"kind": "image", "lit": "outside"}, "stained_glass_angel_large": {"kind": "image", "lit": "outside"}, "stained_glass_plain": {"kind": "image", "lit": "outside"}, "stained_glass_plain_large": {"kind": "image", "lit": "outside"}, "stained_glass_priestess": {"kind": "image", "lit": "outside"}, "stained_glass_priestess_large": {"kind": "image", "lit": "outside"}, "stained_glass_prophet": {"kind": "image", "lit": "outside"}, "stained_glass_prophet_large": {"kind": "image", "lit": "outside"}, "temple_brick_window": {"kind": "painted", "lit": "outside", "texture": "brickWindow"}},
@@ -1684,6 +1685,7 @@
      "alpha": 0.9
     }
    },
+   "snowH": {"ground": {"kind": "snow", "prob": 0.5, "size": [1.0, 2.3], "color": [0.92, 0.95, 1.0], "alpha": 0.75}, "sky": [0.86, 0.885, 0.913], "mix": 0.65, "dim": 0.88, "fog": 0.58, "snow": {"count": 1000, "speed": 2.8, "wind": 1.6, "sway": 0.8, "alpha": 0.9}},
    "blizzard": {
     "ground": {"kind": "snow", "prob": 0.6, "size": [1.1, 2.6], "color": [0.92, 0.95, 1.0], "alpha": 0.8},
     "sky": [

@@ -45,7 +45,10 @@ test('天気の抽選: 重みどおりに選ばれ、期限（6〜18 ゲーム�
 test('地域ごとの読み替え: 雪の地域は雨が雪・嵐が吹雪／砂漠はいつも晴れ／それ以外は、雪が降らない', async () => {
     const g = await mk();
     const here = (kind, track) => { g.setWeather(kind); return g.weatherHere(track); };
-    assert.deepEqual(['rainL', 'rainH', 'storm', 'snow', 'clear'].map((k) => here(k, 'snow')), ['snow', 'snow', 'blizzard', 'snow', 'clear']);
+    assert.deepEqual(['rainL', 'rainH', 'storm', 'snow', 'clear'].map((k) => here(k, 'snow')), ['snow', 'snowH', 'blizzard', 'snow', 'clear']);   // 雪の地域: 雨＝雪・大雨＝大雪・嵐＝吹雪（ユーザー指示 2026-11-30）
+    // 北の地域（マップの名前で決まる）: 環境音の名前が雪でなくても、同じ読み替え。それ以外の地域は、雨のまま
+    for (const [mapId, north] of [['w_01_05', true], ['w_03_10', true], ['w_04_10', false], ['town_a', true], ['rs_02', true], ['town_d', false], ['w_10_08', false]]) { g.currentMapId = mapId; assert.deepEqual(['rainL', 'rainH', 'storm'].map((k) => here(k, 'field')), north ? ['snow', 'snowH', 'blizzard'] : ['rainL', 'rainH', 'storm'], `${mapId}: ${north ? '北' : '北でない'}`); }
+    g.currentMapId = undefined;
     assert.deepEqual(['rainL', 'rainH', 'storm', 'snow'].map((k) => here(k, 'desert')), ['clear', 'clear', 'clear', 'clear']);
     assert.deepEqual(['rainL', 'rainH', 'storm', 'snow'].map((k) => here(k, 'field')), ['rainL', 'rainH', 'storm', 'clear']);
 });
@@ -170,7 +173,7 @@ test('天気の見た目: くもり・暗さ・霧が、天気に合わせてな
         ambientLight: new THREE.AmbientLight(0xffffff, 0.8), dirLight: new THREE.DirectionalLight(0xffffff, 0.9), scene: { fog: new THREE.Fog(0x87ceeb, 10, 50), background: new THREE.Color(0x87ceeb), add: (...o) => children.push(...o) },
         camera: { position: new THREE.Vector3(0, 2, 0), far: 100, updateProjectionMatrix() {} }, ambCurrent: 'field' });
     g.envRaw = g.readEnv(); g.envOutdoor = true; g.gameTime = 12 * 60;
-    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'blizzard']) assert.ok(amb.weather.visual[k], `見た目の設定 ${k}`);
+    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'snowH', 'blizzard']) assert.ok(amb.weather.visual[k], `見た目の設定 ${k}`);
     // 晴れ: 何も変わらない
     g.setWeather('clear'); for (let i = 0; i < 200; i++) g.updateWeatherFx(0.05); g.applyTimeOfDay();
     assert.equal(g.wxLook(), null); assert.equal(g.scene.fog.far, 50); assert.equal(g.weatherFx.rain.obj.visible, false); assert.equal(g.weatherFx.snow.obj.visible, false);
@@ -249,7 +252,7 @@ test('時刻と天気の画面表示: パネル clock（画面の上）・屋外
 
 test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・段差の際には出さない。天気が消えると隠れる', async () => {
     const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
-    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'blizzard']) { const g = amb.weather.visual[k].ground; assert.ok(g.prob > 0 && g.size[1] > g.size[0] && g.alpha > 0, k); }
+    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'snowH', 'blizzard']) { const g = amb.weather.visual[k].ground; assert.ok(g.prob > 0 && g.size[1] > g.size[0] && g.alpha > 0, k); }
     assert.equal(amb.weather.visual.snow.ground.kind, 'snow'); assert.equal(amb.weather.visual.rainH.ground.kind, 'rain');
     assert.ok(amb.weather.visual.rainH.ground.prob > amb.weather.visual.rainL.ground.prob, '大雨のほうが多い');
     const { groundFxMethods } = await import(path.join(copyGameModules('groundfx-'), 'game', 'groundFx.js'));
@@ -563,4 +566,12 @@ test('屋内の印（environment.indoor）: 外の扱い（open・天井なし�
     }
     const src = fs.readFileSync('public/js/game/mapLoad.js', 'utf8');
     assert.match(src, /this\.envOutdoor = mapData\.type === 'open' && !env\.hasCeiling && !env\.indoor/);
+});
+
+test('大雪: 雪より強く・吹雪より弱い（見た目・人の数・音）', () => {
+    const w = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8')).weather, v = w.visual;
+    assert.ok(v.snowH.snow.count > v.snow.snow.count && v.snowH.snow.count < v.blizzard.snow.count, '粒の数: 雪 < 大雪 < 吹雪');
+    assert.ok(v.snowH.fog < v.snow.fog && v.snowH.fog > v.blizzard.fog, '霧: 吹雪 < 大雪 < 雪');
+    assert.ok(w.life.weatherCrowd.snowH < w.life.weatherCrowd.snow && w.life.weatherCrowd.snowH > w.life.weatherCrowd.blizzard, '人: 吹雪 < 大雪 < 雪');
+    assert.equal(w.overlays.open.snowH, 'snowfall'); assert.equal(w.overlays.indoor.snowH, undefined, '屋内は、雪の音なし');
 });

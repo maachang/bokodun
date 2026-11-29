@@ -30,7 +30,7 @@ export const clockMethods = {
         let s = `${PH[0]} ${PH[1]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
         if (this.envOutdoor) {
             const w = this.weatherHere(this.ambCurrent ?? '');
-            const WX = { clear: '☀️ 晴れ', rainL: '🌦 小雨', rainH: '☔ 大雨', storm: '⛈ 嵐', snow: '❄️ 雪', blizzard: '🌨 吹雪' }[w];
+            const WX = { clear: '☀️ 晴れ', rainL: '🌦 小雨', rainH: '☔ 大雨', storm: '⛈ 嵐', snow: '❄️ 雪', snowH: '❄️ 大雪', blizzard: '🌨 吹雪' }[w];
             if (WX) s += `　${WX}`;
         }
         return s;
@@ -102,11 +102,12 @@ export const clockMethods = {
         this.weather = { kind, until: this.gameMinutes() + hours * 60 };
     },
 
-    // 今の天気を、その場（環境音の名前 track）での形に読み替える（clear・rainL・rainH・storm・snow・blizzard）
+    // 今の天気を、その場（環境音の名前 track）での形に読み替える（clear・rainL・rainH・storm・snow・snowH＝大雪・blizzard＝吹雪）
     weatherHere(track) {
         const def = this.weatherDef(), kind = this.weather?.kind ?? 'clear';
         if (!def || kind === 'clear') return 'clear';
-        const map = def.climates?.find((c) => c.tracks.includes(track))?.map ?? def.defaultMap ?? {};
+        const mapId = this.currentMapId ?? '';   // 気候は、環境音の名前（track）か、マップの名前（mapMatch。北の地域・寒い町）で決まる
+        const map = def.climates?.find((c) => c.tracks.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId)))?.map ?? def.defaultMap ?? {};
         return map[kind] ?? kind;
     },
 
