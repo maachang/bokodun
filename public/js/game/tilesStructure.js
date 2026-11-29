@@ -416,7 +416,7 @@ export const tilesStructure = {
         };
         for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
             if (!isOpenDeco(c + dx, r + dz)) continue;
-            const face = new THREE.Group();
+            const face = new THREE.Group(), glass = [];
             for (const p of objDef.parts || []) {
                 const mat = p.basic
                     ? new THREE.MeshBasicMaterial({ color: p.color })
@@ -424,10 +424,12 @@ export const tilesStructure = {
                 const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]), mat);
                 mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
                 face.add(mesh);
+                if (p.basic && /^wall_window/.test(mapData.legend?.[t.char] ?? '')) glass.push({ pmesh: mesh, color: p.color });   // 窓ガラス: 屋内から見る窓。夜は、外が暗い色（js/game/life.js）
             }
             face.position.set(wx + dx * tileSize / 2, 0, wz + dz * tileSize / 2);
             face.rotation.y = Math.atan2(dx, dz);   // ローカルの +Z（手前）を、開いた隣のマスのほうへ
             this.addStatic(face);
+            if (glass.length && this.lifeRegisterDecoGlass) this.lifeRegisterDecoGlass(face, glass);
         }
     },
 

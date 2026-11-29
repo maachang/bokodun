@@ -1530,7 +1530,7 @@
    },
    "size": [
     {
-     "match": "^(city|town_)",
+     "match": "^(city|town_|castle_courtyard)",
      "size": "city"
     },
     {

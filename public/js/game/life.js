@@ -3,11 +3,12 @@
 //   数値（時間帯・割合・営業時間）は ambience.json の weather.life（草案・仮）。屋外の街（settlement）だけ。生活の時間帯: dawn・day・evening・night・midnight。
 import * as THREE from '/js/three.module.js';
 import { windowRank } from '/js/game/mapVisuals.js';
+import { lightAt } from '/js/game/timeLight.js';
 
 const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const WARM = new THREE.Color('#ffd27a');   // 灯りの窓の色
 // 壁のテクスチャ（64×64）に、絵で描いてある窓の位置（px。x, y, 幅, 高さ。左上が原点）。夜は、この上に、灯りの重ね板を置く
-const PAINTED = { shopWall: [[15, 25, 34, 26]], innWall: [[12, 22, 16, 20], [36, 22, 16, 20]] };
+const PAINTED = { shopWall: [[15, 25, 34, 26]], innWall: [[12, 22, 16, 20], [36, 22, 16, 20]], shoji: [[4, 4, 56, 56]] };   // shoji（K の城の障子）: 夜は、中の灯りで、和紙が暖かく光る（営業時間なし。夜はずっと）
 const GUARD = /guard|soldier/;             // 夜も立つ人（衛兵）
 
 export const lifeMethods = {
@@ -147,11 +148,30 @@ export const lifeMethods = {
         this.nightWindows.push({ mat: { color: new THREE.Color(color) }, size: [g.width, g.height, g.depth], matrix: mesh.matrixWorld.clone(), base: new THREE.Color(color), rank, inn: /inn|pub|chaya/.test(name ?? ''), shop: /shop|guild|temple|chapel/.test(name ?? ''), x, z, link: null });
     },
 
+    // 屋内の壁の窓（wall_deco の wall_window_*）の窓ガラスを登録する（tilesStructure の wall_deco から）。屋内から見る窓: 夜は、外が暗い色になる（灯らない）
+    lifeRegisterDecoGlass(face, glass) {
+        if (!this.nightWindows) return;
+        face.updateMatrixWorld(true);
+        for (const g of glass) {
+            const p = g.pmesh.geometry.parameters;
+            this.nightWindows.push({ mat: { color: new THREE.Color(g.color) }, size: [p.width, p.height, p.depth], matrix: g.pmesh.matrixWorld.clone(), base: new THREE.Color(g.color), indoor: true, rank: 0, inn: false, shop: false, x: undefined, z: undefined, link: null });
+            face.remove(g.pmesh);
+        }
+    },
+
+    // 外の明るさ（時間帯。0.15〜1。屋内でも、外の時間で決まる）。窓の外が、明るいか暗いか
+    lifeDaylight() {
+        const keys = this.ambDef?.weather?.light?.keys;
+        if (!keys?.length) return 1;
+        const L = lightAt(keys, this.clockHour());
+        return Math.min(1, Math.max(0.15, L.amb[0] * 0.3 + L.amb[1] * 0.6 + L.amb[2] * 0.1));
+    },
+
     // 壁のテクスチャに絵で描いてある窓（shopWall・innWall）に、灯りの重ね板を足す（tilesStructure の block から）。外に向いた面ごと
     lifeRegisterPaintedWindows(t) {
         const { c, r, objDef, tileSize: ts, visEnv: env, wx, wz } = t, wins = PAINTED[objDef.texture];
-        if (!wins || !this.nightWindows || !this.lifeTown) return;
-        const wallH = env.wallH * 0.92, name = env.nameOf?.(env.charAt(c, r)) ?? '';
+        if (!wins || !this.nightWindows) return;
+        const wallH = env.wallH * (objDef.hasRoof ? 0.92 : 1), name = env.nameOf?.(env.charAt(c, r)) ?? '';
         const y0 = (this.heightLevelAtTile?.(r, c) ?? 0) * (this.heightStep || 1);
         for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
             const nt = env.defOf(env.charAt(c + dx, r + dz));
@@ -161,7 +181,7 @@ export const lifeMethods = {
                 o.position.set(wx + dx * (ts / 2 + 0.03), y0 + wallH * (1 - (py + ph / 2) / 64), wz + dz * (ts / 2 + 0.03));
                 o.rotation.y = Math.atan2(dx, dz); o.updateMatrix();
                 const mx = o.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(((px + pw / 2) / 64 - 0.5) * ts, 0, 0));   // 面の中の、窓の横の位置
-                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, rank: windowRank(c, r, dx, dz), inn: /inn/.test(name), shop: /shop|guild|temple|chapel/.test(name), x: wx, z: wz, link: null });
+                this.nightWindows.push({ mat: { color: new THREE.Color(0x000000) }, size: [pw / 64 * ts, ph / 64 * wallH, 0.02], matrix: mx, base: new THREE.Color(0x000000), overlay: true, always: objDef.texture === 'shoji', rank: windowRank(c, r, dx, dz), inn: /inn/.test(name), shop: /shop|guild|temple|chapel/.test(name), x: wx, z: wz, link: null });
             }
         }
     },
@@ -190,8 +210,11 @@ export const lifeMethods = {
     // 店・ギルド・神殿の建物の窓に、いちばん近い扉の行き先（営業時間のある扉）をひも付ける（マップを作った直後に 1 回）。営業時間に合わせて、窓を灯す・消すため
     lifeLinkWindows() {
         const ts = this.mapData?.tileSize || 4, doors = (this.doors ?? []).filter((d) => d.link?.nextMap && this.shopHours(d.link));
+        const pubs = (this.doors ?? []).filter((d) => /pub|inn/.test(d.link?.nextMap ?? ''));   // 酒場・宿屋の扉（村では、ふつうの家の姿の酒場）
         for (const w of this.nightWindows ?? []) {
-            if (!w.shop || w.x === undefined) continue;
+            if (w.x === undefined) continue;
+            if (!w.inn && pubs.some((d) => Math.hypot(d.x - w.x, d.z - w.z) < ts * 2.6)) w.inn = true;   // 酒場の扉の近くの窓は、酒場の窓（夜に灯る）
+            if (!w.shop) continue;
             let best = null, bd = ts * 3.5;
             for (const d of doors) { const dd = Math.hypot(d.x - w.x, d.z - w.z); if (dd < bd) { bd = dd; best = d.link; } }
             w.link = best;
@@ -220,8 +243,8 @@ export const lifeMethods = {
 
     // マップを作った直後に呼ぶ（spawnNpcs の最後）: 1 秒の待ちなしに、すぐ、今の時間帯・天気に合わせる（入った・出たとき、一瞬、昼の人数・窓が見えて、すぐ消えるのを防ぐ）
     lifeApplyNow() {
-        this.lifeBuildWindowMeshes();   // 窓ガラスは、街でなくても（村の家など）、ここで描く
-        if (!this.lifeDef() || !(this.lifeTown || this.lifeTavern)) return;
+        this.lifeBuildWindowMeshes();   // 窓ガラスは、街でなくても（村の家・城の窓など）、ここで描く
+        if (!this.lifeDef() || !(this.lifeTown || this.lifeTavern || this.nightWindows?.length)) return;
         this._lifeTrack = this.ambienceChoose?.() ?? this.ambCurrent;   // 環境音の名前（天気の読み替えに使う。まだ ambCurrent は前のマップのまま）
         this._lifeT = 0; this._lifeKey = null;
         this.lifeLinkWindows();
@@ -231,23 +254,20 @@ export const lifeMethods = {
     // 毎フレーム呼ぶ。1 秒ごとに、窓・屋台・人を、今の時間帯に合わせる
     updateLife(dt) {
         const def = this.lifeDef();
-        if (!def || !(this.lifeTown || this.lifeTavern)) return;
+        const winOnly = !(this.lifeTown || this.lifeTavern);   // 街・酒場でなくても、窓（城の障子・屋内の窓など）は、時間に合わせる
+        if (!def || (winOnly && !this.nightWindows?.length)) return;
         this._lifeT = (this._lifeT ?? 0) - dt;
         if (this._lifeT > 0) return;
         this._lifeT = 1;
-        const phase = this.lifePhase(), size = this.lifeSize(), dayK = this.wxDaylight?.() ?? 1;
-        if (this.lifeTavern) {   // 酒場・宿屋の中: 光（暗く・暖色）と、壁灯・暖炉の光の輪
-            this.applyTimeOfDay?.();
-            const g = def.tavernLight.glow[phase] ?? 0.25;
-            for (const l of this.indoorGlows ?? []) { l.hm.opacity = g * 0.55; l.pm.opacity = g * 0.4; }
-            this.lifeKeepNpcs(def, phase); return;
-        }
+        const phase = this.lifePhase(), size = this.lifeSize(), dayK = this.lifeTown ? (this.wxDaylight?.() ?? 1) : this.lifeDaylight();
         // 窓: 灯る割合（rank が割合より小さい窓が点く。夜が深くなるほど、少しずつ消える）。灯った窓は暖色・灯らない窓は、暗い夜の色
         const frac = def.windows.lit[size]?.[phase] ?? 0, innFrac = def.windows.inn?.[phase] ?? 0;
         const dark = phase !== 'day';   // 明け方・夕方・夜・深夜（昼は、窓は普通の色）
-        const glow = Math.min(1, (1 - dayK) * 1.8), glowOn = dark ? Math.max(glow, 0.75) : glow;   // 灯る窓は、夕方でも、はっきり暖色
+        const outK = this.lifeDaylight(), glow = Math.min(1, (1 - dayK) * 1.8), glowOn = dark ? Math.max(glow, 0.75) : glow;   // 灯る窓は、夕方でも、はっきり暖色
         const offScale = { dawn: 0.35, day: 1, evening: 0.4, night: 0.08, midnight: 0.06 }[phase] ?? 1;   // 灯らない窓は、夕方から、くすんだ暗い色（線形の倍率。夜は、ほぼ真っ暗）
         for (const w of this.nightWindows ?? []) {
+            if (w.indoor) { w.mat.color.copy(w.base).multiplyScalar(Math.max(0.05, (outK - 0.15) / 0.85)); continue; }   // 屋内から見る窓: 外の明るさ（夜は、外が暗い）
+            if (w.overlay && w.always) { w.mat.color.setRGB(0, 0, 0); if (dark) w.mat.color.copy(WARM).multiplyScalar(0.35 * Math.max(0.5, glow)); continue; }   // 障子: 夜は、中の灯りで暖かく光る
             // 店・ギルド・神殿: 営業中なら灯り、営業時間外なら灯らない（ほかの窓・宿屋は、割合で決める）
             const lit = w.link ? dark && !this.shopClosed(w.link) : w.rank < (w.inn ? innFrac : frac);
             if (w.overlay) { w.mat.color.setRGB(0, 0, 0); if (lit) w.mat.color.copy(WARM).multiplyScalar(0.4 * glowOn); continue; }   // 壁の絵の窓: 灯っているときだけ、暖色を足す
@@ -255,6 +275,13 @@ export const lifeMethods = {
             if (lit) w.mat.color.lerp(WARM, glowOn);
         }
         this.lifeFlushWindows();
+        if (winOnly) return;
+        if (this.lifeTavern) {   // 酒場・宿屋の中: 光（暗く・暖色）と、壁灯・暖炉の光の輪
+            this.applyTimeOfDay?.();
+            const g = def.tavernLight.glow[phase] ?? 0.25;
+            for (const l of this.indoorGlows ?? []) { l.hm.opacity = g * 0.55; l.pm.opacity = g * 0.4; }
+            this.lifeKeepNpcs(def, phase); return;
+        }
         // 屋台の提灯: 夕方・夜は明るく、深夜は消す
         const lamp = (def.stall.lamp[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
         for (const l of this.stallLamps ?? []) { l.visible = lamp > 0.01; l.material.opacity = lamp * 0.8; }

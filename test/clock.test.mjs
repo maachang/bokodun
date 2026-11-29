@@ -436,3 +436,23 @@ test('壁の絵の窓（店・宿屋の壁）: 外に向いた面ごとに、灯
     run(19); assert.ok(g.nightWindows.every(lit), '夕方・営業中は、暖色を足す');
     run(21); assert.ok(g.nightWindows.every((w) => !lit(w)), '営業時間外は、足さない（絵の窓は、暗いまま）');
 });
+
+test('窓の見直し: 王城の中庭は街・屋内の窓は夜に暗い（外の時間で決まる）・障子は夜に暖かく光る・村の酒場の窓は灯る', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const { lifeMethods } = await import(path.join(copyGameModules('life10-'), 'game', 'life.js'));
+    const THREE = await import(path.join(copyGameModules('life11-'), 'three.module.js'));
+    const hourOf = { h: 12 };
+    const g = { ...lifeMethods, ambDef: amb, clockHour: () => hourOf.h, currentMapId: 'castle_k', lifeTown: false, lifeTavern: false, mapData: { tileSize: 4 }, npcs: [], npcsAway: [], doors: [], stallLamps: [], streetLamps: [], scene: { add() {}, remove() {} } };
+    assert.equal(g.lifeSize('castle_courtyard'), 'city', '王城の中庭は、街'); assert.equal(g.lifeSize('village'), 'village');
+    const w = (extra) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#bcdcf0'), rank: 0.5, inn: false, shop: false, x: 10, z: 10, link: null, ...extra });
+    g.nightWindows = [w({ indoor: true }), w({ overlay: true, always: true, base: new THREE.Color(0) })];
+    const run = (h) => { hourOf.h = h; g._lifeT = 0; g.updateLife(1); };
+    run(12); const dayG = g.nightWindows[0].mat.color.g; assert.ok(dayG > 0.5, '昼は、屋内の窓から、明るい外が見える'); assert.equal(g.nightWindows[1].mat.color.r, 0, '昼は、障子は光らない');
+    run(1); assert.ok(g.nightWindows[0].mat.color.g < dayG * 0.15, '夜は、屋内の窓の外は、暗い'); assert.ok(g.nightWindows[1].mat.color.r > 0.05, '夜は、障子が暖かく光る');
+    // 村: 酒場の扉の近くの窓は、酒場の窓として灯る
+    const v = { ...g, currentMapId: 'village', lifeTown: true, doors: [{ x: 12, z: 10, link: { nextMap: 'village_pub' } }, { x: 100, z: 100, link: { nextMap: 'shop', params: { shopId: 'item_shop' } } }] };
+    v.nightWindows = [w({ x: 10 }), w({ x: 60 })]; v.lifeLinkWindows();
+    assert.equal(v.nightWindows[0].inn, true, '酒場の近く'); assert.equal(v.nightWindows[1].inn, false, '遠い家');
+    hourOf.h = 21; v._lifeT = 0; v._lifeKey = null; v.wxDaylight = () => 0.2; v.updateLife(1);
+    assert.ok(v.nightWindows[0].mat.color.r > v.nightWindows[0].mat.color.b, '村の酒場の窓は、灯る'); assert.ok(!(v.nightWindows[1].mat.color.r > v.nightWindows[1].mat.color.b), '村のほかの家は、灯らない');
+});
