@@ -348,6 +348,10 @@
    "track": "mansion"
   },
   {
+   "id": ["castle", "castle_2f", "castle_3f", "castle_4f", "castle_guest_wing"],
+   "track": "castle_d"
+  },
+  {
    "prefix": [
     "castle"
    ],
@@ -3598,6 +3602,101 @@
     }
    },
    "level": 1.55
+  },
+  "castle_d": {
+   "name": "D グリーン王国の城（平野の王国。誇り高く、穏やかな王城）",
+   "bpm": 84,
+   "dynamics": [
+    0.78,
+    0.8,
+    0.82,
+    0.85,
+    0.88,
+    0.9,
+    0.92,
+    0.95,
+    0.95,
+    1.0,
+    1.0,
+    0.95,
+    0.92,
+    0.9,
+    0.85,
+    0.75
+   ],
+   "chords": [
+    "D",
+    "A",
+    "Bm",
+    "G",
+    "D",
+    "A",
+    "G",
+    "A",
+    "Bm",
+    "G",
+    "D",
+    "A",
+    "G",
+    "D",
+    "A",
+    "D"
+   ],
+   "melody": "D5 - - - F#5 - A5 - E5 - - - C#5 - A4 - B4 - D5 - F#5 - D5 B4 G5 - - - B4 - D5 - F#5 - A5 - D6 - A5 F#5 E5 - A5 - G5 - F#5 E5 D5 - G5 - B5 - A5 G5 A5 - - - E5 - - . D5 - F#5 - B5 - A5 F#5 G5 - B5 - D6 - B5 G5 A5 - F#5 - D5 - F#5 A5 E5 - C#5 - A4 - - . B5 - A5 - G5 - F#5 E5 D5 - F#5 - A5 - F#5 D5 E5 - G5 - E5 - C#5 - D5 - - - - - - -",
+   "voices": {
+    "lead": {
+     "type": "brass",
+     "gain": 0.1,
+     "attack": 0.06,
+     "harmony": -7,
+     "harmonyLevel": 0.5
+    },
+    "lead2": {
+     "type": "flute",
+     "gain": 0.06,
+     "attack": 0.06,
+     "vibrato": 5,
+     "harmony": 12,
+     "harmonyLevel": 0.4,
+     "bars": [
+      8,
+      16
+     ]
+    },
+    "arp": {
+     "type": "harp",
+     "gain": 0.045,
+     "pattern": "0 . . . 2 . . .",
+     "decay": 0.6,
+     "octave": 1,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "pad": {
+     "type": "strings",
+     "gain": 0.04,
+     "attack": 0.6,
+     "octave": 0
+    },
+    "bass": {
+     "type": "cello",
+     "gain": 0.13,
+     "pattern": "R . . . . . 5 .",
+     "len": 3
+    },
+    "drums": {
+     "tom": "x.......",
+     "fill": "tom",
+     "gain": 0.06,
+     "bars": [
+      4,
+      16
+     ]
+    }
+   },
+   "level": 1.05
   },
   "castle_f": {
    "name": "F 獣王の城（力強い太鼓と角笛）",
