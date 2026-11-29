@@ -290,7 +290,7 @@ test('時間による街の変化: 生活の時間帯・街の大きさ・営業
     const wins = (inn) => Array.from({ length: 100 }, (_, i) => ({ mat: { color: new THREE.Color() }, base: new THREE.Color('#bcdcf0'), rank: i / 100, inn }));
     const warmCount = (ws) => ws.filter((w) => w.mat.color.r > w.mat.color.b).length;
     g.wxDaylight = () => 0.2;
-    for (const [map, hour, lo, hi] of [['town_d', 20, 70, 100], ['rs_05', 20, 40, 80], ['w_01_01', 20, 0, 0], ['town_d', 1, 5, 40]]) {
+    for (const [map, hour, lo, hi] of [['town_d', 20, 70, 100], ['rs_05', 20, 40, 80], ['w_01_01', 20, 0, 0], ['town_d', 1, 0, 0]]) {
         g.currentMapId = map; hourOf.h = hour; g.nightWindows = wins(false); g._lifeT = 0; g._lifeKey = null; g.updateLife(1);
         const n = warmCount(g.nightWindows); assert.ok(n >= lo && n <= hi, `${map} ${hour}時: 灯る窓 ${n}`);
     }

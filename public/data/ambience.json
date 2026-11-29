@@ -1545,14 +1545,14 @@
       "day": 0,
       "evening": 0.85,
       "night": 0.65,
-      "midnight": 0.2
+      "midnight": 0
      },
      "town": {
       "dawn": 0.2,
       "day": 0,
       "evening": 0.6,
       "night": 0.4,
-      "midnight": 0.08
+      "midnight": 0
      },
      "village": {
       "dawn": 0,
