@@ -1,6 +1,7 @@
 {
  "id": "w_06_13",
  "name": "湿地帯 (7-14)",
+ "plantTint": {"factor": 0.75, "textures": ["fMarshGrass", "fMarshWeed", "fCattailCluster", "fCattailSingle"]},
  "type": "open",
  "tileSize": 4,
  "wallHeight": 4,

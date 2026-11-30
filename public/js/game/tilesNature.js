@@ -5,6 +5,15 @@ import * as THREE from '/js/three.module.js';
 import { Monster } from '/js/entities.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TREE_SHADOW_SCALE } from '/js/game/constants.js';
 
+// 草系の材質（同じ画像・同じ色の草は、材質を共有する）。マップの plantTint {factor, textures} にある画像は、色を factor 倍に暗くする（湿地帯の草・ガマ）
+export function plantMaterial(g, plantTex, texName, tint) {
+    g.plantMats = g.plantMats || new Map();
+    const f = tint && tint.textures?.includes(texName) ? tint.factor : 1;
+    const key = f === 1 ? plantTex : `${texName}@${f}`;
+    if (!g.plantMats.has(key)) g.plantMats.set(key, new THREE.SpriteMaterial(f === 1 ? { map: plantTex } : { map: plantTex, color: new THREE.Color(f, f, f) }));
+    return g.plantMats.get(key);
+}
+
 export const tilesNature = {
     tree(t) {
         const { c, liftH, mapData, objDef, r, wx, wz } = t;
@@ -295,8 +304,8 @@ export const tilesNature = {
             const fz = h2 - Math.floor(h2);
             // 同じ画像の草は、材質を共有する（草が大量になるため。1 枚ごとに作ると、重い）
             this.plantMats = this.plantMats || new Map();
-            if (!this.plantMats.has(plantTex)) this.plantMats.set(plantTex, new THREE.SpriteMaterial({ map: plantTex }));
-            const sprite = new THREE.Sprite(this.plantMats.get(plantTex));
+            const plantMat = plantMaterial(this, plantTex, objDef.texture, mapData.plantTint);
+            const sprite = new THREE.Sprite(plantMat);
             sprite.center.set(0.5, 0.0);
             const k = 0.8 + fx * 0.5;   // 大きさのばらつき
             sprite.scale.set(pw * k, ph * k, 1);

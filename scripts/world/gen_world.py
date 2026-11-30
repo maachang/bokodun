@@ -234,6 +234,7 @@ def main():
                 'layout': layout,
             }
             if m_under is not None: m['bridgeUnder'] = int(m_under)
+            if is_swamp: m['plantTint'] = {'factor': 0.75, 'textures': ['fMarshGrass', 'fMarshWeed', 'fCattailCluster', 'fCattailSingle']}   # 湿地帯: 草・ガマ・雑草の色を暗く（75%。仮。ユーザー指示 2026-11-30）
             signs = {f'{x - i * MESH},{y - j * MESH}': msg for (y, x), msg in ROAD_SIGNS.items() if y // MESH == j and x // MESH == i}
             if signs: m['signs'] = signs   # 街道の道しるべ（マスごとの立て札の文章）
             tl, tn = town_outer_extras(t, j, i)

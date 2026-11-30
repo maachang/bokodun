@@ -2,6 +2,7 @@
 // 元は game/mapScenery.js（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { fetchMap } from '/js/mapFormat.js';
+import { plantMaterial } from '/js/game/tilesNature.js';
 import { NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE } from '/js/game/constants.js';
 
 export const mapNeighborMethods = {
@@ -108,7 +109,7 @@ export const mapNeighborMethods = {
         const def = ch !== '0' ? this.objectDefinitions?.[nd.legend?.[ch]] : null;
         if (isWaterDef(def)) { this.neighborWater(n, nd, def, r, c, wx, wz); return; }
         const lv = this.neighborLand(n, nd, def, r, c, gr, gc, wx, wz);
-        this.neighborObject(n, nEnv, def, r, c, gr, gc, wx, wz, lv);
+        this.neighborObject(n, nEnv, def, r, c, gr, gc, wx, wz, lv, nd);
     },
 
     neighborWater(n, nd, def, r, c, wx, wz) {
@@ -170,7 +171,7 @@ export const mapNeighborMethods = {
         return lv;
     },
 
-    neighborObject(n, nEnv, def, r, c, gr, gc, wx, wz, lv) {
+    neighborObject(n, nEnv, def, r, c, gr, gc, wx, wz, lv, nd) {
         const { step, RO, ts, rows, cols } = n;
         // 物体（木・草・岩）: 端から NEIGHBOR_OBJECT_RANGE マスまで
         if (!def || gr < -RO || gr >= rows + RO || gc < -RO || gc >= cols + RO) return;
@@ -194,15 +195,14 @@ export const mapNeighborMethods = {
             this.treeSprites.push({ sprite: tree, shadow: null, far: treeMat, near: treeMatNear, vis: true });
         } else if (def.type === 'plant' && gr >= -NEIGHBOR_PLANT_RANGE && gr < rows + NEIGHBOR_PLANT_RANGE && gc >= -NEIGHBOR_PLANT_RANGE && gc < cols + NEIGHBOR_PLANT_RANGE) {
             const plantTex = this.textures[def.texture] || this.textures.fMeadowGrass;
-            this.plantMats = this.plantMats || new Map();
-            if (!this.plantMats.has(plantTex)) this.plantMats.set(plantTex, new THREE.SpriteMaterial({ map: plantTex }));
+            const plantMat = plantMaterial(this, plantTex, def.texture, nd.plantTint);   // 隣のマップの草も、そのマップの色の設定で
             const [pw, ph] = def.scale || [1.2, 1.0];
             const count = Math.min(def.count || 4, 2);   // 遠くは、枚数を減らす
             for (let i = 0; i < count; i++) {
                 const h1 = Math.sin((gr * 12.9898 + gc * 78.233 + i * 37.719) * 43758.5453) * 43758.5453;
                 const h2 = Math.sin((gr * 39.346 + gc * 11.135 + i * 83.155) * 24634.6345) * 24634.6345;
                 const fx = h1 - Math.floor(h1), fz = h2 - Math.floor(h2);
-                const sprite = new THREE.Sprite(this.plantMats.get(plantTex));
+                const sprite = new THREE.Sprite(plantMat);
                 sprite.center.set(0.5, 0.0);
                 const k = 0.8 + fx * 0.5;
                 sprite.scale.set(pw * k, ph * k, 1);
