@@ -57,9 +57,11 @@ test('場面への組み込み: 買う（道具・装備・魔法）＝硬貨・
     const src = gameSource();
     for (const [what, re] of [['道具を買う', /this\.sound\?\.playCoin\?\.\(\);\s*\n\s*return \{ ok: true, message: `\$\{it\.name\}を買いました/], ['装備を買う', /this\.sound\?\.playCoin\?\.\(\);\s*\n\s*return \{ ok: true, message: `\$\{e\.def\.name\}/], ['魔法を買う', /playCoin\?\.\(\); \}\s*\n\s*return r\.ok/],
         ['乗船', /playShipBoard/], ['扉が閉まる', /playDoorClose/], ['店のカーソル', /playUiMove/], ['店の決定', /playUiSelect/], ['店の戻る', /playUiCancel/]]) assert.match(src, re, what);
-    assert.equal((src.match(/playPlayerDeath/g) ?? []).length, 4, '死亡の音: 崖・毒と火傷・攻撃・奈落の 4 か所');
+    assert.equal((src.match(/playPlayerDeath/g) ?? []).length, 1, '死亡の音: playerDie（js/game/guild.js）の 1 か所');
+    assert.equal((src.match(/this\.playerDie\(/g) ?? []).length, 4, '死に方は、崖・毒と火傷・攻撃・奈落の 4 か所が、playerDie を通る');
     const ui = read('public/js/playUi.js');
-    for (const n of ['playMenuOpen', 'playMenuClose', 'playUiSelect', 'playPlayerDeath']) assert.match(ui, new RegExp(n), `メニュー画面: ${n}`);
+    for (const n of ['playMenuOpen', 'playMenuClose', 'playUiSelect'])   // 死亡の音は、game.playerDie（js/game/guild.js）が鳴らす
+         assert.match(ui, new RegExp(n), `メニュー画面: ${n}`);
     const create = read('public/create.html');
     for (const n of ['MiniSound', 'playStatStop', 'playCharCreated']) assert.match(create, new RegExp(n), `キャラクター作成: ${n}`);
     assert.match(create, /playCharCreated[\s\S]{0,200}setTimeout[\s\S]{0,120}location\.replace\('\/'\)/, '誕生の音のあとで、ゲームへ移る（音が途切れない）');

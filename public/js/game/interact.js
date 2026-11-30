@@ -54,7 +54,7 @@ export const interactMethods = {
         let found = null, foundNpc = null, foundHead = '';
         for (const n of this.npcs ?? []) {
             const s = n.speechFor(this.player);   // 離れた村人のセリフも、ここでリセットされる
-            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
+            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.guild ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
             if (this._talkNpc !== foundNpc || this._talkLine !== foundNpc.currentLine) {
@@ -196,6 +196,7 @@ export const interactMethods = {
     shopMenuChoices() {
         const m = this.shopMenu, shop = this.shops?.[m.shopId] ?? {};
         if (shop.training) return this.trainingChoices(m);   // 職業訓練所（js/game/training.js）
+        if (shop.guild) return this.guildChoices(m);   // 冒険者ギルドの受付（セーブ。js/game/guild.js）
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
         if (m.screen === 'buy') {
             // 販売一覧は 1 画面に SHOP_PAGE_SIZE 件ずつ。多いときはページ送り（←→ か「次のページ」）

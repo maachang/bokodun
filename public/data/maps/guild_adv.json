@@ -59,7 +59,8 @@
       "speed": 0,
       "wanderRadius": 0,
       "oz": 0.71,
-      "behindCounter": true
+      "behindCounter": true,
+      "shopId": "adventurer_guild"
     },
     {
       "id": "adv_clerk_woman",
@@ -68,7 +69,8 @@
       "speed": 0,
       "wanderRadius": 0,
       "oz": 0.725,
-      "behindCounter": true
+      "behindCounter": true,
+      "shopId": "adventurer_guild"
     },
     {
       "id": "adv_swordsman",

@@ -1298,7 +1298,8 @@ test('スタミナ: ダッシュ・攻撃・登りで減り、0 で止まり、2
 
 test('スタミナ: やられて復活するとき、全回復する', () => {
     const g = gameSource();
-    assert.equal(g.split('this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;').length - 1, 4);
+    assert.ok(/async reviveAtGuild\(\) \{[^}]*p\.stamina = p\.maxStamina; p\.staminaExhausted = false;/.test(g), '復活は、reviveAtGuild（js/game/guild.js）の 1 か所で、全回復する');
+    assert.equal(g.split('this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;').length - 1, 0, '死に方ごとの、個別の復活処理は、なくした');
 });
 
 test('草原のブラッシュアップ: 丘陵・ため池・林がある', () => {

@@ -30,10 +30,10 @@ export function initPlayUi(game) {
     initTalk(S);
     initKeys(S);
     initTimeAndFit(S);
-    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
+    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
     S.renderSlots(); S.renderMenu(); S.showTime(); S.fit();
     // 動きの確認は、ブラウザのコンソールから（例: mock.die()、mock.bossHit()、mock.talk('村人', '…')、mock.guild()）
-    window.mock = { die: S.die, guild: S.guild, talk: S.talk, openDebug: S.openDebug, bossHit: S.bossHit, bossEnd: S.bossEnd };
+    window.mock = { die: () => S.game.playerDie(), guild: S.guild, talk: S.talk, openDebug: S.openDebug, bossHit: S.bossHit, bossEnd: S.bossEnd };
 }
 
 // ストックの種類の表示名・詳細（ゲームのアイテム定義から作る）
@@ -297,8 +297,15 @@ function initTalk(S) {
     on(E.talk, 'click', '[data-ch]', (e, t) => { const c = E.talk._choices[Number(t.dataset.ch)]; if (c[1]) c[1](); else S.closeTalk(); });
     S.guild = () => S.talk('冒険者ギルド', 'いらっしゃいませ。ご用件は？', [['セーブする', async () => { const r = await S.game.saveCharacter(); S.talk('冒険者ギルド', r.ok ? 'セーブしました。（保存したのは、ストックだけ。ほかは、あとでつなぎます）' : `セーブできませんでした。（${r.message}）`, [['やめる']]); }], ['預ける・引き出す', () => S.talk('冒険者ギルド', '（預かりの画面は、あとで作ります）', [['戻る', S.guild]])], ['やめる']]);
     let deathTimer = null;
-    S.revive = () => { clearTimeout(deathTimer); E.death.style.display = 'none'; S.setPaused(); S.talk('冒険者ギルド', '冒険者は、ギルドで目を覚ました。（所持金・持ち物はそのまま）', [['はい']]); };
-    S.die = () => { S.game?.sound?.playPlayerDeath?.(); S.closeAll(); E.deathMsg.textContent = '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
+    // 死亡: 墓の画面（5 秒か Enter で復活）→ 最後にセーブしたギルドで復活（game.reviveAtGuild。js/game/guild.js）。die は、game.playerDie が呼ぶ
+    S.revive = async () => {
+        if (E.death.style.display !== 'flex' || S.reviving) return;   // 二重に呼ばれても（タイマーと Enter）、1 回だけ
+        S.reviving = true; clearTimeout(deathTimer);
+        try { await S.game.reviveAtGuild(); } catch (e) { console.warn('復活に失敗しました:', e?.message); }
+        E.death.style.display = 'none'; S.reviving = false; S.setPaused();
+        S.talk('冒険者ギルド', '冒険者は、ギルドで目を覚ました。（所持金・持ち物はそのまま）', [['はい']]);
+    };
+    S.die = (msg) => { S.closeAll(); E.deathMsg.textContent = msg || '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
     // ボスの HP バー: bosses は、[{ name, hp, maxHp }]（近い順。全員を縦に並べる）。空なら、消す。ゲーム側は js/game/bossBar.js が渡す
     let bosses = [];
     const renderBoss = () => {

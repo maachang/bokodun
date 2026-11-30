@@ -673,5 +673,11 @@
       }
     ],
     "_comment": "宿屋（泊まる）。HP・MP・スタミナを全回復する（状態異常は治さない）。宿代は、場所で変わる（仮）: 村 20G・町 40G・城のある街（city_inn 系）80G。priceRules は、BGM と同じ形式で上から見て先に当たったもの（prefix・id・regex・name・type の条件。price が値段）。当たらなければ price。"
+  },
+  "adventurer_guild": {
+    "name": "冒険者ギルド",
+    "keeper": "adv_clerk_man",
+    "guild": true,
+    "_comment": "冒険者ギルドの受付（Eキー）。『セーブする』を選べる（ユーザー指示 2026-11-30）。セーブしたギルドが、死亡したときの復活場所になる。預かりは、あとで作る"
   }
 }

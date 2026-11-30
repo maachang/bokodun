@@ -1,0 +1,55 @@
+// 冒険者ギルド（セーブ）と、死亡・復活。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+//   ギルドの受付（Eキー）に『セーブする』がある（ユーザー指示 2026-11-30）。セーブしたギルドのマップ ID を、保存データの guild.lastId に残す（this.guildLastId）。
+//   死んだときは、墓の画面（js/playUi.js の die）→ 最後にセーブしたギルドで復活（HP・MP・スタミナを全回復。経験値・所持金・持ち物・開けた宝箱は、そのまま。自動保存はしない）。
+//   一度もギルドでセーブしていないときは、最初の街（グリーン王国）の冒険者ギルド（ユーザー決定 2026-11-30。冒険者の作成の時点で、保存されているため）。
+
+export const START_GUILD_ID = 'guild_adv';
+
+export const guildMethods = {
+    // ギルドの受付のメニュー（shops.json の guild: true）。m: this.shopMenu
+    guildChoices(m) {
+        return [
+            { label: 'セーブする', act: async () => {
+                if (m.busy) return;
+                m.busy = true; m.note = 'セーブしています…'; this.renderShopMenu?.();
+                const r = await this.saveAtGuild();
+                m.busy = false; m.note = r.ok ? 'セーブしました。（死んだときは、このギルドで目を覚まします）' : `セーブできませんでした。（${r.message}）`;
+                this.renderShopMenu?.();
+            } },
+            { label: '預ける・引き出す（準備中）', act: () => { m.note = '（預かりは、あとで作ります）'; } },
+            { label: 'やめる', act: () => this.closeShopMenu() }
+        ];
+    },
+
+    // ここ（今いるギルド）でセーブする。失敗したら、最後にセーブしたギルドは、前のまま
+    async saveAtGuild() {
+        const prev = this.guildLastId;
+        this.guildLastId = this.currentMapId;
+        const r = await this.saveCharacter();
+        if (!r.ok) this.guildLastId = prev;
+        return r;
+    },
+
+    // 死んだときの復活先（最後にセーブしたギルド。なければ、最初の街のギルド）
+    guildRespawnId() { return this.guildLastId || START_GUILD_ID; },
+
+    // 死ぬ（HP が 0 になったときに、すべての死に方から呼ぶ。二重に呼ばれても、1 回だけ）。墓の画面を出して、ゲームを止める（this.ui = js/playUi.js）
+    playerDie(cause = '力尽きた…') {
+        const p = this.player;
+        if (p.dying) return;
+        p.dying = true; p.hp = 0; p.status = {};
+        this.sound?.playPlayerDeath?.();
+        if (this.ui?.die) { this.ui.die(`冒険者は ${cause}`); return; }
+        this.addPopup?.(`GAME OVER! ${cause}`, '#ef4444');   // 画面（ui）がないとき（テストなど）は、表示だけ
+    },
+
+    // 墓の画面のあと: 最後にセーブしたギルドで復活する（マップを読み込み直すが、保存データは読み直さない）
+    async reviveAtGuild() {
+        const p = this.player;
+        p.hp = p.maxHp; p.mp = p.maxMp; p.stamina = p.maxStamina; p.staminaExhausted = false;
+        p.status = {}; p.fallDepth = 0; p.fallVelocityY = 0; p.pitch = 0; p.dying = false;
+        const id = this.guildRespawnId();
+        try { await this.loadMap(id); }
+        catch (e) { console.warn('ギルドへ戻れません（今のマップを読み込み直します）:', id, e?.message); await this.loadMap(this.currentMapId); }
+    }
+};

@@ -328,14 +328,7 @@ export const movementMethods = {
         this.flashDamageScreen();
         this.particles.spawnBurst(this.player.x, this.player.floorY ?? 0, this.player.z, 0xb08d58, 16, 4.0);
         this.addPopup(`高所から落下！ -${dmg}`, '#ef4444');
-        if (this.player.hp <= 0) {
-            this.sound.playPlayerDeath?.();
-            this.addPopup('GAME OVER! 崖から落ちて力尽きた…', '#ef4444');
-            setTimeout(() => {
-                this.player.hp = this.player.maxHp; this.player.stamina = this.player.maxStamina; this.player.staminaExhausted = false;
-                this.loadMap(this.currentMapId);
-            }, 1500);
-        }
+        if (this.player.hp <= 0) this.playerDie('崖から落ちて力尽きた…');   // 墓の画面 → 最後にセーブしたギルドで復活（js/game/guild.js）
     },
 
     // 地上の敵が、(x, z) へ進めないか: 崖（上り 2 段以上・下り 3 段以上）、毒沼・溶岩などのダメージ床
