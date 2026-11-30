@@ -120,3 +120,25 @@ test('依頼の保存: 受けている依頼・達成済みを保存し、読み
     g5.applySaveData({ ...data, quest: { current: { id: 'herb_gathering', acceptedAt: -3, progress: 'x' }, done: [] } });
     assert.deepEqual(g5.questState().current, { id: 'herb_gathering', acceptedAt: 0, place: '', progress: 0 }, '形の合わない値は、初期値に');
 });
+
+test('預かりの保存: 預けた道具・武器・防具（重さと +値）を保存し、読み込みで戻す。範囲外・定義にないものは捨てる。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
+    const validate = require(validatePath);
+    const g = await engine();
+    const check = (data) => validate.check({ name: '冒険者', status: 'creating', rev: 1, data }, schema);
+    g.player.inventory = { herb: 5 }; const gid = Object.keys(g.player.owned).find((id) => id !== 'fists' && !g.isGearInUse(id));
+    assert.ok(gid, '預けられる武器・防具がある');
+    g.depositItem('herb', 5); g.depositGear(gid);
+    const data = g.buildSaveData();
+    assert.deepEqual(data.guild.storage, { herb: 5 });
+    assert.deepEqual(Object.keys(data.guild.gear), [gid]);
+    assert.deepEqual(check(data).errors.map((e) => e.message), [], 'サーバーの検証を通る');
+    const g2 = await engine(); g2.player.owned = {}; g2.applySaveData(data);
+    assert.deepEqual(g2.guildBox(), g.guildBox());
+    // 範囲外の重さ・定義にない ID・個数 0・各 99 超は、捨てる
+    const bad = { ...data, guild: { lastId: null, storage: { herb: 5, no_such: 1, potion: 0, antidote: 100 }, gear: { [gid]: { weight: 9999 }, no_such: { weight: 1 } } } };
+    const g3 = await engine(); g3.applySaveData(bad);
+    assert.deepEqual(g3.guildBox(), { items: { herb: 5 }, gear: {} });
+    // サーバーの検証: 同じ内容を、サーバーは断る
+    assert.notDeepEqual(check({ ...data, guild: bad.guild }).errors, []);
+    assert.notDeepEqual(check({ ...data, guild: { lastId: null, storage: { herb: 100 } } }).errors, [], '各 99 を超える預かりは、断る');
+});

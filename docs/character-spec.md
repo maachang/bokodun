@@ -335,7 +335,7 @@
 | `autoUse` | アイテム ID → 自動使用の ON/OFF（`item-spec.md` 4 章） |
 | `quest` | 受注中の 1 件（ID、受けたゲーム内日時、場所、進み具合）と、達成済みの ID。複数同時には受けられない |
 | `world` | ゲーム内時間（分の通算値）、開けた宝箱・倒したボス（`マップID:ID` → ゲーム内日時）。一度きりのものは、復活しない |
-| `guild` | 最後にセーブしたギルド、預かり（アイテム ID → 個数） |
+| `guild` | 最後にセーブしたギルド（`lastId`）、預かり（`storage`: アイテム ID → 個数・`gear`: 武器・防具 ID → { weight, plus }。種類は合わせて 99・各 99 まで） |
 | `playTime` | 累計プレイ時間 |
 
 - **いまゲームが保存・読み込みする項目**（`public/js/game/saveLoad.js`）: `profile`（名前・種族・作成日時。作成の画面で決める）、`abilities`、`jobs`、`vitals`（HP・MP は整数で保存）、`gold`、`inventory`（所持品の道具）、`owned`（持っている武器・防具と重さ）、`equipment`（着けている鎧・兜・盾。武器は `stock` の選択で持つ）、`stock`、`magics`（覚えた魔法）。状態は `confirmed`（作成の確定後。確定前の冒険者は、ゲームを始められない）。`exp` は、`jobs.expStock`（経験値のストック）に一本化しているので、使わない。`world`・`quest`・`guild`・`autoUse`・`playTime` は、まだつながっていない。読み込みでは、形の合わない項目・定義にない ID は捨てて、初期値のままにする。

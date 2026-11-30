@@ -8,6 +8,7 @@ export const START_GUILD_ID = 'guild_adv';
 export const guildMethods = {
     // ギルドの受付のメニュー（shops.json の guild: true）。m: this.shopMenu
     guildChoices(m) {
+        if (['store', 'storeQty', 'take', 'takeQty'].includes(m.screen)) return this.guildStorageChoices(m);   // 預かり（js/game/guildStorage.js）
         return [
             { label: 'セーブする', act: async () => {
                 if (m.busy) return;
@@ -17,7 +18,8 @@ export const guildMethods = {
                 this.renderShopMenu?.();
             } },
             { label: this.questState().current ? '依頼の達成を報告する' : '依頼の達成を報告する（受けている依頼はありません）', act: () => { m.note = this.reportQuest().message; } },
-            { label: '預ける・引き出す（準備中）', act: () => { m.note = '（預かりは、あとで作ります）'; } },
+            { label: '預ける', act: () => { m.screen = 'store'; m.index = 0; m.note = ''; } },
+            { label: '引き出す', act: () => { m.screen = 'take'; m.index = 0; m.note = ''; } },
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },

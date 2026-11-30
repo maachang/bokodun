@@ -238,9 +238,23 @@ const sections = {
     },
     guild(v) {
         if (!isObj(v)) return 'guild: オブジェクトで指定してください';
-        const e = only(v, ['lastId', 'storage'], 'guild'); if (e) return e;
+        const e = only(v, ['lastId', 'storage', 'gear'], 'guild'); if (e) return e;
         if (v.lastId !== null && v.lastId !== undefined && (typeof v.lastId !== 'string' || !KEY_PATTERN.test(v.lastId))) return 'guild.lastId: ギルドの ID が不正です';
-        return v.storage === undefined ? null : idCountMap(v.storage, loadDefs().items, 'guild.storage', 1, Number.MAX_SAFE_INTEGER);   // 預かりの上限・手数料は未決
+        const s = v.storage === undefined ? null : idCountMap(v.storage, loadDefs().items, 'guild.storage', 1, COUNT_MAX);   // 預かりの上限は、持ち物と同じ（種類 99・各 99。ユーザー決定 2026-11-30）
+        if (s) return s;
+        if (v.gear === undefined) return null;
+        // 預かっている武器・防具: ID → { weight（購入時に決めた重さ。定義の範囲内）, plus（武器の +値 0〜3。省略可）}。道具と合わせて、種類は 99 まで
+        if (!isObj(v.gear)) return 'guild.gear: オブジェクトで指定してください';
+        const keys = Object.keys(v.gear), d = loadDefs();
+        if (keys.length + Object.keys(v.storage ?? {}).length > COUNT_MAX) return 'guild: 預かりの種類が多すぎます';
+        for (const id of keys) {
+            const g = v.gear[id], range = d.gearRanges[id];
+            if (!range) return `guild.gear: 定義にない武器・防具です（${id}）`;
+            if (!isObj(g) || only(g, ['weight', 'plus'], 'guild.gear')) return `guild.gear: 形式が不正です（${id}）`;
+            if (!isInt(g.weight, range[0], range[1])) return `guild.gear: 重さが範囲外です（${id}は ${range[0]}〜${range[1]}）`;
+            if (g.plus !== undefined && !isInt(g.plus, 0, 3)) return `guild.gear: +値は 0〜3 です（${id}）`;
+        }
+        return null;
     },
     playTime: (v) => isInt(v, 0, Number.MAX_SAFE_INTEGER) ? null : 'playTime: プレイ時間が不正です'
 };

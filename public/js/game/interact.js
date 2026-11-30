@@ -242,9 +242,9 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const title = shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const title = shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const choices = this.shopMenuChoices();
-        const body = shop.board ? this.questBoardInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
+        const body = shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
         this.shopMenuEl.innerHTML = `<div class="who" style="flex:none">${esc(title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>${body}` +
             choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
             (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
@@ -262,6 +262,7 @@ export const interactMethods = {
             const [lo, hi] = this.equipDefOf(m.good.equipId).range;
             m.weight = Math.max(lo, Math.min(hi, m.weight + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
         }
+        else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && (m.screen === 'storeQty' || m.screen === 'takeQty')) this.guildQtyStep(m, e.code === 'ArrowLeft' ? -1 : 1);   // 預かりの個数（js/game/guildStorage.js）
         else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'sellQty') {   // 売る個数を 1 ずつ変える
             m.qty = Math.max(1, Math.min(this.itemCount(m.sellId), (m.qty ?? 1) + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
         }
@@ -271,7 +272,7 @@ export const interactMethods = {
             m.index = 0; m.note = '';
         }
         else if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); }
-        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else if (m.screen === 'sellQty') { m.screen = 'sell'; m.index = 0; m.note = ''; } else { m.screen = 'top'; m.index = 0; m.note = ''; } }
+        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else if (m.screen === 'sellQty' || m.screen === 'storeQty' || m.screen === 'takeQty') { m.screen = { sellQty: 'sell', storeQty: 'store', takeQty: 'take' }[m.screen]; m.index = 0; m.note = ''; } else { m.screen = 'top'; m.index = 0; m.note = ''; } }
         else return;
         e.preventDefault();
         this.renderShopMenu();
