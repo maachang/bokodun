@@ -67,6 +67,21 @@ export const mapLoadMethods = {
         if (enemyListEl) enemyListEl.innerHTML = '';
     },
 
+    // 街・町・村・宿場・港町（外のマップへ出る門の links を持つ、屋外のマップ）の天気は、外のマップの天気の延長にする（ユーザー指示 2026-11-30）。
+    //   外のマップ（links の nextMap が w_行_列）を探し、その気候（環境音の名前とマップ ID）を this.weatherOuter に入れる（clock.js の weatherClimate が使う）。なければ null
+    async resolveWeatherOuter(mapData) {
+        this.weatherOuter = null;
+        const env = mapData.environment || {};
+        if (mapData.type !== 'open' || env.hasCeiling || env.indoor) return;
+        const outerId = Object.values(mapData.links || {}).map((l) => l?.nextMap).find((id) => /^w_\d{2}_\d{2}$/.test(id ?? ''));
+        if (!outerId || /^w_\d{2}_\d{2}$/.test(this.currentMapId ?? '')) return;
+        this.mapCache = this.mapCache || {};
+        let outer = this.mapCache[outerId];
+        if (!outer) { try { outer = await fetchMap(outerId); this.mapCache[outerId] = outer; } catch { return; } }
+        const track = this.ambienceForMap(outerId, outer.type ?? 'open', outer.name ?? '');
+        if (track) this.weatherOuter = { id: outerId, track };
+    },
+
     applyEnvironment(mapData, prevEnv) {
         const env = mapData.environment || {};
         // Environment lighting and fog

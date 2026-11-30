@@ -601,3 +601,36 @@ test('地域ごとの天気（自動）: 砂漠は雨なし・森・山・海岸
     // 手動（テストモード）: 全地域で、選んだ天気。砂漠は、雨が降らない決定のまま、晴れに読み替える
     g.weather = { kind: 'rainH', until: Infinity }; g.currentMapId = 'w_07_03'; assert.equal(g.weatherHere('forest'), 'rainH'); g.currentMapId = 'w_05_10'; assert.equal(g.weatherHere('desert'), 'clear', '砂漠は、手動でも晴れ');
 });
+
+test('街・町・村・宿場・港町の天気は、外のマップの延長（ユーザー指示 2026-11-30）: 外が森なら、中も同じ天気・外のマップがなければ、これまでどおり', async () => {
+    const dir = copyGameModules('wxouter-');
+    const { clockMethods } = await import(path.join(dir, 'game', 'clock.js'));
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const g = { ...clockMethods, ambDef: amb, weather: { auto: true, until: Infinity }, currentMapId: 'rs_05', weatherOuter: null };
+    let diff = 0, rainy = 0;
+    for (let slot = 0; slot < 600; slot++) {
+        g.gameTime = slot * 8 * 60 + 5;
+        g.weatherOuter = null; const own = g.weatherHere('village');
+        g.weatherOuter = { id: 'w_05_03', track: 'forest' }; const inForest = g.weatherHere('village');
+        g.currentMapId = 'w_05_03'; g.weatherOuter = null; const outer = g.weatherHere('forest'); g.currentMapId = 'rs_05';
+        assert.equal(inForest, outer, `外が森（${slot}）: 中も、外と同じ天気`);
+        if (own !== inForest) diff++;
+        if (inForest !== 'clear') rainy++;
+    }
+    assert.ok(diff > 50, '延長しないと、中は別の天気になる（これまでの不具合）');
+    assert.ok(rainy > 100, '森は雨が多い');
+    // 外のマップへ出る門の links があるマップだけ、外を探す（mapLoad.js の resolveWeatherOuter）
+    const { mapLoadMethods } = await import(path.join(dir, 'game', 'mapLoad.js'));
+    const m = { ...mapLoadMethods, currentMapId: 'rs_05', mapCache: { w_05_03: { type: 'open', name: '大森林 (6-4)' } }, ambienceForMap: (id, type, name) => (/大森林/.test(name) ? 'forest' : 'field') };
+    await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_03' } } });
+    assert.deepEqual(m.weatherOuter, { id: 'w_05_03', track: 'forest' }, '村は、外の大森林を探す');
+    await m.resolveWeatherOuter({ type: 'open', environment: { hasCeiling: true }, links: { '1,2': { nextMap: 'w_05_03' } } });
+    assert.equal(m.weatherOuter, null, '屋根のある所は、延長しない');
+    await m.resolveWeatherOuter({ type: 'open', environment: { indoor: true }, links: { '1,2': { nextMap: 'w_05_03' } } });
+    assert.equal(m.weatherOuter, null, '屋内の印がある所は、延長しない');
+    await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'shop' } } });
+    assert.equal(m.weatherOuter, null, '外のマップへの links がなければ、延長しない');
+    m.currentMapId = 'w_05_03';
+    await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_04' } } });
+    assert.equal(m.weatherOuter, null, '外のマップ自身は、延長しない');
+});

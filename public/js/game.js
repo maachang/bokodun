@@ -198,6 +198,7 @@ export class GameEngine {
 
         this.resetMapState();
 
+        await this.resolveWeatherOuter(mapData);   // 街・町・村などの天気は、外のマップの延長（mapLoad.js）
         const { env } = this.applyEnvironment(mapData, prevEnv);
         this.bgmMapType = mapData.type;   // BGM の選曲に使う（屋外・屋内）
         this.bgmMapName = mapData.name;   // BGM の選曲に使う（世界のマップの地形名：北の雪山・砂地など）

@@ -113,7 +113,9 @@ export const clockMethods = {
 
     // 今の場所の気候（地域）: climates の先頭から、環境音の名前（tracks）か、マップの名前（mapMatch。北の地域・寒い町・国の街）が当たるもの。なければ defaultClimate
     weatherClimate(track) {
-        const def = this.weatherDef(), mapId = this.currentMapId ?? '';
+        const def = this.weatherDef();
+        let mapId = this.currentMapId ?? '';
+        if (this.weatherOuter) { track = this.weatherOuter.track; mapId = this.weatherOuter.id; }   // 街・町・村・宿場・港町: 外のマップの気候の延長（mapLoad.js の resolveWeatherOuter）
         return def.climates?.find((c) => c.tracks?.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId))) ?? def.defaultClimate ?? { id: 'default', map: def.defaultMap };
     },
 
