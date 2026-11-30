@@ -1,5 +1,6 @@
 // 雨の水たまり・雪の積もったまだら（地面の見た目）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   外のマップ（envOutdoor）で、雨・嵐の間は、地面に暗い水たまり（雨粒の波紋つき）・雪・吹雪の間は、白い雪のまだらを出す。
+//   （雪・吹雪の白いまだら＝雪だまりは、ユーザー指示 2026-11-30 で、出さない。ambience.json の weather.visual に kind: 'snow' の ground を書けば、また出せる）
 //   場所は、マスの座標から決まる（歩いても動かない。同じ場所には、いつも同じ形）。プレイヤーの周り（RANGE）だけ、決まった数の板を使い回す。
 //   壁・水・橋・段差のある所には出さない。天気が消えるときは、weatherFx と同じ強さ k で、なめらかに消える。数値は weather.visual[天気].ground（草案・仮）。
 import * as THREE from '/js/three.module.js';

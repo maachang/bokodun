@@ -250,10 +250,11 @@ test('時刻と天気の画面表示: パネル clock（画面の上）・屋外
     g.gameTime = 7 * 60 + 5; assert.match(g.clockLabel(), /朝 07:05/);
 });
 
-test('水たまり・雪のまだら: 雨は暗い板・雪は白い板。壁・段差の際には出さない。天気が消えると隠れる', async () => {
+test('水たまり: 雨は暗い板。雪・吹雪の雪だまりは出さない（ユーザー指示 2026-11-30）。壁・段差の際には出さない。天気が消えると隠れる', async () => {
     const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
-    for (const k of ['rainL', 'rainH', 'storm', 'snow', 'snowH', 'blizzard']) { const g = amb.weather.visual[k].ground; assert.ok(g.prob > 0 && g.size[1] > g.size[0] && g.alpha > 0, k); }
-    assert.equal(amb.weather.visual.snow.ground.kind, 'snow'); assert.equal(amb.weather.visual.rainH.ground.kind, 'rain');
+    for (const k of ['rainL', 'rainH', 'storm']) { const g = amb.weather.visual[k].ground; assert.ok(g.prob > 0 && g.size[1] > g.size[0] && g.alpha > 0, k); }
+    for (const k of ['snow', 'snowH', 'blizzard']) assert.equal(amb.weather.visual[k].ground, undefined, `${k}: 雪だまりは出さない`);
+    assert.equal(amb.weather.visual.rainH.ground.kind, 'rain');
     assert.ok(amb.weather.visual.rainH.ground.prob > amb.weather.visual.rainL.ground.prob, '大雨のほうが多い');
     const { groundFxMethods } = await import(path.join(copyGameModules('groundfx-'), 'game', 'groundFx.js'));
     const scene = { added: [], add(...o) { this.added.push(...o); } };

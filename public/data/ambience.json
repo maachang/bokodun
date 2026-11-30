@@ -1651,7 +1651,6 @@
     }
    },
    "snow": {
-    "ground": {"kind": "snow", "prob": 0.4, "size": [0.9, 2.0], "color": [0.92, 0.95, 1.0], "alpha": 0.7},
     "sky": [
      0.835,
      0.859,
@@ -1668,9 +1667,8 @@
      "alpha": 0.9
     }
    },
-   "snowH": {"ground": {"kind": "snow", "prob": 0.5, "size": [1.0, 2.3], "color": [0.92, 0.95, 1.0], "alpha": 0.75}, "sky": [0.86, 0.885, 0.913], "mix": 0.65, "dim": 0.88, "fog": 0.58, "snow": {"count": 1000, "speed": 2.8, "wind": 1.6, "sway": 0.8, "alpha": 0.9}},
+   "snowH": {"sky": [0.86, 0.885, 0.913], "mix": 0.65, "dim": 0.88, "fog": 0.58, "snow": {"count": 1000, "speed": 2.8, "wind": 1.6, "sway": 0.8, "alpha": 0.9}},
    "blizzard": {
-    "ground": {"kind": "snow", "prob": 0.6, "size": [1.1, 2.6], "color": [0.92, 0.95, 1.0], "alpha": 0.8},
     "sky": [
      0.886,
      0.91,
