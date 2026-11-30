@@ -13,6 +13,7 @@ export const mapNeighborMethods = {
         const n = this.neighborContext(mapId, cols, rows, ts, mapData, floorMatOf);
         if (!n) return;
         const { world, pj, pi } = n;
+        const list = [];
         for (let dj = -1; dj <= 1; dj++) {
             for (let di = -1; di <= 1; di++) {
                 if (!dj && !di) continue;
@@ -21,9 +22,11 @@ export const mapNeighborMethods = {
                 let nd = this.mapCache[nid];
                 if (!nd) { try { nd = await fetchMap(nid); this.mapCache[nid] = nd; } catch { continue; } }
                 if (!nd?.heights || !nd.layout) continue;
-                await this.drawNeighborMap(n, nd, dj, di);
+                list.push([nd, dj, di]);
             }
         }
+        // 隣どうしの境の高さを見るため、8 方向をすべて読み込んでから描く
+        for (const [nd, dj, di] of list) await this.drawNeighborMap(n, nd, dj, di);
         this.flushNeighborGroups(n);
     },
 
@@ -135,6 +138,17 @@ export const mapNeighborMethods = {
         }
     },
 
+    // 今のマップを原点にした、マス (ogr, ogc) の高さの段。そのマスが、8 方向の隣のマップの中にあるとき（読み込み済みのものだけ）。なければ null
+    neighborLevelAt(n, ogr, ogc) {
+        const { world, pj, pi, rows, cols, lvOf } = n;
+        const oj = Math.floor(ogr / rows), oi = Math.floor(ogc / cols);
+        if (oj < -1 || oj > 1 || oi < -1 || oi > 1) return null;
+        const nid = world.grid[pj + oj]?.[pi + oi];
+        const nd2 = nid && this.mapCache[nid];
+        if (!nd2?.heights || !nd2.layout) return null;
+        return lvOf(nd2, ogr - oj * rows, ogc - oi * cols);
+    },
+
     neighborLand(n, nd, def, r, c, gr, gc, wx, wz) {
         const { step, cliffMat, topMats, sideMats, matFor, waterMats, flat, wall, dirs, lvOf, ts, rows, cols, mapData } = n;
         const nrows = nd.layout.length, ncols = nd.layout[0].length;   // この隣のマップの大きさ（drawNeighborMap と同じ）
@@ -158,6 +172,7 @@ export const mapNeighborMethods = {
             else {
                 const ogr = gr + dz, ogc = gc + dx;   // 今のマップの、隣のマス
                 if (ogr >= 0 && ogr < rows && ogc >= 0 && ogc < cols) { nh = this.terrainLevelAtTile(ogr, ogc); reversed = true; }
+                else nh = this.neighborLevelAt(n, ogr, ogc);   // 別の隣のマップのマス（隣どうしの境にも、段差の崖の面を立てる。立てないと、隙間から空が見える）
             }
             if (nh === null) continue;
             if (!reversed && nh >= lv) continue;
