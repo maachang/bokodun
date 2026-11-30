@@ -14,6 +14,9 @@ export function plantMaterial(g, plantTex, texName, tint) {
     return g.plantMats.get(key);
 }
 
+// 草系は、すべて、高さの 8% を地面に埋める（仮。ユーザー指示 2026-11-30「全体に入れて」）。画像の下端が水平にそろって切れて見えるのを、地面で隠す
+export const PLANT_SINK = 0.08;
+
 export const tilesNature = {
     tree(t) {
         const { c, liftH, mapData, objDef, r, wx, wz } = t;
@@ -309,7 +312,7 @@ export const tilesNature = {
             sprite.center.set(0.5, 0.0);
             const k = 0.8 + fx * 0.5;   // 大きさのばらつき
             sprite.scale.set(pw * k, ph * k, 1);
-            sprite.position.set(wx + (fx - 0.5) * spread, -0.02, wz + (fz - 0.5) * spread);
+            sprite.position.set(wx + (fx - 0.5) * spread, -0.02 - ph * k * PLANT_SINK, wz + (fz - 0.5) * spread);
             this.scene.add(sprite);
             sprite.updateMatrix(); sprite.matrixAutoUpdate = false;   // 動かない
             this.cullSprites.push(sprite);

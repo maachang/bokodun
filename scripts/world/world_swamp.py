@@ -53,11 +53,12 @@ def place(g):
     poison = swamp & (inner >= 6) & (n_pool > 0.56)       # 中心に、毒沼（まだらの池）
     pond = swamp & ~poison & (inner >= 2) & (n_wet > 0.64) # 浅い沼（足は遅くならない・毒なし）
     obj[pond] = ord('q'); obj[poison] = ord(POISON_CH)
-    free_obj = np.isin(obj, [ord('0'), ord('m'), ord('e'), ord('v'), ord('w'), ord('p'), ord('b'), ord('h'), ord('o'), ord('l'), ord('k'), ord('z'), ord('u'), ord('s'), ord('r'), ord(DEAD_CH)])
+    free_obj = np.isin(obj, [ord('0'), ord('m'), ord('e'), ord('v'), ord('w'), ord('p'), ord('b'), ord('h'), ord('o'), ord('l'), ord('k'), ord('Δ'), ord('z'), ord('u'), ord('s'), ord('r'), ord(DEAD_CH)])
     land_free = swamp & ~poison & ~pond
     near_water = _cheb_dist(pond, 6) <= 3                  # ガマは、浅い沼（水）のそばだけ（毒沼は、水に数えない）
     put = g.put
-    put(land_free & free_obj & near_water & (g.u2 < 0.50), 'k')       # ガマ（水のそば。鬱蒼と: 0.30→0.50。仮）
+    put(land_free & free_obj & near_water & (g.u2 < 0.25), 'k')       # ガマ（群生。多い版。水のそば。全体 0.50 のうち半分。仮）
+    put(land_free & free_obj & near_water & (g.u2 >= 0.25) & (g.u2 < 0.50), 'Δ')   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。半分は仮）
     put(land_free & free_obj & ~near_water & (g.u3 < 0.50), 'z')      # 湿地の草（鬱蒼と: 0.22→0.50。仮）
     put(land_free & free_obj & (n_tree < 0.15), 'u')                  # 湿地の雑草（鬱蒼と: 0.07→0.15。仮）
     put(land_free & free_obj & (g.u3 > 0.955) & (inner >= 3), 'r')    # 湿地の木（まばら。通れる間隔）

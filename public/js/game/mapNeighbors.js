@@ -2,7 +2,7 @@
 // 元は game/mapScenery.js（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { fetchMap } from '/js/mapFormat.js';
-import { plantMaterial } from '/js/game/tilesNature.js';
+import { plantMaterial, PLANT_SINK } from '/js/game/tilesNature.js';
 import { NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE } from '/js/game/constants.js';
 
 export const mapNeighborMethods = {
@@ -206,7 +206,7 @@ export const mapNeighborMethods = {
                 sprite.center.set(0.5, 0.0);
                 const k = 0.8 + fx * 0.5;
                 sprite.scale.set(pw * k, ph * k, 1);
-                sprite.position.set(wx + (fx - 0.5) * (def.spread || ts * 0.8), y0 - 0.02, wz + (fz - 0.5) * (def.spread || ts * 0.8));
+                sprite.position.set(wx + (fx - 0.5) * (def.spread || ts * 0.8), y0 - 0.02 - ph * k * PLANT_SINK, wz + (fz - 0.5) * (def.spread || ts * 0.8));
                 this.scene.add(sprite);
                 sprite.updateMatrix(); sprite.matrixAutoUpdate = false;
                 this.cullSprites.push(sprite);

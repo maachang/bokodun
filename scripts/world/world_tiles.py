@@ -259,7 +259,8 @@ def _tiles_wetland(g):
     wet_w = (((jungle | trans) & low) | delta | lakeside | floodplain) & (patch2 > 0.32) & free     # 水のそば（ガマもある）
     wet = wet_w | (basin & (patch2 > 0.32) & free)                                            # 盆地・谷底（湿地の草・雑草だけ）
     free_obj = np.isin(obj, [ord('0'), ord('m'), ord('e'), ord('v'), ord('w'), ord('p'), ord('b'), ord('h'), ord('o'), ord('l')])
-    put(wet_w & free_obj & (d_water <= 4) & (u2 < 0.35), 'k')
+    put(wet_w & free_obj & (d_water <= 4) & (u2 < 0.175), 'k')                 # ガマ（群生。多い版）
+    put(wet_w & free_obj & (d_water <= 4) & (u2 >= 0.175) & (u2 < 0.35), 'Δ')   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。割合は半々で仮）
     put(wet & free_obj & (d_water > 4) & (u3 < 0.15), 'z'); put(wet & free_obj & (u < 0.06), 'u')
 
 
