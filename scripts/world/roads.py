@@ -6,9 +6,10 @@
 """
 import heapq
 import numpy as np
+from world_objects import O
 import terrain as T
 
-ROAD_CH, BRIDGE_CH, SIGN_CH = 'Á', 'Â', 'Ã'      # paved_road（石畳）・stone_bridge（石の橋）・road_sign（道しるべの立て札）
+ROAD_CH, BRIDGE_CH, SIGN_CH = O.paved_road, O.stone_bridge, O.road_sign      # paved_road（石畳）・stone_bridge（石の橋）・road_sign（道しるべの立て札）
 AVOID = (T.SNOW, T.CONIFER, T.FOREST, T.ROCK, T.SEA, T.DESERT)   # 砂漠は、石畳を作ってもすぐ砂に埋もれる（ユーザー指定）ので、避ける
 WATER_COST = 6.0      # 川を渡る 1 マスの費用（橋が長くなりすぎないように）
 TURN_COST = 3.0       # 曲がる費用（まっすぐな道にする。細かい階段状の斜めを避ける）
@@ -131,19 +132,19 @@ def paint(t, obj, elev, path, keep_chars):
             for dx in range(-1, 2): ground.add((y + dy, x + dx))
     n_road = n_bridge = 0
     for (y, x) in ground:
-        if chr(obj[y, x]) in keep_chars: continue
+        if obj[y, x] in keep_chars: continue
         if water[y, x]:
-            obj[y, x] = ord(BRIDGE_CH); n_bridge += 1
+            obj[y, x] = BRIDGE_CH; n_bridge += 1
         else:
-            obj[y, x] = ord(ROAD_CH); n_road += 1
+            obj[y, x] = ROAD_CH; n_road += 1
     road_cells = ground
     for (y, x) in path:
         for dy in range(-2, 3):
             for dx in range(-2, 3):
                 c = (y + dy, x + dx)
                 if c in road_cells or not (0 <= c[0] < H and 0 <= c[1] < W): continue
-                if water[c] or not t['land'][c] or chr(obj[c]) in keep_chars or chr(obj[c]) in (ROAD_CH, BRIDGE_CH): continue   # 先に作った街道は、消さない
-                obj[c] = ord('0')    # 道のわきは、何も置かない
+                if water[c] or not t['land'][c] or obj[c] in keep_chars or obj[c] in (ROAD_CH, BRIDGE_CH): continue   # 先に作った街道は、消さない
+                obj[c] = O.empty    # 道のわきは、何も置かない
     return n_road, n_bridge
 
 
@@ -173,7 +174,7 @@ def fork_sign(t, obj, network, junction, towns):
     msg = ' / '.join(f'{d}: {arms[d]}' for d in COMPASS_ORDER if d in arms)
     # 置く場所: 分かれ道のそばの、90 度の曲がり角（＿｜の形）の、外側のすぐわき（道の縁に接する空きマス）
     def free(y, x):
-        return t['land'][y, x] and not (t['deep'][y, x] or t['shallow'][y, x] or t['bridge'][y, x]) and chr(obj[y, x]) not in (ROAD_CH, BRIDGE_CH)
+        return t['land'][y, x] and not (t['deep'][y, x] or t['shallow'][y, x] or t['bridge'][y, x]) and obj[y, x] not in (ROAD_CH, BRIDGE_CH)
     corners = []
     for (y, x) in network:
         if abs(y - jy) + abs(x - jx) > 24: continue
@@ -188,7 +189,7 @@ def fork_sign(t, obj, network, junction, towns):
     cands += [(jy + 2 * dy, jx + 2 * dx) for dy, dx in ((1, 1), (1, -1), (-1, 1), (-1, -1))]   # 曲がり角がなければ、分かれ道の斜め
     for y, x in cands:
         if free(y, x):
-            obj[y, x] = ord(SIGN_CH)
+            obj[y, x] = SIGN_CH
             return (y, x), msg
     raise AssertionError(f'道しるべを置く空きマスがない {junction}')
 
@@ -200,12 +201,12 @@ def end_sign(t, obj, end, goal, name, note):
     d = COMPASS[((1 if vy > 0 else -1), 0)] if abs(vy) > abs(vx) else COMPASS[(0, (1 if vx > 0 else -1))]
     msg = f'{d}: {name}（この先は{note}。石畳の道は、ここまで）'
     def free(y, x):
-        return t['land'][y, x] and not (t['deep'][y, x] or t['shallow'][y, x] or t['bridge'][y, x]) and chr(obj[y, x]) not in (ROAD_CH, BRIDGE_CH, '6', '7', '8', '9')
+        return t['land'][y, x] and not (t['deep'][y, x] or t['shallow'][y, x] or t['bridge'][y, x]) and obj[y, x] not in (ROAD_CH, BRIDGE_CH, O.city_wall, O.district_gate, O.brick_house, O.plaza_stone)
     sy, sx = (1 if vy > 0 else -1 if vy < 0 else 0), (1 if vx > 0 else -1 if vx < 0 else 0)
     cands = [(ey + 2 * sy, ex + 2 * sx), (ey + 2 * sy, ex - 2 * sx), (ey - 2 * sy, ex + 2 * sx)] + [(ey + 2 * a, ex + 2 * b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b] + [(ey + 3 * a, ex + 3 * b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
     for y, x in cands:
         if free(y, x):
-            obj[y, x] = ord(SIGN_CH)
+            obj[y, x] = SIGN_CH
             return (y, x), msg
     raise AssertionError(f'道の終わりの立て札を置く空きマスがない {end}')
 
@@ -245,9 +246,9 @@ def merge_parallel(t, obj, elev, keep_chars, max_gap=2, span=3):
     """近くで並行して進む 2 本の道（間のすきま max_gap マス以下）を、1 本の道に統合する（すきまを石畳で埋める）。すきまが、道の向き（span マス前後）に続くところだけ（曲がり角・分かれ道は、埋めない）。
     すきまのマスは、両側の石畳との高さの差が 1 以下のところだけ。水・橋・keep_chars（街の壁・門・立て札など）は、埋めない。戻り値: 埋めたマス数"""
     H, W = obj.shape
-    road = np.isin(obj, [ord(ROAD_CH), ord(BRIDGE_CH)])
+    road = np.isin(obj, [ROAD_CH, BRIDGE_CH])
     water = t['deep'] | t['shallow'] | t['bridge'] | t['lagoon'] | ~t['land']
-    keep = np.isin(obj, [ord(c) for c in keep_chars]) | np.isin(obj, [ord(BRIDGE_CH)])
+    keep = np.isin(obj, list(keep_chars)) | np.isin(obj, [BRIDGE_CH])
     e = elev.astype(np.int32)
     fill = np.zeros((H, W), bool)
     for axis in (1, 0):   # 1: 横のすきま（縦に並ぶ道）・0: 縦のすきま
@@ -275,7 +276,7 @@ def merge_parallel(t, obj, elev, keep_chars, max_gap=2, span=3):
                         & (np.abs(ee[:, xx] - ee[:, x - 1]) <= 1) & (np.abs(ee[:, xx] - ee[:, x + g]) <= 1)
                     if axis == 1: fill[:, xx] |= good
                     else: fill[xx, :] |= good
-    obj[fill & ~road] = ord(ROAD_CH)
+    obj[fill & ~road] = ROAD_CH
     return int(fill.sum())
 
 
@@ -304,7 +305,7 @@ def merge_loop(t, path, set_c, near_r):
 def fix_steps(elev, obj, t, hi=8):
     """道の地ならし（flatten）のあとに残った、高さの差 2 以上の段（どちらも hi 未満＝崖でない所）を、高いほうを下げて、1 以下にする。
     道・橋・水のマスは動かさない（高いほうが道なら、低いほうを上げる）。崖（hi 以上）は、そのまま。戻り値: 直したマス数"""
-    keep = np.isin(obj, [ord(ROAD_CH), ord(BRIDGE_CH)]) | t['deep'] | t['shallow'] | t['bridge'] | t['lagoon'] | ~t['land']
+    keep = np.isin(obj, [ROAD_CH, BRIDGE_CH]) | t['deep'] | t['shallow'] | t['bridge'] | t['lagoon'] | ~t['land']
     n = 0
     for _ in range(40):
         changed = 0

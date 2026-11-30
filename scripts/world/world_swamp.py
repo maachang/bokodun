@@ -6,9 +6,10 @@
 数値（範囲・毒沼の割合・木の密度）は、私の案（仮）。build_tiles（world_tiles.py）が、_tiles_wetland のあとに呼ぶ。街道・街の外観は、このあとに置かれる（街道は、湿地の上にも通る）。"""
 import numpy as np
 import terrain as T
+from world_objects import O
 from terrain import W, H
 
-POISON_CH, DEAD_CH = 'Ψ', 'Σ'   # 毒沼・枯れた根の木（world_consts.LEGEND に足す）
+POISON_CH, DEAD_CH = O.poison_swamp, O.swamp_tree_dead   # 毒沼・枯れた根の木
 RECTS = [(864, 962, 378, 408), (864, 886, 408, 440)]   # (x 小, x 大, y 小, y 大)
 WARP = 5.0                                               # 縁のゆがみ（マス）
 
@@ -52,15 +53,15 @@ def place(g):
     n_pool, n_wet, n_tree = T.fbm(211, (30, 11, 4)), T.fbm(212, (22, 8, 3)), g.u
     poison = swamp & (inner >= 6) & (n_pool > 0.56)       # 中心に、毒沼（まだらの池）
     pond = swamp & ~poison & (inner >= 2) & (n_wet > 0.64) # 浅い沼（足は遅くならない・毒なし）
-    obj[pond] = ord('q'); obj[poison] = ord(POISON_CH)
-    free_obj = np.isin(obj, [ord('0'), ord('m'), ord('e'), ord('v'), ord('w'), ord('p'), ord('b'), ord('h'), ord('o'), ord('l'), ord('k'), ord('Δ'), ord('z'), ord('u'), ord('s'), ord('r'), ord(DEAD_CH)])
+    obj[pond] = O.water_shallow; obj[poison] = POISON_CH
+    free_obj = np.isin(obj, [O.empty, O.meadow_grass, O.fern, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.highland_grass, O.highland_weed, O.lavender_flower, O.cattail_cluster, O.cattail_single, O.marsh_grass, O.marsh_weed, O.marsh_flower, O.swamp_tree_a, DEAD_CH])
     land_free = swamp & ~poison & ~pond
     near_water = _cheb_dist(pond, 6) <= 3                  # ガマは、浅い沼（水）のそばだけ（毒沼は、水に数えない）
     put = g.put
-    put(land_free & free_obj & near_water & (g.u2 < 0.25), 'k')       # ガマ（群生。多い版。水のそば。全体 0.50 のうち半分。仮）
-    put(land_free & free_obj & near_water & (g.u2 >= 0.25) & (g.u2 < 0.50), 'Δ')   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。半分は仮）
-    put(land_free & free_obj & ~near_water & (g.u3 < 0.50), 'z')      # 湿地の草（鬱蒼と: 0.22→0.50。仮）
-    put(land_free & free_obj & (n_tree < 0.15), 'u')                  # 湿地の雑草（鬱蒼と: 0.07→0.15。仮）
-    put(land_free & free_obj & (g.u3 > 0.955) & (inner >= 3), 'r')    # 湿地の木（まばら。通れる間隔）
+    put(land_free & free_obj & near_water & (g.u2 < 0.25), O.cattail_cluster)       # ガマ（群生。多い版。水のそば。全体 0.50 のうち半分。仮）
+    put(land_free & free_obj & near_water & (g.u2 >= 0.25) & (g.u2 < 0.50), O.cattail_single)   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。半分は仮）
+    put(land_free & free_obj & ~near_water & (g.u3 < 0.50), O.marsh_grass)      # 湿地の草（鬱蒼と: 0.22→0.50。仮）
+    put(land_free & free_obj & (n_tree < 0.15), O.marsh_weed)                  # 湿地の雑草（鬱蒼と: 0.07→0.15。仮）
+    put(land_free & free_obj & (g.u3 > 0.955) & (inner >= 3), O.swamp_tree_a)    # 湿地の木（まばら。通れる間隔）
     put(land_free & free_obj & (g.u > 0.985) & (inner >= 3), DEAD_CH)  # 枯れた根の木
     return swamp

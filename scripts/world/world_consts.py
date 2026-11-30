@@ -2,6 +2,7 @@
 import os, sys, json, glob
 import terrain as T
 import roads
+from world_objects import O
 from terrain import W, H, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL
 
 
@@ -17,23 +18,14 @@ HEIGHT_STEP = 0.5
 CH36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
-# 物体（objects.json の ID）の文字
-LEGEND = {
-    'F': 'broadleaf_wall', 'C': 'conifer_wall', 'N': 'tundra_wall', 'P': 'snow_pine', 'D': 'dark_tree', 'G': 'grass_tree',
-    'A': 'cactus', 'X': 'dead_tree', 'U': 'succulent', 'M': 'palm',
-    'R': 'mountain_rock_a', 'S': 'mountain_rock_b', 'B': 'mountain_rock_c', 'H': 'mountain_rock_d',
-    'm': 'meadow_grass', 'e': 'fern', 'h': 'highland_grass', 'v': 'weed_flower', 'k': 'cattail_cluster', 'Δ': 'cattail_single', 'z': 'marsh_grass', 'u': 'marsh_weed', 'l': 'lavender_flower', 'i': 'arid_grass', 'o': 'highland_weed', 'w': 'roadside_flowers', 'p': 'path_flower', 'b': 'bush_flower',
-    'T': 'forest_tree_a', 'V': 'forest_tree_b', 'W': 'great_tree_a', 'K': 'great_tree_b',      # 森: 217・218 の木（2 倍）・大森林: 3 倍。林の壁（F・C・N）は、使わない
-    'J': 'conifer_forest_a', 'L': 'conifer_forest_b', 'j': 'great_conifer_a', 'n': 'great_conifer_b', 'x': 'conifer_tree_a', 'y': 'conifer_tree_b',   # 寒冷地の木（ID 262・263）: 森 2 倍・大森林 3 倍・単独 1 倍
-    'a': 'tropical_forest_a', 'd': 'tropical_forest_b', 'f': 'tropical_palm_forest', 'r': 'swamp_tree_a', 's': 'marsh_flower', 'g': 'water_shallow_glow',   # 南国: ジャングルの木・ヤシの林（2 倍）・マングローブ・毒々しい花・青緑に光る浅瀬
-    'c': 'cliff_rock_wall', 'Y': 'tropical_tree', 'E': 'mine_entrance', '3': 'mine_entrance_e', '4': 'mine_entrance_w', '5': 'mine_entrance_n', 't': 'mine_cart',   # 炭鉱の入口: E=南向き・3=東向き・4=西向き・5=北向き
-    
-    '6': 'city_wall', '7': 'district_gate', '8': 'brick_house', '9': 'plaza_stone',   # 街（候補地 A〜H）の外観: 壁・門・家・門の前の石畳
-    'Ψ': 'poison_swamp', 'Σ': 'swamp_tree_dead', 'Q': 'water', 'q': 'water_shallow', 'O': 'sea', 'Z': 'plank_bridge', 'Þ': 'ship_large', 'þ': 'ship_small', roads.ROAD_CH: 'paved_road', roads.BRIDGE_CH: 'stone_bridge', roads.SIGN_CH: 'road_sign', 'I': 'rope_bridge', '1': 'cave_torch', '2': 'riverside_tree',
-}
+# 物体（objects.json の ID）: 番号は、物体名 → 番号の登録表（object_ids.json・world_objects.py の O）。LEGEND は、番号 → objects.json の ID。
+# 物体名は、そのまま objects.json の ID。例外: empty（何もない）・town_sign（街の名前の立て札。外のマップごとに town_sign_<街ID> に割り当てる）・rs_<国>_<要素>（道沿いの村・町の部品。roadside.py が名前を割り当てる）
+# （旧い文字の凡例にあった説明）森: forest_tree_a・b = 217・218 の木（2 倍）・大森林 great_tree_a・b = 3 倍。林の壁（broadleaf_wall・conifer_wall・tundra_wall）は、使わない／
+#   寒冷地の木（ID 262・263）: conifer_forest_a・b = 2 倍・great_conifer_a・b = 3 倍・conifer_tree_a・b = 1 倍／南国: ジャングルの木（tropical_forest_a・b）・ヤシの林（tropical_palm_forest・2 倍）・マングローブ（swamp_tree_a）・毒々しい花（marsh_flower）・青緑に光る浅瀬（water_shallow_glow）／炭鉱の入口: mine_entrance=南向き・_e=東向き・_w=西向き・_n=北向き
+LEGEND = {i: n for n, i in O.ids.items() if n not in ('empty', 'town_sign') and not n.startswith('rs_')}
 
 
-SOLID_CH = set('FCNPDGAXUMRSBHcYE345tTVWKJLjnxyadfr2678Σ')          # 通れない物体（端のマスには置かない）
+SOLID_CH = {O.broadleaf_wall, O.conifer_wall, O.tundra_wall, O.snow_pine, O.dark_tree, O.grass_tree, O.cactus, O.dead_tree, O.succulent, O.palm, O.mountain_rock_a, O.mountain_rock_b, O.mountain_rock_c, O.mountain_rock_d, O.cliff_rock_wall, O.tropical_tree, O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart, O.forest_tree_a, O.forest_tree_b, O.great_tree_a, O.great_tree_b, O.conifer_forest_a, O.conifer_forest_b, O.great_conifer_a, O.great_conifer_b, O.conifer_tree_a, O.conifer_tree_b, O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.swamp_tree_a, O.riverside_tree, O.city_wall, O.district_gate, O.brick_house, O.swamp_tree_dead}          # 通れない物体（端のマスには置かない）
 
 
 # 地面の種類（floorLayer の文字 → environment.floorType と同じ名前）
@@ -94,7 +86,11 @@ TOWN_NAME = {'a': 'キュラビッド帝国', 'b': 'フランケル聖国', 'c':
 
 
 TOWN_RANK = {'h': '町', 'k1': '町'}   # 街の区分（書いていない街 ID は、街）。町は、小さな街。外の立て札の名前の頭に、【街】【町】と付けて、見た目で区別する（public/data/objects.json の town_sign_* の message と、そろえる）
-TOWN_SIGN_CH = 'À'   # 街の名前の立て札の文字（外のマップごとに、凡例で town_sign_<街ID> に割り当てる）
+TOWN_SIGN_CH = O.town_sign   # 街の名前の立て札の文字（外のマップごとに、凡例で town_sign_<街ID> に割り当てる）
 
 
 TOWN_LEGEND_KEYS = ('W', 'p', '=', 'H', 'T', 'f', 'v', 'F', 'G')
+
+
+# 街道を引くとき、消さない物体（街の壁・門・家の屋根・門前の石畳・街の立て札・道しるべ）
+ROAD_KEEP = {O.city_wall, O.district_gate, O.brick_house, O.plaza_stone, TOWN_SIGN_CH, roads.SIGN_CH}

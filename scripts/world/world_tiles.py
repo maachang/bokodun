@@ -8,7 +8,8 @@ import terrain as T
 import roads
 from terrain import W, H, GW, GH, MESH, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL, MINES, MINE_R
 from terrain_coast import LAKE_BAY_X_FROM
-from world_consts import ROAD_LOOPS, LOOP_NEAR, COAST_ROADS, DIRECT_ROADS, GRASS_ROADS, BRIDGE_NEAR, LOOPS, ROAD_ROUGH, ROOT, ROAD_INFO, BIOME_FLOOR, PARTIAL_MARGIN, ROAD_PARTIAL, ROAD_SIGNS, ROAD_TOWNS, SOLID_CH, TOWN_HH, TOWN_HW, TOWN_NAME, TOWN_SIGN_CH, town_gate_tiles
+from world_objects import O
+from world_consts import ROAD_KEEP, ROAD_LOOPS, LOOP_NEAR, COAST_ROADS, DIRECT_ROADS, GRASS_ROADS, BRIDGE_NEAR, LOOPS, ROAD_ROUGH, ROOT, ROAD_INFO, BIOME_FLOOR, PARTIAL_MARGIN, ROAD_PARTIAL, ROAD_SIGNS, ROAD_TOWNS, SOLID_CH, TOWN_HH, TOWN_HW, TOWN_NAME, TOWN_SIGN_CH, town_gate_tiles
 
 
 def _tiles_snowFoothills(g):
@@ -20,9 +21,9 @@ def _tiles_snowFoothills(g):
     ice_hi = T.fbm(62, (30, 10, 4)); ice_lo = T.fbm(63, (22, 8, 3)); bare = T.fbm(64, (18, 6, 3))
     # 木は、2 マスおきの格子の点にだけ置く（隣り合うマスに、木が並ばない。木の間は、必ず 1 マス以上あいて、通れる）
     lat = ((xs_.astype(int) % 2) == 0) & ((ys_.astype(int) % 2) == 0)
-    forest_tree = lambda mask, k: (put(mask & lat & (k < 0.5), 'T'), put(mask & lat & (k >= 0.5), 'V'))
-    conifer_forest = lambda mask, k: (put(mask & lat & (k < 0.5), 'J'), put(mask & lat & (k >= 0.5), 'L'))   # 寒冷地の森: 針葉樹（ID 262・263）を 2 倍
-    conifer_single = lambda mask, k: (put(mask & (k < 0.5), 'x'), put(mask & (k >= 0.5), 'y'))            # 寒冷地の、単独の針葉樹（1 倍）
+    forest_tree = lambda mask, k: (put(mask & lat & (k < 0.5), O.forest_tree_a), put(mask & lat & (k >= 0.5), O.forest_tree_b))
+    conifer_forest = lambda mask, k: (put(mask & lat & (k < 0.5), O.conifer_forest_a), put(mask & lat & (k >= 0.5), O.conifer_forest_b))   # 寒冷地の森: 針葉樹（ID 262・263）を 2 倍
+    conifer_single = lambda mask, k: (put(mask & (k < 0.5), O.conifer_tree_a), put(mask & (k >= 0.5), O.conifer_tree_b))            # 寒冷地の、単独の針葉樹（1 倍）
     # --- 雪山の裾野: 標高による帯（草地 → ツンドラ → 針葉樹林（森林限界）→ まばらな木と雪原 → 雪と岩肌）。境は、ノイズでぼかす ---
     foot = free & np.isin(biome, [SNOW, CONIFER])
     nj = (T.fbm(120, (24, 9, 3)) - 0.5) * 4
@@ -36,17 +37,17 @@ def _tiles_snowFoothills(g):
     fl(meadow, 'g'); fl(tundra | belt, 'u')
     fl(tundra & (snowp > 0.66), 's'); fl(belt & (snowp > 0.5), 's'); fl(sparse, 's'); fl(sparse & (tundrap > 0.72), 'u')
     # 草・花: 草地（高原の草・ラベンダー・草の花）、ツンドラ（高地の雑草・草）
-    put(meadow & (u < 0.13), 'h'); put(meadow & (u3 > 0.95), 'l'); put(meadow & (u3 > 0.90) & (u3 <= 0.95), 'v'); put(meadow & (u2 < 0.05) & (u3 < 0.5), 'o')
-    put(tundra & (u < 0.10), 'o'); put(tundra & (u2 < 0.06), 'h'); put(tundra & (u3 > 0.97), 'l')
-    put(belt & (u3 < 0.05), 'o')
+    put(meadow & (u < 0.13), O.highland_grass); put(meadow & (u3 > 0.95), O.lavender_flower); put(meadow & (u3 > 0.90) & (u3 <= 0.95), O.weed_flower); put(meadow & (u2 < 0.05) & (u3 < 0.5), O.highland_weed)
+    put(tundra & (u < 0.10), O.highland_weed); put(tundra & (u2 < 0.06), O.highland_grass); put(tundra & (u3 > 0.97), O.lavender_flower)
+    put(belt & (u3 < 0.05), O.highland_weed)
     # 木: 針葉樹林（森林限界）は、2 倍の針葉樹を、まとまりのある群れで。草地・ツンドラにも、群れのはしが入る。まばらな帯は、一本立ち
     conifer_forest(belt & (patch > 0.42) & (u2 < 0.75), u3)
     conifer_forest((meadow | tundra) & (patch > 0.62) & (u2 < 0.45), u3)
-    conifer_single((belt | tundra) & (u < 0.06) & (obj == ord('0')), u3)
+    conifer_single((belt | tundra) & (u < 0.06) & (obj == O.empty), u3)
     conifer_single(sparse & (u < 0.025), u3)
     conifer_single(meadow & (u < 0.015), u3)
     # 水辺（裾野の池・川）: 高地の草（毒々しい花は湿地・南国の花なので、北の裾野には置かない）
-    put(foot & (d_water <= 3) & (u3 < 0.10) & (obj == ord('0')), 'h')
+    put(foot & (d_water <= 3) & (u3 < 0.10) & (obj == O.empty), O.highland_grass)
     # 凍った池（氷の地面）
     fl(t['frozen'] & land, 'i')
     # 裾野と草原の境をぼかす: 草原（草の地形）のうち、裾野から 28 マス以内は、ツンドラの地面・針葉樹・高地の草が、距離とともに、まばらになる（境が、1 本の線にならない）
@@ -56,9 +57,9 @@ def _tiles_snowFoothills(g):
     mixn = T.fbm(123, (20, 8, 3)) * 0.6 + 0.2
     mix = trans & (mixn > tt)                                                   # 境に近いほど、混ざる
     fl(mix, 'u'); fl(mix & (snowp > 0.8), 's')
-    put(mix & (u < 0.10) & (obj == ord('0')), 'o'); put(mix & (u2 < 0.05) & (obj == ord('0')), 'h')
+    put(mix & (u < 0.10) & (obj == O.empty), O.highland_weed); put(mix & (u2 < 0.05) & (obj == O.empty), O.highland_grass)
     conifer_forest(trans & (patch > 0.55) & (u2 < (1 - tt) * 0.5), u3)
-    conifer_single(trans & (u < (1 - tt) * 0.05) & (obj == ord('0')), u3)
+    conifer_single(trans & (u < (1 - tt) * 0.05) & (obj == O.empty), u3)
     # （断崖の壁 'c' は置かない。山の崖は、高さの段差（段丘）で作る。石垣のように見えるため）
     fl(sn & (elev >= 16) & (ice_hi > 0.62), 'i')                               # 氷河
     fl(sn & (elev >= 8) & (elev < 14) & (ice_lo > 0.82), 'i')                  # 山の谷の、凍った所
@@ -73,16 +74,16 @@ def _tiles_forest(g):
     biome, fl, free, land, lat, obj, put, u, u2, u3 = g.biome, g.fl, g.free, g.land, g.lat, g.obj, g.put, g.u, g.u2, g.u3
     # --- 西の大森林: 巨木（217・218 の木を 3 倍）・真っ暗・起伏が激しい。岩山や崖にはしない（普通の、通れる起伏）。迷路的にするなら、木でなく起伏で ---
     fo = free & (biome == FOREST)
-    put(fo & (u3 < 0.12), 'e')                                                    # 下草（シダ）。目印になる花・断崖・空き地は、置かない
+    put(fo & (u3 < 0.12), O.fern)                                                    # 下草（シダ）。目印になる花・断崖・空き地は、置かない
     # 木は、2 マスおきの格子の点にだけ（隣り合うマスに並ばない。木の間は、必ず通れる）
-    put(fo & lat & (u2 < 0.65) & (u < 0.5), 'W'); put(fo & lat & (u2 < 0.65) & (u >= 0.5), 'K')   # 巨木（3 倍）
+    put(fo & lat & (u2 < 0.65) & (u < 0.5), O.great_tree_a); put(fo & lat & (u2 < 0.65) & (u >= 0.5), O.great_tree_b)   # 巨木（3 倍）
     fl(fo, 'f')
     # 大森林と他の地形の境: 境に近いほど、巨木とシダを間引き、草に置き換える（草原の中に、巨木・シダが急に現れない）。境から 6 マス以内は全部、14 マス先で 0
     d_out_fo = T._distance(land & (biome != FOREST) & (biome != SEA))
     u7 = (u2 * 8.3 + u3 * 6.1) % 1.0
     thin_fo = fo & (d_out_fo <= 14) & (d_out_fo > 0) & (u7 < np.clip((14.0 - d_out_fo.astype(np.float32)) / 8.0, 0, 1))
-    for ch in 'WKe': obj[thin_fo & (obj == ord(ch))] = ord('0')
-    put(thin_fo & (obj == ord('0')) & (u < 0.15), 'm')
+    for ch in (O.great_tree_a, O.great_tree_b, O.fern): obj[thin_fo & (obj == ch)] = O.empty
+    put(thin_fo & (obj == O.empty) & (u < 0.15), O.meadow_grass)
 
 
 def _tiles_grass(g):
@@ -90,19 +91,19 @@ def _tiles_grass(g):
     biome, d_water, elev, free, lat, obj, patch, patch2, put, u, u2, u3 = g.biome, g.d_water, g.elev, g.free, g.lat, g.obj, g.patch, g.patch2, g.put, g.u, g.u2, g.u3
     # --- 草原 ---
     gr = free & (biome == GRASS)
-    put(gr & (u < 0.12), 'm')
-    put(gr & (u3 < 0.02), 'v'); put(gr & (u3 >= 0.02) & (u3 < 0.035), 'w'); put(gr & (u3 >= 0.035) & (u3 < 0.042), 'p'); put(gr & (u3 >= 0.042) & (u3 < 0.05), 'b')
-    put(gr & (u2 < 0.01), 'l'); put(gr & (u3 > 0.995), 'G')                      # 一本立ちの木は、まれに
+    put(gr & (u < 0.12), O.meadow_grass)
+    put(gr & (u3 < 0.02), O.weed_flower); put(gr & (u3 >= 0.02) & (u3 < 0.035), O.roadside_flowers); put(gr & (u3 >= 0.035) & (u3 < 0.042), O.path_flower); put(gr & (u3 >= 0.042) & (u3 < 0.05), O.bush_flower)
+    put(gr & (u2 < 0.01), O.lavender_flower); put(gr & (u3 > 0.995), O.grass_tree)                      # 一本立ちの木は、まれに
     # 草原の見どころ（43-54）: 林（木のかたまり。格子の点だけなので、木の間は通れる）・茂み（花の茂みのかたまり）・お花畑・丘の上の一本木・池のまわりの草
     grove = gr & (patch2 > 0.60) & (d_water > 3)
-    put(grove & lat & (u < 0.55), 'G')
-    put(grove & ~lat & (u2 < 0.10), 'b')
+    put(grove & lat & (u < 0.55), O.grass_tree)
+    put(grove & ~lat & (u2 < 0.10), O.bush_flower)
     thicket = gr & (patch > 0.68) & (patch2 <= 0.60)
-    put(thicket & (u3 < 0.22), 'b'); put(thicket & (u3 >= 0.22) & (u3 < 0.30), 'm')
+    put(thicket & (u3 < 0.22), O.bush_flower); put(thicket & (u3 >= 0.22) & (u3 < 0.30), O.meadow_grass)
     meadow_f = gr & (patch < 0.26) & (patch2 < 0.5)                              # お花畑: 花が、まとまって咲く
-    put(meadow_f & (u < 0.30), 'v'); put(meadow_f & (u >= 0.30) & (u < 0.42), 'w'); put(meadow_f & (u >= 0.42) & (u < 0.48), 'p')
-    put(gr & (elev >= 9) & (u < 0.012) & lat, 'G')                               # 丘の上の一本木
-    put(gr & (d_water <= 2) & (d_water > 0) & (u2 < 0.35) & (obj == ord('0')), 'm')  # 水辺は、草が濃い
+    put(meadow_f & (u < 0.30), O.weed_flower); put(meadow_f & (u >= 0.30) & (u < 0.42), O.roadside_flowers); put(meadow_f & (u >= 0.42) & (u < 0.48), O.path_flower)
+    put(gr & (elev >= 9) & (u < 0.012) & lat, O.grass_tree)                               # 丘の上の一本木
+    put(gr & (d_water <= 2) & (d_water > 0) & (u2 < 0.35) & (obj == O.empty), O.meadow_grass)  # 水辺は、草が濃い
     g.gr = gr
 
 
@@ -111,8 +112,8 @@ def _tiles_desert(g):
     biome, d_cold, d_water, elev, fl, floor, free, gr, land, lat, obj, patch, patch2, put, t, u, u2, u3, xs_, ys_ = g.biome, g.d_cold, g.d_water, g.elev, g.fl, g.floor, g.free, g.gr, g.land, g.lat, g.obj, g.patch, g.patch2, g.put, g.t, g.u, g.u2, g.u3, g.xs_, g.ys_
     # --- 砂地 ---
     de = free & (biome == DESERT)
-    put(de & (u < 0.03), 'i')
-    put(de & (u2 < 0.01), 'A'); put(de & (u2 > 0.992), 'X'); put(de & (u3 < 0.008), 'U')
+    put(de & (u < 0.03), O.arid_grass)
+    put(de & (u2 < 0.01), O.cactus); put(de & (u2 > 0.992), O.dead_tree); put(de & (u3 < 0.008), O.succulent)
     # 砂地の作り込み（43-56）: 地面のまだら（赤土・白い砂）・乾いた川跡の筋・サボテンの群生・枯れ木の群れ・乾いた草の筋。一様な砂を、変化させる
     de_in = de & (T._distance(biome != DESERT) >= 10)                          # 砂地の奥（縁から 10 マス以上）だけ、地面を変える（縁は、砂のまま）
     dune_low = de_in & (elev <= 4)                                                  # 砂丘の谷（低い所）
@@ -121,54 +122,54 @@ def _tiles_desert(g):
     white = de_in & (T.fbm(132, (40, 14, 4)) > 0.74) & ~red                         # 白い砂のまだら
     fl(white, 'w'); fl(red, 'm'); fl(bed, 'm')
     cactus_c = de & dune_low & (patch > 0.62) & ~bed & ~T._near_seam(ys_.astype(int), xs_.astype(int), 8)   # マップの境のそばは、置かない（隣が砂地でも、このマップに砂地の床が少ないことがある）
-    put(cactus_c & (u < 0.10), 'A'); put(cactus_c & (u >= 0.10) & (u < 0.14), 'U')           # サボテンの群生（谷）
+    put(cactus_c & (u < 0.10), O.cactus); put(cactus_c & (u >= 0.10) & (u < 0.14), O.succulent)           # サボテンの群生（谷）
     near_bed = de & (T.box_mean(bed.astype(np.float32), 3) > 0.05) & ~bed
-    put(near_bed & (u2 < 0.22), 'i'); put(near_bed & (u2 >= 0.22) & (u2 < 0.26) & lat, 'X')  # 川跡のふち: 乾いた草と枯れ木
-    put(de & (patch2 > 0.72) & lat & (u3 < 0.06), 'X')                                       # 枯れ木の群れ（まばら）
-    put(de & red & (u3 < 0.05), 'i')
+    put(near_bed & (u2 < 0.22), O.arid_grass); put(near_bed & (u2 >= 0.22) & (u2 < 0.26) & lat, O.dead_tree)  # 川跡のふち: 乾いた草と枯れ木
+    put(de & (patch2 > 0.72) & lat & (u3 < 0.06), O.dead_tree)                                       # 枯れ木の群れ（まばら）
+    put(de & red & (u3 < 0.05), O.arid_grass)
     # 砂地と他の地形の境: 境に近いほど、サボテン・多肉植物・枯れ木・乾いた草を間引き、草に置き換える（草原・岩山の中に、砂漠の植物が急に現れない）
     d_out_de = T._distance(land & (biome != DESERT) & (biome != SEA))            # 砂地でない陸までの距離
     u5 = (u2 * 11.3 + u3 * 7.9) % 1.0
     thin_de = de & (d_out_de <= 14) & (d_out_de > 0) & (u5 < np.clip((14.0 - d_out_de.astype(np.float32)) / 8.0, 0, 1))   # 境から 6 マス以内は全部、14 マスで 0
-    for ch in 'AXUi': obj[thin_de & (obj == ord(ch))] = ord('0')
-    put(thin_de & (obj == ord('0')) & (u < 0.12), 'i')                         # 砂地には、乾いた草
+    for ch in (O.cactus, O.dead_tree, O.succulent, O.arid_grass): obj[thin_de & (obj == ch)] = O.empty
+    put(thin_de & (obj == O.empty) & (u < 0.12), O.arid_grass)                         # 砂地には、乾いた草
     # オアシス: 草の地面・池のそばの白い砂。草・花・ヤシ・南国の木・ガマ。街の予定地（大きなオアシスの、半径 20 マス）は、物を置かない（草を少しだけ）
     oa = t['oasis']
     fl(oa['grass'] & land, 'g'); fl(oa['sand'] & land, 'w')
-    for ch in 'AXUi': obj[oa['grass'] & (obj == ord(ch))] = ord('0')               # 砂漠の植物は、オアシスに置かない
+    for ch in (O.cactus, O.dead_tree, O.succulent, O.arid_grass): obj[oa['grass'] & (obj == ch)] = O.empty               # 砂漠の植物は、オアシスに置かない
     # 緑の帯（オアシスのまわり・砂漠の川の岸）: 参考画像（砂漠の川）のように、水のそばに、密な緑（低木・草・ヤシ・木・ガマ）。帯の外は、すぐ砂。木は 2 マスおきの格子にだけ置く（木の間は、必ず通れる）
     def lush(mask, d_w):
-        m0 = mask & free & (obj == ord('0'))
-        put(m0 & (u < 0.62), 'm'); put(m0 & (u3 < 0.22), 'e'); put(m0 & (u3 >= 0.22) & (u3 < 0.30), 'b'); put(m0 & (u3 >= 0.30) & (u3 < 0.34), 'w')
+        m0 = mask & free & (obj == O.empty)
+        put(m0 & (u < 0.62), O.meadow_grass); put(m0 & (u3 < 0.22), O.fern); put(m0 & (u3 >= 0.22) & (u3 < 0.30), O.bush_flower); put(m0 & (u3 >= 0.30) & (u3 < 0.34), O.roadside_flowers)
         g = m0 & lat
-        put(g & (u2 < 0.34), 'M'); put(g & (u2 >= 0.34) & (u2 < 0.50), 'Y')              # ヤシ・南国の木（格子）
-        put(g & (d_w > 3) & (u2 >= 0.50) & (u2 < 0.68), 'a'); put(g & (d_w > 3) & (u2 >= 0.68) & (u2 < 0.80), 'd')   # 少し離れた所は、ジャングルの木（2 倍）
-        put(m0 & (d_w <= 2) & (u2 < 0.7), 'e')                                          # 水のすぐそば: シダ（密）。ガマは湿地帯のものなので、砂漠の水辺には置かない
-    oag = oa['grass'] & free & (d_water <= 5) & (obj == ord('0'))                    # オアシスの緑は、池のふちから 5 マスまで（砂漠の川の岸と、同じくらいの狭さ）
+        put(g & (u2 < 0.34), O.palm); put(g & (u2 >= 0.34) & (u2 < 0.50), O.tropical_tree)              # ヤシ・南国の木（格子）
+        put(g & (d_w > 3) & (u2 >= 0.50) & (u2 < 0.68), O.tropical_forest_a); put(g & (d_w > 3) & (u2 >= 0.68) & (u2 < 0.80), O.tropical_forest_b)   # 少し離れた所は、ジャングルの木（2 倍）
+        put(m0 & (d_w <= 2) & (u2 < 0.7), O.fern)                                          # 水のすぐそば: シダ（密）。ガマは湿地帯のものなので、砂漠の水辺には置かない
+    oag = oa['grass'] & free & (d_water <= 5) & (obj == O.empty)                    # オアシスの緑は、池のふちから 5 マスまで（砂漠の川の岸と、同じくらいの狭さ）
     lush(oag, d_water)
-    oag2 = oa['grass'] & free & (d_water > 5) & ~oa['clear'] & (obj == ord('0'))
-    put(oag2 & (u < 0.12), 'm')                                                       # その外の草の地面は、草を少しだけ
+    oag2 = oa['grass'] & free & (d_water > 5) & ~oa['clear'] & (obj == O.empty)
+    put(oag2 & (u < 0.12), O.meadow_grass)                                                       # その外の草の地面は、草を少しだけ
     # 砂漠を通る川の岸: 川から 3〜9 マス（ゆらぎあり）は、緑の帯（草の地面）
     d_rv = T._distance(t['river'] > 0)
     rw = 2 + 4 * T.fbm(77, (16, 6, 3))
     rb = land & (biome == DESERT) & (d_rv <= rw) & (d_rv > 0)
     fl(rb & ~oa['clear'], 'g')
     rbo = rb & free & ~oa['clear']
-    for ch in 'AXUi': obj[rbo & (obj == ord(ch))] = ord('0')
-    lush(rbo & (obj == ord('0')), d_rv)
+    for ch in (O.cactus, O.dead_tree, O.succulent, O.arid_grass): obj[rbo & (obj == ch)] = O.empty
+    lush(rbo & (obj == O.empty), d_rv)
     oc = oa['clear'] & free & (d_water > 5)                                          # 街の予定地（池のふち 5 マスの緑は残す）
-    for ch in 'MYadfrsbwpek' + 'AXUiGlvho': obj[oc & (obj == ord(ch))] = ord('0')      # 街の予定地: 物（木・花・草）を、置かない
-    put(oc & (u < 0.04), 'm')
+    for ch in (O.palm, O.tropical_tree, O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.swamp_tree_a, O.marsh_flower, O.bush_flower, O.roadside_flowers, O.path_flower, O.fern, O.cattail_cluster) + (O.cactus, O.dead_tree, O.succulent, O.arid_grass, O.grass_tree, O.lavender_flower, O.weed_flower, O.highland_grass, O.highland_weed): obj[oc & (obj == ch)] = O.empty      # 街の予定地: 物（木・花・草）を、置かない
+    put(oc & (u < 0.04), O.meadow_grass)
     # 草原の植物（草・花・草原の木）は、寒い土地・砂地との境で、間引く（雪山・ツンドラ・砂漠の中に、草原の植物が混ざらない）。境から 6 マス以内は全部、14 マス先で 0
     d_dry = T._distance(land & (biome == DESERT))
     u6 = (u3 * 9.1 + u * 4.7) % 1.0
-    GRASS_PLANTS = 'mlvwpbG'
-    snow_floor = np.isin(floor, [ord('s'), ord('i')])                           # 雪・氷の床の上には、草原の植物を置かない（草は雪の下）
-    for ch in GRASS_PLANTS: obj[gr & snow_floor & (obj == ord(ch))] = ord('0')
-    for dd_, repl in ((d_cold, 'o'), (d_dry, 'i')):
+    GRASS_PLANTS = (O.meadow_grass, O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.grass_tree)
+    snow_floor = np.isin(floor, [O.marsh_flower, O.arid_grass])                           # 雪・氷の床の上には、草原の植物を置かない（草は雪の下）
+    for ch in GRASS_PLANTS: obj[gr & snow_floor & (obj == ch)] = O.empty
+    for dd_, repl in ((d_cold, O.highland_weed), (d_dry, O.arid_grass)):
         th = gr & (dd_ <= 14) & (dd_ > 0) & (u6 < np.clip((14.0 - dd_.astype(np.float32)) / 8.0, 0, 1))
-        for ch in GRASS_PLANTS: obj[th & (obj == ord(ch))] = ord('0')
-        put(th & (obj == ord('0')) & (u2 < 0.15), repl)                        # 寒い土地は高地の雑草・砂地は乾いた草に置き換える
+        for ch in GRASS_PLANTS: obj[th & (obj == ch)] = O.empty
+        put(th & (obj == O.empty) & (u2 < 0.15), repl)                        # 寒い土地は高地の雑草・砂地は乾いた草に置き換える
     g.d_rv = d_rv
 
 
@@ -180,24 +181,24 @@ def _tiles_tropical(g):
     sandy = T.fbm(81, (22, 8, 3))
     fl(tr & (sandy > 0.62), 'w')
     clump = patch2                                                               # 花・茂みの群生（かたまり）
-    put(tr & (u3 < 0.14 + 0.14 * (elev < 4)), 'e')                               # シダ（谷の底ほど、濃い）
-    put(tr & (clump > 0.58) & (u < 0.30), 'b'); put(tr & (clump > 0.58) & (u >= 0.30) & (u < 0.42), 'w')
-    put(tr & (clump < 0.38) & (u < 0.12), 'p'); put(tr & (clump > 0.45) & (clump <= 0.58) & (u < 0.05), 's')
-    put(tr & (u2 > 0.965), 'Y'); put(tr & (u2 > 0.93) & (u2 <= 0.965), 'M')     # 単独の南国の木・ヤシ（1 倍）
+    put(tr & (u3 < 0.14 + 0.14 * (elev < 4)), O.fern)                               # シダ（谷の底ほど、濃い）
+    put(tr & (clump > 0.58) & (u < 0.30), O.bush_flower); put(tr & (clump > 0.58) & (u >= 0.30) & (u < 0.42), O.roadside_flowers)
+    put(tr & (clump < 0.38) & (u < 0.12), O.path_flower); put(tr & (clump > 0.45) & (clump <= 0.58) & (u < 0.05), O.marsh_flower)
+    put(tr & (u2 > 0.965), O.tropical_tree); put(tr & (u2 > 0.93) & (u2 <= 0.965), O.palm)     # 単独の南国の木・ヤシ（1 倍）
     # ジャングルの森（2 倍・格子・1 本ずつ）: 南国の木・樹海の木・ヤシ。海に近い所は、ヤシの林
     jungle = tr & (patch2 > 0.52) & (d_sea > 8)
-    put(jungle & lat & (u2 < 0.6) & (u3 < 0.38), 'a'); put(jungle & lat & (u2 < 0.6) & (u3 >= 0.38) & (u3 < 0.7), 'd'); put(jungle & lat & (u2 < 0.6) & (u3 >= 0.7), 'f')
+    put(jungle & lat & (u2 < 0.6) & (u3 < 0.38), O.tropical_forest_a); put(jungle & lat & (u2 < 0.6) & (u3 >= 0.38) & (u3 < 0.7), O.tropical_forest_b); put(jungle & lat & (u2 < 0.6) & (u3 >= 0.7), O.tropical_palm_forest)
     palm_grove = tr & (d_sea <= 14) & (d_sea > 5) & (patch > 0.5)
-    put(palm_grove & lat & (u2 < 0.5), 'f')
+    put(palm_grove & lat & (u2 < 0.5), O.tropical_palm_forest)
     # マングローブ: 川・池のそば（湿地の木 1 倍）
-    put(tr & (d_water <= 3) & (u < 0.35), 'r')
+    put(tr & (d_water <= 3) & (u < 0.35), O.swamp_tree_a)
     # 南国と他の地形の境: 境に近いほど南国の木・ヤシ・花を間引き、草に置き換える（草原・岩山の中に、南国の植物が急に現れない）
     d_out = T._distance(land & (biome != TROPICAL) & (biome != SEA))             # 南国でない陸までの距離
     u4 = (u * 13.7 + u2 * 5.3) % 1.0
     fade = tr & (d_out <= 14) & (d_out > 0)
     thin = fade & (u4 < (1.0 - d_out.astype(np.float32) / 14.0) * 0.9)
-    for ch in 'MYadfrsbwpe': obj[thin & (obj == ord(ch))] = ord('0')
-    put(thin & (obj == ord('0')) & (u3 < 0.3) & (floor != ord('w')), 'm')       # 白い砂の上には、草を置かない
+    for ch in (O.palm, O.tropical_tree, O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.swamp_tree_a, O.marsh_flower, O.bush_flower, O.roadside_flowers, O.path_flower, O.fern): obj[thin & (obj == ch)] = O.empty
+    put(thin & (obj == O.empty) & (u3 < 0.3) & (floor != O.roadside_flowers), O.meadow_grass)       # 白い砂の上には、草を置かない
     g.jungle = jungle
 
 
@@ -208,7 +209,7 @@ def _tiles_rockMines(g):
     ro = free & (biome == ROCK)
     strata = np.sin(elev.astype(np.float32) * 0.8 + T.fbm(91, (30, 10, 4)) * 8) > 0.5
     fl(ro, 'r'); fl(ro & strata, 'm')                                          # 岩肌と、赤茶の地層の縞
-    put(ro & (u2 < 0.05), 'h')
+    put(ro & (u2 < 0.05), O.highland_grass)
     cl2 = np.abs(T.fbm(81 + 5, (28, 10, 4)) - 0.5) < 0.02
     # 炭鉱: 掘削跡（くぼ地）のまわり。赤茶と黒い地面、ふちの断崖、入口とトロッコ
     dmine = np.full((H, W), 1e9, np.float32)
@@ -217,12 +218,12 @@ def _tiles_rockMines(g):
     mine = land & (dmine < MINE_R)
     inner = land & (dmine < MINE_R * 0.42)
     zone = free & mine
-    for ch in 'hceFDGPCNe': obj[zone & (obj == ord(ch))] = ord('0')
+    for ch in (O.highland_grass, O.cliff_rock_wall, O.fern, O.broadleaf_wall, O.dark_tree, O.grass_tree, O.snow_pine, O.conifer_wall, O.tundra_wall, O.fern): obj[zone & (obj == ch)] = O.empty
     fl(zone, 'm'); fl(free & inner, 'a'); fl(free & (dmine < MINE_R * 0.7) & (T.fbm(92, (9, 4, 2)) > 0.6), 'a')
     ang = np.arctan2(ys_ - np.array([m[1] for m in MINES])[np.argmin([np.hypot(xs_ - mx * sx, ys_ - my * sy) for mx, my in MINES], axis=0)] * sy, xs_ - np.array([m[0] for m in MINES])[np.argmin([np.hypot(xs_ - mx * sx, ys_ - my * sy) for mx, my in MINES], axis=0)] * sx)
     ring = zone & (dmine > MINE_R * 0.74) & (dmine < MINE_R * 0.82)
     gap = ((np.floor((ang + np.pi) / (np.pi / 8)).astype(int)) % 3 == 0)         # 入口（切れ目）
-    put(ring & ~gap & (u3 < 0.85), 'c')
+    put(ring & ~gap & (u3 < 0.85), O.cliff_rock_wall)
 
 
 def _tiles_beach(g):
@@ -231,12 +232,12 @@ def _tiles_beach(g):
     # 砂浜（海から 3 マス以内。南国は 5 マス）: 白い砂。南の浜には、ヤシ
     beach_w = np.where(biome == TROPICAL, 5, 3)
     beach = free & (d_sea <= beach_w)
-    obj[beach & ~np.isin(obj, [ord('Y'), ord('M')])] = ord('0')
+    obj[beach & ~np.isin(obj, [O.tropical_tree, O.palm])] = O.empty
     fl(land & (d_sea <= beach_w), 'w')
-    put(beach & (biome == TROPICAL) & (u < 0.08), 'M')
+    put(beach & (biome == TROPICAL) & (u < 0.08), O.palm)
     d_trop = T._distance(biome == TROPICAL)
     near_trop = np.clip(1.0 - d_trop.astype(np.float32) / 40.0, 0, 1)            # 南国に近いほど多い（40 マス先でゼロ）
-    put(beach & (biome != TROPICAL) & (biome != SEA) & (u < 0.05 * near_trop), 'M')   # 南国でない浜: 南国に近い所だけ、ヤシ
+    put(beach & (biome != TROPICAL) & (biome != SEA) & (u < 0.05 * near_trop), O.palm)   # 南国でない浜: 南国に近い所だけ、ヤシ
 
 
 def _tiles_wetland(g):
@@ -258,10 +259,10 @@ def _tiles_wetland(g):
     basin = land & not_dry & (elev_f <= T.gauss(elev_f, 10) - 1.0) & (elev <= 6)       # 盆地・谷底: 周りより、はっきり低い所（水が集まる）
     wet_w = (((jungle | trans) & low) | delta | lakeside | floodplain) & (patch2 > 0.32) & free     # 水のそば（ガマもある）
     wet = wet_w | (basin & (patch2 > 0.32) & free)                                            # 盆地・谷底（湿地の草・雑草だけ）
-    free_obj = np.isin(obj, [ord('0'), ord('m'), ord('e'), ord('v'), ord('w'), ord('p'), ord('b'), ord('h'), ord('o'), ord('l')])
-    put(wet_w & free_obj & (d_water <= 4) & (u2 < 0.175), 'k')                 # ガマ（群生。多い版）
-    put(wet_w & free_obj & (d_water <= 4) & (u2 >= 0.175) & (u2 < 0.35), 'Δ')   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。割合は半々で仮）
-    put(wet & free_obj & (d_water > 4) & (u3 < 0.15), 'z'); put(wet & free_obj & (u < 0.06), 'u')
+    free_obj = np.isin(obj, [O.empty, O.meadow_grass, O.fern, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.highland_grass, O.highland_weed, O.lavender_flower])
+    put(wet_w & free_obj & (d_water <= 4) & (u2 < 0.175), O.cattail_cluster)                 # ガマ（群生。多い版）
+    put(wet_w & free_obj & (d_water <= 4) & (u2 >= 0.175) & (u2 < 0.35), O.cattail_single)   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。割合は半々で仮）
+    put(wet & free_obj & (d_water > 4) & (u3 < 0.15), O.marsh_grass); put(wet & free_obj & (u < 0.06), O.marsh_weed)
 
 
 def _tiles_water(g):
@@ -271,28 +272,28 @@ def _tiles_water(g):
     lake = t['lake']
     d_nonlake = T._distance(~lake)
     d_land = T._distance(land)
-    put(t['deep'] & ~lake, 'Q')
-    put(lake & t['deep'], 'Q'); put(lake & t['deep'] & (d_nonlake >= 3), 'O')
-    put(t['shallow'], 'q')
+    put(t['deep'] & ~lake, O.water)
+    put(lake & t['deep'], O.water); put(lake & t['deep'] & (d_nonlake >= 3), O.sea)
+    put(t['shallow'], O.water_shallow)
     for site in t['towns']:   # I（湖の街）: 壁の西に広げた湖（湾。_lake_bay）は、すべて深い水（O）だけ。浅瀬・普通の水を残さない（港町 E・K1 と同じ。湖の岸から 3 マスは浅瀬になる規則が、壁や湾の縁を岸とみなしていた）
         if site['id'] != 'i': continue
         reg = np.zeros((H, W), bool); reg[site['y'] - TOWN_HH:site['y'] + TOWN_HH, LAKE_BAY_X_FROM:site['x'] - TOWN_HW] = True
-        put(reg & lake, 'O')
+        put(reg & lake, O.sea)
     # 橋のたもと（橋から 2 マス以内）は、通れる物（木・柱）を置かない。木が橋の出入り口をふさがない
     near_bridge = T.box_mean(t['bridge'].astype(np.float32), 2) > 0
-    for ch in SOLID_CH: obj[near_bridge & land & (obj == ord(ch))] = ord('0')
-    put(t['bridge'], 'Z')                                                       # 川の橋
+    for ch in SOLID_CH: obj[near_bridge & land & (obj == ch)] = O.empty
+    put(t['bridge'], O.plank_bridge)                                                       # 川の橋
     sea = ~land
     trop_near = T.box_mean((biome == TROPICAL).astype(np.float32), 8) > 0.02
-    put(sea, 'O'); put(sea & (d_land <= np.where(trop_near, 3, 1)), 'q')
-    put(sea & trop_near & (d_land <= 3), 'g')                                   # 南国の浅瀬: 青緑に光る
+    put(sea, O.sea); put(sea & (d_land <= np.where(trop_near, 3, 1)), O.water_shallow)
+    put(sea & trop_near & (d_land <= 3), O.water_shallow_glow)                                   # 南国の浅瀬: 青緑に光る
     # 河口: 川の水から 3 マス以内の海は、岸の浅瀬にせず、深い水（川が途切れず海へ続く。河口を歩いて渡れない）
     d_riv = T._distance(t['river'] > 0)
-    put(sea & (d_riv <= 3) & (d_land <= 3), 'Q')
-    put(sea & t['harbor'], 'O')   # 港（E の湾）: 浅瀬なし。深い水だけ（座礁しない）
-    mouth_q = np.isin(obj, [ord('q'), ord('g')]) & (d_riv <= 5) & (t['dist_sea'] <= 5)   # 河口のそばの、岸・入り江の浅瀬も、深い水に
-    put(mouth_q, 'Q')
-    put(t['lagoon'], 'g')                                                       # 入り江・砂州・池のふち（歩ける浅瀬）
+    put(sea & (d_riv <= 3) & (d_land <= 3), O.water)
+    put(sea & t['harbor'], O.sea)   # 港（E の湾）: 浅瀬なし。深い水だけ（座礁しない）
+    mouth_q = np.isin(obj, [O.water_shallow, O.water_shallow_glow]) & (d_riv <= 5) & (t['dist_sea'] <= 5)   # 河口のそばの、岸・入り江の浅瀬も、深い水に
+    put(mouth_q, O.water)
+    put(t['lagoon'], O.water_shallow_glow)                                                       # 入り江・砂州・池のふち（歩ける浅瀬）
 
 
 def _tiles_mineEntrances(g):
@@ -301,18 +302,18 @@ def _tiles_mineEntrances(g):
     # 炭鉱の入口とトロッコ: 掘削跡のふち（北・西・東側）に、地形ごとに少数
     for k, (mx, my) in enumerate(MINES):
         cx, cz = mx * sx, my * sy
-        for a_deg, ch in ((200 if k == 0 else 160, 'E'), (230 if k == 0 else 120, 't'), (170 if k == 0 else 200, 't')):
-            a = np.radians(a_deg); rr = MINE_R * (0.62 if ch == 'E' else 0.5)
+        for a_deg, ch in ((200 if k == 0 else 160, O.mine_entrance), (230 if k == 0 else 120, O.mine_cart), (170 if k == 0 else 200, O.mine_cart)):
+            a = np.radians(a_deg); rr = MINE_R * (0.62 if ch == O.mine_entrance else 0.5)
             x0, y0 = int(cx + np.cos(a) * rr), int(cz + np.sin(a) * rr)
             for dy in range(-3, 4):
                 for dx in range(-3, 4):
                     yy, xx = y0 + dy, x0 + dx
-                    if 0 <= yy < H and 0 <= xx < W and free[yy, xx] and obj[yy, xx] in (ord('0'),):
+                    if 0 <= yy < H and 0 <= xx < W and free[yy, xx] and obj[yy, xx] in (O.empty,):
                         pch = ch
-                        if ch == 'E':   # 入口は、掘削跡の崖を背にして、外の開いた地面のほうへ向ける（向きが固定で、横から見ると板に見えたため）
+                        if ch == O.mine_entrance:   # 入口は、掘削跡の崖を背にして、外の開いた地面のほうへ向ける（向きが固定で、横から見ると板に見えたため）
                             fx, fz = x0 - cx, y0 - cz
-                            pch = ('4' if fx < 0 else '3') if abs(fx) >= abs(fz) else ('5' if fz < 0 else 'E')
-                        obj[yy, xx] = ord(pch); break
+                            pch = (O.mine_entrance_w if fx < 0 else O.mine_entrance_e) if abs(fx) >= abs(fz) else (O.mine_entrance_n if fz < 0 else O.mine_entrance)
+                        obj[yy, xx] = pch; break
                 else: continue
                 break
 
@@ -324,23 +325,23 @@ def _tiles_towns(g):
     for site in t['towns']:
         px, py = site['x'], site['y']
         zone = t['town_mask'] & (np.hypot(xs_ - px, ys_ - py) <= T.TOWN_R_FLAT)
-        obj[zone & ~t['harbor'] & ~(t['deep'] | t['shallow'] | t['lagoon'] | t['bridge'])] = ord('0')                       # 敷地の物（木・草・花）を、すべて取り除く（E の港の湾の水は、消さない）
+        obj[zone & ~t['harbor'] & ~(t['deep'] | t['shallow'] | t['lagoon'] | t['bridge'])] = O.empty                       # 敷地の物（木・草・花）を、すべて取り除く（E の港の湾の水は、消さない）
         x0, x1, y0, y1 = px - TOWN_HW, px + TOWN_HW - 1, py - TOWN_HH, py + TOWN_HH - 1
-        obj[y0:y1 + 1, x0:x1 + 1] = ord('8')                      # 壁の中は、家々の屋根（入れない）
-        obj[y0, x0:x1 + 1] = ord('6'); obj[y1, x0:x1 + 1] = ord('6'); obj[y0:y1 + 1, x0] = ord('6'); obj[y0:y1 + 1, x1] = ord('6')
-        for gx, gy in town_gate_tiles(site): obj[gy, gx] = ord('7')
-        obj[y1 + 1:y1 + 5, px - 3:px + 3] = ord('9')              # 門の前の石畳
-        obj[y1 + 2, px + 2] = ord(TOWN_SIGN_CH)                   # 門の前の石畳の東の端（門の正面から見て、画面の端に入る位置）に、街の名前の立て札
+        obj[y0:y1 + 1, x0:x1 + 1] = O.brick_house                      # 壁の中は、家々の屋根（入れない）
+        obj[y0, x0:x1 + 1] = O.city_wall; obj[y1, x0:x1 + 1] = O.city_wall; obj[y0:y1 + 1, x0] = O.city_wall; obj[y0:y1 + 1, x1] = O.city_wall
+        for gx, gy in town_gate_tiles(site): obj[gy, gx] = O.district_gate
+        obj[y1 + 1:y1 + 5, px - 3:px + 3] = O.plaza_stone              # 門の前の石畳
+        obj[y1 + 2, px + 2] = TOWN_SIGN_CH                   # 門の前の石畳の東の端（門の正面から見て、画面の端に入る位置）に、街の名前の立て札
         if site['id'] == 'k1': _k1_pier(obj, px, py)
 
 
 def _k1_pier(obj, px, py):
     """コマチ港町（K1）の外の港: 壁の東の深い海（terrain_island の港）に、桟橋（木の橋）と係留した船。町の中の港と同じ海"""
     y1 = py + TOWN_HH - 1
-    for x in range(px + 4, px + 4 + 14): obj[y1 + 3, x] = ord('Z')   # 桟橋: 門の前の石畳の東から、海へ
-    for ch, dy, dx in (('þ', 1, 11), ('Þ', -4, 12), ('þ', -TOWN_HH * 2 + 3, 10)):   # 船（桟橋のそば・沖・北）
-        assert obj[y1 + dy, px + dx] == ord('O'), f'K1 の外の船 ({px + dx},{y1 + dy}): 海ではない'
-        obj[y1 + dy, px + dx] = ord(ch)
+    for x in range(px + 4, px + 4 + 14): obj[y1 + 3, x] = O.plank_bridge   # 桟橋: 門の前の石畳の東から、海へ
+    for ch, dy, dx in ((O.ship_small, 1, 11), (O.ship_large, -4, 12), (O.ship_small, -TOWN_HH * 2 + 3, 10)):   # 船（桟橋のそば・沖・北）
+        assert obj[y1 + dy, px + dx] == O.sea, f'K1 の外の船 ({px + dx},{y1 + dy}): 海ではない'
+        obj[y1 + dy, px + dx] = ch
 
 
 def _coast_roads(g, centers, set_c, gate_pt, pairs=COAST_ROADS, opt={'coast': True}, name='海岸線の道'):
@@ -356,7 +357,7 @@ def _coast_roads(g, centers, set_c, gate_pt, pairs=COAST_ROADS, opt={'coast': Tr
             water = T.box_mean((t['deep'] | t['shallow'] | t['lagoon'] | t['bridge'] | t['mtn_bridge'] | (t['river'] > 0) | ~t['land']).astype(np.float32), 2) > 0
             print(f'  {name} {a}→{b}: 山・坂を通る（地形を {roads.flatten(elev, path, water)} マス直した）')
         new_tiles = list(dict.fromkeys(c for c in path if c not in set_c))
-        roads.paint(t, obj, elev, path, set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH})
+        roads.paint(t, obj, elev, path, ROAD_KEEP)
         centers.extend(new_tiles); set_c.update(new_tiles)
         ROAD_LOOPS.append({'between': [a, b], 'tiles': len(new_tiles), **opt})
         print(f'{name} {a}⇄{b}: {len(new_tiles)} マス（街道に統合 {n_join} か所）')
@@ -382,7 +383,7 @@ def _tiles_roads(g):
         if partial: path = roads.find_path(t, start, gate_pt(goal), margin=PARTIAL_MARGIN, reuse=set(centers), partial=True)
         if k == 1: centers = []   # 最初の 2 つは、1 本目（始点は、最初の街の門前）
         assert path, f'街道 {goal}: 経路がない'
-        n_road, n_bridge = roads.paint(t, obj, elev, path, set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH})   # 先に置いた道しるべは、消さない
+        n_road, n_bridge = roads.paint(t, obj, elev, path, ROAD_KEEP)   # 先に置いた道しるべは、消さない
         new_tiles = [c for c in path if c not in set(centers)]
         centers.extend(new_tiles)
         if k >= 2:   # 2 つ目以降は、既存の街道から分かれる: 分かれ道に、道しるべ（方角と行き先）
@@ -429,21 +430,21 @@ def _tiles_roads(g):
             new_tiles = list(dict.fromkeys(c for c in path if c not in set_c))
             if len(new_tiles) < 20: continue
             print(f'  循環の候補 {a}⇄{b}: 街道と並走する区間を、街道に統合（分岐 {n_join} か所）')
-        roads.paint(t, obj, elev, path, set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH})
+        roads.paint(t, obj, elev, path, ROAD_KEEP)
         centers.extend(new_tiles); set_c.update(new_tiles); n_loop += 1
         ROAD_LOOPS.append({'between': [a, b], 'tiles': len(new_tiles)})
         print(f'循環する道 {a}⇄{b}: 迂回 {len(new_tiles)} マス（道のり/直線 = {ratio:.1f}）')
     _coast_roads(g, centers, set_c, gate_pt)
     _coast_roads(g, centers, set_c, gate_pt, GRASS_ROADS, {'grass': True}, '草原の道')
     _coast_roads(g, centers, set_c, gate_pt, DIRECT_ROADS, {}, '直結の道')
-    n_merge = roads.merge_parallel(t, obj, elev, set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH})   # 近くで並行して進む 2 本の道は、1 本に統合（ユーザー指示）
+    n_merge = roads.merge_parallel(t, obj, elev, ROAD_KEEP)   # 近くで並行して進む 2 本の道は、1 本に統合（ユーザー指示）
     print(f'並行する道を統合: {n_merge} マス')
     _island_roads(g)   # マカヒキ島の道（本島の道が、すべてできた後）
     print(f'道のわきの段差を直した: {roads.fix_steps(elev, obj, t)} マス')   # 道の地ならしで残った、高さの差 2 以上（崖でない所）
     # 石の橋のそば（BRIDGE_NEAR マス以内）の、もとからある木の橋（plank_bridge）は、無効（川に戻す）。石の橋と、二重の橋にならない
-    near_stone = T.box_mean((obj == ord(roads.BRIDGE_CH)).astype(np.float32), BRIDGE_NEAR) > 0
-    old = near_stone & (obj == ord('Z'))
-    obj[old] = ord('Q')
+    near_stone = T.box_mean((obj == roads.BRIDGE_CH).astype(np.float32), BRIDGE_NEAR) > 0
+    old = near_stone & (obj == O.plank_bridge)
+    obj[old] = O.water
     t['bridge'] = t['bridge'] & ~old
     print(f'石の橋のそばの木の橋を無効に: {int(old.sum())} マス')
     import json
@@ -461,7 +462,7 @@ def _island_roads(g):
     gate = lambda k: (sites[k]['y'] + TOWN_HH + 3, sites[k]['x'])
     path = roads.find_path(t, gate('k'), gate('k1'), margin=40)
     assert path, '島の道（K → K1）: 経路がない'
-    n_road, n_bridge = roads.paint(t, obj, elev, path, set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH})
+    n_road, n_bridge = roads.paint(t, obj, elev, path, ROAD_KEEP)
     print(f'島の道 K→K1: 中心線 {len(path)} マス・道 {n_road}・橋 {n_bridge}')
 
 
@@ -472,8 +473,8 @@ def _tiles_seams(g):
     #   境界を越えると、隣のマップの同じ位置に出る。そこが、木・崖・水の中だと、近くの空きへ押し出され、川の向こう岸へ渡ったり、
     #   壁に囲まれた空間の中に入って、出られなくなったりする。継ぎ目の両側のマス（向かい合うマス）の、歩ける・歩けないを、そろえる:
     #   片方が歩けて、もう片方が通れない物（木・崖・柱）なら、通れない物を取り除く。深い水・海なら、浅瀬（歩ける）にする。
-    solid_codes = np.array([ord(c) for c in SOLID_CH], np.uint16)
-    deep_codes = np.array([ord('Q'), ord('O')], np.uint16)
+    solid_codes = np.array(sorted(SOLID_CH), np.uint16)
+    deep_codes = np.array([O.water, O.sea], np.uint16)
     def walk(a): return ~(np.isin(a, solid_codes) | np.isin(a, deep_codes))
     fixed = 0
     for axis, size, count in ((1, W, GW), (0, H, GH)):
@@ -489,8 +490,8 @@ def _tiles_seams(g):
             for (X_, Y_, bad) in ((B, b, bad_b), (A, a, bad_a)):
                 cur = obj[X_]
                 is_solid = np.isin(cur, solid_codes)
-                cur = np.where(bad & is_solid, ord('0'), cur)
-                cur = np.where(bad & ~is_solid, ord('q'), cur)   # 深い水・海は、浅瀬に
+                cur = np.where(bad & is_solid, O.empty, cur)
+                cur = np.where(bad & ~is_solid, O.water_shallow, cur)   # 深い水・海は、浅瀬に
                 obj[X_] = cur
                 fixed += int(bad.sum())
     # 継ぎ目の整合のあと、浅瀬にした所は、水のマスなので、地面の種類は、そのまま（水の下の地面は、使われない）
@@ -506,14 +507,14 @@ def _tiles_trails(g):
     tr1[1:, :] |= trail[:-1, :]; tr1[:-1, :] |= trail[1:, :]; tr1[:, 1:] |= trail[:, :-1]; tr1[:, :-1] |= trail[:, 1:]
     ns2 = T._near_seam(ys_.astype(int), xs_.astype(int), 2)                    # 隣のマップとの境の近くには、置かない（継ぎ目の整合）
     # 山の高い所（森林限界より上の雪山・岩山）: 岩の代わりに、まばらな木（針葉樹・枯れ木）と、枯れかけた草
-    road_zone = T.box_mean(np.isin(obj, [ord(roads.ROAD_CH), ord(roads.BRIDGE_CH)]).astype(np.float32), 2) > 0   # 街道のまわり（2 マス）には、木・岩を置かない（山を通る道のわき）
-    hi = free & ~ns2 & ~road_zone & (obj == ord('0')) & (((biome == SNOW) & (elev >= 17)) | ((biome == ROCK) & (elev >= 9)))
+    road_zone = T.box_mean(np.isin(obj, [roads.ROAD_CH, roads.BRIDGE_CH]).astype(np.float32), 2) > 0   # 街道のまわり（2 マス）には、木・岩を置かない（山を通る道のわき）
+    hi = free & ~ns2 & ~road_zone & (obj == O.empty) & (((biome == SNOW) & (elev >= 17)) | ((biome == ROCK) & (elev >= 9)))
     lat2 = ((xs_.astype(int) % 2) == 1) & ((ys_.astype(int) % 2) == 1)
-    put(hi & lat2 & (u2 < 0.08), 'x'); put(hi & lat2 & (u2 >= 0.08) & (u2 < 0.12), 'y'); put(hi & lat2 & (u2 >= 0.12) & (u2 < 0.16), '2')
-    put(hi & (obj == ord('0')) & (u < 0.16), 'i')
-    for ch in 'JLjnxyPDX2ihoulzmeblvwp': obj[tr1 & (obj == ord(ch))] = ord('0')
+    put(hi & lat2 & (u2 < 0.08), O.conifer_tree_a); put(hi & lat2 & (u2 >= 0.08) & (u2 < 0.12), O.conifer_tree_b); put(hi & lat2 & (u2 >= 0.12) & (u2 < 0.16), O.riverside_tree)
+    put(hi & (obj == O.empty) & (u < 0.16), O.arid_grass)
+    for ch in (O.conifer_forest_a, O.conifer_forest_b, O.great_conifer_a, O.great_conifer_b, O.conifer_tree_a, O.conifer_tree_b, O.snow_pine, O.dark_tree, O.dead_tree, O.riverside_tree, O.arid_grass, O.highland_grass, O.highland_weed, O.marsh_weed, O.lavender_flower, O.marsh_grass, O.meadow_grass, O.fern, O.bush_flower, O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower): obj[tr1 & (obj == ch)] = O.empty
     # 休憩所: 山道（高さ 8 以上）の、24 マスおきに、松明を、道のわきに
-    margin = tr1 & ~trail & ~ns2 & land & (obj == ord('0'))
+    margin = tr1 & ~trail & ~ns2 & land & (obj == O.empty)
     ty_, tx_ = np.nonzero(trail & (elev >= 8))
     rr = np.random.default_rng(55); kept = []
     for k in rr.permutation(len(ty_)):
@@ -521,15 +522,15 @@ def _tiles_trails(g):
         if any((y - a) ** 2 + (x - b) ** 2 < 24 * 24 for a, b in kept): continue
         nb = [(y + dy, x + dx) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)) if 0 <= y + dy < H and 0 <= x + dx < W and margin[y + dy, x + dx]]
         if len(nb) < 2: continue
-        obj[nb[0]] = ord('1'); margin[nb[0]] = False
+        obj[nb[0]] = O.cave_torch; margin[nb[0]] = False
         kept.append((y, x))
     print('休憩所', len(kept))
     fl(trail & land, 'm')
     # 吊橋（山の峡谷）: 橋のまわり（峡谷の中）の物を除いて、橋の床を置く
     mb = t['mtn_bridge']
     gb = T.box_mean(mb.astype(np.float32), 2) > 0
-    obj[gb & land] = ord('0')
-    put(mb, 'I')
+    obj[gb & land] = O.empty
+    put(mb, O.rope_bridge)
 
 
 def build_tiles(t):
@@ -541,8 +542,8 @@ def build_tiles(t):
     u3 = rng.random((H, W)).astype(np.float32)
     patch = T.fbm(101, (40, 14, 6))
     patch2 = T.fbm(102, (26, 9, 4))
-    obj = np.full((H, W), ord('0'), np.uint16)   # 物体の文字コード（2 バイト: 65535 まで。1 バイトの 255 の上限はなくす）
-    def put(mask, ch): obj[mask] = ord(ch)
+    obj = np.full((H, W), O.empty, np.uint16)   # 物体の文字コード（2 バイト: 65535 まで。1 バイトの 255 の上限はなくす）
+    def put(mask, obj_id): obj[mask] = obj_id
     d_sea, d_water = t['dist_sea'], t['dist_water']
     free = land & ~(t['deep'] | t['shallow'] | t['bridge'] | t['lagoon'])
     ys_, xs_ = np.mgrid[0:H, 0:W].astype(np.float32)

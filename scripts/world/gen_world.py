@@ -35,8 +35,13 @@ import roads
 import roadside as RS
 from terrain import W, H, GW, GH, MESH, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL, MINES, MINE_R
 
+from world_objects import O
 from world_consts import BIOME_FLOOR, BIOME_NAME, CH36, DARK_FOREST_ENV, ENV_FROM, FLOOR, HEIGHT_STEP, LEGEND, MAPS, ROAD_SIGNS, ROAD_TOWNS, ROOT, SOLID_CH, START_TOWN, TOWN_HH, TOWN_HW, TOWN_LEGEND_KEYS, TOWN_NAME, TOWN_RANK, TOWN_SIGN_CH, TOWN_SIZE, TROPICAL_ENV, town_gate_tiles   # noqa: F401（世界の生成の定数: パス・凡例・地面の文字・環境・街の名前と大きさ・街道の街（gen_world.py と world_tiles.py が使う））
 from world_tiles import _tiles_beach, _tiles_desert, _tiles_forest, _tiles_grass, _tiles_mineEntrances, _tiles_roads, _tiles_rockMines, _tiles_seams, _tiles_snowFoothills, _tiles_towns, _tiles_trails, _tiles_tropical, _tiles_water, _tiles_wetland, build_tiles   # noqa: F401（世界の、マスごとの物体と地面の生成（build_tiles と、地形ごとの段階 _tiles_*）。gen_world.py が呼ぶ）
+
+
+# 街の外観（town_look.LOOK）の要素 → 外のマップの物体（'6' 壁・'7' 門・'8' 家の屋根・'9' 門前の石畳）
+OUTER_ELEMENT = {'6': O.city_wall, '7': O.district_gate, '8': O.brick_house, '9': O.plaza_stone}
 
 
 def mesh_name(row, col, biome_counts, sea_frac, mine=False, swamp=False):
@@ -48,11 +53,11 @@ def mesh_name(row, col, biome_counts, sea_frac, mine=False, swamp=False):
 
 
 def write_ids_map(m, path):
-    """世界のマップを書く。layout は物体 ID（文字コード）の数値の行の配列・legend のキーは ID の 10 進文字列（layoutFormat 'ids'。public/js/mapFormat.js が読む）"""
-    rows = [','.join(str(ord(ch)) for ch in row) for row in m['layout']]
+    """世界のマップを書く。layout は物体 ID（番号）の数値の行の配列・legend のキーは ID の 10 進文字列（layoutFormat 'ids'。public/js/mapFormat.js が読む）"""
+    rows = [','.join(str(int(v)) for v in row) for row in m['layout']]
     m = dict(m)
     m['layoutFormat'] = 'ids'
-    m['legend'] = {str(ord(k)): v for k, v in m['legend'].items()}
+    m['legend'] = {str(int(k)): v for k, v in m['legend'].items()}
     m['layout'] = [f'@@ROW{i}@@' for i in range(len(rows))]
     text = json.dumps(m, ensure_ascii=False, indent=1)
     for i, r in enumerate(rows): text = text.replace(f'"@@ROW{i}@@"', f'[{r}]', 1)
@@ -201,23 +206,23 @@ def main():
                 env.update(TROPICAL_ENV)
             if not sea_frac > 0.35 and dom == FOREST and not is_swamp:
                 env.update(DARK_FOREST_ENV)   # 大森林: だいぶ薄暗い（大湿原より、少し暗い。近くは見え、遠くは霧に沈む）
-            layout = [''.join(chr(v) for v in row) for row in o]   # 以降は 1 文字で扱い、書き出すときに物体 ID（文字コード）の数値の配列にする
+            layout = [[int(v) for v in row] for row in o]   # 物体 ID（番号）の行の配列
             heights = [''.join(CH36[min(35, int(v))] for v in row) for row in el]
             floor_layer = [''.join(chr(v) for v in row) for row in fl]
-            used = set(''.join(layout)) - {'0'}
+            used = {v for row in layout for v in row} - {O.empty}
             legend = {k: LEGEND[k] for k in sorted(used) if k != TOWN_SIGN_CH}
             for site in t['towns']:
                 if TOWN_SIGN_CH in used and town_outer_id(site) == f'w_{j:02d}_{i:02d}': legend[TOWN_SIGN_CH] = f"town_sign_{site['id']}"
-                if town_outer_id(site) == f'w_{j:02d}_{i:02d}': legend.update({k: v for k, v in TL.LOOK.get(site['id'], {}).items() if k in legend})   # 街の外観（国ごとの素材。town_look.py）
+                if town_outer_id(site) == f'w_{j:02d}_{i:02d}': legend.update({OUTER_ELEMENT[k]: v for k, v in TL.LOOK.get(site['id'], {}).items() if OUTER_ELEMENT[k] in legend})   # 街の外観（国ごとの素材。town_look.py）
             legend = island_legend(j, i, legend)
             mid = f'w_{j:02d}_{i:02d}'
             # 出現位置: 中央に近い、歩ける陸のマス
-            solid = set(SOLID_CH) | set('QO')
+            solid = set(SOLID_CH) | {O.water, O.sea}
             cy, cx = MESH // 2, MESH // 2
             best = None
             for r in range(MESH):
                 for c in range(MESH):
-                    if not L[r, c] or chr(o[r, c]) in solid or chr(o[r, c]) in 'qgZΨ': continue
+                    if not L[r, c] or int(o[r, c]) in solid or int(o[r, c]) in (O.water_shallow, O.water_shallow_glow, O.plank_bridge, O.poison_swamp): continue
                     d = (r - cy) ** 2 + (c - cx) ** 2
                     if best is None or d < best[0]: best = (d, r, c)
             spawn = {'x': best[2], 'z': best[1], 'angle': 0} if best else {'x': 32, 'z': 32, 'angle': 0}
@@ -227,7 +232,7 @@ def main():
                     spawn = {'x': site['x'] - 1 - i * MESH, 'z': site['y'] + TOWN_HH - 1 + 4 - j * MESH, 'angle': 0}
             m_under = t['bridge_under'].get((j, i))
             m = {
-                'id': mid, 'name': mesh_name(j, i, counts, sea_frac, any(ch in ('E', '3', '4', '5', 't') for ch in set(''.join(layout))), is_swamp), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
+                'id': mid, 'name': mesh_name(j, i, counts, sea_frac, any(ch in (O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart) for ch in used), is_swamp), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
                 'spawn': spawn, 'environment': env, 'legend': legend, 'enemies': {},
                 'heightStep': HEIGHT_STEP, 'sideShade': 1.0, 'heights': heights,
                 'floorLegend': {k: FLOOR[k] for k in sorted(set(''.join(floor_layer)))}, 'floorLayer': floor_layer,

@@ -14,6 +14,7 @@ import town_stalls as TS
 import roads
 import terrain as T
 from town_look import LOOK
+from world_objects import O
 from world_consts import BRIDGE_NEAR, LEGEND, MAPS, SOLID_CH, TOWN_NAME, TOWN_SIGN_CH
 
 MESH_SIZE = 64   # 外のマップ 1 枚のマス数
@@ -43,14 +44,14 @@ def plain_gate(name):
     return name + '_plain' if name in CREST_GATES else name
 
 
-# 外のマップの文字（国ごとの素材）: 壁・門・家・石畳。ギリシャ文字（既存の文字と重ならない）
+# 外のマップの物体（国ごとの素材）: 壁・門・家・石畳。物体名は rs_<国>_<要素>（番号は object_ids.json。要素 '6' 壁・'7' 門・'8' 家の屋根・'9' 門前の石畳）
 _COUNTRIES = ('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k')
 _ELEMENTS = ('6', '7', '8', '9')
 _DEFAULT = {'6': 'city_wall', '7': 'district_gate', '8': 'brick_house', '9': 'plaza_stone'}
-FENCE_CH = chr(0x3b1)
-PORTAL_CH = chr(0x3b2 + 45)   # 村の入口（見えない移動のマス gateway。青い枠の portal は外に出さない）
-WOOD_HOUSE_CH = chr(0x3b2 + 44)   # 村の家（最初に作った村 village.json と同じ木の家）
-CHAR = {(c, e): chr(0x3b2 + i * 4 + j) for i, c in enumerate(_COUNTRIES) for j, e in enumerate(_ELEMENTS)}
+FENCE_CH = O.wooden_fence
+PORTAL_CH = O.village_entrance   # 村の入口（見えない移動のマス gateway。青い枠の portal は外に出さない）
+WOOD_HOUSE_CH = O.wooden_house   # 村の家（最初に作った村 village.json と同じ木の家）
+CHAR = {(c, e): getattr(O, f'rs_{c}_{e}') for c in _COUNTRIES for e in _ELEMENTS}
 LEGEND_EXTRA = {FENCE_CH: 'wooden_fence', WOOD_HOUSE_CH: 'wooden_house', PORTAL_CH: 'village_entrance', **{ch: LOOK.get(c, {}).get(e, _DEFAULT[e]) for (c, e), ch in CHAR.items()}}
 LEGEND_EXTRA = {ch: (plain_gate(n) if n.startswith('gate_') else n) for ch, n in LEGEND_EXTRA.items()}
 SOLID_EXTRA = {FENCE_CH, WOOD_HOUSE_CH} | {ch for (c, e), ch in CHAR.items() if e != '9'}
@@ -66,7 +67,7 @@ def _free_land(t, obj, ys, xs):
     for y in ys:
         for x in xs:
             if not t['land'][y, x] or water[y, x]: return False
-            if chr(obj[y, x]) in ('6', '7', '8', '9', roads.ROAD_CH, roads.BRIDGE_CH, roads.SIGN_CH, TOWN_SIGN_CH) or chr(obj[y, x]) in LEGEND_EXTRA: return False
+            if int(obj[y, x]) in (O.city_wall, O.district_gate, O.brick_house, O.plaza_stone, roads.ROAD_CH, roads.BRIDGE_CH, roads.SIGN_CH, TOWN_SIGN_CH) or int(obj[y, x]) in LEGEND_EXTRA: return False
     return True
 
 
@@ -141,7 +142,7 @@ def _village_houses(obj, geo, sid, house_ch=None):
         edge, inward = ax, (1 if ax == x0 else -1)
         depth, lo, width = x1 - x0 + 1, y0, y1 - y0 + 1
         lane = (min(ay, by) - y0, max(ay, by) - y0)
-    house = ord(house_ch or WOOD_HOUSE_CH)
+    house = house_ch or WOOD_HOUSE_CH
     lefts = (lane[0] - 2, lane[1] + 1)   # 道の左右の家の、幅方向の始まり（2 マス幅）
     spans = {'two': [(1, 2), (4, 5)], 'long': [(1, 5)], 'front': [(1, 2)], 'back': [(4, 5)]}   # 奥行きの範囲（扉の側の壁から数える）。two=小さな家 2 軒・long=細長い家 1 軒・front=手前だけ・back=奥だけ
     for w0, opt in zip(lefts, HOUSE_PLAN.get(sid, ('two', 'two'))):   # 左右の列ごとに、家の並びを変える
@@ -162,18 +163,18 @@ def _paint(g, geo, kind, country, name, sid, sign=True, port=False):
     base = int(elev[geo['plaza'][0]])
     if port: base = min(base, 1)   # 港町は、海ぎわの高さ 1 まで下げる
     region = (slice(y0 - 1, y1 + 2), slice(x0 - 1, x1 + 2))
-    obj[region] = ord('0')
+    obj[region] = O.empty
     elev[region] = base
-    for y, x in geo['plaza']: elev[y, x] = base; obj[y, x] = ord(ch('9'))
+    for y, x in geo['plaza']: elev[y, x] = base; obj[y, x] = ch('9')
     village = kind in ('村', '宿場')   # 村・宿場は、最初に作った村と同じ（木の柵・木の家・門なしの入口。国の素材は使わない。ユーザー指示 2026-11-14）
     wall = ch('6') if kind == '町' else (FENCE_CH if village else ch('8'))   # 村・宿場の外周は、家（壁として数える。扉は壁にはさまれる）
-    obj[y0:y1 + 1, x0:x1 + 1] = ord('0' if village else ch('8'))
+    obj[y0:y1 + 1, x0:x1 + 1] = O.empty if village else ch('8')
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            if y in (y0, y1) or x in (x0, x1): obj[y, x] = ord(wall)
+            if y in (y0, y1) or x in (x0, x1): obj[y, x] = wall
     if village: _village_houses(obj, geo, sid, ch('8') if country == 'c' else None)   # C の村は、中の家と同じ中東風の家
-    for y, x in geo['gate']: obj[y, x] = ord(PORTAL_CH) if village else ord(ch('7')); elev[y, x] = base
-    if sign: sy, sx = geo['sign']; obj[sy, sx] = ord(roads.SIGN_CH); elev[sy, sx] = base   # 立て札は、道に面した場所だけ（国属なしの場所は、道がないので、置かない）
+    for y, x in geo['gate']: obj[y, x] = PORTAL_CH if village else ch('7'); elev[y, x] = base
+    if sign: sy, sx = geo['sign']; obj[sy, sx] = roads.SIGN_CH; elev[sy, sx] = base   # 立て札は、道に面した場所だけ（国属なしの場所は、道がないので、置かない）
 
 
 def _place_free(t, obj, kind, pt, centers, port, ok=None):
@@ -202,11 +203,11 @@ def _port_shore(g, geo):
         elif n == (0, -1): cells += [(y, x0 - k) for y in range(y0, y1 + 1)]
         else: cells += [(y, x1 + k) for y in range(y0, y1 + 1)]
     for y, x in cells:
-        t['land'][y, x] = False; g.land[y, x] = False; _OCEAN[y, x] = True; elev[y, x] = 0; obj[y, x] = ord('O')
+        t['land'][y, x] = False; g.land[y, x] = False; _OCEAN[y, x] = True; elev[y, x] = 0; obj[y, x] = O.sea
     sea = _sea_mask(t, obj)
     near = np.zeros(sea.shape, bool); near[y0 - 5:y1 + 6, x0 - 5:x1 + 6] = True
     deep = sea & near
-    obj[deep] = ord('O'); t['deep'] = t['deep'] | deep; t['shallow'] = t['shallow'] & ~deep; t['lagoon'] = t['lagoon'] & ~deep
+    obj[deep] = O.sea; t['deep'] = t['deep'] | deep; t['shallow'] = t['shallow'] & ~deep; t['lagoon'] = t['lagoon'] & ~deep
     if 'harbor' in t: t['harbor'] = t['harbor'] | deep
     return fr, n
 
@@ -217,13 +218,13 @@ def _clear_entrance(g, rc, s, geo):
     sy, sx = s
     py, px = (0, 1) if sy else (1, 0)
     k_gate = 1 + PLAZA + 1
-    keep = _keep_chars() | {'0'}
+    keep = _keep_chars() | {O.empty}
     water = t['deep'] | t['shallow'] | t['lagoon'] | t['bridge'] | t['mtn_bridge'] | (t['river'] > 0) | ~t['land']
     for k in range(-3, k_gate + 1):
         for p in range(-3, 4):
             y, x = rc[0] + sy * k + py * p, rc[1] + sx * k + px * p
-            if water[y, x] or chr(obj[y, x]) in keep: continue
-            obj[y, x] = ord('0')
+            if water[y, x] or int(obj[y, x]) in keep: continue
+            obj[y, x] = O.empty
 
 
 def _smooth_site(g, geo):
@@ -238,7 +239,7 @@ def _smooth_site(g, geo):
 
 def _keep_chars():
     """道を置くとき、上書きしない物体の文字（街の壁・門・石畳・立て札・柵・家・入口）"""
-    return set('6789') | {TOWN_SIGN_CH, roads.SIGN_CH, FENCE_CH, WOOD_HOUSE_CH, PORTAL_CH} | set(CHAR.values())
+    return {O.city_wall, O.district_gate, O.brick_house, O.plaza_stone, TOWN_SIGN_CH, roads.SIGN_CH, FENCE_CH, WOOD_HOUSE_CH, PORTAL_CH} | set(CHAR.values())
 
 
 _PASS = []
@@ -349,9 +350,9 @@ def place(g):
                            box=list(geo['box']), sign=list(geo['sign']), plaza=[list(p) for p in geo['plaza']], mesh=f'w_{my:02d}_{mx:02d}', inner=f'rs_{sid}'))
         print(f'道沿い {sid} {kind} {name}: 道 {rc}・向き {s}・{geo["box"]}')
     roads.merge_parallel(t, obj, g.elev, _keep_chars())   # 13 番以降で通した道が、近くの道と並走する所は、1 本に統合する
-    near_stone = T.box_mean((obj == ord(roads.BRIDGE_CH)).astype(np.float32), BRIDGE_NEAR) > 0   # 新しい石の橋のそばの、もとからある木の橋は、無効（二重の橋にしない。world_tiles と同じ）
-    old = near_stone & (obj == ord('Z'))
-    obj[old] = ord('Q'); t['bridge'] = t['bridge'] & ~old
+    near_stone = T.box_mean((obj == roads.BRIDGE_CH).astype(np.float32), BRIDGE_NEAR) > 0   # 新しい石の橋のそばの、もとからある木の橋は、無効（二重の橋にしない。world_tiles と同じ）
+    old = near_stone & (obj == O.plank_bridge)
+    obj[old] = O.water; t['bridge'] = t['bridge'] & ~old
     roads.fix_steps(g.elev, obj, t)
     with open(os.path.join(MAPS, '..', 'world_roadside.json'), 'w', encoding='utf-8') as fp:
         json.dump({'note': '道沿いの村・町・宿場（世界のマス [行, 列]）。gate: 中への門 2 マス・facing: 門が向く向き（行, 列）・road: 面した道の中心・mesh: 外のマップ・inner: 中のマップ', 'sites': PLACED}, fp, ensure_ascii=False, indent=1)
