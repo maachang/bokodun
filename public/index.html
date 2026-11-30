@@ -266,9 +266,9 @@
         /* ゲーム画面の一番下に、ボスの HP（上）と会話（下）を重ねる（今は見た目だけ） */
         #bottomStack { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 8; }
         /* ボスの HP は、ゲーム画面の上（エリア名・方角の下）。会話の枠は、ボスの有無に関わらず、高さ一定 */
-        #bossBar { position: absolute; left: 12px; right: 12px; top: 46px; z-index: 8; height: 36px; padding: 4px 10px; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; border-radius: 4px; }
+        #bossBar { position: absolute; left: 12px; right: 12px; top: 46px; z-index: 8; display: flex; flex-direction: column; gap: 4px; }   /* ボスが複数いるときは、全員を、縦に並べる（1 人 1 行） */
         #bossBar:empty { display: none; }
-        #bossBar.on { background: #111827e6; border-color: #7f1d1d; }
+        #bossBar .row { height: 36px; padding: 4px 10px; display: flex; align-items: center; gap: 10px; border: 1px solid #7f1d1d; border-radius: 4px; background: #111827e6; }
         #bossBar .nm { flex: none; width: 150px; font-weight: bold; color: #fecaca; }
         #bossBar .bar { flex: 1; height: 14px; margin: 0; }
         #bossBar .num { flex: none; width: 110px; text-align: right; font-size: 12px; }

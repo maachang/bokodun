@@ -574,6 +574,7 @@ export const combatMethods = {
 
     notifyEnemyEngaged(monster) {
         if (!monster) return;
+        if (monster.isBoss) return;   // ボスは、左の「敵の情報」カードには出さない（ゲーム画面の上のボスの HP バーに出る。二重にしない。ユーザー決定 2026-11-15）
         this.activeEnemyCards = this.activeEnemyCards || [];
 
         // If monster already exists, remove it first so we can move it to the bottom (most recent)

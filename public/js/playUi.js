@@ -30,7 +30,7 @@ export function initPlayUi(game) {
     initTalk(S);
     initKeys(S);
     initTimeAndFit(S);
-    game.ui = { setPaused: S.setPaused };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ
+    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
     S.renderSlots(); S.renderMenu(); S.showTime(); S.fit();
     // 動きの確認は、ブラウザのコンソールから（例: mock.die()、mock.bossHit()、mock.talk('村人', '…')、mock.guild()）
     window.mock = { die: S.die, guild: S.guild, talk: S.talk, openDebug: S.openDebug, bossHit: S.bossHit, bossEnd: S.bossEnd };
@@ -299,13 +299,15 @@ function initTalk(S) {
     let deathTimer = null;
     S.revive = () => { clearTimeout(deathTimer); E.death.style.display = 'none'; S.setPaused(); S.talk('冒険者ギルド', '冒険者は、ギルドで目を覚ました。（所持金・持ち物はそのまま）', [['はい']]); };
     S.die = () => { S.game?.sound?.playPlayerDeath?.(); S.closeAll(); E.deathMsg.textContent = '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
-    let boss = null;
+    // ボスの HP バー: bosses は、[{ name, hp, maxHp }]（近い順。全員を縦に並べる）。空なら、消す。ゲーム側は js/game/bossBar.js が渡す
+    let bosses = [];
     const renderBoss = () => {
-        E.bossBar.classList.toggle('on', !!boss);
-        E.bossBar.innerHTML = boss ? html`<span class="nm">${boss.name}</span><div class="bar"><i style="width:${boss.hp / boss.maxHp * 100}%;background:#ef4444"></i></div><span class="num">${boss.hp} / ${boss.maxHp}</span>` : '';
+        E.bossBar.innerHTML = bosses.map((b) => html`<div class="row"><span class="nm">${b.name}</span><div class="bar"><i style="width:${b.maxHp ? b.hp / b.maxHp * 100 : 0}%;background:#ef4444"></i></div><span class="num">${b.hp} / ${b.maxHp}</span></div>`).join('');
     };
-    S.bossHit = () => { if (!boss) boss = { name: 'ワイバーン', hp: 1200, maxHp: 1200 }; else boss.hp = Math.max(0, boss.hp - 150); renderBoss(); };
-    S.bossEnd = () => { boss = null; renderBoss(); };
+    S.setBosses = (list) => { bosses = list ?? []; renderBoss(); };
+    // 動きの確認用（mock.bossHit / mock.bossEnd。ゲームのボスとは別に、仮のボスを 1 体出す）
+    S.bossHit = () => { const b = bosses[0]?.mock ? bosses[0] : null; if (!b) bosses = [{ name: 'ワイバーン', hp: 1200, maxHp: 1200, mock: true }]; else b.hp = Math.max(0, b.hp - 150); renderBoss(); };
+    S.bossEnd = () => { bosses = []; renderBoss(); };
     S.closeAll = () => { S.closeWin(); S.closeTalk(); };
 }
 

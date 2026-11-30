@@ -634,3 +634,24 @@ test('街・町・村・宿場・港町の天気は、外のマップの延長�
     await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_04' } } });
     assert.equal(m.weatherOuter, null, '外のマップ自身は、延長しない');
 });
+
+test('ボスの HP バー: ボスの曲と同じ範囲（30 マス・一度出したら 1.3 倍まで）に出し、複数は近い順に全員・倒したら消える（ユーザー決定 2026-11-30）', async () => {
+    const { bossBarMethods } = await import(path.join(copyGameModules('bossbar-'), 'game', 'bossBar.js'));
+    const mk = (name, x, o = {}) => ({ name, x, z: 0, hp: 100, maxHp: 100, active: true, isBoss: true, ...o });
+    const calls = [];
+    const g = { ...bossBarMethods, bgmDef: { bossRange: 30 }, player: { x: 0, z: 0 }, monsters: [], ui: { setBosses: (l) => calls.push(l) } };
+    const tick = () => { g._bossBarT = 0; g.updateBossBar(0.016); };
+    const far = mk('遠い', 35), near = mk('近い', 10), mid = mk('中くらい', 20), notBoss = mk('雑魚', 5, { isBoss: false }), dead = mk('倒れた', 8, { hp: 0 });
+    g.monsters = [far, mid, near, notBoss, dead];
+    tick();
+    assert.deepEqual(calls.at(-1).map((b) => b.name), ['近い', '中くらい'], '30 マス以内のボスだけ・近い順・雑魚と倒れたものは出さない');
+    assert.deepEqual(calls.at(-1)[0], { name: '近い', hp: 100, maxHp: 100 });
+    const n = calls.length; tick(); assert.equal(calls.length, n, '変わっていなければ、画面へ渡し直さない');
+    near.hp = 40.2; tick(); assert.equal(calls.at(-1)[0].hp, 41, 'HP の変化は、すぐ反映（小数は切り上げ）');
+    far.x = 25; tick(); assert.deepEqual(calls.at(-1).map((b) => b.name), ['近い', '中くらい', '遠い'], '近づいたら足される');
+    far.x = 35; tick(); assert.deepEqual(calls.at(-1).map((b) => b.name), ['近い', '中くらい', '遠い'], '一度出たら、1.3 倍（39 マス）までは続く');
+    far.x = 40; tick(); assert.deepEqual(calls.at(-1).map((b) => b.name), ['近い', '中くらい'], '39 マスを超えたら消える');
+    near.hp = 0; mid.active = false; tick(); assert.deepEqual(calls.at(-1), [], '倒した・動かなくなったら消える');
+    g.monsters = []; far.x = 50; g._bossShown = new Set(); tick();   // マップが替わって、いなくなっても、空のままで落ちない
+    assert.deepEqual(calls.at(-1), []);
+});
