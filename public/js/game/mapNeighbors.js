@@ -114,7 +114,8 @@ export const mapNeighborMethods = {
     neighborWater(n, nd, def, r, c, wx, wz) {
         const { step, waterMats, glowMatOf, flat, wall, dirs, isWaterDef, ts } = n;
         const nrows = nd.layout.length, ncols = nd.layout[0].length;   // この隣のマップの大きさ（drawNeighborMap と同じ）
-        const shallow = def.texture === 'shallowWater' || !!def.waterBelow;
+        const poison = def.texture === 'poisonSwamp';   // 毒沼: 浅瀬と同じ高さで、毒沼の絵（深い水の材質にしない）
+        const shallow = def.texture === 'shallowWater' || !!def.waterBelow || poison;
         // 今のマップの水（liquid_tile）と同じ作り: 砂の底・陸との境の砂の土手・半透明の水面（浅瀬は底 -0.25・水面 -0.12、深い所は底 -0.55・水面 -0.2）
         const bedY = shallow ? -0.25 : -0.55;
         flat(waterMats.sand, wx, bedY, wz);
@@ -125,7 +126,7 @@ export const mapNeighborMethods = {
             if (isWaterDef(nch !== '0' ? this.objectDefinitions?.[nd.legend?.[nch]] : null)) continue;
             wall(waterMats.sand, wx + dx * ts / 2, bedY / 2, wz + dz * ts / 2, Math.abs(bedY), rotY + Math.PI);   // 陸の側の縁に、水のほうを向けて立てる
         }
-        flat(def.glow ? glowMatOf(def) : (shallow ? waterMats.shallow : waterMats.deep), wx, shallow ? -0.12 : -0.2, wz);
+        flat(def.glow ? glowMatOf(def) : poison ? (waterMats.poison ||= new THREE.MeshLambertMaterial({ map: this.textures.poisonSwamp, transparent: true, opacity: 0.97, emissive: 0x220533, emissiveIntensity: 0.3 })) : (shallow ? waterMats.shallow : waterMats.deep), wx, shallow ? -0.12 : -0.2, wz);
         if (def.type === 'bridge_deck') {   // 川の木の橋（下に水がある）: 水の上に、橋の板（高さは heights。手すりは描かない）
             if (!waterMats.planks) waterMats.planks = new Map();   // 橋の床の材質は、画像ごと（木の橋・石の橋で、材質を使い回さない）
             if (!waterMats.planks.has(def.texture)) waterMats.planks.set(def.texture, new THREE.MeshLambertMaterial({ map: this.textures[def.texture] || this.textures.woodBridge }));

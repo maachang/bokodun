@@ -99,7 +99,9 @@
    "track": "posttown"
   },
   {
-   "prefix": ["rs_"],
+   "prefix": [
+    "rs_"
+   ],
    "name": "村$",
    "track": "village"
   },
@@ -154,7 +156,9 @@
    "track": "inn"
   },
   {
-   "prefix": ["village"],
+   "prefix": [
+    "village"
+   ],
    "track": "village"
   },
   {
@@ -357,7 +361,13 @@
    "track": "mansion"
   },
   {
-   "id": ["castle", "castle_2f", "castle_3f", "castle_4f", "castle_guest_wing"],
+   "id": [
+    "castle",
+    "castle_2f",
+    "castle_3f",
+    "castle_4f",
+    "castle_guest_wing"
+   ],
    "track": "castle_d"
   },
   {
@@ -406,6 +416,11 @@
    "type": "open",
    "name": "雪山|雪原|ツンドラ|極寒",
    "track": "snow"
+  },
+  {
+   "type": "open",
+   "name": "湿地帯",
+   "track": "swamp"
   },
   {
    "type": "open",
@@ -6097,6 +6112,104 @@
     }
    },
    "level": 1.2
+  },
+  "swamp": {
+   "name": "湿地帯（暗く、湿った、瘴気の大湿原）",
+   "bpm": 54,
+   "dynamics": [
+    0.55,
+    0.58,
+    0.6,
+    0.62,
+    0.64,
+    0.66,
+    0.7,
+    0.72,
+    0.72,
+    0.75,
+    0.78,
+    0.78,
+    0.72,
+    0.66,
+    0.6,
+    0.5
+   ],
+   "chords": [
+    "Dm",
+    "Bb",
+    "Gm",
+    "A",
+    "Dm",
+    "F",
+    "Gm",
+    "A",
+    "Dm",
+    "Bb",
+    "C",
+    "A",
+    "Gm",
+    "Dm",
+    "A",
+    "Dm"
+   ],
+   "melody": "A4 - - - F4 - D4 - D5 - - - C5 - Bb4 - Bb4 - - - A4 - G4 - C#5 - - - E5 - . . F5 - E5 - D5 - - - C5 - - - A4 - F4 - G4 - Bb4 - D5 - - - E5 - - - C#5 - A4 - D5 - - - F5 - A5 - G5 - - - F5 - D5 - E5 - - - G5 - E5 - C#5 - D5 - E5 - - . Bb4 - D5 - G5 - - - F5 - D5 - A4 - - - C#5 - E5 - A4 - - . D4 - - - - - - -",
+   "voices": {
+    "lead": {
+     "type": "flute",
+     "gain": 0.1,
+     "attack": 0.12,
+     "vibrato": 3.5,
+     "echo": {
+      "steps": 6,
+      "level": 0.45
+     }
+    },
+    "lead2": {
+     "type": "choir",
+     "gain": 0.04,
+     "attack": 0.5,
+     "bars": [
+      8,
+      16
+     ]
+    },
+    "arp": {
+     "type": "bell",
+     "gain": 0.035,
+     "pattern": "0 . . . 2 . . .",
+     "decay": 1.2,
+     "octave": 1,
+     "bars": [
+      2,
+      15
+     ]
+    },
+    "pad": {
+     "type": "strings",
+     "gain": 0.03,
+     "attack": 1.2,
+     "octave": 0,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "bass": {
+     "type": "cello",
+     "gain": 0.1,
+     "pattern": "R . . . . . . .",
+     "len": 7,
+     "bars": [
+      0,
+      16
+     ]
+    },
+    "wind": {
+     "freq": 220,
+     "gain": 0.03
+    }
+   },
+   "level": 1.25
   }
  }
 }

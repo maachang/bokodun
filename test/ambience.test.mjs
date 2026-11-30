@@ -134,3 +134,12 @@ test('波は、マップ名ではなく、周りの水面の割合で決まる: 
     // マップを移ったら、積算表を作り直す
     const m = game('w_a', '草原 (5-5)', 3); m.localWaterRatio(); const a = m._waterGrid; m.currentMapId = 'w_b'; m.localWaterRatio(); assert.notEqual(m._waterGrid, a);
 });
+
+test('湿地帯（カナロア大湖の北西）: 環境音は湿った森（forest）・水が多くても、波にならない', async () => {
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const { ambienceMethods } = await import(path.join(copyGameModules('swamp-'), 'game', 'ambience.js'));
+    const g = { ...ambienceMethods, ambDef: amb, currentMapId: 'w_06_14', bgmMapType: 'open', bgmMapName: '湿地帯 (7-15)', localWaterRatio: () => 0.6 };
+    assert.equal(g.ambienceForMap('w_06_14', 'open', '湿地帯 (7-15)'), 'forest');
+    assert.equal(g.ambienceChoose(), 'forest', '水が 6 割でも、波にならない');
+    g.bgmMapName = '草原 (7-15)'; g.ambCoast = false; assert.equal(g.ambienceChoose(), 'coast', 'ふつうの草原は、水が多いと波');
+});

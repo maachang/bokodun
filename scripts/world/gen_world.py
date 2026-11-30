@@ -39,10 +39,11 @@ from world_consts import BIOME_FLOOR, BIOME_NAME, CH36, DARK_FOREST_ENV, ENV_FRO
 from world_tiles import _tiles_beach, _tiles_desert, _tiles_forest, _tiles_grass, _tiles_mineEntrances, _tiles_roads, _tiles_rockMines, _tiles_seams, _tiles_snowFoothills, _tiles_towns, _tiles_trails, _tiles_tropical, _tiles_water, _tiles_wetland, build_tiles   # noqa: F401（世界の、マスごとの物体と地面の生成（build_tiles と、地形ごとの段階 _tiles_*）。gen_world.py が呼ぶ）
 
 
-def mesh_name(row, col, biome_counts, sea_frac, mine=False):
+def mesh_name(row, col, biome_counts, sea_frac, mine=False, swamp=False):
     k = max(biome_counts, key=biome_counts.get)
     base = BIOME_NAME[SEA] if sea_frac > 0.35 else BIOME_NAME[k]
     if mine: base = '炭鉱の山'
+    if swamp: base = '湿地帯'   # 大きな湿地帯（カナロア大湖の北西。world_swamp.py）が、メッシュの 3 割以上
     return f'{base} ({row + 1}-{col + 1})'
 
 
@@ -191,9 +192,14 @@ def main():
             foot_frac = float((np.isin(bm, [SNOW, CONIFER]) & L & (el < 12)).sum()) / max(1, int(L.sum()))
             if dom in (SNOW, CONIFER) and foot_frac > 0.5:
                 env = dict(envs[CONIFER]); env['floorType'] = FLOOR[base_ch]   # 裾野: ツンドラの環境
+            sw_all = t.get('swamp')
+            sw_frac = float((sw_all[ys, xs] & L).sum()) / max(1, int(L.sum())) if sw_all is not None else 0.0
+            is_swamp = sw_frac > 0.30
+            if is_swamp:
+                env = dict(envs[FOREST]); env['floorType'] = FLOOR['f']   # 大きな湿地帯: 瘴気の大湿原（field_swamp）の環境（霧・薄暗い空）
             if dom == TROPICAL:
                 env.update(TROPICAL_ENV)
-            if not sea_frac > 0.35 and dom == FOREST:
+            if not sea_frac > 0.35 and dom == FOREST and not is_swamp:
                 env.update(DARK_FOREST_ENV)   # 大森林: だいぶ薄暗い（大湿原より、少し暗い。近くは見え、遠くは霧に沈む）
             layout = [''.join(chr(v) for v in row) for row in o]   # 以降は 1 文字で扱い、書き出すときに物体 ID（文字コード）の数値の配列にする
             heights = [''.join(CH36[min(35, int(v))] for v in row) for row in el]
@@ -211,7 +217,7 @@ def main():
             best = None
             for r in range(MESH):
                 for c in range(MESH):
-                    if not L[r, c] or chr(o[r, c]) in solid or chr(o[r, c]) in 'qgZ': continue
+                    if not L[r, c] or chr(o[r, c]) in solid or chr(o[r, c]) in 'qgZΨ': continue
                     d = (r - cy) ** 2 + (c - cx) ** 2
                     if best is None or d < best[0]: best = (d, r, c)
             spawn = {'x': best[2], 'z': best[1], 'angle': 0} if best else {'x': 32, 'z': 32, 'angle': 0}
@@ -221,7 +227,7 @@ def main():
                     spawn = {'x': site['x'] - 1 - i * MESH, 'z': site['y'] + TOWN_HH - 1 + 4 - j * MESH, 'angle': 0}
             m_under = t['bridge_under'].get((j, i))
             m = {
-                'id': mid, 'name': mesh_name(j, i, counts, sea_frac, any(ch in ('E', '3', '4', '5', 't') for ch in set(''.join(layout)))), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
+                'id': mid, 'name': mesh_name(j, i, counts, sea_frac, any(ch in ('E', '3', '4', '5', 't') for ch in set(''.join(layout))), is_swamp), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
                 'spawn': spawn, 'environment': env, 'legend': legend, 'enemies': {},
                 'heightStep': HEIGHT_STEP, 'sideShade': 1.0, 'heights': heights,
                 'floorLegend': {k: FLOOR[k] for k in sorted(set(''.join(floor_layer)))}, 'floorLayer': floor_layer,

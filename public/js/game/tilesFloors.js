@@ -142,10 +142,11 @@ export const tilesFloors = {
     liquid_tile(t) {
         const { c, cols, objDef, r, rows, tileSize, waterMap, wx, wz } = t;
         // Truly sunken water basin: Sand and grass sit at Y=0, water basin sits below at Y=-0.2 ~ -0.4
-        const isShallow = (objDef.texture === 'shallowWater');
+        const isPoison = (objDef.texture === 'poisonSwamp');
+        const isShallow = (objDef.texture === 'shallowWater') || isPoison;   // 毒沼は浅瀬と同じ高さ（深い水と段差ができて、混じって見えるのを防ぐ）
         const bedY = isShallow ? -0.25 : -0.55;
         const waterSurfaceY = isShallow ? -0.12 : -0.20; // Water surface is below grass level
-        const depth = Math.abs(waterSurfaceY);
+        const depth = isPoison ? 0.20 : Math.abs(waterSurfaceY);   // 毒沼の判定の深さは、これまでどおり（挙動を変えない）
 
         // 1. Sunken waterbed (Sandy bottom)
         const bedMat = new THREE.MeshLambertMaterial({ map: this.textures.sand });
@@ -185,11 +186,10 @@ export const tilesFloors = {
         // 3. Translucent animated liquid surface below ground level
         const liquidTex = this.textures[objDef.texture] || (isShallow ? this.textures.shallowWater : this.textures.water);
         const isLava = (objDef.texture === 'lava');
-        const isPoison = (objDef.texture === 'poisonSwamp');
         const waterMat = new THREE.MeshLambertMaterial({
             map: liquidTex,
             transparent: true,
-            opacity: isShallow ? 0.72 : (isLava ? 1.0 : 0.92),
+            opacity: isPoison ? 0.97 : isShallow ? 0.72 : (isLava ? 1.0 : 0.92),
             emissive: isLava ? 0xff2200 : (isPoison ? 0x220533 : (objDef.glow ? new THREE.Color(objDef.glow).getHex() : 0x000000)),
             emissiveIntensity: isLava ? 0.85 : (objDef.glow ? 0.9 : 0.3)   // glow: 水面が、自ら光る（洞窟の地底湖）
         });

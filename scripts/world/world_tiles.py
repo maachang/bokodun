@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import os
 import numpy as np
 import roadside
+import world_swamp as swamp
 import terrain as T
 import roads
 from terrain import W, H, GW, GH, MESH, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL, MINES, MINE_R
@@ -564,6 +565,7 @@ def build_tiles(t):
     _tiles_rockMines(g)
     _tiles_beach(g)
     _tiles_wetland(g)
+    swamp.place(g)   # 大きな湿地帯（カナロア大湖の北西。world_swamp.py）
     _tiles_water(g)
     _tiles_mineEntrances(g)
     _tiles_towns(g)

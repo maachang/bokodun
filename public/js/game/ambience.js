@@ -44,7 +44,7 @@ export const ambienceMethods = {
     ambienceChoose() {
         const def = this.ambDef;
         let name = this.ambienceForMap(this.currentMapId ?? '', this.bgmMapType, this.bgmMapName);
-        if (!name || this.bgmMapType !== 'open' || !WILD.has(name)) return name;
+        if (!name || this.bgmMapType !== 'open' || !WILD.has(name) || /湿地/.test(this.bgmMapName ?? '')) return name;   // 湿地帯は、水が多くても、波にしない（湿った森の音）
         const ratio = this.localWaterRatio();
         const coast = ratio >= (this.ambCoast ? WATER_OFF : WATER_ON);
         this.ambCoast = coast;
