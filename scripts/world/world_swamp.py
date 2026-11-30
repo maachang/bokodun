@@ -57,9 +57,9 @@ def place(g):
     land_free = swamp & ~poison & ~pond
     near_water = _cheb_dist(pond, 6) <= 3                  # ガマは、浅い沼（水）のそばだけ（毒沼は、水に数えない）
     put = g.put
-    put(land_free & free_obj & near_water & (g.u2 < 0.30), 'k')       # ガマ（水のそば）
-    put(land_free & free_obj & ~near_water & (g.u3 < 0.22), 'z')      # 湿地の草
-    put(land_free & free_obj & (n_tree < 0.07), 'u')                  # 湿地の雑草
+    put(land_free & free_obj & near_water & (g.u2 < 0.50), 'k')       # ガマ（水のそば。鬱蒼と: 0.30→0.50。仮）
+    put(land_free & free_obj & ~near_water & (g.u3 < 0.50), 'z')      # 湿地の草（鬱蒼と: 0.22→0.50。仮）
+    put(land_free & free_obj & (n_tree < 0.15), 'u')                  # 湿地の雑草（鬱蒼と: 0.07→0.15。仮）
     put(land_free & free_obj & (g.u3 > 0.955) & (inner >= 3), 'r')    # 湿地の木（まばら。通れる間隔）
     put(land_free & free_obj & (g.u > 0.985) & (inner >= 3), DEAD_CH)  # 枯れた根の木
     return swamp
