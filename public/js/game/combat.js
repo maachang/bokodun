@@ -143,7 +143,7 @@ export const combatMethods = {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
         this.notifyEnemyEngaged(m);
-        if (isDead) this.gainExp(m.exp);
+        if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
 
         // 貫通: 残り体数があれば弾は消えずに先へ進む（同じ敵に二重ヒットしない）
         p.hitMonsters.add(m);
@@ -158,7 +158,7 @@ export const combatMethods = {
         if (burn <= 0 || !m.active) return;
         const isDead = m.takeDamage(burn, null);
         this.addPopup(`燃焼 -${burn}`, '#fb923c', m.x, m.z);
-        if (isDead) this.gainExp(m.exp);
+        if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
     },
 
     // 落下系の魔法（ファイアーボム）: 前方 targetDistance の地面を狙い（手前に壁があればその直前）、予告の輪 → 着弾の範囲ダメージ → 火柱
@@ -220,7 +220,7 @@ export const combatMethods = {
             this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
-            if (isDead) this.gainExp(m.exp);
+            if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
     },
 
@@ -247,7 +247,7 @@ export const combatMethods = {
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
             this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
-            if (isDead) this.gainExp(m.exp);
+            if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
     },
 

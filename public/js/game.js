@@ -50,6 +50,7 @@ import { skyFxMethods } from '/js/game/skyFx.js';
 import { groundFxMethods } from '/js/game/groundFx.js';
 import { bossBarMethods } from '/js/game/bossBar.js';
 import { guildMethods } from '/js/game/guild.js';
+import { questMethods } from '/js/game/quest.js';
 import { lifeMethods } from '/js/game/life.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TEST_RUN_SPEED_SCALE, CLIMB_RISE, CLIMB_SEC, CLIMB_HOLD_SEC, compassDirection, NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE, CULL_CHUNK, FOOTSTEP_STRIDE, effectPower, HIT_FEEDBACK, SHOP_PAGE_SIZE } from '/js/game/constants.js';
 import { mapLoadMethods } from '/js/game/mapLoad.js';
@@ -123,6 +124,7 @@ export class GameEngine {
             this.ambDef = await (await fetch('/data/ambience.json')).json();   // 環境音のデータ（草案）
             this.sound.setAmbienceTracks(this.ambDef);
             this.shops = await (await fetch('/data/shops.json')).json();   // 店の種類（店名・店主）。汎用の店マップが、入った店に応じて切り替える
+            this.questDefs = await (await fetch('/data/quests.json')).json();   // 依頼（受注イベント）の定義（js/game/quest.js。保存データの読み込みの前に読む）
             // 初期装備（装備スロットの中身と選択中のスロット）
             const playerDef = await playerRes.json();
             this.player.stock = [...playerDef.stock];
@@ -376,4 +378,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

@@ -225,6 +225,7 @@ const sections = {
             if (typeof c.id !== 'string' || !KEY_PATTERN.test(c.id)) return 'quest.current.id: ID が不正です';
             if (!isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER)) return 'quest.current.acceptedAt: 日時が不正です';
             if (c.place !== undefined && (typeof c.place !== 'string' || c.place.length > 100)) return 'quest.current.place: 場所が不正です';
+            if (c.progress !== undefined && !isInt(c.progress, 0, 99999)) return 'quest.current.progress: 進み具合が不正です';
         }
         if (v.done !== undefined && (!Array.isArray(v.done) || v.done.length > MAX_ENTRIES || !v.done.every(x => typeof x === 'string' && KEY_PATTERN.test(x)))) return 'quest.done: 達成済みの ID が不正です';
         return null;

@@ -16,6 +16,7 @@ export const guildMethods = {
                 m.busy = false; m.note = r.ok ? 'セーブしました。（死んだときは、このギルドで目を覚まします）' : `セーブできませんでした。（${r.message}）`;
                 this.renderShopMenu?.();
             } },
+            { label: this.questState().current ? '依頼の達成を報告する' : '依頼の達成を報告する（受けている依頼はありません）', act: () => { m.note = this.reportQuest().message; } },
             { label: '預ける・引き出す（準備中）', act: () => { m.note = '（預かりは、あとで作ります）'; } },
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];

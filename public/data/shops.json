@@ -679,5 +679,11 @@
     "keeper": "adv_clerk_man",
     "guild": true,
     "_comment": "冒険者ギルドの受付（Eキー）。『セーブする』を選べる（ユーザー指示 2026-11-30）。セーブしたギルドが、死亡したときの復活場所になる。預かりは、あとで作る"
+  },
+  "quest_board": {
+    "name": "依頼の掲示板",
+    "keeper": "adv_clerk_man",
+    "board": true,
+    "_comment": "冒険者ギルドの依頼の掲示板（Eキー。近くに quest_board があるとき）。依頼は quests.json（ユーザー指示 2026-11-30）"
   }
 }

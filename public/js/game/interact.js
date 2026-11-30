@@ -57,6 +57,7 @@ export const interactMethods = {
             if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.guild ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
+            this.questOnMeet?.(foundNpc);   // 会いに行く依頼（visit）: 話しかけられる距離に入った
             if (this._talkNpc !== foundNpc || this._talkLine !== foundNpc.currentLine) {
                 this._talkNpc?.release?.();   // 別の人に話しかけたなら、前の人は、また動ける
                 this._talkNpc = foundNpc; this._talkLine = foundNpc.currentLine;
@@ -80,6 +81,8 @@ export const interactMethods = {
                 return true;
             }
         }
+        // 0a. ギルドの依頼の掲示板（近くにあれば、依頼の一覧のメニューを開く。js/game/quest.js）
+        if (this.nearQuestBoard()) { this.openShopMenu('quest_board'); return true; }
         // 0b. 話しかけた住民が、襲撃者（ambush）だった: 正体を現して、襲いかかる
         for (const n of this.npcs ?? []) {
             if (n.ambush && Math.hypot(this.player.x - n.x, this.player.z - n.z) <= 3.0) {
@@ -196,6 +199,7 @@ export const interactMethods = {
     shopMenuChoices() {
         const m = this.shopMenu, shop = this.shops?.[m.shopId] ?? {};
         if (shop.training) return this.trainingChoices(m);   // 職業訓練所（js/game/training.js）
+        if (shop.board) return this.questBoardChoices(m);   // 依頼の掲示板（js/game/quest.js）
         if (shop.guild) return this.guildChoices(m);   // 冒険者ギルドの受付（セーブ。js/game/guild.js）
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
         if (m.screen === 'buy') {
@@ -238,9 +242,9 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const title = shop.training ? this.trainingTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const title = shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const choices = this.shopMenuChoices();
-        const body = (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
+        const body = shop.board ? this.questBoardInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
         this.shopMenuEl.innerHTML = `<div class="who" style="flex:none">${esc(title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>${body}` +
             choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
             (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');

@@ -47,6 +47,7 @@ export const saveLoadMethods = {
             stock: this.buildStockSave(),
             magics: [...p.magics],
             world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) },   // ゲーム内の分（js/game/clock.js）
+            quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done] },   // 依頼（js/game/quest.js）
             guild: { lastId: this.guildLastId ?? null }   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
         };
     },
@@ -67,6 +68,12 @@ export const saveLoadMethods = {
         }
         if (isInt(data.gold, 0, Number.MAX_SAFE_INTEGER)) p.gold = data.gold;
         if (isInt(data.world?.gameTime, 0, Number.MAX_SAFE_INTEGER)) { this.gameTime = data.world.gameTime; this.weather = null; }   // 時刻を戻し、天気は決め直す
+        if (data.quest) {   // 依頼: 定義にない ID・形の合わない値は、捨てる（保存後に、依頼の定義が変わっても、落ちない）
+            const q = data.quest, c = q.current;
+            this.quest = { current: c && this.questDef(c.id) ? { id: c.id, acceptedAt: isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER) ? c.acceptedAt : 0, place: typeof c.place === 'string' ? c.place : '', progress: isInt(c.progress, 0, 99999) ? c.progress : 0 } : null,
+                done: Array.isArray(q.done) ? q.done.filter((x) => typeof x === 'string' && this.questDef(x)) : [] };
+            this.questChanged?.();
+        }
         if (typeof data.guild?.lastId === 'string') this.guildLastId = data.guild.lastId;   // 最後にセーブしたギルド（死んだときの復活先。js/game/guild.js）
         if (data.inventory && typeof data.inventory === 'object') {   // 所持品（定義にある道具だけ。個数は 1〜99）
             p.inventory = {};

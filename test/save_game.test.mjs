@@ -101,3 +101,22 @@ test('読み込み: 両手武器を選んでいて盾の保存があるときは
     assert.equal(g.getMeleeItem().twoHanded, true);
     assert.equal(g.player.equip.shield, null);
 });
+
+test('依頼の保存: 受けている依頼・達成済みを保存し、読み込みで戻す。定義にない依頼・形の合わない値は捨てる', async () => {
+    const g = await engine();
+    g.questDefs = D('quests.json');
+    g.quest = { current: { id: 'herb_gathering', acceptedAt: 1234, place: '冒険者ギルド', progress: 2 }, done: [] };
+    const data = g.buildSaveData();
+    assert.deepEqual(data.quest, { current: { id: 'herb_gathering', acceptedAt: 1234, place: '冒険者ギルド', progress: 2 }, done: [] });
+    const g2 = await engine(); g2.questDefs = D('quests.json'); g2.applySaveData(data);
+    assert.deepEqual(g2.questState(), g.quest);
+    g.quest = { current: null, done: ['herb_gathering'] };
+    const g3 = await engine(); g3.questDefs = D('quests.json'); g3.applySaveData(g.buildSaveData());
+    assert.deepEqual(g3.questState(), { current: null, done: ['herb_gathering'] });
+    const g4 = await engine(); g4.questDefs = D('quests.json');
+    g4.applySaveData({ ...data, quest: { current: { id: 'gone', acceptedAt: 1 }, done: ['gone', 'herb_gathering', 5] } });
+    assert.deepEqual(g4.questState(), { current: null, done: ['herb_gathering'] }, '定義にない依頼は、捨てる');
+    const g5 = await engine(); g5.questDefs = D('quests.json');
+    g5.applySaveData({ ...data, quest: { current: { id: 'herb_gathering', acceptedAt: -3, progress: 'x' }, done: [] } });
+    assert.deepEqual(g5.questState().current, { id: 'herb_gathering', acceptedAt: 0, place: '', progress: 0 }, '形の合わない値は、初期値に');
+});

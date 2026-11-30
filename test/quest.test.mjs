@@ -1,0 +1,93 @@
+// 依頼（受注イベント。public/js/game/quest.js・public/data/quests.json）。ユーザー指示 2026-11-30:
+//   冒険者ギルドの掲示板で受け、ギルドの受付に達成を報告する。同時に 1 つだけ・達成した依頼は、もう受けられない
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copyGameModules } from './helpers/game.mjs';
+
+const readJson = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf-8'));
+const quests = readJson('public/data/quests.json');
+const items = readJson('public/data/items.json');
+
+test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が正しい（見本 1 件）', () => {
+    const maps = fs.readdirSync('public/data/maps');
+    for (const [id, q] of Object.entries(quests.quests)) {
+        assert.ok(q.name && q.detail && q.objective.label, `${id}: 名前・詳細・目標の文章`);
+        for (const b of q.boards) assert.ok(b === '*' || maps.includes(`${b}.json`), `${id}: 掲示板のギルド ${b}`);
+        assert.ok(['collect', 'defeat', 'visit'].includes(q.objective.type), `${id}: 目標の種類`);
+        if (q.objective.type === 'collect') assert.ok((items.items ?? items)[q.objective.item], `${id}: 集める道具が、定義にある`);
+        assert.ok(Number.isInteger(q.objective.count ?? 1) && (q.objective.count ?? 1) >= 1);
+        for (const i of Object.keys(q.reward.items ?? {})) assert.ok((items.items ?? items)[i], `${id}: 報酬の道具 ${i}`);
+    }
+    // 掲示板（quest_board）は、冒険者ギルドにある。掲示板の店の定義がある
+    assert.equal(readJson('public/data/shops.json').quest_board.board, true);
+    assert.ok(Object.values(readJson('public/data/maps/guild_adv.json').legend).includes('quest_board'));
+});
+
+async function engine(defs = quests) {
+    const { questMethods } = await import(path.join(copyGameModules('quest-'), 'game', 'quest.js'));
+    const inv = { herb: 0 };
+    const g = { ...questMethods, questDefs: defs, currentMapId: 'guild_adv', mapData: { name: '冒険者ギルド', tileSize: 4, layout: [], legend: {} }, gameMinutes: () => 1440 + 14 * 60 + 5,
+        player: { gold: 10, x: 0, z: 0 }, items: { herb: { name: '薬草' }, potion: { name: 'ポーション' } }, closed: 0, changed: 0,
+        itemCount: (id) => inv[id] ?? 0, addItem: (id, n = 1) => { inv[id] = (inv[id] ?? 0) + n; }, removeItem: (id, n = 1) => { inv[id] = Math.max(0, (inv[id] ?? 0) - n); },
+        gainExp(e) { g.exp = (g.exp ?? 0) + e; }, closeShopMenu() { g.closed++; }, ui: { questChanged() { g.changed++; } }, inv };
+    return g;
+}
+
+test('依頼（集める）: 受ける→持ち物の数が進み具合→足りなければ報告できない→報告で、道具を渡し、報酬をもらう。達成済みは、もう出ない', async () => {
+    const g = await engine();
+    assert.deepEqual(g.questAvailable('guild_adv'), ['herb_gathering']);
+    assert.deepEqual(g.questAvailable('guild_adv_f'), [], '掲示板に出ていないギルドには、出ない');
+    assert.equal(g.questView(), null);
+    assert.equal(g.reportQuest().ok, false, '受けていないと、報告できない');
+    assert.equal(g.acceptQuest('herb_gathering').ok, true);
+    assert.equal(g.acceptQuest('herb_gathering').ok, false, '同時に受けられるのは 1 つだけ');
+    const v = g.questView();
+    assert.deepEqual([v.name, v.progress, v.complete, v.place, v.at], ['薬草集め', '0 / 5', false, '冒険者ギルド', 'ゲーム内 2 日目 14:05']);
+    g.inv.herb = 3; assert.equal(g.questView().progress, '3 / 5');
+    assert.equal(g.reportQuest().ok, false); assert.equal(g.inv.herb, 3, '足りないときは、道具を渡さない');
+    g.inv.herb = 7; assert.equal(g.questView().complete, true); assert.equal(g.questView().progress, '5 / 5', '必要な数までに丸める');
+    const r = g.reportQuest();
+    assert.equal(r.ok, true); assert.match(r.message, /200G/);
+    assert.equal(g.inv.herb, 2, '必要な数（5）だけ渡す'); assert.equal(g.player.gold, 210);
+    assert.equal(g.questView(), null); assert.deepEqual(g.questState().done, ['herb_gathering']);
+    assert.deepEqual(g.questAvailable('guild_adv'), [], '達成した依頼は、もう受けられない');
+    assert.equal(g.acceptQuest('herb_gathering').ok, false);
+    assert.ok(g.changed >= 2, '受ける・報告で、画面へ知らせる');
+});
+
+test('依頼（倒す・会いに行く）: 受けたあとに倒した数・会った人だけを数える。報酬の道具も渡す', async () => {
+    const defs = { quests: {
+        slimes: { name: 'スライム退治', boards: ['*'], objective: { type: 'defeat', enemy: 'slime', count: 2, label: 'スライムを 2 体倒す' }, reward: { gold: 50, items: { potion: 2 } } },
+        meet: { name: '長老に会う', boards: ['guild_adv'], objective: { type: 'visit', npc: 'elder', map: 'village', label: '長老に会う' }, reward: { gold: 5 } } } };
+    const g = await engine(defs);
+    g.onEnemyDefeated({ type: 'slime', exp: 3 });
+    assert.equal(g.exp, 3, '経験値は、依頼がなくても入る'); assert.equal(g.questState().current, null);
+    g.acceptQuest('slimes');
+    g.onEnemyDefeated({ type: 'goblin', exp: 1 }); assert.equal(g.questView().progress, '0 / 2', '別の敵は、数えない');
+    g.onEnemyDefeated({ type: 'slime', exp: 1 }); g.onEnemyDefeated({ type: 'slime', exp: 1 }); g.onEnemyDefeated({ type: 'slime', exp: 1 });
+    assert.equal(g.questView().progress, '2 / 2', '必要な数を超えては、数えない');
+    assert.match(g.reportQuest().message, /50G.*ポーション 2 個/); assert.equal(g.inv.potion, 2);
+    g.acceptQuest('meet');
+    g.currentMapId = 'town_d'; g.questOnMeet({ type: 'elder' }); assert.equal(g.questView().progress, '0 / 1', '別のマップでは、数えない');
+    g.currentMapId = 'village'; g.questOnMeet({ type: 'villager' }); assert.equal(g.questView().progress, '0 / 1', '別の人は、数えない');
+    g.questOnMeet({ type: 'elder' }); assert.equal(g.questView().complete, true);
+    assert.equal(g.reportQuest().ok, true);
+});
+
+test('掲示板: 近くにあるときだけ。一覧→内容→受ける。受けている間は、一覧に出ない', async () => {
+    const g = await engine();
+    g.mapData = { tileSize: 4, layout: ['....', '.Q..', '....'], legend: { Q: 'quest_board' } };
+    g.player.x = 4 * 3 + 2; g.player.z = 2; assert.equal(g.nearQuestBoard(), false, '離れていれば、出ない');
+    g.player.x = 4 * 1 + 2; g.player.z = 4 * 2 + 2; assert.equal(g.nearQuestBoard(), true, '隣のマスなら、出る');
+    const m = { screen: 'top', index: 0, note: '' };
+    assert.match(g.questBoardInfo(m), /受ける依頼を選んで/);
+    let ch = g.questBoardChoices(m);
+    assert.deepEqual(ch.map((c) => c.label), ['薬草集め（報酬 200G）', 'やめる']);
+    ch[0].act(); assert.equal(m.screen, 'detail'); assert.match(g.questBoardInfo(m), /薬草を 5 つ集める[\s\S]*200G/); assert.equal(g.questBoardTitle(m), '依頼の内容');
+    ch = g.questBoardChoices(m); ch[0].act();
+    assert.equal(m.screen, 'top'); assert.match(m.note, /受けました/); assert.equal(g.questView().id, 'herb_gathering');
+    assert.deepEqual(g.questBoardChoices(m).map((c) => c.label), ['やめる'], '受けている間は、一覧に出ない');
+    assert.match(g.questBoardInfo(m), /受けている依頼: 薬草集め/);
+});

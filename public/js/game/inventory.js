@@ -18,7 +18,7 @@ export const inventoryMethods = {
         const inv = this.player.inventory;
         if (!(id in inv) && Object.keys(inv).length >= MAX_KINDS) return 0;
         const added = Math.max(0, Math.min(n, MAX_COUNT - (inv[id] ?? 0)));
-        if (added > 0) inv[id] = (inv[id] ?? 0) + added;
+        if (added > 0) { inv[id] = (inv[id] ?? 0) + added; this.questChanged?.(); }   // 集める依頼の進み具合は、持ち物の数（js/game/quest.js）
         return added;
     },
 
@@ -28,6 +28,7 @@ export const inventoryMethods = {
         if ((inv[id] ?? 0) < n) return false;
         inv[id] -= n;
         if (inv[id] <= 0) delete inv[id];
+        this.questChanged?.();   // 集める依頼の進み具合は、持ち物の数（js/game/quest.js）
         return true;
     },
 
