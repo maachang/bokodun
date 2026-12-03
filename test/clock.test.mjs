@@ -655,3 +655,40 @@ test('ボスの HP バー: ボスの曲と同じ範囲（30 マス・一度出�
     g.monsters = []; far.x = 50; g._bossShown = new Set(); tick();   // マップが替わって、いなくなっても、空のままで落ちない
     assert.deepEqual(calls.at(-1), []);
 });
+
+test('外のマップの天気は、マップ単位（周りの水面で変わる環境音に左右されない）。境目の近くは、隣の気候へなじむ（ユーザー指示 2026-12-03）', async () => {
+    const dir = copyGameModules('wxedge-');
+    const { clockMethods } = await import(path.join(dir, 'game', 'clock.js'));
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    const layout = Array.from({ length: 64 }, () => '.'.repeat(64));
+    const base = { ...clockMethods, ambDef: amb, weather: { auto: true, until: Infinity }, envOutdoor: true, bgmMapType: 'open', bgmMapName: '草原 (6-4)', currentMapId: 'w_05_03',
+        currentMapData: { tileSize: 4, layout }, player: { x: 0, z: 0 }, weatherOuter: null, ambienceForMap: () => 'field' };
+    // ① マップ単位: 環境音（ambCurrent）が「海岸」でも、マップの環境音（草原）の気候のまま
+    const a = { ...base, ambCurrent: 'coast', player: { x: 128, z: 128 } }, b = { ...base, ambCurrent: 'field', player: { x: 128, z: 128 } };
+    for (let slot = 0; slot < 300; slot++) { a.gameTime = b.gameTime = slot * 480 + 5; assert.equal(a.weatherHere('coast'), b.weatherHere('field'), `水辺でも同じ（${slot}）`); }
+    // ② 境目: 真ん中は自分の気候・端（境目の線より向こう）は、隣の気候（砂漠＝いつも晴れ）。両側のマップで、同じ線になる
+    const desert = base.climateOf(amb.weather, 'desert', 'w_06_03'), forest = base.climateOf(amb.weather, 'forest', 'w_05_03');
+    assert.equal(desert.id, 'desert');
+    const mid = { ...base, wxNb: { pos: [5, 3], N: null, S: desert, W: null, E: null }, player: { x: 128, z: 128 } };
+    assert.equal(mid.weatherEdgeClimate(), null, '真ん中は、自分の気候');
+    const south = { ...mid, player: { x: 128, z: 64 * 4 - 1 } };   // 南の端（境目まで 0.25 マス）
+    assert.equal(south.weatherEdgeClimate()?.id, 'desert', '境目の手前は、隣の気候');
+    // 両側で線がそろう: 南のマップ（隣が北）の、同じ位置の北の端も、同じ線（境目 h6_3）で判定される
+    for (let tx = 0; tx < 64; tx += 5) {
+        let lineA = null, lineB = null;
+        for (let d = 0; d <= 14; d += 0.5) {
+            const sa = { ...mid, player: { x: tx * 4, z: (64 - d) * 4 } }; if (lineA === null && sa.weatherEdgeClimate()) lineA = d;
+        }
+        const north = { ...base, currentMapId: 'w_06_03', wxNb: { pos: [6, 3], N: forest, S: null, W: null, E: null } };
+        for (let d = 0; d <= 14; d += 0.5) {
+            const sb = { ...north, player: { x: tx * 4, z: d * 4 } }; if (sb.weatherEdgeClimate()) lineB = d;
+        }
+        // A 側（北のマップ）で隣側に入る最大の d ＝ L（≦ 12）。B 側（南のマップ）で隣側に入る最大の d ＝ -L。合わせて、2 つの領域の境が一致する: A の自分側の幅 + B の自分側の幅 = 0
+        const maxA = (() => { let m = -1; for (let d = 0; d <= 14; d += 0.5) { const s = { ...mid, player: { x: tx * 4, z: (64 - d) * 4 } }; if (s.weatherEdgeClimate()) m = d; } return m; })();
+        const maxB = lineB ?? -1;
+        assert.ok(maxA < 0 || maxB < 0, `境目の両側が、どちらも隣の気候にならない（tx=${tx}: A ${maxA}・B ${maxB}）`);
+    }
+    // ③ 手動の天気（テストモード）・街（weatherOuter）では、なじませない
+    assert.equal({ ...south, weather: { kind: 'rainH', until: Infinity } }.weatherEdgeClimate(), null);
+    assert.equal({ ...south, weatherOuter: { id: 'w_05_03', track: 'field' } }.weatherEdgeClimate(), null);
+});

@@ -5,6 +5,7 @@
 //   今は、音だけに効く（夜の環境音・雨・嵐・雪・吹雪）。空の色・明かり・店・敵は、変えない。数値・読み替えは public/data/ambience.json の weather（草案・仮）。
 //   保存: サーバーの data.world.gameTime（ゲーム内の分。validates/character.js が、すでに持っている項目）。天気は、保存せず、読み込み時に決め直す。
 export const MIN_PER_DAY = 1440;
+const WX_BAND = 24;   // 外のマップの境目で、天気をなじませる幅（マス。境目の線は ±12 マスで波うつ。草案・仮）
 const PHASE_HOUR = { dawn: 5.5, morning: 7, day: 13, evening: 19.5, night: 23, midnight: 1 };   // テストモードで時間帯を選んだときの時刻（各時間帯の、見た目がわかりやすい時刻）
 
 export const clockMethods = {
@@ -106,17 +107,49 @@ export const clockMethods = {
     weatherHere(track) {
         const def = this.weatherDef();
         if (!def) return 'clear';
-        const climate = this.weatherClimate(track), kind = this.weatherKindOf(climate);
+        const climate = this.weatherEdgeClimate() ?? this.weatherClimate(track), kind = this.weatherKindOf(climate);
         if (kind === 'clear') return 'clear';
         return (climate.map ?? def.defaultMap ?? {})[kind] ?? kind;
     },
 
     // 今の場所の気候（地域）: climates の先頭から、環境音の名前（tracks）か、マップの名前（mapMatch。北の地域・寒い町・国の街）が当たるもの。なければ defaultClimate
+    //   【2026-12-03】外のマップは、周りの水面で変わる環境音（ambCurrent）ではなく、マップごとに決まった環境音（ambienceForMap）で決める（天気を、マップ単位で管理するため。ユーザー指示）
     weatherClimate(track) {
         const def = this.weatherDef();
         let mapId = this.currentMapId ?? '';
         if (this.weatherOuter) { track = this.weatherOuter.track; mapId = this.weatherOuter.id; }   // 街・町・村・宿場・港町: 外のマップの気候の延長（mapLoad.js の resolveWeatherOuter）
+        else if (this.bgmMapType === 'open' && !this.envIndoor) track = this.ambienceForMap?.(mapId, 'open', this.bgmMapName ?? '') ?? track;
+        return this.climateOf(def, track, mapId);
+    },
+
+    // 環境音の名前（track）かマップ ID（mapId）から、気候を引く
+    climateOf(def, track, mapId) {
         return def.climates?.find((c) => c.tracks?.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId))) ?? def.defaultClimate ?? { id: 'default', map: def.defaultMap };
+    },
+
+    // 外のマップの端の近くでは、隣のマップの気候を、境目をまたいでなじませる（天気はマップ単位だが、境目で急に変えない。ユーザー指示 2026-12-03）。
+    //   境目の線は、境目から ±WX_BAND/2 マスの範囲で波うつ（境目に沿った位置だけで決まる。両側のマップで同じ線になる）。線の隣側にいる間は、隣の気候の天気。街・町・村（weatherOuter）は、外のマップ全体の天気のまま。
+    //   this.wxNb = { N, S, W, E: 隣の気候 or null }（mapLoad.js の resolveWeatherEdges）
+    weatherEdgeClimate() {
+        const nb = this.wxNb, md = this.currentMapData;
+        if (!nb || this.weatherOuter || !this.envOutdoor || !md?.layout?.length || (this.weather && !this.weather.auto)) return null;
+        const ts = md.tileSize || 4, rows = md.layout.length, r0 = md.layout[0];
+        const cols = md.layoutFormat === 'ids' && typeof r0 === 'string' ? r0.trim().split(/\s+/).length : r0.length;
+        const tx = this.player.x / ts, tz = this.player.z / ts, g = this.wxNb.pos ?? [0, 0];
+        const wave = (key, s) => {   // 0〜1 のなめらかな揺れ（境目ごとに決まった位相）
+            let h = 7; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+            return 0.5 + 0.5 * (0.6 * Math.sin(s * 0.11 + h) + 0.4 * Math.sin(s * 0.037 + h * 1.7));
+        };
+        const cand = [
+            ['N', tz, 'h' + g[0] + '_' + g[1], g[1] * cols + tx, -1], ['S', rows - tz, 'h' + (g[0] + 1) + '_' + g[1], g[1] * cols + tx, 1],
+            ['W', tx, 'v' + g[0] + '_' + g[1], g[0] * rows + tz, -1], ['E', cols - tx, 'v' + g[0] + '_' + (g[1] + 1), g[0] * rows + tz, 1],
+        ].sort((a, b) => a[1] - b[1]);
+        for (const [dir, d, key, s, sign] of cand) {
+            if (!nb[dir]) continue;
+            const L = WX_BAND * (wave(key, s) - 0.5);
+            if (d < sign * L) return nb[dir];   // 北・西の隣は d < L、南・東の隣は d < -L
+        }
+        return null;
     },
 
     // 気候ごとの、今の天気（読み替える前）。自動: 地域ごと・8 ゲーム内時間（slotHours）ごとに、その気候の重み（weights）で、決まった抽選（同じ時間・同じ地域なら、いつも同じ天気）。
