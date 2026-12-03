@@ -103,7 +103,6 @@
   "999988999aa9999999999aa9998888888899aaabbbccbbccccccbbbaaa999999"
  ],
  "floorLegend": {
-  "g": "grass",
   "i": "ice",
   "m": "redEarth",
   "r": "rock",
@@ -112,13 +111,13 @@
   "w": "whiteSand"
  },
  "floorLayer": [
-  "iiiiiiiiiiissssssssssssssssssssssssssussmuusmmmmmuuuwwwggggggggg",
-  "iiiiiiiiiiiisssssssssssssssssssssssssssumuusuuuuuuuugwwwgggggggg",
-  "iiiiiiiiiiiissssssssssssssssssssssssssssmsssssuuuuuuuuwwwggggggg",
-  "ssiiiiiiiiiisssssssssssssssrrrrrrrrrssssmsssssssuuuuuuuwwwwggggg",
-  "sssiiiiiiiissssssssssssssssrrrrrrrrrrsssmssssssssuuuuuuuwwwwgggg",
-  "sssiiiiiiiissssssssssssssssrrrrrrssssrssmsssssssssuuuuuuuwwwwggg",
-  "sssiiiiiiissssssssssssssssssssssssssmsssmssssssssssuuuuuuuuwwwwg",
+  "iiiiiiiiiiissssssssssssssssssssssssssussmuusmmmmmuuuwwwuuuuuuuuu",
+  "iiiiiiiiiiiisssssssssssssssssssssssssssumuusuuuuuuuuuwwwuuuuuuuu",
+  "iiiiiiiiiiiissssssssssssssssssssssssssssmsssssuuuuuuuuwwwuuuuuuu",
+  "ssiiiiiiiiiisssssssssssssssrrrrrrrrrssssmsssssssuuuuuuuwwwwuuuuu",
+  "sssiiiiiiiissssssssssssssssrrrrrrrrrrsssmssssssssuuuuuuuwwwwuuuu",
+  "sssiiiiiiiissssssssssssssssrrrrrrssssrssmsssssssssuuuuuuuwwwwuuu",
+  "sssiiiiiiissssssssssssssssssssssssssmsssmssssssssssuuuuuuuuwwwwu",
   "siiiiiiiisssssssssssssssssssssssmsssmmmmmsssssssssssuuuuuuuuwwww",
   "iiiiiiiiissssssssssssssssssssmmmmmmmmssssssssssssssssuuuuuuuuwww",
   "iiiiirrrrrrsssssssssssssssssmmmmmmmmmsssssssssssssssssuuuuuuuuuw",

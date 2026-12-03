@@ -187,6 +187,7 @@ def _tiles_snowRegion(g):
             m = north & (obj == ch)
             obj[m & (u2 < 0.6)] = repl_a; obj[m & (u2 >= 0.6)] = repl_b
     for ch in tree: obj[north & (obj == ch)] = O.bare_tree
+    g.floor[north & (g.floor == ord('g'))] = ord('u')   # 草の地面（海岸）は、ツンドラの地面に（ユーザー決定 2026-12-04 案 B）
 
 
 def _tiles_tropical(g):

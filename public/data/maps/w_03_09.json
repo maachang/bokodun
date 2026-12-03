@@ -100,7 +100,6 @@
   "6666666555544443444444444444444444444344433333334333333333334444"
  ],
  "floorLegend": {
-  "g": "grass",
   "i": "ice",
   "s": "snow",
   "u": "tundra"
@@ -165,11 +164,11 @@
   "sssssuuuuuusssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
   "sssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
   "suuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
-  "uuuuuuuuusuuuuguuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
-  "uuuusssssuuuuuguuuggguuuuuuuuuuuuuuuuuuuuugggguuuuuuuuguuuuuuuuu",
-  "uuussssssuuuuggguggggguuuuuuuuuuuuuuuuuuuuggggguuuggggggguuuuuuu",
-  "uussssssuuuuggggggggggguuuuuuuuuuuuuuuuuugggggggugggggggguuguuuu",
-  "sssssssuuuuggggggggggggguuuuuuuuuuuuuggggggggggguggggggggguguuuu"
+  "uuuuuuuuusuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+  "uuuusssssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+  "uuussssssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+  "uussssssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+  "sssssssuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
  ],
  "layout": [
   [48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,74,48,48,48,48,48,48,48],
