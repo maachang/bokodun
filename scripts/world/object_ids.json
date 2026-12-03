@@ -116,5 +116,9 @@
  "rs_k_8": 988,
  "rs_k_9": 989,
  "wooden_house": 990,
- "village_entrance": 991
+ "village_entrance": 991,
+ "bare_tree": 2000,
+ "snow_moss": 2001,
+ "snow_flower": 2002,
+ "snow_dry_grass": 2003
 }

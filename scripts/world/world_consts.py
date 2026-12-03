@@ -25,7 +25,7 @@ CH36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 LEGEND = {i: n for n, i in O.ids.items() if n not in ('empty', 'town_sign') and not n.startswith('rs_')}
 
 
-SOLID_CH = {O.broadleaf_wall, O.conifer_wall, O.tundra_wall, O.snow_pine, O.dark_tree, O.grass_tree, O.cactus, O.dead_tree, O.succulent, O.palm, O.mountain_rock_a, O.mountain_rock_b, O.mountain_rock_c, O.mountain_rock_d, O.cliff_rock_wall, O.tropical_tree, O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart, O.forest_tree_a, O.forest_tree_b, O.great_tree_a, O.great_tree_b, O.conifer_forest_a, O.conifer_forest_b, O.great_conifer_a, O.great_conifer_b, O.conifer_tree_a, O.conifer_tree_b, O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.swamp_tree_a, O.riverside_tree, O.city_wall, O.district_gate, O.brick_house, O.swamp_tree_dead}          # 通れない物体（端のマスには置かない）
+SOLID_CH = {O.broadleaf_wall, O.conifer_wall, O.tundra_wall, O.snow_pine, O.dark_tree, O.grass_tree, O.cactus, O.dead_tree, O.succulent, O.palm, O.mountain_rock_a, O.mountain_rock_b, O.mountain_rock_c, O.mountain_rock_d, O.cliff_rock_wall, O.tropical_tree, O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart, O.forest_tree_a, O.forest_tree_b, O.great_tree_a, O.great_tree_b, O.conifer_forest_a, O.conifer_forest_b, O.great_conifer_a, O.great_conifer_b, O.conifer_tree_a, O.conifer_tree_b, O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.swamp_tree_a, O.riverside_tree, O.add("bare_tree"), O.city_wall, O.district_gate, O.brick_house, O.swamp_tree_dead}          # 通れない物体（端のマスには置かない）
 
 
 # 地面の種類（floorLayer の文字 → environment.floorType と同じ名前）

@@ -173,6 +173,22 @@ def _tiles_desert(g):
     g.d_rv = d_rv
 
 
+def _tiles_snowRegion(g):
+    """雪が降る地域（天気の気候が snow。メッシュの行 0〜3 ＝ y が 4 メッシュ分より北）には、緑の草・花・広葉樹を置かない（ユーザー指示 2026-12-03）。
+    草・苔 → 雪の草（枯れ草・苔）、花 → ユキソウ、広葉樹 → 葉の落ちた木。針葉樹などは、そのまま。街・道の上の物は、触らない（植物の文字だけ置き換える）"""
+    obj, u2 = g.obj, g.u2
+    north = np.zeros(obj.shape, bool); north[:4 * 64, :] = True
+    O.add('snow_moss'); O.add('snow_flower'); O.add('snow_dry_grass'); O.add('bare_tree')
+    grass = (O.meadow_grass, O.arid_grass, O.highland_weed, O.highland_grass, O.fern, O.marsh_weed, O.marsh_grass)
+    flower = (O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.marsh_flower)
+    tree = (O.grass_tree, O.riverside_tree)
+    for chs, repl_a, repl_b in ((grass, O.snow_dry_grass, O.snow_moss), (flower, O.snow_flower, O.snow_flower)):
+        for ch in chs:
+            m = north & (obj == ch)
+            obj[m & (u2 < 0.6)] = repl_a; obj[m & (u2 >= 0.6)] = repl_b
+    for ch in tree: obj[north & (obj == ch)] = O.bare_tree
+
+
 def _tiles_tropical(g):
     """南国。共有する変数は g（段階の間の入れ物）から受け取り、後の段階で使う変数は g へ書き戻す（元は build_tiles の一部）"""
     biome, d_sea, d_water, elev, fl, floor, free, land, lat, obj, patch, patch2, put, u, u2, u3 = g.biome, g.d_sea, g.d_water, g.elev, g.fl, g.floor, g.free, g.land, g.lat, g.obj, g.patch, g.patch2, g.put, g.u, g.u2, g.u3
@@ -578,5 +594,6 @@ def build_tiles(t):
     roadside.place(g)   # 道沿いの村・町・宿場の外観（街道ができた後。roadside.py）
     _tiles_seams(g)
     _tiles_trails(g)
+    _tiles_snowRegion(g)
 
     return obj, floor, elev
