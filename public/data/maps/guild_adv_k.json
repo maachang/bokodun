@@ -24,7 +24,6 @@
  },
  "legend": {
   "W": "wooden_wall",
-  "M": "island_map",
   "F": "wood_floor",
   "E": "building_exit",
   "u": "wood_floor",
@@ -42,7 +41,7 @@
  },
  "enemies": {},
  "layout": [
-  "WWaWWMaWWWW",
+  "WWaWWWaWWWW",
   "WQ_______QW",
   "W_________W",
   "LCCCCCCCCCL",

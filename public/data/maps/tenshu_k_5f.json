@@ -25,14 +25,13 @@
  "legend": {
   "=": "wood_floor",
   "D": "stairs_wood_down",
-  "I": "island_map",
   "M": "wall_window_wood",
   "T": "table",
   "W": "wooden_wall"
  },
  "enemies": {},
  "layout": [
-  "WWMWIWMWW",
+  "WWMWWWMWW",
   "W=======W",
   "M=======M",
   "W===T===W",

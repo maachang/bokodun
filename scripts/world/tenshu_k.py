@@ -14,7 +14,7 @@ from castle_kit import make as _make
 
 LEG = {'W': 'wooden_wall', 'S': 'fusuma_wall', '_': 'tatami', '=': 'wood_floor', 'M': 'wall_window_wood', 'U': 'stairs_wood_up', 'D': 'stairs_wood_down',
        'e': 'building_exit', 'X': 'crate', 'B': 'barrel', 'R': 'weapon_rack', 'K': 'sack_pile', 'T': 'table', 'h': 'edo_hibachi', 'g': 'edo_tansu',
-       'm': 'edo_manmaku', 'N': 'wall_tokonoma', 'q': 'edo_sanbo', 'c': 'dais_tatami_1', 'a': 'edo_andon', 'z': 'edo_zabuton', 'I': 'island_map'}
+       'm': 'edo_manmaku', 'N': 'wall_tokonoma', 'q': 'edo_sanbo', 'c': 'dais_tatami_1', 'a': 'edo_andon', 'z': 'edo_zabuton'}
 LEG_B = {'W': 'rock_wall', 'F': 'brick_floor', 'U': 'stairs_stone_up', 'c': 'cell_door', 'L': 'wall_sconce', 'b': 'barrel_stone', 'K': 'sack_pile_stone',
          'X': 'crate_stone', 'O': 'well', 't': 'table_stone', 'h': 'chair_stone', 's': 'straw_bed'}
 ENV_WOOD = {'floorType': 'stone', 'hasCeiling': True, 'ceilingTexture': 'woodWall', 'ambientLight': 15259832, 'directionalLight': 13615264, 'fogColor': 4864552,
@@ -84,7 +84,7 @@ def _floor_4f():
 
 def _floor_5f():
     g = grid(9, 7, {'room': ('c', 1, 1, 7, 5)}, [], {'c': '='}, part=None)
-    put(g, {'M': [(2, 0), (6, 0), (0, 2), (0, 4), (8, 2), (8, 4), (2, 6), (6, 6)], 'I': [(4, 0)]}, 'W')
+    put(g, {'M': [(2, 0), (6, 0), (0, 2), (0, 4), (8, 2), (8, 4), (2, 6), (6, 6)]}, 'W')
     put(g, {'D': [(1, 5)], 'T': [(4, 3)]}, '=')
     return make('tenshu_k_5f', '天守 5階（作戦会議・物見。マカヒキ国）', g, STAIRS['5f'], [('guard_k', 6, 4), ('daimyo_retainer_k', 6, 2)],
                 {'D': _link('5f', 'D', 'tenshu_k_4f', '4f', 'U', '階段を下りる（4階へ）')}, spawn={'x': 1, 'z': 4, 'angle': 0})

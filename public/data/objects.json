@@ -341,7 +341,7 @@
   "forest_tree_a": {
     "type": "tree",
     "texture": "fGrassTree",
-    "aspect": 0.971,
+    "aspect": 1.013,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -351,7 +351,7 @@
   "forest_tree_b": {
     "type": "tree",
     "texture": "fSwampTreeA",
-    "aspect": 0.908,
+    "aspect": 0.916,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -361,7 +361,7 @@
   "great_tree_a": {
     "type": "tree",
     "texture": "fGrassTree",
-    "aspect": 0.971,
+    "aspect": 1.013,
     "height": 18.0,
     "colliderHalf": 1.2,
     "solid": true,
@@ -371,7 +371,7 @@
   "great_tree_b": {
     "type": "tree",
     "texture": "fSwampTreeA",
-    "aspect": 0.908,
+    "aspect": 0.916,
     "height": 18.0,
     "colliderHalf": 1.2,
     "solid": true,
@@ -383,7 +383,7 @@
     "type": "statue",
     "imageFile": "zeus_statue.png",
     "sdId": 211,
-    "aspect": 0.379,
+    "aspect": 0.409,
     "height": 4.0,
     "pedestalHeight": 1.4,
     "radius": 0.9,
@@ -398,7 +398,7 @@
     "texture": "fConiferTreeA",
     "imageFile": "field/conifer_tree_a.png",
     "sdId": 262,
-    "aspect": 0.747,
+    "aspect": 0.724,
     "height": 6.0,
     "solid": true,
     "description": "ツンドラなどの、針葉樹 1 本（sdServer ID 262）。まだ、どのマップにも置いていない"
@@ -408,7 +408,7 @@
     "texture": "fConiferTreeB",
     "imageFile": "field/conifer_tree_b.png",
     "sdId": 263,
-    "aspect": 0.626,
+    "aspect": 0.623,
     "height": 6.0,
     "solid": true,
     "description": "ツンドラなどの、針葉樹 1 本（sdServer ID 263）。まだ、どのマップにも置いていない"
@@ -416,7 +416,7 @@
   "conifer_forest_a": {
     "type": "tree",
     "texture": "fConiferTreeA",
-    "aspect": 0.747,
+    "aspect": 0.724,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -426,7 +426,7 @@
   "conifer_forest_b": {
     "type": "tree",
     "texture": "fConiferTreeB",
-    "aspect": 0.626,
+    "aspect": 0.623,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -436,7 +436,7 @@
   "great_conifer_a": {
     "type": "tree",
     "texture": "fConiferTreeA",
-    "aspect": 0.747,
+    "aspect": 0.724,
     "height": 18.0,
     "colliderHalf": 1.2,
     "solid": true,
@@ -446,7 +446,7 @@
   "great_conifer_b": {
     "type": "tree",
     "texture": "fConiferTreeB",
-    "aspect": 0.626,
+    "aspect": 0.623,
     "height": 18.0,
     "colliderHalf": 1.2,
     "solid": true,
@@ -456,7 +456,7 @@
   "tropical_forest_a": {
     "type": "tree",
     "texture": "fTropicalTree",
-    "aspect": 0.809,
+    "aspect": 0.862,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -466,7 +466,7 @@
   "tropical_forest_b": {
     "type": "tree",
     "texture": "fJungleTree",
-    "aspect": 0.887,
+    "aspect": 1.137,
     "height": 12.0,
     "colliderHalf": 1.0,
     "solid": true,
@@ -476,7 +476,7 @@
   "tropical_palm_forest": {
     "type": "tree",
     "texture": "fPalm",
-    "aspect": 0.472,
+    "aspect": 0.94,
     "height": 15.0,
     "colliderHalf": 0.8,
     "solid": true,
@@ -2608,7 +2608,7 @@
     "type": "statue",
     "imageFile": "goddess_statue.png",
     "sdId": 205,
-    "aspect": 0.347,
+    "aspect": 0.311,
     "height": 4.0,
     "pedestalHeight": 1.4,
     "radius": 0.9,
@@ -2623,7 +2623,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_plain.png",
     "sdId": 206,
-    "aspect": 0.516,
+    "aspect": 0.569,
     "height": 4.2,
     "bottom": 1.2,
     "wallTexture": "marbleWall",
@@ -2635,7 +2635,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_angel.png",
     "sdId": 207,
-    "aspect": 0.536,
+    "aspect": 0.619,
     "height": 4.2,
     "bottom": 1.2,
     "wallTexture": "marbleWall",
@@ -2647,7 +2647,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_priestess.png",
     "sdId": 208,
-    "aspect": 0.539,
+    "aspect": 0.588,
     "height": 4.2,
     "bottom": 1.2,
     "wallTexture": "marbleWall",
@@ -2659,7 +2659,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_prophet.png",
     "sdId": 209,
-    "aspect": 0.468,
+    "aspect": 0.533,
     "height": 4.2,
     "bottom": 1.2,
     "wallTexture": "marbleWall",
@@ -2907,7 +2907,7 @@
     "type": "statue",
     "imageFile": "goddess_statue.png",
     "sdId": 205,
-    "aspect": 0.347,
+    "aspect": 0.311,
     "height": 8.0,
     "pedestalHeight": 2.8,
     "radius": 1.8,
@@ -2924,7 +2924,7 @@
     "type": "statue",
     "imageFile": "goddess_statue.png",
     "sdId": 205,
-    "aspect": 0.347,
+    "aspect": 0.311,
     "height": 2.0,
     "pedestalHeight": 0.7,
     "radius": 0.5,
@@ -2941,7 +2941,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_plain.png",
     "sdId": 206,
-    "aspect": 0.516,
+    "aspect": 0.569,
     "height": 7.2,
     "bottom": 2.4,
     "wallTexture": "marbleWall",
@@ -2953,7 +2953,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_angel.png",
     "sdId": 207,
-    "aspect": 0.54,
+    "aspect": 0.619,
     "height": 7.2,
     "bottom": 2.4,
     "wallTexture": "marbleWall",
@@ -2965,7 +2965,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_priestess.png",
     "sdId": 208,
-    "aspect": 0.538,
+    "aspect": 0.588,
     "height": 7.2,
     "bottom": 2.4,
     "wallTexture": "marbleWall",
@@ -2977,7 +2977,7 @@
     "type": "wall_image",
     "imageFile": "stained_glass_prophet.png",
     "sdId": 209,
-    "aspect": 0.47,
+    "aspect": 0.533,
     "height": 7.2,
     "bottom": 2.4,
     "wallTexture": "marbleWall",
@@ -16100,7 +16100,7 @@
     "imageFile": "field/cactus.png",
     "sdId": 224,
     "texture": "fCactus",
-    "aspect": 0.512,
+    "aspect": 0.337,
     "height": 3.4,
     "solid": true,
     "description": "砂漠・荒野のサボテン（背の高い柱状。sdServer 画像）"
@@ -16110,7 +16110,7 @@
     "imageFile": "field/desert_odd_tree.png",
     "sdId": 227,
     "texture": "fOddTree",
-    "aspect": 0.93,
+    "aspect": 0.567,
     "height": 3.4,
     "solid": true,
     "description": "砂漠・荒野の珍しい木（幹が太く低い。sdServer 画像）"
@@ -16120,7 +16120,7 @@
     "imageFile": "field/tundra_conifers.png",
     "sdId": 228,
     "texture": "fTundraConifers",
-    "aspect": 0.691,
+    "aspect": 0.78,
     "height": 6.0,
     "solid": true,
     "description": "寒冷地の針葉樹（数本の固まり。sdServer 画像）"
@@ -16130,7 +16130,7 @@
     "imageFile": "field/jungle_tree.png",
     "sdId": 231,
     "texture": "fJungleTree",
-    "aspect": 0.887,
+    "aspect": 1.137,
     "height": 6.0,
     "solid": true,
     "description": "樹海の大木（sdServer 画像）"
@@ -16140,7 +16140,7 @@
     "imageFile": "field/palm.png",
     "sdId": 221,
     "texture": "fPalm",
-    "aspect": 0.472,
+    "aspect": 0.94,
     "height": 7.5,
     "solid": true,
     "description": "ヤシの木（背が高い南国の木。sdServer 画像）"
@@ -16152,7 +16152,7 @@
     "texture": "fFern",
     "count": 3,
     "scale": [
-      1.51,
+      1.72,
       1.45
     ],
     "spread": 3.0,
@@ -16164,7 +16164,7 @@
     "sdId": 238,
     "texture": "fRoadWeed",
     "count": 3,
-    "scale": [1.45, 1.3],
+    "scale": [1.58, 1.3],
     "spread": 3.0,
     "description": "道に生える雑草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16174,7 +16174,7 @@
     "sdId": 239,
     "texture": "fHighlandWeed",
     "count": 3,
-    "scale": [1.54, 1.7],
+    "scale": [1.94, 1.7],
     "spread": 3.0,
     "description": "高地の雑草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16184,7 +16184,7 @@
     "sdId": 240,
     "texture": "fMarshWeed",
     "count": 3,
-    "scale": [1.34, 1.7],
+    "scale": [1.94, 1.7],
     "spread": 3.0,
     "description": "湿地・樹海の雑草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16194,7 +16194,7 @@
     "sdId": 241,
     "texture": "fMeadowGrass",
     "count": 4,
-    "scale": [1.77, 1.1],
+    "scale": [1.3, 1.1],
     "spread": 3.0,
     "description": "草原の草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16204,7 +16204,7 @@
     "sdId": 242,
     "texture": "fMarshGrass",
     "count": 3,
-    "scale": [1.29, 1.2],
+    "scale": [1.42, 1.2],
     "spread": 3.0,
     "description": "湿地・樹海の茂み草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16214,7 +16214,7 @@
     "sdId": 243,
     "texture": "fHighlandGrass",
     "count": 3,
-    "scale": [1.24, 1.2],
+    "scale": [1.33, 1.2],
     "spread": 3.0,
     "description": "高地の茂み草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16234,7 +16234,7 @@
     "sdId": 245,
     "texture": "fAridGrassThick",
     "count": 3,
-    "scale": [0.85, 1.2],
+    "scale": [1.04, 1.2],
     "spread": 3.0,
     "description": "乾燥地の茂み草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16244,7 +16244,7 @@
     "sdId": 246,
     "texture": "fCattailCluster",
     "count": 3,
-    "scale": [1.43, 1.9],
+    "scale": [0.87, 1.9],
     "spread": 3.0,
     "description": "池のガマの穂（群生）（見た目だけで、当たり判定なし。sdServer 画像。湿地帯（field_swamp・swamp）を中心に、水辺（湖畔・川辺）に置く）"
   },
@@ -16254,7 +16254,7 @@
     "sdId": 247,
     "texture": "fCattailSingle",
     "count": 3,
-    "scale": [1.01, 2.0],
+    "scale": [1.22, 2.0],
     "spread": 3.0,
     "description": "池のガマの穂（1 株）（見た目だけで、当たり判定なし。sdServer 画像。湿地帯（field_swamp・swamp）を中心に、水辺（湖畔・川辺）に置く）"
   },
@@ -16264,7 +16264,7 @@
     "sdId": 248,
     "texture": "fPathFlower",
     "count": 3,
-    "scale": [0.81, 1.3],
+    "scale": [1.19, 1.3],
     "spread": 3.0,
     "description": "道に咲く白い花（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16274,7 +16274,7 @@
     "sdId": 249,
     "texture": "fBushFlower",
     "count": 3,
-    "scale": [1.28, 1.4],
+    "scale": [1.51, 1.4],
     "spread": 3.0,
     "description": "雑草系の、花つきの茂み（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16284,7 +16284,7 @@
     "sdId": 250,
     "texture": "fLavenderFlower",
     "count": 3,
-    "scale": [1.24, 1.5],
+    "scale": [1.42, 1.5],
     "spread": 3.0,
     "description": "薄紫の花（茎の長い花）（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16294,7 +16294,7 @@
     "sdId": 251,
     "texture": "fRoadsideFlowers",
     "count": 3,
-    "scale": [1.28, 1.0],
+    "scale": [1.01, 1.0],
     "spread": 3.0,
     "description": "道端の花々（赤い花など、種類が多い）（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16304,7 +16304,7 @@
     "sdId": 252,
     "texture": "fWeedFlower",
     "count": 3,
-    "scale": [2.16, 1.3],
+    "scale": [2.84, 1.3],
     "spread": 3.0,
     "description": "雑草の小さな白い花（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16314,7 +16314,7 @@
     "sdId": 253,
     "texture": "fMarshFlower",
     "count": 3,
-    "scale": [1.33, 1.5],
+    "scale": [1.11, 1.5],
     "spread": 3.0,
     "description": "湿地の毒々しい花（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16324,7 +16324,7 @@
     "sdId": 254,
     "texture": "fFlowerbedFlower",
     "count": 3,
-    "scale": [1.74, 1.0],
+    "scale": [1.71, 1.0],
     "spread": 3.0,
     "description": "花壇の花（紫の密集した花）（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16333,7 +16333,7 @@
     "imageFile": "field/succulent.png",
     "sdId": 225,
     "texture": "fSucculent",
-    "aspect": 0.895,
+    "aspect": 1.21,
     "height": 1.8,
     "solid": true,
     "description": "砂漠の多肉植物（sdServer 画像）"
@@ -16343,7 +16343,7 @@
     "imageFile": "field/grass_tree.png",
     "sdId": 217,
     "texture": "fGrassTree",
-    "aspect": 0.971,
+    "aspect": 1.013,
     "height": 6.0,
     "solid": true,
     "description": "草原の広葉樹（sdServer 画像）"
@@ -16353,7 +16353,7 @@
     "imageFile": "field/tropical_tree.png",
     "sdId": 220,
     "texture": "fTropicalTree",
-    "aspect": 0.809,
+    "aspect": 0.862,
     "height": 6.0,
     "solid": true,
     "description": "南国の木（sdServer 画像）"
@@ -16363,7 +16363,7 @@
     "imageFile": "field/riverside_tree.png",
     "sdId": 222,
     "texture": "fRiversideTree",
-    "aspect": 0.749,
+    "aspect": 1.035,
     "height": 6.0,
     "solid": true,
     "description": "水辺の木（根が張る。sdServer 画像）"
@@ -16373,7 +16373,7 @@
     "imageFile": "field/swamp_tree_a.png",
     "sdId": 218,
     "texture": "fSwampTreeA",
-    "aspect": 0.908,
+    "aspect": 0.916,
     "height": 6.0,
     "solid": true,
     "description": "湿地の木（sdServer 画像）"
@@ -16383,7 +16383,7 @@
     "imageFile": "field/swamp_tree_dead.png",
     "sdId": 219,
     "texture": "fSwampTreeDead",
-    "aspect": 0.879,
+    "aspect": 1.109,
     "height": 6.0,
     "solid": true,
     "description": "湿地の枯れた根の木（sdServer 画像）"
@@ -16393,7 +16393,7 @@
     "imageFile": "field/forest_hedge_wall.png",
     "sdId": 223,
     "texture": "fHedgeWall",
-    "aspect": 1.43,
+    "aspect": 0.973,
     "height": 4.4,
     "solid": true,
     "description": "茂みの壁（向きの固定した板で立てる。連ねて壁にする。sdServer 画像）"
@@ -16430,7 +16430,7 @@
     "solid": true,
     "blocksProjectiles": true,
     "scale": [
-      7.53,
+      9.97,
       8.0,
       1.0
     ],
@@ -16445,7 +16445,7 @@
     "solid": true,
     "blocksProjectiles": true,
     "scale": [
-      7.82,
+      10.66,
       8.0,
       1.0
     ],
@@ -16460,7 +16460,7 @@
     "solid": true,
     "blocksProjectiles": true,
     "scale": [
-      7.44,
+      8.6,
       8.0,
       1.0
     ],
@@ -16475,25 +16475,12 @@
     "solid": true,
     "blocksProjectiles": true,
     "scale": [
-      8.1,
+      8.91,
       8.0,
       1.0
     ],
     "radius": 2.2,
     "description": "山の巨岩（山岳地帯のレンガ調の岩の代わりに大きく置く。sdServer 画像）"
-  },
-  "island_map": {
-    "type": "wall_image",
-    "imageFile": "island_map.png",
-    "sdId": 261,
-    "aspect": 1.241,
-    "height": 3.2,
-    "bottom": 1.0,
-    "wallTexture": "woodWall",
-    "paper": true,
-    "solid": true,
-    "blocksProjectiles": true,
-    "description": "ボコスカ島の地図（冒険者ギルドの壁に飾る、壁の面に付ける画像。sdServer 画像 261）"
   },
   "town_sign_a": {
     "lift": true,
@@ -17137,7 +17124,7 @@
     "texture": "fWorldTree",
     "imageFile": "field/world_tree.png",
     "sdId": 323,
-    "aspect": 0.944,
+    "aspect": 0.977,
     "height": 34.78,
     "fixedHeight": true,
     "cropBottom": 0.12,
@@ -17152,7 +17139,7 @@
     "type": "statue",
     "imageFile": "fenrir_statue.png",
     "sdId": 326,
-    "aspect": 1.382,
+    "aspect": 2.068,
     "height": 4.2,
     "pedestalHeight": 0.5,
     "pedestalWidth": 5.0,
@@ -20288,8 +20275,8 @@
     ],
     "description": "違い棚（地袋・天袋つき。上段の間の、床の間の脇）"
   },
-  "pine_k": {"type": "tree", "texture": "fPineK", "imageFile": "field/pine_k.png", "sdId": 367, "aspect": 0.903, "height": 6.0, "solid": true, "description": "日本の松の木（sdServer ID 367。マカヒキ国の城の中庭）"},
-  "ume_k": {"type": "tree", "texture": "fUmeK", "imageFile": "field/ume_k.png", "sdId": 368, "aspect": 1.057, "height": 6.0, "solid": true, "description": "日本の梅の木（sdServer ID 368。マカヒキ国の城の中庭）"},
+  "pine_k": {"type": "tree", "texture": "fPineK", "imageFile": "field/pine_k.png", "sdId": 367, "aspect": 1.015, "height": 6.0, "solid": true, "description": "日本の松の木（sdServer ID 367。マカヒキ国の城の中庭）"},
+  "ume_k": {"type": "tree", "texture": "fUmeK", "imageFile": "field/ume_k.png", "sdId": 368, "aspect": 1.107, "height": 6.0, "solid": true, "description": "日本の梅の木（sdServer ID 368。マカヒキ国の城の中庭）"},
   "edo_shrine_pillar": {"type": "furniture", "floorTexture": "woodFloor", "ceilingTexture": "shrineCeiling", "parts": [{"size": [1.4, 0.4, 1.4], "pos": [0, 0.2, 0], "color": "#2a1a12"}, {"size": [1.0, 4.8, 1.0], "pos": [0, 2.8, 0], "color": "#a8322a"}, {"size": [1.4, 0.4, 1.4], "pos": [0, 5.4, 0], "color": "#2a1a12"}], "collider": [1.3, 1.3], "blocksProjectiles": true, "description": "朱塗りの柱（K マカヒキ国の神社。壁の高さ 6 用）"},
   "edo_kamidana": {"type": "furniture", "floorTexture": "woodFloor", "ceilingTexture": "shrineCeiling", "parts": [{"size": [2.8, 0.6, 1.8], "pos": [0, 0.3, 0], "color": "#5a3a1e"}, {"size": [2.4, 0.9, 1.4], "pos": [0, 1.05, 0], "color": "#7a4e28"}, {"size": [1.6, 1.2, 1.0], "pos": [0, 2.1, 0], "color": "#c9a66b"}, {"size": [2.0, 0.2, 1.4], "pos": [0, 2.8, 0], "color": "#3a2a1e"}, {"size": [1.4, 0.2, 1.1], "pos": [0, 3.0, 0], "color": "#3a2a1e"}, {"size": [0.7, 0.15, 0.8], "pos": [0, 3.18, 0], "color": "#2a1a12"}, {"size": [0.64, 0.64, 0.04], "pos": [0, 2.1, 0.52], "color": "#d4a84a"}, {"size": [0.5, 0.5, 0.06], "pos": [0, 2.1, 0.54], "color": "#e8e4d0"}, {"size": [2.2, 0.12, 0.12], "pos": [0, 2.55, 0.7], "color": "#e8dcb4"}, {"size": [0.2, 0.5, 0.04], "pos": [-0.5, 2.2, 0.7], "color": "#f4f0e4"}, {"size": [0.2, 0.5, 0.04], "pos": [0.5, 2.2, 0.7], "color": "#f4f0e4"}, {"size": [0.3, 0.4, 0.3], "pos": [-1.0, 1.7, 0], "color": "#4a3a28"}, {"size": [0.5, 0.55, 0.5], "pos": [-1.0, 2.15, 0], "color": "#3a5a2a"}, {"size": [0.3, 0.4, 0.3], "pos": [1.0, 1.7, 0], "color": "#4a3a28"}, {"size": [0.5, 0.55, 0.5], "pos": [1.0, 2.15, 0], "color": "#3a5a2a"}, {"size": [0.06, 2.2, 0.06], "pos": [0, 2.2, 0.95], "color": "#8a6a3a"}, {"size": [0.34, 0.3, 0.05], "pos": [0.12, 2.0, 1.0], "color": "#f8f4e8"}, {"size": [0.34, 0.3, 0.05], "pos": [-0.12, 2.35, 1.0], "color": "#f8f4e8"}, {"size": [0.34, 0.3, 0.05], "pos": [0.12, 2.7, 1.0], "color": "#f8f4e8"}, {"size": [0.34, 0.3, 0.05], "pos": [-0.12, 3.05, 1.0], "color": "#f8f4e8"}, {"size": [0.34, 0.3, 0.05], "pos": [0.12, 3.4, 1.0], "color": "#f8f4e8"}], "collider": [2.6, 1.7], "blocksProjectiles": false, "description": "神棚（小さな社殿・鏡・しめ縄・榊。K マカヒキ国の神社の祭壇）"},
   "dais_wood_1": {"type": "floor_tile", "texture": "woodFloor", "elevation": 0.3, "ceilingTexture": "shrineCeiling", "solid": false, "description": "木の高床の段（高さ 0.3。K マカヒキ国の神社）"},
@@ -20302,8 +20289,8 @@
   "edo_saisenbako": {"type": "furniture", "floorTexture": "woodFloor", "ceilingTexture": "shrineCeiling", "parts": [{"size": [1.8, 0.2, 1.0], "pos": [0, 0.1, 0], "color": "#3a2214"}, {"size": [1.6, 0.8, 0.9], "pos": [0, 0.6, 0], "color": "#6b4423"}, {"size": [1.7, 0.08, 0.4], "pos": [0, 1.04, -0.15], "color": "#2a1a12"}, {"size": [1.7, 0.08, 0.06], "pos": [0, 1.04, 0.2], "color": "#2a1a12"}, {"size": [1.7, 0.08, 0.06], "pos": [0, 1.04, 0.3], "color": "#2a1a12"}, {"size": [0.18, 0.9, 0.12], "pos": [0.35, 1.4, 0.55], "color": "#b02828"}, {"size": [0.18, 0.9, 0.12], "pos": [0.55, 1.4, 0.55], "color": "#f4f0e4"}], "collider": [1.8, 1.1], "blocksProjectiles": false, "description": "賽銭箱（木の箱に格子の蓋・鈴緒。神社の拝殿）"},
   "wood_floor_shrine": {"type": "floor_tile", "texture": "woodFloor", "ceilingTexture": "shrineCeiling", "solid": false, "description": "家の中の板張りの床（天井つき）（神社の拝殿用: 天井は格天井）"},
   "tatami_shrine": {"type": "floor_tile", "texture": "tatami", "ceilingTexture": "shrineCeiling", "solid": false, "description": "畳の床（K マカヒキ国の部屋。天井つき）（神社の拝殿用: 天井は格天井）"},
-  "komainu_k_e": {"type": "statue", "lift": true, "sdId": 369, "aspect": 0.877, "height": 1.8, "radius": 0.6, "solid": true, "blocksProjectiles": false, "groundShadow": true, "imageFile": "komainu_k_e.png", "description": "狛犬（sdServer ID 369。元の画像は左向き。神社の入口の東側に置き、入口＝西を向く）"},
-  "komainu_k_w": {"type": "statue", "lift": true, "sdId": 369, "aspect": 0.877, "height": 1.8, "radius": 0.6, "solid": true, "blocksProjectiles": false, "groundShadow": true, "imageFile": "komainu_k_w.png", "flip": true, "description": "狛犬（ID 369 を左右反転。神社の入口の西側に置き、入口＝東を向く）"},
+  "komainu_k_e": {"type": "statue", "lift": true, "sdId": 369, "aspect": 0.735, "height": 1.8, "radius": 0.6, "solid": true, "blocksProjectiles": false, "groundShadow": true, "imageFile": "komainu_k_e.png", "description": "狛犬（sdServer ID 369。元の画像は左向き。神社の入口の東側に置き、入口＝西を向く）"},
+  "komainu_k_w": {"type": "statue", "lift": true, "sdId": 369, "aspect": 0.735, "height": 1.8, "radius": 0.6, "solid": true, "blocksProjectiles": false, "groundShadow": true, "imageFile": "komainu_k_w.png", "flip": true, "description": "狛犬（ID 369 を左右反転。神社の入口の西側に置き、入口＝東を向く）"},
   "edo_bunki": {"type": "furniture", "floorTexture": "tatami", "ceilingTexture": "woodWall", "parts": [{"size": [1.6, 0.12, 0.9], "pos": [0, 0.65, 0], "color": "#6b4423"}, {"size": [0.12, 0.6, 0.8], "pos": [-0.7, 0.3, 0], "color": "#5a3a1e"}, {"size": [0.12, 0.6, 0.8], "pos": [0.7, 0.3, 0], "color": "#5a3a1e"}, {"size": [0.7, 0.03, 0.5], "pos": [-0.2, 0.73, 0.05], "color": "#f4efe0"}, {"size": [0.3, 0.12, 0.2], "pos": [0.5, 0.78, 0.1], "color": "#1a1208"}, {"size": [0.5, 0.03, 0.04], "pos": [0.3, 0.74, -0.2], "color": "#3a2a1a"}], "collider": [1.6, 0.9], "blocksProjectiles": false, "description": "文机（低い机。紙・硯・筆。神社の社務所）"},
   "edo_hibachi": {"type": "furniture", "floorTexture": "tatami", "ceilingTexture": "woodWall", "parts": [{"size": [0.9, 0.7, 0.9], "pos": [0, 0.35, 0], "color": "#5a3a1e"}, {"size": [0.75, 0.06, 0.75], "pos": [0, 0.72, 0], "color": "#2a2a2a"}, {"size": [0.5, 0.04, 0.5], "pos": [0, 0.75, 0], "color": "#e8602a", "basic": true}, {"size": [0.4, 0.2, 0.4], "pos": [0, 0.84, 0], "color": "#4a4a4a"}], "collider": [0.9, 0.9], "blocksProjectiles": false, "description": "火鉢（木の箱に灰と炭火・鉄瓶。社務所）"},
   "edo_tansu": {"type": "furniture", "floorTexture": "tatami", "ceilingTexture": "woodWall", "parts": [{"size": [1.8, 2.0, 0.9], "pos": [0, 1.0, 0], "color": "#7a5230"}, {"size": [0.8, 0.8, 0.04], "pos": [-0.45, 1.4, 0.47], "color": "#5a3a1e"}, {"size": [0.8, 0.8, 0.04], "pos": [0.45, 1.4, 0.47], "color": "#5a3a1e"}, {"size": [0.8, 0.3, 0.04], "pos": [-0.45, 0.5, 0.47], "color": "#5a3a1e"}, {"size": [0.8, 0.3, 0.04], "pos": [0.45, 0.5, 0.47], "color": "#5a3a1e"}, {"size": [0.1, 0.1, 0.05], "pos": [-0.1, 1.4, 0.5], "color": "#2a2a2a"}, {"size": [0.1, 0.1, 0.05], "pos": [0.1, 1.4, 0.5], "color": "#2a2a2a"}], "collider": [1.8, 0.9], "blocksProjectiles": true, "description": "箪笥（木の引き出しと金具。社務所）"},
