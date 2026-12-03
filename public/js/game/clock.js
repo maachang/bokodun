@@ -128,13 +128,14 @@ export const clockMethods = {
         return def.climates?.find((c) => c.tracks?.includes(track) || (c.mapMatch && new RegExp(c.mapMatch).test(mapId))) ?? def.defaultClimate ?? { id: 'default', map: def.defaultMap };
     },
 
-    // 今いる場所の、島全体のマス座標 { x, y }（外のマップ w_行_列 は、その中の位置。街・町・村は、属する外のマップの真ん中）。外のマップと無縁の屋内などは null
+    // 今いる場所の、島全体のマス座標 { x, y }（外のマップ w_行_列 は、その中の位置。街・町・村は、外のマップの、その街への入口の位置。なければ真ん中）。外のマップと無縁の屋内などは null
     weatherWorldPos() {
-        const md = this.currentMapData, id = this.weatherOuter?.id ?? this.currentMapId ?? '', m = /^w_(\d{2})_(\d{2})$/.exec(id);
+        const id = this.weatherOuter?.id ?? this.currentMapId ?? '', m = /^w_(\d{2})_(\d{2})$/.exec(id), md = this.currentMapData;
         if (!m || !md?.layout?.length) return null;
-        const rows = md.layout.length, r0 = md.layout[0], cols = md.layoutFormat === 'ids' && typeof r0 === 'string' ? r0.trim().split(/\s+/).length : r0.length, ts = md.tileSize || 4;
+        const S = this.world?.mapSize ?? 64, ts = md.tileSize || 4;   // 外のマップ 1 枚の大きさ（マス）。街の中の地図の大きさではない
+        const gate = this.weatherOuter?.gate;   // 街・町・村: 外のマップの、その街への入口の位置（なければ、外のマップの真ん中）
         const inner = !this.weatherOuter;
-        return { x: (+m[2]) * cols + (inner ? this.player.x / ts : cols / 2), y: (+m[1]) * rows + (inner ? this.player.z / ts : rows / 2) };
+        return { x: (+m[2]) * S + (inner ? this.player.x / ts : gate ? gate.x : S / 2), y: (+m[1]) * S + (inner ? this.player.z / ts : gate ? gate.z : S / 2) };
     },
 
     // 雨雲（weatherClouds.js）の、今の場所の天気（読み替える前）。その地域の雨のふり方 bias は、気候の weights（晴れ以外の割合 ÷ baseWet）

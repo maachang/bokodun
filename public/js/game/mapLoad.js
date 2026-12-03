@@ -79,7 +79,13 @@ export const mapLoadMethods = {
         let outer = this.mapCache[outerId];
         if (!outer) { try { outer = await fetchMap(outerId); this.mapCache[outerId] = outer; } catch { return; } }
         const track = this.ambienceForMap(outerId, outer.type ?? 'open', outer.name ?? '');
-        if (track) this.weatherOuter = { id: outerId, track };
+        // 外へ出たときの位置（マス）: この街の、外のマップへの出口（links）の spawn（外のマップの中の出現位置）。複数あれば平均。なければ、外のマップの、この街への入口（links）の位置。天気の位置に使う（clock.js の weatherWorldPos。外で出口にいたときと、同じ雲の下になる。ユーザー指示 2026-12-03）
+        const avg = (a) => (a.length ? { x: a.reduce((s, p) => s + p[0], 0) / a.length + 0.5, z: a.reduce((s, p) => s + p[1], 0) / a.length + 0.5 } : null);
+        const ok = (a) => a.length === 2 && a.every(Number.isFinite);
+        const exits = Object.values(mapData.links || {}).filter((l) => l?.nextMap === outerId && l.spawn).map((l) => [l.spawn.x, l.spawn.z]).filter(ok);
+        const gates = Object.entries(outer.links || {}).filter(([, l]) => l?.nextMap === this.currentMapId).map(([k]) => k.split(',').map(Number)).filter(ok);
+        const gate = avg(exits.length ? exits : gates);
+        if (track) this.weatherOuter = { id: outerId, track, gate };
     },
 
     applyEnvironment(mapData, prevEnv) {

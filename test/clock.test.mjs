@@ -623,7 +623,12 @@ test('街・町・村・宿場・港町の天気は、外のマップの延長�
     const { mapLoadMethods } = await import(path.join(dir, 'game', 'mapLoad.js'));
     const m = { ...mapLoadMethods, currentMapId: 'rs_05', mapCache: { w_05_03: { type: 'open', name: '大森林 (6-4)' } }, ambienceForMap: (id, type, name) => (/大森林/.test(name) ? 'forest' : 'field') };
     await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_03' } } });
-    assert.deepEqual(m.weatherOuter, { id: 'w_05_03', track: 'forest' }, '村は、外の大森林を探す');
+    assert.deepEqual(m.weatherOuter, { id: 'w_05_03', track: 'forest', gate: null }, '村は、外の大森林を探す（外のマップに入口がなければ、位置は null）');
+    m.mapCache.w_05_03 = { type: 'open', name: '大森林 (6-4)', links: { '9,39': { nextMap: 'rs_05' }, '10,39': { nextMap: 'rs_05' }, '1,1': { nextMap: 'other' } } };
+    await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_03' } } });
+    assert.deepEqual(m.weatherOuter.gate, { x: 10, z: 39.5 }, '入口（その街への links）の位置の平均');
+    await m.resolveWeatherOuter({ type: 'open', environment: {}, links: { '1,2': { nextMap: 'w_05_03', spawn: { x: 9, z: 41 } }, '2,2': { nextMap: 'w_05_03', spawn: { x: 10, z: 41 } } } });
+    assert.deepEqual(m.weatherOuter.gate, { x: 10, z: 41.5 }, '出口の spawn（外へ出たときの位置）があれば、そちらを使う');
     await m.resolveWeatherOuter({ type: 'open', environment: { hasCeiling: true }, links: { '1,2': { nextMap: 'w_05_03' } } });
     assert.equal(m.weatherOuter, null, '屋根のある所は、延長しない');
     await m.resolveWeatherOuter({ type: 'open', environment: { indoor: true }, links: { '1,2': { nextMap: 'w_05_03' } } });
@@ -682,6 +687,7 @@ test('雨雲（ユーザー指示 2026-12-03）: 外のマップ・街は、島�
     // ④ 街（weatherOuter）は、外のマップの真ん中の雲。外のマップ中の位置は、島の座標になる
     const g = mk('w_05_03'); assert.deepEqual(g.weatherWorldPos(), { x: 3 * 64 + 32, y: 5 * 64 + 32 });
     const town = mk('rs_05', { weatherOuter: { id: 'w_05_03', track: 'field' } }); assert.deepEqual(town.weatherWorldPos(), { x: 3 * 64 + 32, y: 5 * 64 + 32 });
+    const gated = mk('town_a', { weatherOuter: { id: 'w_02_13', track: 'snow', gate: { x: 10, z: 39.5 } }, currentMapData: { tileSize: 4, layout: Array.from({ length: 30 }, () => '.'.repeat(40)) } });   // 街の中の地図は、外のマップより小さい（座標は、外のマップの大きさで決める） assert.deepEqual(gated.weatherWorldPos(), { x: 13 * 64 + 10, y: 2 * 64 + 39.5 }, '入口の位置の雲');
     assert.equal(mk('guild_adv').weatherWorldPos(), null, '屋内などは、位置なし（これまでの抽選）');
     // ⑤ 雲は流れる: 同じ場所の天気が、時間とともに変わる。手動（テストモード）の天気は、そのまま
     const seenW = new Set(); for (let t = 0; t < 3 * 1440; t += 60) { const m = mk('w_05_03'); m.gameTime = t; seenW.add(m.weatherHere('field')); }
