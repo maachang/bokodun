@@ -1232,6 +1232,8 @@
    {"id": "mountain", "name": "山（雲が湧きやすい。雷雨が多い）", "tracks": ["mountain"], "mapMatch": "^town_f$", "weights": {"clear": 40, "rainL": 20, "rainH": 15, "storm": 25}, "map": {"snow": "clear"}},
    {"id": "coast", "name": "海岸（風・嵐が多い）", "tracks": ["coast"], "weights": {"clear": 55, "rainL": 15, "rainH": 12, "storm": 18}, "map": {"snow": "clear"}}
   ],
+  "clouds": {"_comment": "雨雲（天気予報のように、島の上を流れる雲。草案・仮 2026-12-03）。外のマップの天気は、その場所の真上の雲で決まる（js/game/weatherClouds.js）。count: 雲の数・world: 島全体のマス数（20×15 メッシュ × 64 マス）・wind: 風（マス/ゲーム内の分）・lifeHours: 雲の寿命（ゲーム内の時間）。types: L 小雨雲・H 雨雲・S 積乱雲（weight: 出やすさ・radius: 半径[マス]・peak: 最大の強さ・levels: 強さがこの値を超えると 小雨・大雨・嵐）。地域の雨のふり方（bias）は、気候の weights の（晴れ以外の割合 ÷ 0.36）で自動に決める（砂漠 0・ふつう 1・森や山 1.7〜1.8）。", "count": 34, "world": [1280, 960], "wind": [0.5, 0.2], "lifeHours": [6, 14], "baseWet": 0.36,
+    "types": [{"name": "L", "weight": 0.35, "radius": [90, 170], "peak": 0.6, "levels": [0.2]}, {"name": "H", "weight": 0.3, "radius": [70, 130], "peak": 0.95, "levels": [0.2, 0.5]}, {"name": "S", "weight": 0.35, "radius": [45, 90], "peak": 1.0, "levels": [0.15, 0.3, 0.45]}]},
   "slotHours": 8, "defaultClimate": {"id": "default", "name": "ふつうの地域（草原・街・村）", "weights": {"clear": 64, "rainL": 16, "rainH": 12, "storm": 8}, "map": {"snow": "clear"}},
   "defaultMap": {
    "snow": "clear"

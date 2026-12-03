@@ -238,7 +238,7 @@ test('空の太陽・月・星: 東から昇って南を通り西へ沈む。夜
 });
 
 test('時刻と天気の画面表示: パネル clock（画面の上）・屋外は天気つき・屋内は時刻だけ', async () => {
-    const { clockMethods } = await import('../public/js/game/clock.js');
+    const { clockMethods } = await import(path.join(copyGameModules('clock3-'), 'game/clock.js'));
     const { PANELS } = await import('../public/js/layout.js');
     assert.ok(PANELS.includes('clock'));
     assert.match(fs.readFileSync('public/index.html', 'utf8'), /id="panel-clock"[\s\S]*?id="clockText"/);
@@ -656,39 +656,35 @@ test('ボスの HP バー: ボスの曲と同じ範囲（30 マス・一度出�
     assert.deepEqual(calls.at(-1), []);
 });
 
-test('外のマップの天気は、マップ単位（周りの水面で変わる環境音に左右されない）。境目の近くは、隣の気候へなじむ（ユーザー指示 2026-12-03）', async () => {
-    const dir = copyGameModules('wxedge-');
+test('雨雲（ユーザー指示 2026-12-03）: 外のマップ・街は、島の上を流れる雲の下かどうかで決まる。境目で急に変わらない・街と外は連動・砂漠は降らない・雲は流れる', async () => {
+    const dir = copyGameModules('wxcloud-');
     const { clockMethods } = await import(path.join(dir, 'game', 'clock.js'));
+    const { cloudLevel } = await import(path.join(dir, 'game', 'weatherClouds.js'));
     const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
     const layout = Array.from({ length: 64 }, () => '.'.repeat(64));
-    const base = { ...clockMethods, ambDef: amb, weather: { auto: true, until: Infinity }, envOutdoor: true, bgmMapType: 'open', bgmMapName: '草原 (6-4)', currentMapId: 'w_05_03',
-        currentMapData: { tileSize: 4, layout }, player: { x: 0, z: 0 }, weatherOuter: null, ambienceForMap: () => 'field' };
-    // ① マップ単位: 環境音（ambCurrent）が「海岸」でも、マップの環境音（草原）の気候のまま
-    const a = { ...base, ambCurrent: 'coast', player: { x: 128, z: 128 } }, b = { ...base, ambCurrent: 'field', player: { x: 128, z: 128 } };
-    for (let slot = 0; slot < 300; slot++) { a.gameTime = b.gameTime = slot * 480 + 5; assert.equal(a.weatherHere('coast'), b.weatherHere('field'), `水辺でも同じ（${slot}）`); }
-    // ② 境目: 真ん中は自分の気候・端（境目の線より向こう）は、隣の気候（砂漠＝いつも晴れ）。両側のマップで、同じ線になる
-    const desert = base.climateOf(amb.weather, 'desert', 'w_06_03'), forest = base.climateOf(amb.weather, 'forest', 'w_05_03');
-    assert.equal(desert.id, 'desert');
-    const mid = { ...base, wxNb: { pos: [5, 3], N: null, S: desert, W: null, E: null }, player: { x: 128, z: 128 } };
-    assert.equal(mid.weatherEdgeClimate(), null, '真ん中は、自分の気候');
-    const south = { ...mid, player: { x: 128, z: 64 * 4 - 1 } };   // 南の端（境目まで 0.25 マス）
-    assert.equal(south.weatherEdgeClimate()?.id, 'desert', '境目の手前は、隣の気候');
-    // 両側で線がそろう: 南のマップ（隣が北）の、同じ位置の北の端も、同じ線（境目 h6_3）で判定される
-    for (let tx = 0; tx < 64; tx += 5) {
-        let lineA = null, lineB = null;
-        for (let d = 0; d <= 14; d += 0.5) {
-            const sa = { ...mid, player: { x: tx * 4, z: (64 - d) * 4 } }; if (lineA === null && sa.weatherEdgeClimate()) lineA = d;
-        }
-        const north = { ...base, currentMapId: 'w_06_03', wxNb: { pos: [6, 3], N: forest, S: null, W: null, E: null } };
-        for (let d = 0; d <= 14; d += 0.5) {
-            const sb = { ...north, player: { x: tx * 4, z: d * 4 } }; if (sb.weatherEdgeClimate()) lineB = d;
-        }
-        // A 側（北のマップ）で隣側に入る最大の d ＝ L（≦ 12）。B 側（南のマップ）で隣側に入る最大の d ＝ -L。合わせて、2 つの領域の境が一致する: A の自分側の幅 + B の自分側の幅 = 0
-        const maxA = (() => { let m = -1; for (let d = 0; d <= 14; d += 0.5) { const s = { ...mid, player: { x: tx * 4, z: (64 - d) * 4 } }; if (s.weatherEdgeClimate()) m = d; } return m; })();
-        const maxB = lineB ?? -1;
-        assert.ok(maxA < 0 || maxB < 0, `境目の両側が、どちらも隣の気候にならない（tx=${tx}: A ${maxA}・B ${maxB}）`);
+    const mk = (id, over = {}) => ({ ...clockMethods, ambDef: amb, weather: { auto: true, until: Infinity }, envOutdoor: true, bgmMapType: 'open', currentMapId: id,
+        currentMapData: { tileSize: 4, layout }, player: { x: 128, z: 128 }, weatherOuter: null, ambienceForMap: () => 'field', ...over });
+    // ① 同じ時刻なら、いつも同じ（乱数だが、決まっている）・割合は、草案どおり（晴れが 5 割台〜7 割台）
+    const c = amb.weather.clouds; let clear = 0, n = 0; const seen = new Set();
+    for (let t = 0; t < 7 * 1440; t += 97) for (let k = 0; k < 30; k++) { const lv = cloudLevel(k * 41 % 1280, k * 67 % 960, t, c, 1); assert.equal(lv, cloudLevel(k * 41 % 1280, k * 67 % 960, t, c, 1)); seen.add(lv); n++; if (!lv) clear++; }
+    assert.ok(clear / n > 0.5 && clear / n < 0.8, `晴れの割合 ${clear / n}`); assert.equal(seen.size, 4, '晴れ・小雨・大雨・嵐が出る');
+    // ② 砂漠（bias 0）は降らない・森（bias 大）は降りやすい
+    let desertRain = 0, forestRain = 0, plainRain = 0;
+    for (let t = 0; t < 5 * 1440; t += 53) for (let k = 0; k < 20; k++) {
+        const x = k * 61 % 1280, y = k * 43 % 960;
+        if (cloudLevel(x, y, t, c, 0) > 0) desertRain++; if (cloudLevel(x, y, t, c, 1.8) > 0) forestRain++; if (cloudLevel(x, y, t, c, 1) > 0) plainRain++;
     }
-    // ③ 手動の天気（テストモード）・街（weatherOuter）では、なじませない
-    assert.equal({ ...south, weather: { kind: 'rainH', until: Infinity } }.weatherEdgeClimate(), null);
-    assert.equal({ ...south, weatherOuter: { id: 'w_05_03', track: 'field' } }.weatherEdgeClimate(), null);
+    assert.equal(desertRain, 0); assert.ok(forestRain > plainRain);
+    // ③ 境目で急に変わらない: マップの端の 0.5 マス内と外（隣のマップの端）は、ほとんど同じ天気（雲は、島の座標で決まる）
+    let jumps = 0, samples = 0;
+    for (let t = 0; t < 3 * 1440; t += 31) for (let k = 0; k < 20; k++) { const y = k * 37 % 960, x = 64 * (1 + k % 18); samples++; if (cloudLevel(x - 0.5, y, t, c) !== cloudLevel(x + 0.5, y, t, c)) jumps++; }
+    assert.ok(jumps / samples < 0.01, `境目の急な変化 ${jumps}/${samples}`);
+    // ④ 街（weatherOuter）は、外のマップの真ん中の雲。外のマップ中の位置は、島の座標になる
+    const g = mk('w_05_03'); assert.deepEqual(g.weatherWorldPos(), { x: 3 * 64 + 32, y: 5 * 64 + 32 });
+    const town = mk('rs_05', { weatherOuter: { id: 'w_05_03', track: 'field' } }); assert.deepEqual(town.weatherWorldPos(), { x: 3 * 64 + 32, y: 5 * 64 + 32 });
+    assert.equal(mk('guild_adv').weatherWorldPos(), null, '屋内などは、位置なし（これまでの抽選）');
+    // ⑤ 雲は流れる: 同じ場所の天気が、時間とともに変わる。手動（テストモード）の天気は、そのまま
+    const seenW = new Set(); for (let t = 0; t < 3 * 1440; t += 60) { const m = mk('w_05_03'); m.gameTime = t; seenW.add(m.weatherHere('field')); }
+    assert.ok(seenW.size >= 3, [...seenW].join());
+    const man = mk('w_05_03', { weather: { kind: 'storm', until: Infinity } }); assert.equal(man.weatherHere('field'), 'storm');
 });

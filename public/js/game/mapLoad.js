@@ -82,27 +82,6 @@ export const mapLoadMethods = {
         if (track) this.weatherOuter = { id: outerId, track };
     },
 
-    // 外のマップ（w_行_列）の、上下左右の隣のマップの気候を、this.wxNb に入れる（clock.js の weatherEdgeClimate が、境目で天気をなじませるのに使う）。外のマップでなければ null
-    async resolveWeatherEdges(mapData) {
-        this.wxNb = null;
-        const id = this.currentMapId ?? '', def = this.weatherDef?.(), grid = this.world?.grid;
-        if (!def || !grid || !/^w_\d{2}_\d{2}$/.test(id) || mapData.type !== 'open') return;
-        let pj = -1, pi = -1;
-        grid.forEach((row, j) => { const i = row.indexOf(id); if (i >= 0) { pj = j; pi = i; } });
-        if (pj < 0) return;
-        this.mapCache = this.mapCache || {};
-        const nb = { pos: [pj, pi] };
-        for (const [dir, dj, di] of [['N', -1, 0], ['S', 1, 0], ['W', 0, -1], ['E', 0, 1]]) {
-            const nid = grid[pj + dj]?.[pi + di];
-            nb[dir] = null;
-            if (!nid) continue;
-            let m = this.mapCache[nid];
-            if (!m) { try { m = await fetchMap(nid); this.mapCache[nid] = m; } catch { continue; } }
-            nb[dir] = this.climateOf(def, this.ambienceForMap(nid, m.type ?? 'open', m.name ?? ''), nid);
-        }
-        this.wxNb = nb;
-    },
-
     applyEnvironment(mapData, prevEnv) {
         const env = mapData.environment || {};
         // Environment lighting and fog
