@@ -37,7 +37,14 @@ export const tilesNature = {
         const scaleVar = objDef.fixedHeight ? baseH : baseH + ((r * 5 + c * 3) % 4) * 0.5 * (baseH / 4.8);   // fixedHeight: 1 本だけの特別な木（世界樹）は、高さをばらつかせない
         tree.scale.set(scaleVar * (objDef.aspect ?? (899 / 893)), scaleVar, 1);   // aspect: 画像の幅/高さ（省略時は標準の木）
         // Sink tree base slightly into grass (-0.08) so trunk roots naturally penetrate the terrain
-        tree.position.set(wx, -0.08, wz);
+        // 大きな木（高さ 11 以上＝幅が 3 マス近い）は、足元を、周り 8 マス（3×3）のいちばん低い高さまで下げる（段差の縁で、根の広がった足元が、隣の低い地面から浮かない。地面に埋まった分は、地形に隠れる）
+        let sink = 0;
+        if (baseH >= 11 && liftH > 0) {
+            let lo = this.heightLevelAtTile(r, c);
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) lo = Math.min(lo, this.heightLevelAtTile(r + dr, c + dc));
+            sink = liftH - lo * this.heightStep;
+        }
+        tree.position.set(wx, -0.08 - sink, wz);
         this.scene.add(tree);
         tree.updateMatrix(); tree.matrixAutoUpdate = false;   // 動かない: 毎フレームの行列の計算をしない
 
