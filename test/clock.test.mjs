@@ -694,3 +694,25 @@ test('雨雲（ユーザー指示 2026-12-03）: 外のマップ・街は、島�
     assert.ok(seenW.size >= 3, [...seenW].join());
     const man = mk('w_05_03', { weather: { kind: 'storm', until: Infinity } }); assert.equal(man.weatherHere('field'), 'storm');
 });
+
+test('南北の時間割（ユーザー指示 2026-12-03）: 北の端は朝・昼が 1 時間遅く、夕・夜が 1 時間早い。南の端は今のまま。間は緯度に比例', async () => {
+    const dir = copyGameModules('wxlat-');
+    const { clockMethods, clockWarp } = await import(path.join(dir, 'game', 'clock.js'));
+    const amb = JSON.parse(fs.readFileSync('public/data/ambience.json', 'utf8'));
+    assert.equal(amb.weather.latShiftHours, 1);
+    // 引き直しの関数: 北（f = 1）は、5 時に朝・9 時に昼・17 時に夕・21 時に夜になり、翌朝は 5 時。f = 0 はそのまま
+    assert.equal(clockWarp(13, 0), 13);
+    assert.equal(clockWarp(5, 1), 4); assert.equal(clockWarp(9, 1), 8); assert.equal(clockWarp(17, 1), 18); assert.equal(clockWarp(21, 1), 22);
+    assert.ok(Math.abs(clockWarp(5 - 1e-6, 1) - 4) < 1e-3, '朝の始まりで、時刻が飛ばない（連続）'); assert.ok(clockWarp(4.5, 1) > 3 && clockWarp(4.5, 1) < 4, '北の 4 時台は、基準の 4 時より前（夜）');
+    // 場所ごと: 1 行目（北）・15 行目（南）・8 行目（真ん中）
+    const layout = Array.from({ length: 64 }, () => '.'.repeat(64)), grid = Array.from({ length: 15 }, () => []);
+    const at = (row, hour) => { const g = { ...clockMethods, ambDef: amb, world: { mapSize: 64, grid }, currentMapId: `w_${String(row).padStart(2, '0')}_05`, currentMapData: { tileSize: 4, layout }, player: { x: 128, z: 128 }, weatherOuter: null, bgmMapType: 'open' }; g.gameTime = hour * 60; return g.clockPhase(); };
+    assert.equal(at(14, 4.5), 'dawn', '南（15 行目）は、4 時台が明け方（今のまま）'); assert.equal(at(14, 21.5), 'evening', '南は、21 時台は夕');
+    assert.equal(at(0, 4.5), 'night', '北（1 行目）は、4 時台は、まだ夜'); assert.equal(at(0, 8.5), 'morning', '北は、8 時台は、まだ朝'); assert.equal(at(0, 17.5), 'evening', '北は、17 時台はもう夕'); assert.equal(at(0, 21.5), 'night', '北は、21 時台はもう夜');
+    // 北から南へ、境目が、なめらかに動く（夕の始まりが、17.x → 18）
+    const ev = (row) => { for (let m = 16 * 60; m < 19 * 60; m += 5) if (at(row, m / 60) === 'evening') return m / 60; };
+    const starts = [0, 4, 8, 12, 14].map(ev); for (let i = 1; i < starts.length; i++) assert.ok(starts[i] >= starts[i - 1], `南へ行くほど遅い: ${starts}`);
+    assert.ok(starts[0] < 17.2 && starts[4] > 17.9, String(starts));
+    // 島の座標のない場所（屋内）は、直前の値のまま・最初は 0（今のまま）
+    const inn = { ...clockMethods, ambDef: amb, currentMapId: 'guild_adv', weatherOuter: null }; inn.gameTime = 4.5 * 60; assert.equal(inn.clockPhase(), 'dawn');
+});

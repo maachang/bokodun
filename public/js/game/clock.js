@@ -6,6 +6,14 @@
 //   保存: サーバーの data.world.gameTime（ゲーム内の分。validates/character.js が、すでに持っている項目）。天気は、保存せず、読み込み時に決め直す。
 import { cloudLevel } from '/js/game/weatherClouds.js';
 export const MIN_PER_DAY = 1440;
+// その場所の時刻 h（0〜24）を、基準の時間割（朝 4・昼 8・夕 18・夜 22・翌朝 28）の時刻へ引き直す。f 時間だけ、朝・昼の始まりが遅く（4+f・8+f）、夕・夜の始まりが早い（18-f・22-f）。翌朝は 28+f。f = 0 なら、そのまま
+export function clockWarp(h, f) {
+    if (!f) return h;
+    const L = [4 + f, 8 + f, 18 - f, 22 - f, 28 + f], S = [4, 8, 18, 22, 28];
+    let x = h < L[0] ? h + 24 : h;
+    for (let i = 0; i < 4; i++) if (x >= L[i] && x < L[i + 1]) { x = S[i] + (x - L[i]) * (S[i + 1] - S[i]) / (L[i + 1] - L[i]); break; }
+    return x % 24;
+}
 const PHASE_HOUR = { dawn: 5.5, morning: 7, day: 13, evening: 19.5, night: 23, midnight: 1 };   // テストモードで時間帯を選んだときの時刻（各時間帯の、見た目がわかりやすい時刻）
 
 export const clockMethods = {
@@ -46,8 +54,22 @@ export const clockMethods = {
         if (el) el.innerText = text;
     },
 
-    // 0〜24 の時刻（小数）
-    clockHour() { return (this.gameMinutes() % MIN_PER_DAY) / 60; },
+    // 0〜24 の時刻（小数）。【2026-12-03】南北で、朝・夕の時刻をずらす（ユーザー指示）: 北の端（マップ 1 行目）は、朝・昼の始まりが latShiftHours 時間遅く、夕・夜の始まりが latShiftHours 時間早い。
+    //   南の端（15 行目）は、今のまま。間は、緯度（島全体の y 座標）に比例。ここで返すのは、その場所の時間割に合わせて引き直した時刻（朝 4〜8・昼 8〜18・夕 18〜22・夜 22〜4 の基準の時間割で読める）。
+    //   画面の時計の文字（clockLabel）は、世界共通の時刻のまま
+    clockHour() { return clockWarp((this.gameMinutes() % MIN_PER_DAY) / 60, this.clockShift()); },
+
+    // 今の場所の、北寄りの度合い 0〜1 × latShiftHours（時間）。島の座標のない場所（屋内など）は、直前の値のまま
+    clockShift() {
+        const def = this.weatherDef(), hours = def?.latShiftHours ?? 0;
+        if (!hours) return 0;
+        const pos = this.weatherWorldPos?.();
+        if (pos) {
+            const S = this.world?.mapSize ?? 64, rows = this.world?.grid?.length ?? 15;
+            this._clockShift = hours * Math.min(1, Math.max(0, 1 - (pos.y / S - 0.5) / (rows - 1)));
+        }
+        return this._clockShift ?? 0;
+    },
 
     // 時間帯の名前（morning・day・evening・night）
     clockPhase() {
