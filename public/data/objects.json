@@ -16236,7 +16236,7 @@
     "sdId": 241,
     "texture": "fMeadowGrass",
     "count": 4,
-    "scale": [1.21, 1.1],
+    "scale": [1.26, 1.1],
     "spread": 3.0,
     "description": "草原の草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
