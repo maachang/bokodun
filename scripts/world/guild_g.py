@@ -59,5 +59,8 @@ def build():
             strip_hearth(m)
         from castle_f import add_hearth
         for x, y, kind in HEARTH_A.get(new, []): add_hearth(m, x, y, kind)
+        if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
+            for n in m.get('npcs', []):
+                if n.get('shopId') == 'training': n['shopId'] = 'training_f'
         out.append(m)
     return out
