@@ -16346,7 +16346,7 @@
     "sdId": 252,
     "texture": "fWeedFlower",
     "count": 3,
-    "scale": [2.84, 1.3],
+    "scale": [2.35, 1.3],
     "spread": 3.0,
     "description": "雑草の小さな白い花（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
