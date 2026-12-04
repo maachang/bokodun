@@ -182,10 +182,10 @@ def _tiles_snowRegion(g):
     grass = (O.meadow_grass, O.arid_grass, O.highland_weed, O.highland_grass, O.fern, O.marsh_weed, O.marsh_grass)
     flower = (O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.marsh_flower)
     tree = (O.grass_tree, O.riverside_tree)
-    for chs, repl_a, repl_b in ((grass, O.snow_dry_grass, O.snow_moss), (flower, O.snow_flower, O.snow_flower)):
+    for chs, repl_a, repl_b, share in ((grass, O.snow_dry_grass, O.snow_moss, 0.85), (flower, O.snow_flower, O.snow_flower, 1.0)):   # 苔は緑が目立つので、草の置き換えの 15% まで（草案・仮）
         for ch in chs:
             m = north & (obj == ch)
-            obj[m & (u2 < 0.6)] = repl_a; obj[m & (u2 >= 0.6)] = repl_b
+            obj[m & (u2 < share)] = repl_a; obj[m & (u2 >= share)] = repl_b
     for ch in tree: obj[north & (obj == ch)] = O.bare_tree
     g.floor[north & (g.floor == ord('g'))] = ord('u')   # 草の地面（海岸）は、ツンドラの地面に（ユーザー決定 2026-12-04 案 B）
 
