@@ -2162,7 +2162,7 @@
   "prince_b": {
     "name": "愚かな王子",
     "texture": "/images/npcs/prince.png",
-    "height": 2.3,
+    "height": 2.0,
     "aspect": 1.075,
     "radius": 0.7,
     "speed": 0.0,
