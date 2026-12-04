@@ -148,7 +148,7 @@
     "shootRange": 14,
     "maxArrowDistance": 13,
     "scale": [
-      1.71,
+      1.49,
       2.8,
       1.0
     ],
@@ -192,7 +192,7 @@
     "exp": 80,
     "canShoot": false,
     "scale": [
-      2.38,
+      2.17,
       2.4,
       1.0
     ],
@@ -839,7 +839,7 @@
     "sdId": 68,
     "imageFile": "insect/scorpion.png",
     "scale": [
-      1.28,
+      1.02,
       1.2,
       1.0
     ],
@@ -1353,7 +1353,7 @@
     "sdId": 32,
     "imageFile": "demihuman/goblin_scout.png",
     "scale": [
-      0.99,
+      0.77,
       1.6,
       1.0
     ],
@@ -1386,7 +1386,7 @@
     "sdId": 26,
     "imageFile": "demihuman/goblin_soldier.png",
     "scale": [
-      1.07,
+      0.97,
       2.0,
       1.0
     ],
@@ -1418,7 +1418,7 @@
     "sdId": 38,
     "imageFile": "demihuman/goblin_king.png",
     "scale": [
-      1.81,
+      1.27,
       2.6,
       1.0
     ],
@@ -1522,7 +1522,7 @@
     "sdId": 3,
     "imageFile": "demihuman/hobgoblin_female.png",
     "scale": [
-      0.81,
+      0.83,
       2.4,
       1.0
     ],
@@ -2150,7 +2150,7 @@
     "sdId": 12,
     "imageFile": "human/mohawk_thug.png",
     "scale": [
-      1.0,
+      1.13,
       2.4,
       1.0
     ],
@@ -2180,7 +2180,7 @@
     "sdId": 163,
     "imageFile": "human/bandit_grunt.png",
     "scale": [
-      0.84,
+      0.93,
       2.2,
       1.0
     ],
@@ -2382,7 +2382,7 @@
     "sdId": 9,
     "imageFile": "human/guard_heavy_spear.png",
     "scale": [
-      0.78,
+      0.77,
       2.6,
       1.0
     ],
@@ -2824,7 +2824,7 @@
     "sdId": 107,
     "imageFile": "dragon/white_dragon.png",
     "scale": [
-      8.01,
+      8.11,
       6.5,
       1.0
     ],
@@ -2931,7 +2931,7 @@
     "sdId": 111,
     "imageFile": "dragon/earth_dragon.png",
     "scale": [
-      5.67,
+      4.57,
       5.5,
       1.0
     ],
@@ -3067,7 +3067,7 @@
     "sdId": 52,
     "imageFile": "golem/iron_golem.png",
     "scale": [
-      3.86,
+      3.9,
       4.8,
       1.0
     ],
@@ -3171,7 +3171,7 @@
     "sdId": 45,
     "imageFile": "golem/gargoyle.png",
     "scale": [
-      2.23,
+      2.33,
       2.6,
       1.0
     ],
