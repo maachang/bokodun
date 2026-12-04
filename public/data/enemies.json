@@ -148,7 +148,7 @@
     "shootRange": 14,
     "maxArrowDistance": 13,
     "scale": [
-      1.49,
+      0.99,
       2.8,
       1.0
     ],
@@ -192,7 +192,7 @@
     "exp": 80,
     "canShoot": false,
     "scale": [
-      2.17,
+      1.98,
       2.4,
       1.0
     ],
@@ -2213,7 +2213,7 @@
     "sdId": 164,
     "imageFile": "human/bandit_leader.png",
     "scale": [
-      0.9,
+      1.12,
       2.4,
       1.0
     ],
@@ -2931,7 +2931,7 @@
     "sdId": 111,
     "imageFile": "dragon/earth_dragon.png",
     "scale": [
-      4.57,
+      4.68,
       5.5,
       1.0
     ],
@@ -4326,7 +4326,7 @@
     "sdId": 185,
     "imageFile": "fairy/unicorn.png",
     "scale": [
-      1.08,
+      0.89,
       2.8,
       1.0
     ],

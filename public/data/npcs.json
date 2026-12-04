@@ -2241,7 +2241,7 @@
     "name": "ユニコーン（精霊国の妖精）",
     "texture": "/images/enemies/fairy/unicorn.png",
     "height": 2.8,
-    "aspect": 0.385,
+    "aspect": 0.317,
     "radius": 0.8,
     "speed": 0.5,
     "wanderRadius": 3.0,
