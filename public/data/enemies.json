@@ -2513,7 +2513,7 @@
     "sdId": 49,
     "imageFile": "undead/ghoul.png",
     "scale": [
-      1.07,
+      1.72,
       2.3,
       1.0
     ],
@@ -2648,7 +2648,7 @@
     "sdId": 57,
     "imageFile": "undead/vampire_lord.png",
     "scale": [
-      1.15,
+      1.89,
       2.6,
       1.0
     ],
@@ -2684,7 +2684,7 @@
     "sdId": 40,
     "imageFile": "undead/no_life_king.png",
     "scale": [
-      1.68,
+      2.21,
       3.0,
       1.0
     ],
@@ -3993,7 +3993,7 @@
     "sdId": 182,
     "imageFile": "undead/phantom.png",
     "scale": [
-      1.69,
+      2.64,
       2.4,
       1.0
     ],
