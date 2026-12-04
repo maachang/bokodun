@@ -6,3 +6,4 @@ log/
 __pycache__/
 data/*.db
 data/*.db-*
+scripts/world/.path_cache/

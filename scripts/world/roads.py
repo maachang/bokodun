@@ -4,7 +4,10 @@
   - 幅 3 マス（道の両側 1 マスは、木・草・岩を置かない）。回避: 砂漠・山道・森林（大森林）・針葉樹の裾野・岩山・雪山・湖・海
   - 川は、費用をかけて渡る（渡るマスは、石の橋にする）。高さはもとの地形のまま（もとの地形は、隣り合う歩ける所の段差が 1 以下）
 """
+import hashlib
 import heapq
+import os
+import pickle
 import numpy as np
 from world_objects import O
 import terrain as T
@@ -37,7 +40,7 @@ def _filter3(a, fn):
     return fn(np.stack(stack), axis=0)
 
 
-def find_path(t, start, goal, margin=60, reuse=None, partial=False, rough=False, penal=None, coast=False, grass=False):
+def _find_path_raw(t, start, goal, margin=60, reuse=None, partial=False, rough=False, penal=None, coast=False, grass=False):
     """start・goal（(y, x)）の間の道の中心線（(y, x) の並び）。経路がなければ None。
     start は、1 点または点の集まり（すでにある街道のどこからでも出られる）。reuse: すでにある街道の中心線のマス（重ねて使い、すぐわきは並走させない）"""
     starts = [start] if isinstance(start[0], int) else list(start)
@@ -119,6 +122,39 @@ def find_path(t, start, goal, margin=60, reuse=None, partial=False, rough=False,
         if cur not in prev: break
         cur = prev[cur]
     return path[::-1]
+
+
+# --- 経路の保存（再生成を速くするため。2026-12-05）---
+# 経路探索（find_path）が、世界の生成の時間の約 9 割を占める。入力（地形・引数・このファイルの中身）が同じなら、前回の結果をそのまま使う。
+# 結果は同じ（探索は決まった手順）。保存先 scripts/world/.path_cache/（git に入れない）。環境変数 PATH_CACHE=0 で、使わない。
+_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.path_cache')
+_SRC_HASH = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()
+
+
+def _path_key(t, args, kw):
+    h = hashlib.sha1(_SRC_HASH.encode())
+    for k in ('land', 'elev', 'river', 'lake', 'deep', 'shallow', 'bridge', 'lagoon', 'biome', 'trail', 'mtn_bridge', 'frozen', 'town_mask'):
+        h.update(np.ascontiguousarray(t[k]).tobytes())
+    h.update(np.ascontiguousarray(t['oasis']['pond']).tobytes())
+    h.update(repr([tuple(a) for a in t['arenas']]).encode())
+    def norm(v):
+        if isinstance(v, (set, frozenset)): return sorted(v)
+        if isinstance(v, (list, tuple)): return [norm(x) for x in v]
+        return v
+    h.update(repr((norm(args), sorted((k, norm(v)) for k, v in kw.items()))).encode())
+    return h.hexdigest()
+
+
+def find_path(t, *args, **kw):
+    """_find_path_raw の結果を、入力が同じなら、保存から返す（使い方・結果は同じ）"""
+    if os.environ.get('PATH_CACHE') == '0': return _find_path_raw(t, *args, **kw)
+    f = os.path.join(_CACHE_DIR, _path_key(t, args, kw) + '.pkl')
+    if os.path.exists(f):
+        with open(f, 'rb') as fp: return pickle.load(fp)
+    r = _find_path_raw(t, *args, **kw)
+    os.makedirs(_CACHE_DIR, exist_ok=True)
+    with open(f, 'wb') as fp: pickle.dump(r, fp)
+    return r
 
 
 def paint(t, obj, elev, path, keep_chars):
