@@ -125,7 +125,8 @@ def inn_variant_for(new):
     if not new.startswith('city_inn_') or new.startswith('city_inn_2f') or new.split('_')[2] == 'k': return None
     # 国の文字（a〜j）ごとに、食卓の行 5 × 置く側 3 × 木箱 4 = 60 通りから、重ならない組み合わせを選ぶ
     i = ord(new.split('_')[2][0]) - ord('a')
-    k = (i * 7 + 2) % 60
+    rs = new.split('_rs_')[1] if '_rs_' in new else ''   # 道沿いの町・村（_rs_NN）は、番号でも変える
+    k = (i * 7 + 2 + (int(rs) * 11 if rs.isdigit() else 0)) % 60
     sides = ('both', 'left', 'right')
     crates = (((1, 10), (10, 10)), ((10, 10),), ((1, 10),), ((1, 5), (10, 10)))
     return dict(rows=INN_DINING_ROWS[k % 5], side=sides[(k // 5) % 3], crates=crates[(k // 15) % 4])
