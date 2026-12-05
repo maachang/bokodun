@@ -178,14 +178,15 @@ def _tiles_snowRegion(g):
     草・苔 → 雪の草（枯れ草・苔）、花 → ユキソウ、広葉樹 → 葉の落ちた木。針葉樹などは、そのまま。街・道の上の物は、触らない（植物の文字だけ置き換える）"""
     obj, u2 = g.obj, g.u2
     north = np.zeros(obj.shape, bool); north[:4 * 64, :] = True
-    O.add('snow_moss'); O.add('snow_flower'); O.add('snow_dry_grass'); O.add('bare_tree')
+    O.add('snow_moss'); O.add('snow_flower'); O.add('snow_dry_grass'); O.add('snow_grass'); O.add('bare_tree')
     grass = (O.meadow_grass, O.arid_grass, O.highland_weed, O.highland_grass, O.fern, O.marsh_weed, O.marsh_grass)
     flower = (O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.marsh_flower)
     tree = (O.grass_tree, O.riverside_tree)
-    for chs, repl_a, repl_b, share in ((grass, O.snow_dry_grass, O.snow_moss, 0.85), (flower, O.snow_flower, O.snow_flower, 1.0)):   # 苔は緑が目立つので、草の置き換えの 15% まで（草案・仮）
-        for ch in chs:
-            m = north & (obj == ch)
-            obj[m & (u2 < share)] = repl_a; obj[m & (u2 >= share)] = repl_b
+    # 草 → 枯れ草 42.5%・雪の草（ID 545）42.5%・苔 15%（草案・仮。苔は緑が目立つので、草の置き換えの 15% まで）。花 → ユキソウ
+    for ch in grass:
+        m = north & (obj == ch)
+        obj[m & (u2 < 0.425)] = O.snow_dry_grass; obj[m & (u2 >= 0.425) & (u2 < 0.85)] = O.snow_grass; obj[m & (u2 >= 0.85)] = O.snow_moss
+    for ch in flower: obj[north & (obj == ch)] = O.snow_flower
     for ch in tree: obj[north & (obj == ch)] = O.bare_tree
     g.floor[north & (g.floor == ord('g'))] = ord('u')   # 草の地面（海岸）は、ツンドラの地面に（ユーザー決定 2026-12-04 案 B）
 

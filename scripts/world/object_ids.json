@@ -120,5 +120,6 @@
  "bare_tree": 2000,
  "snow_moss": 2001,
  "snow_flower": 2002,
- "snow_dry_grass": 2003
+ "snow_dry_grass": 2003,
+ "snow_grass": 2004
 }

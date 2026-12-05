@@ -16200,6 +16200,16 @@
     "spread": 3.0,
     "description": "雪の中の枯れた草（見た目だけで当たり判定なし。sdServer 画像。雪の地域用）"
   },
+  "snow_grass": {
+    "type": "plant",
+    "imageFile": "field/snow_grass.png",
+    "sdId": 545,
+    "texture": "fSnowGrass",
+    "count": 3,
+    "scale": [1.6, 1.7],
+    "spread": 3.0,
+    "description": "雪の中に生える草（見た目だけで当たり判定なし。sdServer 画像。雪の地域用）"
+  },
   "bare_tree": {
     "type": "tree",
     "imageFile": "field/bare_tree.png",

@@ -104,6 +104,7 @@ export const textureSetupMethods = {
             fSnowMoss: RetroTextureGenerator.createFieldImageTexture('snow_moss'),
             fSnowFlower: RetroTextureGenerator.createFieldImageTexture('snow_flower'),
             fSnowDryGrass: RetroTextureGenerator.createFieldImageTexture('snow_dry_grass'),
+            fSnowGrass: RetroTextureGenerator.createFieldImageTexture('snow_grass'),
             fBareTree: RetroTextureGenerator.createFieldImageTexture('bare_tree'),
             fHighlandWeed: RetroTextureGenerator.createFieldImageTexture('highland_weed'),
             fMarshWeed: RetroTextureGenerator.createFieldImageTexture('marsh_weed'),
