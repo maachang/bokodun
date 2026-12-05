@@ -131,6 +131,38 @@ def inn_variant_for(new):
     return dict(rows=INN_DINING_ROWS[k % 5], side=sides[(k // 5) % 3], crates=crates[(k // 15) % 4])
 
 
+SHOP_SHELF_ROWS = ('kkFkk', 'kFkFk', 'kkkkk', 'kFkkk', 'kkkFk')   # 店（7×6）の奥の棚の行（部品）
+SHOP_CUP_ROWS = ('gFFFg', 'FgFgF', 'gFFFF', 'FFFFg', 'gFFgF')      # 食器棚の行（店主のマス 3 は空ける）
+
+
+def shop_variant(m, new):
+    """店（7×6 の標準の形）の棚・食器棚の並びを、場所の ID から決める（D は元のまま）。形が違う店は変えない"""
+    import zlib
+    if not new.startswith('shop_') or new.split('_')[1] == 'd' or len(m['layout']) != 6 or m['layout'][1] != 'WkkFkkW': return
+    h = zlib.crc32(new.encode())
+    cup = SHOP_CUP_ROWS[(h >> 4) % len(SHOP_CUP_ROWS)]
+    if cup[2] != 'F': return
+    L = list(m['layout']); L[1] = 'W' + SHOP_SHELF_ROWS[h % len(SHOP_SHELF_ROWS)] + 'W'; L[2] = 'W' + cup + 'W'
+    m['layout'] = L
+
+
+GUILD_TABLE_ROWS = ('FhtFuFthF', 'hthFuFhth', 'FFFFuFthF', 'FhtFuFFFF', 'FhtFuhtFF')   # ギルド（11×9）の広間の行 6 の部品（col 1〜9。col 5 は絨毯）
+GUILD_EXTRAS = (((9, 7, 'k'),), ((1, 7, 'X'), (9, 7, 'X')), ((1, 5, 'k'), (9, 7, 'k')), ((1, 6, 'X'), (9, 7, 'X')))   # 棚・木箱（壁ぎわ）
+
+
+def guild_variant(m, new):
+    """冒険者ギルド（11×9 の標準の形）の広間を、国の文字ごとに変える（食卓の行と壁ぎわの棚・木箱の組み合わせ）。受付・街の人・出入口のマスは変えない"""
+    parts = new.split('_')
+    if len(parts) != 3 or parts[:2] != ['guild', 'adv'] or len(m['layout']) != 9 or m['layout'][6][1:10] != 'FhtFuFthF': return
+    i = ord(parts[2]) - ord('a')
+    L = [list(r) for r in m['layout']]
+    L[6][1:10] = list(GUILD_TABLE_ROWS[i % 5])
+    npc_at = {(n['x'], n['z']) for n in m.get('npcs', [])}
+    for c, r, ch in GUILD_EXTRAS[(i // 2) % 4]:
+        if L[r][c] == 'F' and (c, r) not in npc_at: L[r][c] = ch
+    m['layout'] = [''.join(r) for r in L]
+
+
 def _inn_dining(m, v):
     """宿屋 1 階の食堂（行 5〜10・列 1〜10）を、部品（食卓 hth の並び・木箱）の組み合わせで描き直す。絨毯（列 5〜6）・壁・街の人の立つマスは変えない"""
     L = [list(r) for r in m['layout']]
@@ -163,7 +195,7 @@ def build(rows=None):
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
         if inn_variant_for(new): _inn_dining(m, inn_variant_for(new))   # 段階 5 の試し
-        shop_variant(m, new)   # 段階 5（店の棚の並び）
+        guild_variant(m, new); shop_variant(m, new)   # 段階 5（店の棚の並び）
         sk = SKIN_ADV.get(SKIN_FOR.get(new) or new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_', 'village_pub_', 'town_pub_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
