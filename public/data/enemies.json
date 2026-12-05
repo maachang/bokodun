@@ -57,7 +57,7 @@
     "exp": 40,
     "canShoot": false,
     "scale": [
-      1.54,
+      1.61,
       2.8,
       1.0
     ],
@@ -1320,7 +1320,7 @@
     "sdId": 105,
     "imageFile": "beast/manticore.png",
     "scale": [
-      2.86,
+      3.83,
       3.0,
       1.0
     ],
@@ -1386,7 +1386,7 @@
     "sdId": 26,
     "imageFile": "demihuman/goblin_soldier.png",
     "scale": [
-      0.97,
+      1.12,
       2.0,
       1.0
     ],
@@ -1555,7 +1555,7 @@
     "sdId": 6,
     "imageFile": "demihuman/orc_warrior.png",
     "scale": [
-      2.29,
+      1.74,
       2.8,
       1.0
     ],
@@ -1655,7 +1655,7 @@
     "sdId": 58,
     "imageFile": "demihuman/ogre.png",
     "scale": [
-      3.0,
+      3.22,
       3.6,
       1.0
     ],
@@ -1688,7 +1688,7 @@
     "sdId": 65,
     "imageFile": "demihuman/cyclops.png",
     "scale": [
-      4.17,
+      4.26,
       5.0,
       1.0
     ],
@@ -1723,7 +1723,7 @@
     "sdId": 70,
     "imageFile": "demihuman/lizardman.png",
     "scale": [
-      2.23,
+      2.39,
       2.7,
       1.0
     ],
@@ -1822,7 +1822,7 @@
     "sdId": 20,
     "imageFile": "demihuman/dark_elf.png",
     "scale": [
-      0.82,
+      0.79,
       2.4,
       1.0
     ],
@@ -1921,7 +1921,7 @@
     "sdId": 66,
     "imageFile": "human/swordsman.png",
     "scale": [
-      1.16,
+      0.88,
       2.3,
       1.0
     ],
@@ -2447,7 +2447,7 @@
     "sdId": 64,
     "imageFile": "undead/zombie.png",
     "scale": [
-      0.99,
+      0.95,
       2.3,
       1.0
     ],
@@ -2513,7 +2513,7 @@
     "sdId": 49,
     "imageFile": "undead/ghoul.png",
     "scale": [
-      1.72,
+      1.28,
       2.3,
       1.0
     ],
@@ -2546,7 +2546,7 @@
     "sdId": 74,
     "imageFile": "undead/banshee.png",
     "scale": [
-      1.14,
+      1.51,
       2.3,
       1.0
     ],
@@ -2648,7 +2648,7 @@
     "sdId": 57,
     "imageFile": "undead/vampire_lord.png",
     "scale": [
-      1.89,
+      2.22,
       2.6,
       1.0
     ],
@@ -2682,6 +2682,42 @@
     "id": "no_life_king",
     "name": "ノーライフキング",
     "sdId": 40,
+    "imageFile": "undead/no_life_king.png",
+    "scale": [
+      1.58,
+      3.0,
+      1.0
+    ],
+    "radius": 0.5,
+    "family": "undead",
+    "rank": 10,
+    "boss": true,
+    "abilities": [
+      "revive",
+      "aoe",
+      "lifesteal",
+      "curse"
+    ],
+    "stats": {
+      "level": 99,
+      "hp": 1075,
+      "attack": {
+        "weight": 27,
+        "dice": {
+          "n": 2,
+          "m": 6,
+          "k": 3
+        },
+        "expected": 30.0
+      },
+      "exp": 1970,
+      "hpMul": 8
+    }
+  },
+  "no_life_king_f": {
+    "id": "no_life_king_f",
+    "name": "ノーライフキング（女性）",
+    "note": "大森林の魔女の正体（高齢の女性のノーライフキング）。能力値は通常のノーライフキングと同じ（ユーザー指示 2026-12-05）。画像は未作成のため、通常のノーライフキングの画像を仮に使う（作成されたら sdId を付けて差し替える）。置き場所・出し方は未決",
     "imageFile": "undead/no_life_king.png",
     "scale": [
       2.21,
@@ -3464,7 +3500,7 @@
     "sdId": 34,
     "imageFile": "demon/lesser_demon.png",
     "scale": [
-      2.93,
+      2.78,
       2.6,
       1.0
     ],
@@ -3699,7 +3735,7 @@
     "sdId": 186,
     "imageFile": "beast/horn_rabbit.png",
     "scale": [
-      0.86,
+      0.73,
       1.4,
       1.0
     ],
@@ -3961,7 +3997,7 @@
     "sdId": 181,
     "imageFile": "undead/lesser_vampire.png",
     "scale": [
-      1.1,
+      2.63,
       2.3,
       1.0
     ],
@@ -3993,7 +4029,7 @@
     "sdId": 182,
     "imageFile": "undead/phantom.png",
     "scale": [
-      2.64,
+      1.33,
       2.4,
       1.0
     ],
