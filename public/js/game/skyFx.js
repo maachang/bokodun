@@ -97,7 +97,7 @@ export const skyFxMethods = {
             fx.moon.material.opacity = Math.min(1, Math.sin(mt * Math.PI) * 8) * smooth(0.75, 0.35, dayK) * clear;   // 暗いほど、はっきり
         }
         // 星（夜だけ。ゆっくり回り、まばたきする）
-        const night = smooth(0.5, 0.2, dayK) * clear;
+        const night = smooth(0.5, 0.2, dayK) * clear * (wx?.cfg?.rain ? 1 - wx.k : 1);   // 雨・嵐の夜は、星を出さない（ユーザー指示 2026-12-05。降り始め・やむときは、なめらかに消える・出る）
         fx.root.rotation.y = hour / 24 * Math.PI * 2;
         fx.stars[0].material.opacity = night * (0.8 + 0.2 * Math.sin(fx.t * 2.3)); fx.stars[1].material.opacity = night * (0.8 + 0.2 * Math.sin(fx.t * 2.3 + 3));
     }

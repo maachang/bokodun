@@ -227,6 +227,10 @@ test('空の太陽・月・星: 東から昇って南を通り西へ沈む。夜
     g.ambCurrent = 'field'; g.weather = { kind: 'storm', until: Infinity }; g.wxState = { kind: 'storm', cfg: amb.weather.visual.storm, k: 1 };
     g.wxLook = () => ({ cfg: amb.weather.visual.storm, k: 1, kind: 'storm' });
     const storm = at(12); assert.ok(storm.sun < 0.1, '嵐の昼は、太陽が見えない'); assert.ok(at(0).star < 0.1, '嵐の夜は、星が見えない');
+    g.wxLook = () => ({ cfg: amb.weather.visual.rainL, k: 1, kind: 'rainL' });
+    assert.equal(at(0).star, 0, '弱い雨の夜も、星は出ない（2026-12-05）');
+    g.wxLook = () => ({ cfg: amb.weather.visual.snow, k: 1, kind: 'snow' });
+    assert.ok(at(0).star > 0.1, '雪の夜は、星がうすく見える（雨だけ消す。変えていない）');
     delete g.wxLook;
     // 屋内は、出さない
     g.envOutdoor = false; at(0); assert.equal(g.skyFx.group.visible, false);
