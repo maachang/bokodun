@@ -182,10 +182,10 @@ def _tiles_snowRegion(g):
     grass = (O.meadow_grass, O.arid_grass, O.highland_weed, O.highland_grass, O.fern, O.marsh_weed, O.marsh_grass)
     flower = (O.lavender_flower, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.marsh_flower)
     tree = (O.grass_tree, O.riverside_tree)
-    # 草 → 枯れ草 42.5%・雪の草（ID 545）42.5%・苔 15%（草案・仮。苔は緑が目立つので、草の置き換えの 15% まで）。花 → ユキソウ
+    # 草 → 枯れ草 46%・雪の草（ID 545）46%・苔 8%（草案・仮。苔は緑が目立つので、草の置き換えの 8% まで。2026-12-05 に 15% から下げた）。花 → ユキソウ
     for ch in grass:
         m = north & (obj == ch)
-        obj[m & (u2 < 0.425)] = O.snow_dry_grass; obj[m & (u2 >= 0.425) & (u2 < 0.85)] = O.snow_grass; obj[m & (u2 >= 0.85)] = O.snow_moss
+        obj[m & (u2 < 0.46)] = O.snow_dry_grass; obj[m & (u2 >= 0.46) & (u2 < 0.92)] = O.snow_grass; obj[m & (u2 >= 0.92)] = O.snow_moss
     for ch in flower: obj[north & (obj == ch)] = O.snow_flower
     for ch in tree: obj[north & (obj == ch)] = O.bare_tree
     g.floor[north & (g.floor == ord('g'))] = ord('u')   # 草の地面（海岸）は、ツンドラの地面に（ユーザー決定 2026-12-04 案 B）
