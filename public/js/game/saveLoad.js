@@ -48,7 +48,7 @@ export const saveLoadMethods = {
             magics: [...p.magics],
             world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) },   // ゲーム内の分（js/game/clock.js）
             quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done] },   // 依頼（js/game/quest.js）
-            guild: { lastId: this.guildLastId ?? null, storage: { ...this.guildBox().items }, gear: Object.fromEntries(Object.entries(this.guildBox().gear).map(([id, g]) => [id, { ...g }])) }   // 最後にセーブしたギルドと、預かり（js/game/guild.js・guildStorage.js）   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
+            guild: { lastId: this.guildLastId ?? null, contribution: this.advContribution ?? 0, rank: this.advRankId?.() ?? 'G', storage: { ...this.guildBox().items }, gear: Object.fromEntries(Object.entries(this.guildBox().gear).map(([id, g]) => [id, { ...g }])) }   // 最後にセーブしたギルドと、預かり（js/game/guild.js・guildStorage.js）   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
         };
     },
 
@@ -74,6 +74,8 @@ export const saveLoadMethods = {
                 done: Array.isArray(q.done) ? q.done.filter((x) => typeof x === 'string' && this.questDef(x)) : [] };
             this.questChanged?.();
         }
+        if (isInt(data.guild?.contribution, 0, 1e9)) this.advContribution = data.guild.contribution;   // 冒険者ギルドの貢献度・ランク（js/game/guildRank.js。定義にないランクは、無視）
+        if (typeof data.guild?.rank === 'string' && this.rankDefs?.()?.ranks.some((r) => r.id === data.guild.rank)) this.advRank = data.guild.rank;
         if (typeof data.guild?.lastId === 'string') this.guildLastId = data.guild.lastId;   // 最後にセーブしたギルド（死んだときの復活先。js/game/guild.js）
         if (data.guild && typeof data.guild === 'object') {   // 預かり: 定義にない ID・範囲外の値は捨てる。種類・個数の上限は、持ち物と同じ（99・99）
             const box = { items: {}, gear: {} };

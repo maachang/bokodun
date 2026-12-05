@@ -238,8 +238,10 @@ const sections = {
     },
     guild(v) {
         if (!isObj(v)) return 'guild: オブジェクトで指定してください';
-        const e = only(v, ['lastId', 'storage', 'gear'], 'guild'); if (e) return e;
+        const e = only(v, ['lastId', 'contribution', 'rank', 'storage', 'gear'], 'guild'); if (e) return e;
         if (v.lastId !== null && v.lastId !== undefined && (typeof v.lastId !== 'string' || !KEY_PATTERN.test(v.lastId))) return 'guild.lastId: ギルドの ID が不正です';
+        if (v.contribution !== undefined && !isInt(v.contribution, 0, 1e9)) return 'guild.contribution: 貢献度が不正です';
+        if (v.rank !== undefined && !(typeof v.rank === 'string' && /^[A-Z]{1,2}$/.test(v.rank))) return 'guild.rank: ランクが不正です';
         const s = v.storage === undefined ? null : idCountMap(v.storage, loadDefs().items, 'guild.storage', 1, COUNT_MAX);   // 預かりの上限は、持ち物と同じ（種類 99・各 99。ユーザー決定 2026-11-30）
         if (s) return s;
         if (v.gear === undefined) return null;

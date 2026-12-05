@@ -1,0 +1,57 @@
+// 冒険者ギルドのランクと貢献度（public/js/game/guildRank.js。数値は草案・仮。2026-12-05）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copyGameModules } from './helpers/game.mjs';
+
+const readJson = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf-8'));
+const questDefs = readJson('public/data/quests.json'), jobs = readJson('public/data/jobs.json').jobs;
+
+async function engine() {
+    const { guildRankMethods } = await import(path.join(copyGameModules('rank-'), 'game', 'guildRank.js'));
+    return { ...guildRankMethods, questDefs, rules: { jobs }, player: { jobs: { levels: { fighter: 1 } } } };
+}
+
+test('ランクの定義: G〜S の 8 段階。必要なレベル・貢献度は、段階が上がるほど増える。依頼のランク別の貢献度がある', () => {
+    const d = questDefs.guildRank;
+    assert.deepEqual(d.ranks.map((r) => r.id), ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S']);
+    for (let i = 1; i < d.ranks.length; i++) assert.ok(d.ranks[i].level > d.ranks[i - 1].level && d.ranks[i].contribution > d.ranks[i - 1].contribution);
+    for (const r of d.ranks) assert.ok(d.questContribution[r.id] > 0, `${r.id}: 依頼の貢献度`);
+});
+
+test('貢献度とレベルが足りると、昇格できる（受付で手続き。自動では上がらない）。戦闘職のいちばん高いレベルを使う', async () => {
+    const g = await engine();
+    assert.equal(g.advRankId(), 'G');
+    assert.equal(g.promoteAdv().ok, false);
+    g.addAdvContribution(60);
+    assert.equal(g.advRankId(), 'G', '貢献度が増えても、自動では上がらない');
+    assert.match(g.promoteAdv().message, /レベル 10 以上（いま 1）/, 'レベルが足りない');
+    g.player.jobs.levels = { fighter: 3, sorcerer: 12, merchant: 50 };   // 商人（非戦闘職）は数えない
+    assert.equal(g.advHighestLevel(), 12);
+    assert.match(g.rankMenuLabel(), /Fランクに昇格する/);
+    assert.equal(g.promoteAdv().ok, true);
+    assert.equal(g.advRankId(), 'F');
+    assert.match(g.rankNote(), /Eランク.*レベル 20.*貢献度 150/);
+});
+
+test('貢献度が減って、今のランクの条件を下回ると、ランクも下がる。0 未満にはならない', async () => {
+    const g = await engine();
+    g.player.jobs.levels = { fighter: 99 };
+    g.addAdvContribution(160); g.promoteAdv(); g.promoteAdv();
+    assert.equal(g.advRankId(), 'E');
+    assert.equal(g.addAdvContribution(-5), null, '155 ≧ E の条件 150: 下がらない');
+    assert.equal(g.addAdvContribution(-20), 'Fランク', '135 < E の条件 150: F に下がる（下がった先の名前を返す）');
+    assert.equal(g.advRankId(), 'F');
+    assert.equal(g.addAdvContribution(-500), 'Gランク（見習い）');
+    assert.equal(g.advContribution, 0);
+});
+
+test('依頼のランクで、貢献度が決まる（依頼の contribution があれば、それ）', async () => {
+    const g = await engine();
+    assert.equal(g.questContributionOf({ rank: 'G' }), 5);
+    assert.equal(g.questContributionOf({ rank: 'D' }), 30);
+    assert.equal(g.questContributionOf({}), 5, 'ランク省略は G');
+    assert.equal(g.questContributionOf({ rank: 'D', contribution: 7 }), 7);
+    assert.equal(questDefs.quests.herb_gathering.rank, 'G');
+});

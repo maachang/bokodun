@@ -55,9 +55,11 @@ export const questMethods = {
         const r = def.reward ?? {}, got = [];
         if (r.gold) { this.player.gold = (this.player.gold ?? 0) + r.gold; got.push(`${r.gold}G`); }
         for (const [item, n] of Object.entries(r.items ?? {})) { this.addItem(item, n); got.push(`${this.items?.[item]?.name ?? item} ${n} 個`); }
+        const pt = this.questContributionOf?.(def) ?? 0;   // 冒険者ギルドの貢献度（期限はまだないので、満額。js/game/guildRank.js）
+        if (pt) this.addAdvContribution(pt);
         st.done.push(cur.id); st.current = null;
         this.questChanged();
-        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}` };
+        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}` : ''}` };
     },
 
     // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所の倒したときから呼ぶ）

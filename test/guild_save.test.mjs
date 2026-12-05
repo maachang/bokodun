@@ -23,7 +23,8 @@ test('ギルドの受付: 国ごとの冒険者ギルドの受付（カウンタ
 
 async function engine() {
     const { guildMethods } = await import(path.join(copyGameModules('guild-'), 'game', 'guild.js'));
-    const g = { ...guildMethods, currentMapId: 'guild_adv_f', loaded: [], popups: [], sound: { playPlayerDeath() { g.sounds = (g.sounds ?? 0) + 1; } },
+    const { guildRankMethods } = await import(path.join(copyGameModules('guild-'), 'game', 'guildRank.js'));
+    const g = { ...guildMethods, ...guildRankMethods, questDefs: readJson('public/data/quests.json'), rules: { jobs: readJson('public/data/jobs.json').jobs }, currentMapId: 'guild_adv_f', loaded: [], popups: [], sound: { playPlayerDeath() { g.sounds = (g.sounds ?? 0) + 1; } },
         player: { hp: 5, maxHp: 35, mp: 3, maxMp: 20, stamina: 0, maxStamina: 100, staminaExhausted: true, status: { poison: 1 }, fallDepth: 9, fallVelocityY: 3, pitch: 0.4 },
         questState: () => ({ current: null, done: [] }), loadMap: async (id) => { g.loaded.push(id); g.currentMapId = id; }, closeShopMenu() {}, renderShopMenu() {}, addPopup: (t) => g.popups.push(t) };
     return g;
@@ -40,7 +41,7 @@ test('ギルドでセーブ: 今いるギルドを、最後にセーブしたギ
     // メニュー: セーブする・預かり（準備中）・やめる。セーブ中の二重の押下は、無視する
     const m = { note: '' };
     const ch = g.guildChoices(m);
-    assert.deepEqual(ch.map((c) => c.label.replace('（準備中）', '').replace(/（受けている依頼はありません）/, '')), ['セーブする', '依頼の達成を報告する', '預ける', '引き出す', 'やめる']);
+    assert.deepEqual(ch.map((c) => c.label.replace('（準備中）', '').replace(/（受けている依頼はありません）/, '').replace(/^冒険者ランク.*/, 'ランク')), ['セーブする', '依頼の達成を報告する', 'ランク', '預ける', '引き出す', 'やめる']);
     g.saveCharacter = async () => { g.saves = (g.saves ?? 0) + 1; return { ok: true }; };
     g.currentMapId = 'guild_adv'; const p1 = ch[0].act(); const p2 = ch[0].act(); await Promise.all([p1, p2]);
     assert.equal(g.saves, 1, '二重に押しても、セーブは 1 回');
