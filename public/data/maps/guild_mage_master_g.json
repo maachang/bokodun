@@ -32,7 +32,8 @@
   "g": "cupboard",
   "K": "chandelier_mansion_rug",
   "L": "wall_sconce_wood",
-  "a": "wall_window_wood"
+  "a": "wall_window_wood",
+  "X": "crate"
  },
  "layout": [
   "WWWWLWWWW",

@@ -42,7 +42,8 @@
   "c": "pot_rack",
   "f": "wall_utensils",
   "i": "kitchen_shelf",
-  "j": "prep_table"
+  "j": "prep_table",
+  "X": "crate"
  },
  "enemies": {},
  "layout": [
@@ -50,7 +51,7 @@
   "WFksFkFWaoW",
   "WFuuuFFdcFW",
   "WFuuuFFWijW",
-  "CFuuuFFWWWW",
+  "CFuuuFXWWWW",
   "WhtuuthWbFW",
   "LFuuuFFdgeW",
   "WFFFFFFWFFW",

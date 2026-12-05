@@ -164,6 +164,63 @@ def guild_variant(m, new):
     m['layout'] = [''.join(r) for r in L]
 
 
+ROOM_VARIANT_BASES = ('guild_mage', 'guild_merchant', 'guild_smith', 'guild_training', 'village_pub', 'town_pub', 'mansion_baron', 'village_chief_house', 'village_buttery', 'village_pantry', 'city_inn_2f')   # 壁ぎわの家具を場所ごとに変える建物（段階 5。K は専用）
+_WALKABLE = ('floor', 'rug', 'door', 'exit', 'tatami', 'carpet', 'plaza')
+
+
+def _reach(L, legend, start):
+    ok = lambda c: any(w in legend.get(c, '') for w in _WALKABLE)
+    seen, st = {start}, [start]
+    while st:
+        x, z = st.pop()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, z + dz)
+            if q not in seen and 0 <= q[1] < len(L) and 0 <= q[0] < len(L[q[1]]) and ok(L[q[1]][q[0]]): seen.add(q); st.append(q)
+    return seen
+
+
+def room_variant(m, new):
+    """段階 5（共通）: 壁ぎわの空きマスに、棚・木箱を 2〜4 個、場所の ID から決めて足す。窓・扉・出入口・街の人・出現位置のそばと、通れなくなるマスには置かない。形が複雑な建物も、同じ仕組みで場所ごとに変わる"""
+    import zlib
+    base = next((b for b in ROOM_VARIANT_BASES if new == b or new.startswith(b + '_')), None)
+    if not base or (base == 'city_inn' ) or new.endswith('_k') or '_k_' in new or new.endswith('town_k1'): return
+    lg = m['legend']; L = [list(r) for r in m['layout']]
+    sp = m.get('spawn') or {}
+    start = (int(sp.get('x', 0)), int(sp.get('z', 0)))
+    if not (0 <= start[1] < len(L) and 0 <= start[0] < len(L[start[1]])): return
+    before = _reach(L, lg, start)
+    if start not in before: return
+    avoid = {(n['x'], n['z']) for n in m.get('npcs', [])} | {start}
+    avoid |= {tuple(int(v) for v in k.split(',')) for k in m.get('links', {})}
+    isw = lambda c: 'wall' in lg.get(c, '') and not any(w in lg.get(c, '') for w in ('window', 'sconce', 'stained'))
+    near = lambda c, r, f: any(f(L[r + dz][c + dx]) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if 0 <= r + dz < len(L) and 0 <= c + dx < len(L[r + dz]))
+    bad = lambda ch: any(w in lg.get(ch, '') for w in ('window', 'door', 'exit', 'stained', 'rug', 'counter', 'stairs', 'hearth', 'bed'))
+    cand = []
+    for r in range(1, len(L) - 1):
+        for c in range(1, len(L[r]) - 1):
+            if 'floor' not in lg.get(L[r][c], '') or 'rug' in lg.get(L[r][c], '') or (c, r) in avoid: continue
+            if not any(isw(L[r + dz][c + dx]) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))): continue
+            if near(c, r, bad) or any(abs(c - x) + abs(r - z) < 2 for x, z in avoid): continue
+            cand.append((c, r))
+    h = zlib.crc32(new.encode())
+    shelf = next((k for k, v in lg.items() if v == 'bookshelf'), None)
+    crate = next((k for k, v in lg.items() if v in ('crate', 'crate_stone')), None)
+    if not crate:
+        crate = 'X' if 'X' not in lg else None
+        if crate: lg['X'] = 'crate'
+    if not crate or not cand: return
+    n, placed = 2 + h % 3, []
+    for i in range(len(cand)):
+        c, r = cand[(h // 7 + i * 5) % len(cand)]
+        if (c, r) in placed or any(abs(c - x) + abs(r - z) < 2 for x, z in placed): continue
+        old = L[r][c]; L[r][c] = shelf if (shelf and (h >> i) % 2 and not near(c, r, lambda ch: 'window' in lg.get(ch, ''))) else crate
+        after = _reach(L, lg, start)
+        if len(after) != len(before) - len(placed) - 1: L[r][c] = old; continue
+        placed.append((c, r))
+        if len(placed) >= n: break
+    if placed: m['layout'] = [''.join(r) for r in L]
+
+
 def _inn_dining(m, v):
     """宿屋 1 階の食堂（行 5〜10・列 1〜10）を、部品（食卓 hth の並び・木箱）の組み合わせで描き直す。絨毯（列 5〜6）・壁・街の人の立つマスは変えない"""
     L = [list(r) for r in m['layout']]
@@ -196,7 +253,7 @@ def build(rows=None):
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
         if inn_variant_for(new): _inn_dining(m, inn_variant_for(new))   # 段階 5 の試し
-        guild_variant(m, new); shop_variant(m, new)   # 段階 5（店の棚の並び）
+        guild_variant(m, new); shop_variant(m, new); room_variant(m, new)   # 段階 5（店の棚の並び）
         sk = SKIN_ADV.get(SKIN_FOR.get(new) or new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_', 'village_pub_', 'town_pub_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}

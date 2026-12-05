@@ -30,13 +30,14 @@
   "c": "wash_stand",
   "D": "stairs_wood_down",
   "L": "wall_sconce",
-  "a": "wall_window_stone"
+  "a": "wall_window_stone",
+  "X": "crate"
  },
  "layout": [
   "WWaWLWaWW",
   "WzFzFzFzW",
   "LFFFFFFFL",
-  "WFFFFFFFW",
+  "WXFFFFFFW",
   "LFFgFcFDL",
   "WaWWWWaWW"
  ],

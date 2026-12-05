@@ -31,17 +31,18 @@
   "e": "bed",
   "k": "bookshelf",
   "S": "stairs_wood_down",
-  "a": "wall_window_wood"
+  "a": "wall_window_wood",
+  "X": "crate"
  },
  "enemies": {},
  "layout": [
   "WWWWWaWWaWWW",
-  "WkFFFFFFFFSW",
+  "WkFkFFFFFFSW",
   "WeFFFFFFtFFW",
   "WFFFFuuFFFFa",
   "aFFFFuuFFFFW",
-  "WeFFFFFFhFFW",
-  "WFFFFFFFFFFW",
+  "WeFFFFFFhFXW",
+  "WFFXFFFFFFFW",
   "WWWWWaWWaWWW"
  ],
  "npcs": [],

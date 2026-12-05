@@ -37,7 +37,8 @@
   "i": "kitchen_hearth",
   "b": "barrel",
   "L": "wall_sconce",
-  "c": "wall_window_stone"
+  "c": "wall_window_stone",
+  "X": "crate"
  },
  "layout": [
   "WWWWWLWWWcW",
@@ -46,7 +47,7 @@
   "LBBBBBBBBBL",
   "WFFFFFFFFbW",
   "WhthFFhthFL",
-  "LFFFFFFFFUW",
+  "LXFFFFFFFUW",
   "WWLWWEWWLWW"
  ],
  "npcs": [

@@ -28,7 +28,8 @@
   "d": "wooden_door",
   "g": "cupboard",
   "B": "barrel",
-  "t": "table"
+  "t": "table",
+  "X": "crate"
  },
  "enemies": {},
  "layout": [
@@ -36,7 +37,7 @@
   "WgBBBgW",
   "WFFFFFW",
   "dFFtFFW",
-  "WFFFFFW",
+  "WFFXFXW",
   "WWWWWWW"
  ],
  "npcs": [],
