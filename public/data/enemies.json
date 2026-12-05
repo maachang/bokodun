@@ -4414,5 +4414,98 @@
       },
       "exp": 22
     }
+  },
+  "pirate_grunt_a": {
+    "id": "pirate_grunt_a",
+    "name": "海賊の部下（カットラス）",
+    "sdId": 527,
+    "imageFile": "human/pirate_a.png",
+    "scale": [
+      1.09,
+      2.2,
+      1.0
+    ],
+    "radius": 0.5,
+    "family": "human",
+    "rank": 2,
+    "boss": false,
+    "abilities": [],
+    "stats": {
+      "level": 5,
+      "hp": 38,
+      "attack": {
+        "weight": 49,
+        "dice": {
+          "n": 2,
+          "m": 6,
+          "k": 0
+        },
+        "expected": 14.0
+      },
+      "exp": 22
+    }
+  },
+  "pirate_grunt_b": {
+    "id": "pirate_grunt_b",
+    "name": "海賊の部下（ダガー）",
+    "sdId": 528,
+    "imageFile": "human/pirate_b.png",
+    "scale": [
+      1.06,
+      2.2,
+      1.0
+    ],
+    "radius": 0.5,
+    "family": "human",
+    "rank": 2,
+    "boss": false,
+    "abilities": [],
+    "stats": {
+      "level": 5,
+      "hp": 38,
+      "attack": {
+        "weight": 49,
+        "dice": {
+          "n": 2,
+          "m": 6,
+          "k": 0
+        },
+        "expected": 14.0
+      },
+      "exp": 22
+    }
+  },
+  "pirate_captain": {
+    "id": "pirate_captain",
+    "name": "海賊船長",
+    "sdId": 529,
+    "imageFile": "human/pirate_captain.png",
+    "scale": [
+      1.02,
+      2.4,
+      1.0
+    ],
+    "radius": 0.5,
+    "family": "human",
+    "rank": 5,
+    "boss": true,
+    "abilities": [
+      "enrage"
+    ],
+    "stats": {
+      "level": 30,
+      "hp": 171,
+      "attack": {
+        "weight": 37,
+        "dice": {
+          "n": 2,
+          "m": 6,
+          "k": 1
+        },
+        "expected": 18.6
+      },
+      "exp": 329,
+      "hpMul": 3
+    }
   }
 }
