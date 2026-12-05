@@ -1476,7 +1476,7 @@ test('H（ダマスカス自治領・辺境の街）: 施設 6 つ＋自治領�
     const at = (c, r) => objects[t.legend[t.layout[r][c]]];
     const lv = (c, r) => parseInt(t.heights[r][c], 36);
     const doors = Object.entries(t.links).filter(([k]) => at(...k.split(',').map(Number))?.type === 'door' && !/^(district_gate|gate_[a-z]+)$/.test(t.legend[t.layout[+k.split(',')[1]][+k.split(',')[0]]]));
-    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn', 'guild_adv', 'guild_training', 'mansion_lord_h', 'shop', 'shop', 'temple']);
+    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn', 'guild_adv_h', 'guild_training', 'mansion_lord_h', 'shop', 'shop', 'temple']);
     assert.ok(!doors.some(([, l]) => l.nextMap === 'castle'), '城はない');
     for (const [key, l] of doors) {
         const [c, r] = key.split(',').map(Number);

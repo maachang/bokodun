@@ -148,9 +148,9 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
             m['layout'], m['heights'] = TF.build(w, h, m['legend'], city_legend, m['links'], m['npcs'])
         elif site['id'] in ('d', 'h', 'e', 'b', 'c', 'i'):   # D（最初の街）・H・E（大きな港）は、施設・街の人・高低・川（港）を置く（scripts/world/town_d.py・town_h.py・town_e.py）
             m['layout'], m['heights'] = {'d': TD, 'h': TH, 'e': TE, 'b': TB, 'c': TC, 'i': TI}[site['id']].build(w, h, m['legend'], city_legend, m['links'], m['npcs'])
-        if site['id'] == 'd':   # D（グリーン王国）の冒険者ギルドは専用（共通の guild_adv の出口は、サンプルの街 city のため。guild_g.py。ユーザー決定 2026-12-05）
+        if site['id'] in 'dbcehij':   # D B C E H I J の冒険者ギルドは専用（共通の guild_adv の出口は、サンプルの街 city のため。guild_g.py。ユーザー決定 2026-12-05）
             for l in m['links'].values():
-                if l.get('nextMap') == 'guild_adv': l['nextMap'] = 'guild_adv_d'
+                if l.get('nextMap') == 'guild_adv': l['nextMap'] = f"guild_adv_{site['id']}"
         if site['id'] == 'c':   # C（砂漠の自由都市）: 砂漠の環境（霧は、街が見えるよう薄め）・砂の地面
             m['environment'] = dict(desert_env, floorType='desert', fogNear=24, fogFar=72); m['decorFloor'] = 'packedEarth'
         TS.add(site['id'], m, city_legend)   # 屋台と、屋台の前の賑わい（town_stalls.py）

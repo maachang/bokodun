@@ -303,7 +303,7 @@
    }
   },
   "24,9": {
-   "nextMap": "guild_adv",
+   "nextMap": "guild_adv_e",
    "message": "冒険者ギルドに入る",
    "icon": "advGuildIcon",
    "back": {

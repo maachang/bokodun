@@ -44,6 +44,21 @@ GUILDS = [
     ('city_inn', 'city_inn_a', '宿屋・酒場（キュラビッド帝国）', 'town_a', {}, {'city_inn_2f': 'city_inn_2f_a'}),
     ('city_inn_2f', 'city_inn_2f_a', '宿屋の客室（キュラビッド帝国）', 'city_inn_a', {}, {'city_inn': 'city_inn_a'}),
 ]
+# 国ごとの専用の冒険者ギルド（B C E H I J。D は上に。街の人は共通のまま。共通の guild_adv の出口は、サンプルの街 city のため。ユーザー決定 2026-12-05）
+for _k, _n in (('b', 'フランケル聖国'), ('c', 'ミレニアム自由都市'), ('e', 'ガリレオ連盟'), ('h', 'ダマスカス自治領'), ('i', 'カナロア公国'), ('j', 'カラー魔導国')):
+    GUILDS.append(('guild_adv', f'guild_adv_{_k}', f'冒険者ギルド（{_n}）', f'town_{_k}', {}, {'guild_adv_master': f'guild_adv_master_{_k}'}))
+    GUILDS.append(('guild_adv_master', f'guild_adv_master_{_k}', f'冒険者ギルド長の部屋（{_n}）', f'guild_adv_{_k}', {}, {}))
+# 冒険者ギルドの中の見た目（壁・窓・壁の灯り・天井）。街の外の壁の素材に合わせる（草案・仮。ユーザー指示 2026-12-05「見た目は国ごとに変える」）
+#   国 → (壁, 窓, 壁の灯り, 天井の絵, 床)。窓・灯りは、その素材の専用がないものは石造り用。天井は、床の物体（floor_tile）の ceilingTexture が優先されるため、床も替える
+SKIN_ADV = {
+    'd': ('city_wall', 'wall_window_stone', 'wall_sconce', 'cityWall', 'wood_floor'),
+    'b': ('white_wall', 'wall_window_curtain_marble', 'wall_sconce_marble', 'whiteWall', 'marble_floor'),
+    'c': ('adobe_wall', 'wall_window_stone', 'wall_sconce', 'adobeWall', 'wood_floor'),
+    'e': ('ochre_wall', 'wall_window_stone', 'wall_sconce', 'adobeWallOchre', 'brick_floor'),
+    'h': ('brick_wall', 'wall_window_stone', 'wall_sconce', 'brick', 'brick_floor'),
+    'i': ('lake_wall', 'wall_window_stone', 'wall_sconce', 'lakeStone', 'brick_floor'),
+    'j': ('mage_wall', 'wall_window_stone', 'wall_sconce', 'mageStone', 'brick_floor'),
+}
 HEARTH_A = {   # 新しい ID → [(x, y, 種類)]。北の壁ぎわの床。宿屋の 1 階（city_inn）には、元から暖炉がある
     'shop_a': [(3, 1, 'hearth')], 'guild_adv_a': [(5, 1, 'hearth')], 'guild_adv_master_a': [(4, 1, 'hearth')],
     'guild_training_a': [(5, 1, 'hearth_stone')], 'city_inn_2f_a': [(5, 7, 'hearth'), (14, 7, 'hearth')],
@@ -65,5 +80,10 @@ def build():
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
+        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith('guild_adv') else None
+        if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
+            swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
+            m['legend'] = {k: swap.get(v, v) for k, v in m['legend'].items()}
+            m['environment']['ceilingTexture'] = sk[3]
         out.append(m)
     return out

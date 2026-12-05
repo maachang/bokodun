@@ -1,0 +1,116 @@
+{
+ "id": "guild_adv_j",
+ "name": "冒険者ギルド（カラー魔導国）",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "nextMap": "town_j",
+ "spawn": {
+  "x": 5,
+  "z": 7,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": true,
+  "ceilingTexture": "mageStone",
+  "ambientLight": 15259832,
+  "directionalLight": 13615264,
+  "fogColor": 2760728,
+  "fogNear": 20,
+  "fogFar": 60,
+  "visibility": 0.9,
+  "skyColor": 2760728
+ },
+ "legend": {
+  "W": "mage_wall",
+  "F": "brick_floor",
+  "E": "building_exit",
+  "u": "rug",
+  "t": "table",
+  "h": "chair",
+  "C": "counter",
+  "L": "wall_sconce",
+  "K": "chandelier_mansion_rug",
+  "Q": "quest_board",
+  "X": "crate",
+  "k": "bookshelf",
+  "a": "wall_window_stone",
+  "d": "wooden_door"
+ },
+ "enemies": {},
+ "layout": [
+  "WWaWWWaWWWW",
+  "WQFFFFFFFQW",
+  "WFFFFFFFFFW",
+  "LCCCCCCCCCL",
+  "WFFFFuFFFFd",
+  "WFFFFKFFFFW",
+  "LFhtFuFthFL",
+  "WFFFFuFFFFW",
+  "WaWWWEWaWWW"
+ ],
+ "npcs": [
+  {
+   "id": "adv_clerk_man",
+   "x": 3,
+   "z": 2,
+   "speed": 0,
+   "wanderRadius": 0,
+   "oz": 0.71,
+   "behindCounter": true,
+   "shopId": "adventurer_guild"
+  },
+  {
+   "id": "adv_clerk_woman",
+   "x": 7,
+   "z": 2,
+   "speed": 0,
+   "wanderRadius": 0,
+   "oz": 0.725,
+   "behindCounter": true,
+   "shopId": "adventurer_guild"
+  },
+  {
+   "id": "adv_swordsman",
+   "x": 2,
+   "z": 4,
+   "wanderRadius": 0.8
+  },
+  {
+   "id": "adv_mage",
+   "x": 8,
+   "z": 4,
+   "wanderRadius": 0.8
+  },
+  {
+   "id": "adv_warrior",
+   "x": 3,
+   "z": 7,
+   "wanderRadius": 0.8
+  },
+  {
+   "id": "adv_scout",
+   "x": 7,
+   "z": 7,
+   "wanderRadius": 0.8
+  },
+  {
+   "id": "adv_lancer",
+   "x": 9,
+   "z": 5,
+   "wanderRadius": 0.8
+  }
+ ],
+ "links": {
+  "10,4": {
+   "nextMap": "guild_adv_master_j",
+   "message": "ギルド長の部屋に入る",
+   "back": {
+    "x": 9,
+    "z": 4,
+    "angle": 1.570795
+   }
+  }
+ }
+}

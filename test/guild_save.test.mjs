@@ -10,7 +10,7 @@ const shops = readJson('public/data/shops.json');
 
 test('ギルドの受付: 国ごとの冒険者ギルドの受付（カウンターの奥の 2 人）だけが、ギルドのメニュー（セーブ）の対象', () => {
     assert.equal(shops.adventurer_guild.guild, true);
-    for (const id of ['guild_adv', 'guild_adv_a', 'guild_adv_d', 'guild_adv_f', 'guild_adv_g', 'guild_adv_k']) {
+    for (const id of ['guild_adv', 'guild_adv_a', 'guild_adv_b', 'guild_adv_c', 'guild_adv_d', 'guild_adv_e', 'guild_adv_f', 'guild_adv_g', 'guild_adv_h', 'guild_adv_i', 'guild_adv_j', 'guild_adv_k']) {
         const m = readJson(`public/data/maps/${id}.json`);
         const clerks = m.npcs.filter((n) => n.behindCounter);
         assert.equal(clerks.length, 2, `${id}: 受付は 2 人`);
@@ -18,7 +18,7 @@ test('ギルドの受付: 国ごとの冒険者ギルドの受付（カウンタ
     }
     // ほかのマップに、ギルドのメニューの店主はいない
     const withGuild = fs.readdirSync('public/data/maps').filter((f) => readJson(`public/data/maps/${f}`).npcs?.some((n) => n.shopId === 'adventurer_guild'));
-    assert.deepEqual(withGuild.sort(), ['guild_adv.json', 'guild_adv_a.json', 'guild_adv_d.json', 'guild_adv_f.json', 'guild_adv_g.json', 'guild_adv_k.json']);
+    assert.deepEqual(withGuild.sort(), ['guild_adv.json', 'guild_adv_a.json', 'guild_adv_b.json', 'guild_adv_c.json', 'guild_adv_d.json', 'guild_adv_e.json', 'guild_adv_f.json', 'guild_adv_g.json', 'guild_adv_h.json', 'guild_adv_i.json', 'guild_adv_j.json', 'guild_adv_k.json']);
 });
 
 async function engine() {
