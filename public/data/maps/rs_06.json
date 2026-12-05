@@ -157,7 +157,7 @@
  ],
  "links": {
   "11,8": {
-   "nextMap": "village_chief_house",
+   "nextMap": "village_chief_house_rs_06",
    "message": "村長の家に入る",
    "back": {
     "x": 11,
@@ -166,7 +166,7 @@
    }
   },
   "12,8": {
-   "nextMap": "village_chief_house",
+   "nextMap": "village_chief_house_rs_06",
    "message": "村長の家に入る",
    "back": {
     "x": 12,
@@ -175,7 +175,7 @@
    }
   },
   "7,15": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_06",
    "params": {
     "shopId": "item_shop_f"
    },
@@ -188,7 +188,7 @@
    "icon": "itemShopIcon"
   },
   "19,15": {
-   "nextMap": "city_inn_f",
+   "nextMap": "city_inn_f_rs_06",
    "message": "宿屋・酒場に入る",
    "icon": "barIcon",
    "back": {
@@ -198,7 +198,7 @@
    }
   },
   "3,15": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_06",
    "params": {
     "shopId": "weapon_shop_f"
    },

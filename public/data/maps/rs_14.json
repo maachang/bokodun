@@ -122,7 +122,7 @@
  ],
  "links": {
   "4,5": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_14",
    "params": {
     "shopId": "item_shop_g"
    },
@@ -135,7 +135,7 @@
    "icon": "itemShopIcon"
   },
   "4,17": {
-   "nextMap": "temple_town",
+   "nextMap": "temple_town_rs_14",
    "message": "神殿に入る",
    "back": {
     "x": 4,
@@ -145,7 +145,7 @@
    "icon": "templeIcon"
   },
   "21,17": {
-   "nextMap": "city_inn_g",
+   "nextMap": "city_inn_g_rs_14",
    "message": "パブに入る",
    "icon": "barIcon",
    "back": {
@@ -155,7 +155,7 @@
    }
   },
   "21,5": {
-   "nextMap": "mansion_baron",
+   "nextMap": "mansion_baron_rs_14",
    "message": "町長（男爵）の屋敷に入る",
    "back": {
     "x": 21,

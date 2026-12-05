@@ -1,0 +1,77 @@
+{
+ "id": "mansion_baron_rs_26",
+ "name": "男爵の屋敷 (Baron's Mansion)（エネイブル港町）",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 5,
+ "nextMap": "rs_26",
+ "spawn": {
+  "x": 3,
+  "z": 7,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": true,
+  "ceilingTexture": "woodWall",
+  "ambientLight": 15259832,
+  "directionalLight": 13615264,
+  "fogColor": 4864552,
+  "fogNear": 22,
+  "fogFar": 70,
+  "visibility": 0.9,
+  "skyColor": 4864552
+ },
+ "legend": {
+  "W": "wooden_wall",
+  "F": "wood_floor",
+  "u": "rug",
+  "d": "wooden_door",
+  "E": "building_exit",
+  "t": "table",
+  "h": "chair",
+  "e": "bed",
+  "k": "bookshelf",
+  "g": "cupboard",
+  "s": "hearth",
+  "o": "stove",
+  "C": "wall_window_curtain",
+  "L": "wall_sconce_wood",
+  "a": "sink",
+  "b": "wash_stand",
+  "c": "pot_rack",
+  "f": "wall_utensils",
+  "i": "kitchen_shelf",
+  "j": "prep_table"
+ },
+ "enemies": {},
+ "layout": [
+  "WWLCWWWWfWW",
+  "WFksFkFWaoW",
+  "WFuuuFFdcFW",
+  "WFuuuFFWijW",
+  "CFuuuFFWWWW",
+  "WhtuuthWbFW",
+  "LFuuuFFdgeW",
+  "WFFFFFFWFFW",
+  "WWWEWWWWWWW"
+ ],
+ "npcs": [
+  {
+   "id": "baron_man",
+   "x": 4,
+   "z": 3
+  },
+  {
+   "id": "baron_woman",
+   "x": 3,
+   "z": 5
+  },
+  {
+   "id": "maid",
+   "x": 9,
+   "z": 2,
+   "wanderRadius": 0.5
+  }
+ ]
+}

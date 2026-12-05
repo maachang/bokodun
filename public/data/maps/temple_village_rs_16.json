@@ -1,0 +1,77 @@
+{
+ "id": "temple_village_rs_16",
+ "name": "小さな神殿 (Small Temple)（レッドサン村）",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 5,
+ "nextMap": "rs_16",
+ "spawn": {
+  "x": 3,
+  "z": 4,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": true,
+  "footstep": "stone",
+  "ceilingTexture": "brick",
+  "ambientLight": 15261904,
+  "directionalLight": 16773324,
+  "fogColor": 9076336,
+  "fogNear": 16,
+  "fogFar": 50,
+  "visibility": 1.0,
+  "skyColor": 9076336
+ },
+ "legend": {
+  "W": "temple_brick_wall",
+  "F": "temple_brick_floor",
+  "G": "goddess_statue_small",
+  "D": "temple_exit_brick",
+  "w": "temple_brick_window",
+  "P": "temple_pew",
+  "1": "dais_brick_1",
+  "L": "wall_sconce",
+  "d": "brick_room_door"
+ },
+ "enemies": {},
+ "layout": [
+  "WwWWWwW",
+  "L11G11L",
+  "wFFFFFw",
+  "WPPFPPW",
+  "dFFFFFd",
+  "LPPFPPL",
+  "WWLDLWW"
+ ],
+ "npcs": [
+  {
+   "id": "priest_woman",
+   "x": 3,
+   "z": 2,
+   "speed": 0,
+   "wanderRadius": 0,
+   "shopId": "temple_village"
+  }
+ ],
+ "links": {
+  "0,4": {
+   "nextMap": "temple_village_bedroom_rs_16",
+   "message": "寝室に入る",
+   "back": {
+    "x": 1,
+    "z": 4,
+    "angle": -1.570795
+   }
+  },
+  "6,4": {
+   "nextMap": "temple_village_kitchen_rs_16",
+   "message": "厨房に入る",
+   "back": {
+    "x": 5,
+    "z": 4,
+    "angle": 1.570795
+   }
+  }
+ }
+}

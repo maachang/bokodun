@@ -1535,12 +1535,12 @@
    },
    "hours": [
     {
-     "match": "^(shop[a-z_]*)\\|item_shop",
+     "match": "^(shop[a-z0-9_]*)\\|item_shop",
      "open": 8,
      "close": 20
     },
     {
-     "match": "^(shop[a-z_]*)\\|weapon_shop",
+     "match": "^(shop[a-z0-9_]*)\\|weapon_shop",
      "open": 9,
      "close": 19
     },

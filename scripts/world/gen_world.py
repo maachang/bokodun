@@ -166,6 +166,21 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
         json.dump(cf, open(os.path.join(MAPS, cf['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def rs_inner_copies(rm):
+    """道沿いの村・町・宿場の中の建物（店・パブ・神殿・宿屋・町長の家・男爵の館）は、場所ごとに別々の複製にする（docs/interior-plan.md 段階 3。形は元と同じ）。rm の links の行き先を、複製に替えて書き出す"""
+    roots = []
+    for l in rm['links'].values():
+        nm = l.get('nextMap')
+        if nm and not nm.startswith('w_') and os.path.exists(os.path.join(MAPS, nm + '.json')):
+            if nm not in roots: roots.append(nm)
+            l['nextMap'] = f"{nm}_{rm['id']}"
+    rows, seen_ids = [], set()
+    for root in roots:
+        for row in GG._tree_rows(root, rm['id'], rm['id'], label=rm['name']):
+            if row[1] not in seen_ids: seen_ids.add(row[1]); rows.append(row)
+    for gm in GG.build(rows): json.dump(gm, open(os.path.join(MAPS, gm['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 def island_legend(j, i, legend):
     """マカヒキ島（行 11〜13・列 1〜3 のメッシュ）の道: 江戸風の土の道・木の橋（石畳・石の橋ではない。本島の街道とは別）"""
     if not (11 <= j <= 13 and 1 <= i <= 3): return legend
@@ -258,6 +273,7 @@ def main():
     gen_towns(t, city['legend'], city['environment'], envs[SNOW], envs[DESERT])
     for p in RS.PLACED:   # 道沿いの村・町・宿場の中（rs_番号）
         rm = RS.build_inner(p, envs, envs[SNOW])
+        rs_inner_copies(rm)   # 中の建物は、場所ごとの複製（段階 3）
         json.dump(rm, open(os.path.join(MAPS, rm['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # 最初のマップ: 島の中心に近く、ほとんどが陸で、草原が多いメッシュ
     # ゲーム開始は、最初の街（START_TOWN）の門の前。その街の外のマップを start にする

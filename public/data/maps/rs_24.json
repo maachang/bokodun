@@ -122,7 +122,7 @@
  ],
  "links": {
   "23,5": {
-   "nextMap": "temple_town",
+   "nextMap": "temple_town_rs_24",
    "message": "神殿に入る",
    "back": {
     "x": 23,
@@ -132,7 +132,7 @@
    "icon": "templeIcon"
   },
   "6,5": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_24",
    "params": {
     "shopId": "item_shop"
    },
@@ -145,7 +145,7 @@
    "icon": "itemShopIcon"
   },
   "23,17": {
-   "nextMap": "town_pub",
+   "nextMap": "town_pub_rs_24",
    "message": "パブに入る",
    "icon": "barIcon",
    "back": {
@@ -155,7 +155,7 @@
    }
   },
   "6,17": {
-   "nextMap": "mansion_baron",
+   "nextMap": "mansion_baron_rs_24",
    "message": "町長（男爵）の屋敷に入る",
    "back": {
     "x": 6,
@@ -164,7 +164,7 @@
    }
   },
   "6,13": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_24",
    "params": {
     "shopId": "weapon_shop"
    },

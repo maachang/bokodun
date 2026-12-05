@@ -1,0 +1,119 @@
+{
+ "id": "village_chief_house_rs_09",
+ "name": "村長の家（ラクティ村）",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "nextMap": "rs_09",
+ "spawn": {
+  "x": 7,
+  "z": 8,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "grass",
+  "hasCeiling": false,
+  "indoor": true,
+  "ambientLight": 9408660,
+  "directionalLight": 16774610,
+  "fogColor": 12373460,
+  "fogNear": 22,
+  "fogFar": 80,
+  "visibility": 0.9,
+  "skyColor": 9683955
+ },
+ "legend": {
+  "W": "wooden_wall",
+  "F": "wood_floor",
+  "u": "rug",
+  "d": "wooden_door",
+  "U": "stairs_wood_up",
+  "e": "bed",
+  "k": "bookshelf",
+  "t": "table",
+  "h": "chair",
+  "g": "cupboard",
+  "s": "hearth",
+  "o": "stove",
+  "a": "sink",
+  "b": "water_barrel",
+  "c": "wash_stand",
+  "f": "oven",
+  "i": "wall_window_wood",
+  "j": "kitchen_hearth",
+  "l": "prep_table",
+  "m": "pot_rack",
+  "n": "wall_utensils",
+  "q": "kitchen_shelf"
+ },
+ "enemies": {},
+ "layout": [
+  "WWWWWWWiiWWWWWnW",
+  "WFeFFWsuuUWfojaW",
+  "iFFFFdFuuFdmbFFd",
+  "WFhthWFuuFWFlFFi",
+  "WFFFFWFuuFWFFFFd",
+  "WWWWWWFuuFWWWWWW",
+  "WecFFWFuuFWkkFFW",
+  "iFFFFdFuuFdFtFhi",
+  "WeFFFWFuuFWFFFFW",
+  "WWWWWWWddWWWWWWW"
+ ],
+ "npcs": [
+  {
+   "id": "village_chief",
+   "x": 7,
+   "z": 4
+  },
+  {
+   "id": "chief_attendant",
+   "x": 3,
+   "z": 7,
+   "wanderRadius": 0.8
+  },
+  {
+   "id": "villager_woman",
+   "x": 13,
+   "z": 3,
+   "wanderRadius": 0.8
+  }
+ ],
+ "links": {
+  "7,9": {
+   "nextMap": "$back",
+   "message": "外に出る"
+  },
+  "8,9": {
+   "nextMap": "$back",
+   "message": "外に出る"
+  },
+  "9,1": {
+   "nextMap": "village_chief_house_2f_rs_09",
+   "message": "階段を上る（2階へ）",
+   "dir": "n",
+   "spawn": {
+    "x": 10,
+    "z": 2,
+    "angle": 3.14159
+   }
+  },
+  "15,2": {
+   "nextMap": "village_buttery_rs_09",
+   "message": "バターリー（酒・食器の部屋）に入る",
+   "back": {
+    "x": 14,
+    "z": 2,
+    "angle": 1.570795
+   }
+  },
+  "15,4": {
+   "nextMap": "village_pantry_rs_09",
+   "message": "パントリー（食料の部屋）に入る",
+   "back": {
+    "x": 14,
+    "z": 4,
+    "angle": 1.570795
+   }
+  }
+ }
+}

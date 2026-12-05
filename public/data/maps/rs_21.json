@@ -125,7 +125,7 @@
  ],
  "links": {
   "4,5": {
-   "nextMap": "city_inn_f",
+   "nextMap": "city_inn_f_rs_21",
    "message": "パブに入る",
    "icon": "barIcon",
    "back": {
@@ -135,7 +135,7 @@
    }
   },
   "21,17": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_21",
    "params": {
     "shopId": "item_shop_f"
    },
@@ -148,7 +148,7 @@
    "icon": "itemShopIcon"
   },
   "4,17": {
-   "nextMap": "mansion_baron",
+   "nextMap": "mansion_baron_rs_21",
    "message": "町長（男爵）の屋敷に入る",
    "back": {
     "x": 4,

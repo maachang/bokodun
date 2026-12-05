@@ -70,7 +70,7 @@ for _k, _bases in ROOMS_BY_COUNTRY.items():
             if _src == _b: _links = {x: f'{x}_{_k}' for x in _subs}
             elif _src.startswith('city_inn'): _links = {_b: f'{_b}_{_k}'}
             GUILDS.append((_src, _new, f'{_ROOM_NAME[_src]}（{COUNTRY_NAME[_k]}）', f'town_{_k}' if _src == _b else f'{_b}_{_k}', {}, _links))
-def _tree_rows(root, k, back):
+def _tree_rows(root, k, back, label=None):
     """神殿のように、中に部屋がつながる建物を、国ごとにまるごと複製する（部屋の ID の後ろに _国 を付ける。出口は、複製の中だけでつながる）"""
     order, stack = [], [root]
     while stack:   # root から links をたどって、部屋の一覧を作る
@@ -78,13 +78,13 @@ def _tree_rows(root, k, back):
         if x in order: continue
         order.append(x)
         m = json.load(open(os.path.join(MAPS, x + '.json'), encoding='utf-8'))
-        stack += [l['nextMap'] for l in m.get('links', {}).values() if l.get('nextMap')]
+        stack += [l['nextMap'] for l in m.get('links', {}).values() if l.get('nextMap') and os.path.exists(os.path.join(MAPS, l['nextMap'] + '.json'))]   # $back などの特別な行き先は除く
     names = {x: json.load(open(os.path.join(MAPS, x + '.json'), encoding='utf-8')) for x in order}
     rows = []
     for x in order:
         mm = names[x]
         parent = back if x == root else f"{mm['nextMap']}_{k}"
-        rows.append((x, f'{x}_{k}', f"{mm['name']}（{COUNTRY_NAME[k]}）", parent, {}, {y: f'{y}_{k}' for y in order if y != x}))
+        rows.append((x, f'{x}_{k}', f"{mm['name']}（{label or COUNTRY_NAME[k]}）", parent, {}, {y: f'{y}_{k}' for y in order if y != x}))
     return rows
 
 
@@ -109,9 +109,9 @@ HEARTH_A = {   # 新しい ID → [(x, y, 種類)]。北の壁ぎわの床。宿
 }
 
 
-def build():
+def build(rows=None):
     out = []
-    for src, new, name, back, npc_map, link_map in GUILDS:
+    for src, new, name, back, npc_map, link_map in (GUILDS if rows is None else rows):
         m = json.load(open(os.path.join(MAPS, src + '.json'), encoding='utf-8'))
         m['id'] = new; m['name'] = name; m['nextMap'] = back
         for n in m.get('npcs', []): n['id'] = npc_map.get(n['id'], n['id'])

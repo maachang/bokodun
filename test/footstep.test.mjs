@@ -46,6 +46,6 @@ test('足音: 全マップの footstep は定義済みの種類、または無�
     for (const f of fs.readdirSync(dir)) {
         const id = f.replace('.json', '');
         const footstep = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).environment?.footstep;
-        assert.equal(footstep, (expected[id] ?? (id.startsWith('temple_') ? expected[id.replace(/_[a-k]$/, '')] : undefined)), `${f}: ${footstep}`);
+        assert.equal(footstep, (expected[id] ?? (id.startsWith('temple_') ? expected[id.replace(/_[a-k]$/, '')] : undefined) ?? expected[id.replace(/_rs_\d+$/, '')]), `${f}: ${footstep}`);
     }
 });

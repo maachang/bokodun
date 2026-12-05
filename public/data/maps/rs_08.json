@@ -152,7 +152,7 @@
  ],
  "links": {
   "3,15": {
-   "nextMap": "shop",
+   "nextMap": "shop_rs_08",
    "params": {
     "shopId": "item_shop_f"
    },
@@ -165,7 +165,7 @@
    "icon": "itemShopIcon"
   },
   "15,7": {
-   "nextMap": "city_inn_f",
+   "nextMap": "city_inn_f_rs_08",
    "message": "宿屋・酒場に入る",
    "icon": "barIcon",
    "back": {

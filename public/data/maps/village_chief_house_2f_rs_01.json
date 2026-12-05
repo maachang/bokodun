@@ -1,0 +1,60 @@
+{
+ "id": "village_chief_house_2f_rs_01",
+ "name": "村長の家（2階）（アルマダ村）",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "nextMap": "village_chief_house_rs_01",
+ "spawn": {
+  "x": 10,
+  "z": 2,
+  "angle": 3.14159
+ },
+ "environment": {
+  "floorType": "grass",
+  "hasCeiling": false,
+  "indoor": true,
+  "ambientLight": 9408660,
+  "directionalLight": 16774610,
+  "fogColor": 12373460,
+  "fogNear": 22,
+  "fogFar": 80,
+  "visibility": 0.9,
+  "skyColor": 9683955
+ },
+ "legend": {
+  "W": "wooden_wall",
+  "F": "wood_floor",
+  "u": "rug",
+  "t": "table",
+  "h": "chair",
+  "e": "bed",
+  "k": "bookshelf",
+  "S": "stairs_wood_down",
+  "a": "wall_window_wood"
+ },
+ "enemies": {},
+ "layout": [
+  "WWWWWaWWaWWW",
+  "WkFFFFFFFFSW",
+  "WeFFFFFFtFFW",
+  "WFFFFuuFFFFa",
+  "aFFFFuuFFFFW",
+  "WeFFFFFFhFFW",
+  "WFFFFFFFFFFW",
+  "WWWWWaWWaWWW"
+ ],
+ "npcs": [],
+ "links": {
+  "10,1": {
+   "nextMap": "village_chief_house_rs_01",
+   "message": "階段を下りる（1階へ）",
+   "dir": "n",
+   "spawn": {
+    "x": 9,
+    "z": 2,
+    "angle": 3.14159
+   }
+  }
+ }
+}
