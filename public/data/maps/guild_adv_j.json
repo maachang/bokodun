@@ -24,7 +24,7 @@
  },
  "legend": {
   "W": "mage_wall",
-  "F": "brick_floor",
+  "F": "marble_floor",
   "E": "building_exit",
   "u": "rug",
   "t": "table",

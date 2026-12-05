@@ -24,7 +24,7 @@
  },
  "legend": {
   "W": "adobe_wall",
-  "F": "wood_floor",
+  "F": "brick_floor",
   "E": "building_exit",
   "u": "rug",
   "t": "table",

@@ -53,11 +53,11 @@ for _k, _n in (('b', 'フランケル聖国'), ('c', 'ミレニアム自由都�
 SKIN_ADV = {
     'd': ('city_wall', 'wall_window_stone', 'wall_sconce', 'cityWall', 'wood_floor'),
     'b': ('white_wall', 'wall_window_curtain_marble', 'wall_sconce_marble', 'whiteWall', 'marble_floor'),
-    'c': ('adobe_wall', 'wall_window_stone', 'wall_sconce', 'adobeWall', 'wood_floor'),
+    'c': ('adobe_wall', 'wall_window_stone', 'wall_sconce', 'adobeWall', 'brick_floor'),
     'e': ('ochre_wall', 'wall_window_stone', 'wall_sconce', 'adobeWallOchre', 'brick_floor'),
     'h': ('brick_wall', 'wall_window_stone', 'wall_sconce', 'brick', 'brick_floor'),
     'i': ('lake_wall', 'wall_window_stone', 'wall_sconce', 'lakeStone', 'brick_floor'),
-    'j': ('mage_wall', 'wall_window_stone', 'wall_sconce', 'mageStone', 'brick_floor'),
+    'j': ('mage_wall', 'wall_window_stone', 'wall_sconce', 'mageStone', 'marble_floor'),
 }
 HEARTH_A = {   # 新しい ID → [(x, y, 種類)]。北の壁ぎわの床。宿屋の 1 階（city_inn）には、元から暖炉がある
     'shop_a': [(3, 1, 'hearth')], 'guild_adv_a': [(5, 1, 'hearth')], 'guild_adv_master_a': [(4, 1, 'hearth')],
