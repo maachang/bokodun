@@ -97,6 +97,7 @@ export const mapLoadMethods = {
         this.fitCameraFar();
         // 地形ごとの視界係数（敵の感知距離・未発見の敵の描画距離に掛かる。未指定は 1.0）
         this.visibility = env.visibility ?? 1.0;
+        this.envDark = env.darkness ?? null;   // 暗いマップ（暗い洞窟など）: 明かりがないときの霧 { near, far }。明かり（ライト・たいまつ）で、元の霧（fogNear・fogFar）に戻る
         this.scene.background = new THREE.Color(env.skyColor || 0x000000);
         this.envRaw = this.readEnv();   // マップの元の色（時間帯の補正は、この上に掛ける。js/game/timeLight.js）
         this.envIndoor = !!env.indoor;   // 屋内の印（村長の家など。open の種類でも、天井がなくても、雨・時間帯の見た目は、屋内の扱い）

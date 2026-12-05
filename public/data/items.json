@@ -701,5 +701,7 @@
     "blastRadius": 4.5,
     "sound": "bolt",
     "popupColor": "#fff1b8"
-  }
+  },
+  "light": { "id": "light", "element": "none", "name": "ライト", "kind": "spell", "type": "support", "cooldown": 0.9, "sound": "enchant", "color": "#fde68a", "style": "refresh", "speed": 1, "scale": 1 },
+  "torch": { "id": "torch", "name": "たいまつ", "kind": "consumable", "effect": { "type": "light", "duration": 90, "restore": 0.9, "minFar": 32 }, "price": 40 }
 }

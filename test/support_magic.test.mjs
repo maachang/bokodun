@@ -110,3 +110,30 @@ test('フライ: 浮遊する。基本 30 秒に、レベル × 0.5 秒を足す
     g.player.buffs.fly.t = 0;
     assert.equal(g.isFloating(), false);
 });
+
+test('ライト・たいまつ: 暗さで悪くなった視界を戻す。暗いマップは明かりなしで霧が近く、明かりで元に戻る（数値は草案・仮。2026-12-05）', async () => {
+    const { g } = await engine();
+    assert.equal(g.items.light?.kind, 'spell', 'ライトが使える');
+    g.castSelfSpell(g.items.light, 0);
+    assert.equal(g.player.buffs.light.t, 120);
+    assert.equal(g.items.torch.effect.type, 'light');
+    g.player.buffs = {};
+    g.updateUI = () => {};   // 画面（DOM）は、テストでは使わない
+    g.addItem('torch', 1);
+    assert.equal(g.useItem('torch').ok, true);
+    assert.equal(g.player.buffs.light.t, 90);
+    // 視界の補正（timeLight.js）: 暗いマップ（environment.darkness）の霧
+    const { timeLightMethods } = await import(path.join(copyGameModules('light-'), 'game', 'timeLight.js'));
+    const fog = { near: 0, far: 0, color: { copy() {}, lerp() {}, multiplyScalar() {} } };
+    const t = { ...timeLightMethods, scene: { fog, background: { isColor: true, copy() {}, lerp() {}, multiplyScalar() {} } }, ambientLight: { color: { copy() {}, multiply() {}, multiplyScalar() {} } }, dirLight: { color: { copy() {}, multiply() {}, multiplyScalar() {} } },
+        envRaw: { ambient: 0, dir: 0, fogColor: 0, fogNear: 4, fogFar: 60, sky: 0 }, envDark: { near: 2, far: 14 }, envOutdoor: false, player: { buffs: {} }, fitCameraFar() {} };
+    t.applyTimeOfDay();
+    assert.deepEqual([fog.near, fog.far], [2, 14], '明かりなし: 暗い');
+    t.player.buffs = { light: { t: 10, restore: 0.8, minFar: 32 } };
+    t.applyTimeOfDay();
+    assert.ok(fog.far > 14 && fog.far <= 60, `明かり: 遠くまで見える（${fog.far}）`);
+    assert.equal(fog.far, 14 + (60 - 14) * 0.8);
+    t.player.buffs = { light: { t: 0 } };
+    t.applyTimeOfDay();
+    assert.equal(fog.far, 14, '時間が切れると、暗い');
+});

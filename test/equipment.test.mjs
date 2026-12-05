@@ -143,7 +143,7 @@ test('定義ファイル（items.json / weaponClasses.json / player.json）', as
             assert.ok(it.name && ['weapon', 'spell', 'consumable', 'key'].includes(it.kind), `${id}: kind`);
             if (it.kind === 'consumable' || it.kind === 'key') {
                 // 消耗品・鍵（docs/item-spec.md の最小セット）: 効果の種類と価格（鍵は売らないので null）
-                assert.ok(['heal_hp', 'heal_mp', 'heal_stamina', 'regen_boost', 'cure_poison', 'cure_venom', 'cure_paralysis', 'revive', 'return_town', 'unlock_chest_lock'].includes(it.effect?.type), `${id}: effect.type`);
+                assert.ok(['heal_hp', 'heal_mp', 'heal_stamina', 'regen_boost', 'light', 'cure_poison', 'cure_venom', 'cure_paralysis', 'revive', 'return_town', 'unlock_chest_lock'].includes(it.effect?.type), `${id}: effect.type`);
                 if (it.effect.tier !== undefined) assert.ok(['small', 'medium', 'large'].includes(it.effect.tier), `${id}: effect.tier`);
                 assert.ok(it.price === null ? it.kind === 'key' : Number.isInteger(it.price) && it.price > 0, `${id}: price`);
             } else if (it.kind === 'weapon') {
@@ -154,7 +154,7 @@ test('定義ファイル（items.json / weaponClasses.json / player.json）', as
                 if (it.type === 'heal' || it.type === 'support') {   // 自分に使う魔法: 弾の項目は要らない。粒の色と、magic.json の種類がある
                     assert.match(it.color, /^#[0-9a-f]{6}$/i, `${id}: color`);
                     assert.equal(it.magicKind, it.type, `${id}: magic.json の kind と同じ`);
-                    if (it.type === 'support') assert.ok(it.effect.type && it.effect.duration > 0 && (it.effect.type === 'fly' || it.effect.rate > 0), `${id}: effect（倍率は、フライだけ持たない）`);
+                    if (it.type === 'support') assert.ok(it.effect.type && it.effect.duration > 0 && (it.effect.type === 'fly' || (it.effect.type === 'light' && it.effect.restore > 0) || it.effect.rate > 0), `${id}: effect（倍率は、フライ・ライトだけ持たない。ライトは戻す割合 restore）`);
                     else assert.ok((it.dice || it.target === 'status') && (it.target === undefined || ['stamina', 'status'].includes(it.target)), `${id}: 回復のダイス（キュアーポイズンは、状態を治すのでダイスなし）`);
                     continue;
                 }

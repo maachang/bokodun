@@ -86,6 +86,9 @@ export const inventoryMethods = {
                 p.buffs = { ...p.buffs, staminaRegenRate: { t: e.duration, rate: e.rate } };
                 if (e.cureRegenDelay) p.staminaPause = 0;
                 return done(`${it.name}を使いました（${e.duration}秒間、スタミナの回復が ${e.rate} 倍）`);
+            case 'light':   // たいまつ: 一定時間、暗さ（夜・暗い洞窟）で悪くなった視界を戻す（魔法のライトと同じ効果。js/game/timeLight.js）
+                p.buffs = { ...p.buffs, light: { t: e.duration, restore: e.restore, minFar: e.minFar } };
+                return done(`${it.name}をともしました（${e.duration}秒間、明るくなります）`);
             case 'cure_poison': case 'cure_venom':   // 猛毒の状態は、まだない（毒だけ）
                 if (!(p.status?.poison?.t > 0)) return { ok: false, message: '毒にかかっていません' };
                 delete p.status.poison;

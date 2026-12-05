@@ -63,6 +63,14 @@ export const timeLightMethods = {
             sky.lerp(tmp, (wx.cfg.mix ?? 0.5) * wx.k); this.scene.fog.color.lerp(tmp, (wx.cfg.mix ?? 0.5) * wx.k);
             const fs = lerp(1, wx.cfg.fog ?? 1, wx.k); this.scene.fog.near *= fs; this.scene.fog.far *= fs;
         }
+        const dk = this.envDark;   // 暗いマップ: 明かりがなければ、霧を近くにする
+        if (dk) { this.scene.fog.near = dk.near ?? 2; this.scene.fog.far = dk.far ?? 14; }
+        const lt = this.player?.buffs?.light;   // 明かり（魔法のライト・たいまつ）: 暗さで悪くなった視界を、元の霧に近づける。最低でも minFar までは見える（ただし元の霧より遠くはならない）
+        if (lt?.t > 0) {
+            const f = this.scene.fog, k = lt.restore ?? 0.8;
+            f.near += (raw.fogNear - f.near) * k; f.far += (raw.fogFar - f.far) * k;
+            f.far = Math.max(f.far, Math.min(raw.fogFar, lt.minFar ?? 0));
+        }
         if ((this.player?.debugLift || 0) > 0) { this.scene.fog.near = 2000; this.scene.fog.far = 4000; }   // デバッグで浮いている間（Shift+U）は、霧を出さない（時間帯・天気の霧の補正で、霧が戻らないように）
         this.fitCameraFar();
     },

@@ -127,7 +127,7 @@ export const characterMethods = {
             this.addPopup(`HP +${Math.round(p.hp - before)}`, '#4ade80');
         } else if (spell.effect) {
             const sec = Math.round(spell.effect.duration + (spell.effect.perLevel ?? 0) * p.level);   // フライは、基本 30 秒に、レベルで伸びる（草案）
-            p.buffs = { ...p.buffs, [spell.effect.type]: { t: sec, rate: spell.effect.rate } };   // 同じ効果は、時間をつけ直す（重ね掛けなし）
+            p.buffs = { ...p.buffs, [spell.effect.type]: { t: sec, rate: spell.effect.rate, restore: spell.effect.restore, minFar: spell.effect.minFar } };   // 同じ効果は、時間をつけ直す（重ね掛けなし）
             this.addPopup(`${spell.name}！ ${sec}秒`, '#60a5fa');
         }
         if (spell.style && this.spellEffects) this.spellEffects.selfCast(spell.style, p.x, p.z, { color: spell.color, scale: spell.scale ?? 1, speed: spell.speed ?? 1 });   // コードで描く演出（selfSpellEffect.js）
