@@ -257,7 +257,7 @@
    }
   },
   "22,12": {
-   "nextMap": "temple",
+   "nextMap": "temple_h",
    "message": "神殿に入る",
    "icon": "templeIcon",
    "back": {

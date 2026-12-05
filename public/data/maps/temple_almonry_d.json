@@ -1,0 +1,67 @@
+{
+ "id": "temple_almonry_d",
+ "name": "神殿の施し所 (Almonry)（グリーン王国）",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 5,
+ "nextMap": "temple_d",
+ "spawn": {
+  "x": 6,
+  "z": 5,
+  "angle": 1.570795
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": true,
+  "footstep": "stone",
+  "ceilingTexture": "marbleWall",
+  "ambientLight": 16777215,
+  "directionalLight": 16773324,
+  "fogColor": 15985881,
+  "fogNear": 24,
+  "fogFar": 70,
+  "visibility": 1.0,
+  "skyColor": 15985881
+ },
+ "legend": {
+  "W": "temple_wall",
+  "F": "marble_floor",
+  "E": "temple_exit",
+  "t": "table_marble",
+  "h": "chair_marble",
+  "g": "cupboard_marble",
+  "X": "crate_marble",
+  "a": "water_barrel_marble",
+  "b": "wall_window_curtain_marble"
+ },
+ "enemies": {},
+ "layout": [
+  "WWbWWWbWW",
+  "WXFaFFFgW",
+  "bFhhhhFFW",
+  "WFtttttFE",
+  "WFhhhhhFW",
+  "WFFFFFFFb",
+  "WbWWWbWWW"
+ ],
+ "npcs": [
+  {
+   "id": "town_old_woman",
+   "x": 3,
+   "z": 5,
+   "wanderRadius": 0.6
+  },
+  {
+   "id": "child_boy",
+   "x": 5,
+   "z": 1,
+   "wanderRadius": 0.6
+  },
+  {
+   "id": "town_old_man",
+   "x": 1,
+   "z": 3,
+   "wanderRadius": 0.4
+  }
+ ]
+}

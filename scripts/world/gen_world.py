@@ -151,7 +151,7 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
         if site['id'] in 'abcdefghij':   # D B C E H I J の冒険者ギルドは専用（共通の guild_adv の出口は、サンプルの街 city のため。guild_g.py。ユーザー決定 2026-12-05）
             for l in m['links'].values():
                 if l.get('nextMap') == 'guild_adv': l['nextMap'] = f"guild_adv_{site['id']}"
-                elif l.get('nextMap') in GG.ROOMS_BY_COUNTRY.get(site['id'], ()): l['nextMap'] = f"{l['nextMap']}_{site['id']}"   # 専用の中（段階 2。docs/interior-plan.md）
+                elif l.get('nextMap') in GG.ROOMS_BY_COUNTRY.get(site['id'], ()) or (l.get('nextMap') == 'temple' and site['id'] in GG.TREES_BY_COUNTRY): l['nextMap'] = f"{l['nextMap']}_{site['id']}"   # 専用の中（段階 2。docs/interior-plan.md）
         if site['id'] == 'c':   # C（砂漠の自由都市）: 砂漠の環境（霧は、街が見えるよう薄め）・砂の地面
             m['environment'] = dict(desert_env, floorType='desert', fogNear=24, fogFar=72); m['decorFloor'] = 'packedEarth'
         TS.add(site['id'], m, city_legend)   # 屋台と、屋台の前の賑わい（town_stalls.py）

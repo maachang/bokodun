@@ -70,6 +70,28 @@ for _k, _bases in ROOMS_BY_COUNTRY.items():
             if _src == _b: _links = {x: f'{x}_{_k}' for x in _subs}
             elif _src.startswith('city_inn'): _links = {_b: f'{_b}_{_k}'}
             GUILDS.append((_src, _new, f'{_ROOM_NAME[_src]}（{COUNTRY_NAME[_k]}）', f'town_{_k}' if _src == _b else f'{_b}_{_k}', {}, _links))
+def _tree_rows(root, k, back):
+    """神殿のように、中に部屋がつながる建物を、国ごとにまるごと複製する（部屋の ID の後ろに _国 を付ける。出口は、複製の中だけでつながる）"""
+    order, stack = [], [root]
+    while stack:   # root から links をたどって、部屋の一覧を作る
+        x = stack.pop()
+        if x in order: continue
+        order.append(x)
+        m = json.load(open(os.path.join(MAPS, x + '.json'), encoding='utf-8'))
+        stack += [l['nextMap'] for l in m.get('links', {}).values() if l.get('nextMap')]
+    names = {x: json.load(open(os.path.join(MAPS, x + '.json'), encoding='utf-8')) for x in order}
+    rows = []
+    for x in order:
+        mm = names[x]
+        parent = back if x == root else f"{mm['nextMap']}_{k}"
+        rows.append((x, f'{x}_{k}', f"{mm['name']}（{COUNTRY_NAME[k]}）", parent, {}, {y: f'{y}_{k}' for y in order if y != x}))
+    return rows
+
+
+TREES_BY_COUNTRY = {k: 'temple' for k in 'acdehi'}   # 国 → 神殿（中に 15 部屋）を専用に複製（B は、temple_b が専用。F G J K は、神殿なし・専用）
+for _k, _root in TREES_BY_COUNTRY.items():
+    for _row in _tree_rows(_root, _k, f'town_{_k}'):
+        if _row[1] not in _have: _have.add(_row[1]); GUILDS.append(_row)
 # 冒険者ギルドの中の見た目（壁・窓・壁の灯り・天井）。街の外の壁の素材に合わせる（草案・仮。ユーザー指示 2026-12-05「見た目は国ごとに変える」）
 #   国 → (壁, 窓, 壁の灯り, 天井の絵, 床)。窓・灯りは、その素材の専用がないものは石造り用。天井は、床の物体（floor_tile）の ceilingTexture が優先されるため、床も替える
 SKIN_ADV = {

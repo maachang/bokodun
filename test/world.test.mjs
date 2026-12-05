@@ -1428,7 +1428,7 @@ test('D（グリーン王国・最初の街）: 施設 7 つ（武器屋・道�
     const t = readJson('public/data/maps/town_d.json');
     const npcDefs = readJson('public/data/npcs.json');
     const doors = Object.entries(t.links).filter(([k]) => { const [c, r] = k.split(',').map(Number); return objects[t.legend[t.layout[r][c]]]?.type === 'door' && !/^(district_gate|gate_[a-z]+|castle_gate)$/.test(t.legend[t.layout[r][c]]); });   // 門・城門は除く
-    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_d', 'guild_adv_d', 'guild_mage_d', 'guild_training_d', 'shop_d', 'shop_d', 'temple']);
+    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_d', 'guild_adv_d', 'guild_mage_d', 'guild_training_d', 'shop_d', 'shop_d', 'temple_d']);
     assert.deepEqual(doors.filter(([, l]) => l.nextMap === 'shop_d').map(([, l]) => l.params.shopId).sort(), ['item_shop', 'weapon_shop']);
     for (const [key, l] of doors) {
         const [c, r] = key.split(',').map(Number);
@@ -1476,7 +1476,7 @@ test('H（ダマスカス自治領・辺境の街）: 施設 6 つ＋自治領�
     const at = (c, r) => objects[t.legend[t.layout[r][c]]];
     const lv = (c, r) => parseInt(t.heights[r][c], 36);
     const doors = Object.entries(t.links).filter(([k]) => at(...k.split(',').map(Number))?.type === 'door' && !/^(district_gate|gate_[a-z]+)$/.test(t.legend[t.layout[+k.split(',')[1]][+k.split(',')[0]]]));
-    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_h', 'guild_adv_h', 'guild_training_h', 'mansion_lord_h', 'shop_h', 'shop_h', 'temple']);
+    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_h', 'guild_adv_h', 'guild_training_h', 'mansion_lord_h', 'shop_h', 'shop_h', 'temple_h']);
     assert.ok(!doors.some(([, l]) => l.nextMap === 'castle'), '城はない');
     for (const [key, l] of doors) {
         const [c, r] = key.split(',').map(Number);
@@ -1699,7 +1699,7 @@ test('C（ミレニアム自由都市）: 商人ギルドが街の中心・王�
     assert.ok(!readJson('public/data/maps/guild_merchant_master_c.json').npcs.some(n => n.id === 'desert_chairman'), '議長は、ギルドではなく館にいる');
     const all = Object.values(m.links).map(l => l.nextMap);
     for (const bad of ['castle', 'guild_mage', 'guild_training']) assert.ok(!all.includes(bad), `${bad} は置かない`);
-    assert.ok(all.includes('temple'), '宗教は神殿（ユーザー指定）');
+    assert.ok(all.includes('temple_c'), '宗教は神殿（ユーザー指定）');
     assert.equal(m.legend.J, 'mideast_temple');
     assert.ok(m.npcs.filter(n => n.id.startsWith('desert_')).length >= 7, '砂漠の住民（sdServer の画像）');
     assert.ok(m.layout.join('').split('w').length - 1 >= 40, 'オアシスの池（水 40 マス以上）');

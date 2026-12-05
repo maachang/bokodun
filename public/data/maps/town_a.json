@@ -272,7 +272,7 @@
    }
   },
   "16,6": {
-   "nextMap": "temple",
+   "nextMap": "temple_a",
    "message": "神殿に入る",
    "icon": "templeIcon",
    "back": {
