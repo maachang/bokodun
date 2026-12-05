@@ -104,7 +104,7 @@ SKIN_ADV = {
     'i': ('lake_wall', 'wall_window_stone', 'wall_sconce', 'lakeStone', 'brick_floor'),
     'j': ('mage_wall', 'wall_window_stone', 'wall_sconce', 'mageStone', 'marble_floor'),
     'a': ('city_wall', 'wall_window_stone', 'wall_sconce', 'cityWall', 'wood_floor'),   # 雪国: 外の壁と同じ石。暖炉は別（HEARTH_A）
-    # F（山岳・鉱山の国）は、岩の壁（rock_wall）を試したが、室内が暗く見えたため見送り（未決。元の木のまま）
+    'f': ('brick_wall', 'wall_window_stone', 'wall_sconce', 'brick', 'wood_floor'),   # 山岳・鉱山の国: レンガの壁・木の床（H との違いは床。岩の壁 rock_wall は室内が暗く、苔むした石 mossy_stone_wall は赤紫に見えたため見送り。草案・仮）
     'k': ('edo_wall', 'wall_window_wood', 'wall_sconce_wood', 'edoWood', 'wood_floor'),   # 江戸風: 外の壁と同じ板
     # G（森の国）は、元から木の壁なので、そのまま
 }
@@ -112,6 +112,27 @@ HEARTH_A = {   # 新しい ID → [(x, y, 種類)]。北の壁ぎわの床。宿
     'shop_a': [(3, 1, 'hearth')], 'guild_adv_a': [(5, 1, 'hearth')], 'guild_adv_master_a': [(4, 1, 'hearth')],
     'guild_training_a': [(5, 1, 'hearth_stone')], 'city_inn_2f_a': [(5, 7, 'hearth'), (14, 7, 'hearth')],
 }
+
+
+# --- 段階 5（部屋の部品を組み合わせて、場所ごとに構成を変える。ユーザー選択 2026-12-05。まず D の宿屋で試す。草案・仮） ---
+INN_DINING_ROWS = ((6, 8), (5, 9), (6, 10), (5, 8), (7, 10))   # 食卓の列（行）の組み合わせ。行の間は 2 以上あける（通路）
+INN_VARIANT = {'city_inn_d': dict(rows=(5, 9), side='both', crates=((1, 10), (10, 10)))}   # 場所 → 食卓の部品の組み合わせ（試し）
+
+
+def _inn_dining(m, v):
+    """宿屋 1 階の食堂（行 5〜10・列 1〜10）を、部品（食卓 hth の並び・木箱）の組み合わせで描き直す。絨毯（列 5〜6）・壁・街の人の立つマスは変えない"""
+    L = [list(r) for r in m['layout']]
+    npc_at = {(n['x'], n['z']) for n in m.get('npcs', [])}
+    for r in range(5, 11):
+        for c in range(1, 11):
+            if L[r][c] in 'thX': L[r][c] = 'F'
+    for r in v['rows']:
+        for c0 in ((2, 7) if v['side'] == 'both' else (2,) if v['side'] == 'left' else (7,)):
+            for dc, ch in enumerate('hth'):
+                if (c0 + dc, r) not in npc_at and L[r][c0 + dc] == 'F': L[r][c0 + dc] = ch
+    for c, r in v.get('crates', ()):
+        if (c, r) not in npc_at and L[r][c] == 'F': L[r][c] = 'X'
+    m['layout'] = [''.join(r) for r in L]
 
 
 def build(rows=None):
@@ -129,6 +150,7 @@ def build(rows=None):
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
+        if new in INN_VARIANT: _inn_dining(m, INN_VARIANT[new])   # 段階 5 の試し
         sk = SKIN_ADV.get(SKIN_FOR.get(new) or new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_', 'village_pub_', 'town_pub_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}

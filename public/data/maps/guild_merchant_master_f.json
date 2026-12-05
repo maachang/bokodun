@@ -13,7 +13,7 @@
  "environment": {
   "floorType": "stone",
   "hasCeiling": true,
-  "ceilingTexture": "woodWall",
+  "ceilingTexture": "brick",
   "ambientLight": 15259832,
   "directionalLight": 13615264,
   "fogColor": 2760728,
@@ -23,7 +23,7 @@
   "skyColor": 2760728
  },
  "legend": {
-  "W": "wooden_wall",
+  "W": "brick_wall",
   "F": "wood_floor",
   "E": "building_exit",
   "u": "rug",
@@ -31,8 +31,8 @@
   "k": "bookshelf",
   "g": "cupboard",
   "K": "chandelier_mansion_rug",
-  "L": "wall_sconce_wood",
-  "a": "wall_window_wood"
+  "L": "wall_sconce",
+  "a": "wall_window_stone"
  },
  "layout": [
   "WWWWLWWWW",
