@@ -361,7 +361,7 @@ def build():
     any_water, arenas, biome, bridge, bridge_under, elev, ffrozen, lagoon, lake, land, mtn_bridge, oasis, river, town_mask, towns, trail, water_deep, water_shallow = g.any_water, g.arenas, g.biome, g.bridge, g.bridge_under, g.elev, g.ffrozen, g.lagoon, g.lake, g.land, g.mtn_bridge, g.oasis, g.river, g.town_mask, g.towns, g.trail, g.water_deep, g.water_shallow
 
 
-    return dict(land=land, biome=biome, deep=water_deep, shallow=water_shallow, lagoon=lagoon, frozen=ffrozen, bridge=bridge, lake=lake, river=river, elev=elev, trail=trail, arenas=arenas, mtn_bridge=mtn_bridge, bridge_under=bridge_under, oasis=oasis, towns=towns, town_mask=town_mask, harbor=g.harbor, dist_sea=_distance(~land), dist_water=_distance(any_water))
+    return dict(island_forest=getattr(g, 'island_forest', np.zeros_like(land)), land=land, biome=biome, deep=water_deep, shallow=water_shallow, lagoon=lagoon, frozen=ffrozen, bridge=bridge, lake=lake, river=river, elev=elev, trail=trail, arenas=arenas, mtn_bridge=mtn_bridge, bridge_under=bridge_under, oasis=oasis, towns=towns, town_mask=town_mask, harbor=g.harbor, dist_sea=_distance(~land), dist_water=_distance(any_water))
 
 
 if __name__ == '__main__':

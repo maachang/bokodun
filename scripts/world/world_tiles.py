@@ -76,7 +76,9 @@ def _tiles_forest(g):
     fo = free & (biome == FOREST)
     put(fo & (u3 < 0.12), O.fern)                                                    # 下草（シダ）。目印になる花・断崖・空き地は、置かない
     # 木は、2 マスおきの格子の点にだけ（隣り合うマスに並ばない。木の間は、必ず通れる）
-    put(fo & lat & (u2 < 0.65) & (u < 0.5), O.great_tree_a); put(fo & lat & (u2 < 0.65) & (u >= 0.5), O.great_tree_b)   # 巨木（3 倍）
+    isf = g.t.get('island_forest')   # K の島の森: 本島の大森林より濃く（0.65 → 0.9。草案・仮。2026-12-05）
+    dens = np.where(isf, 0.9, 0.65) if isf is not None else 0.65   # isf: terrain_island が作る島の森の印（t['island_forest']）
+    put(fo & lat & (u2 < dens) & (u < 0.5), O.great_tree_a); put(fo & lat & (u2 < dens) & (u >= 0.5), O.great_tree_b)   # 巨木（3 倍）
     fl(fo, 'f')
     # 大森林と他の地形の境: 境に近いほど、巨木とシダを間引き、草に置き換える（草原の中に、巨木・シダが急に現れない）。境から 6 マス以内は全部、14 マス先で 0
     d_out_fo = T._distance(land & (biome != FOREST) & (biome != SEA))

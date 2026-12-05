@@ -224,7 +224,8 @@ def main():
                 env = dict(envs[FOREST]); env['floorType'] = FLOOR['f']   # 大きな湿地帯: 瘴気の大湿原（field_swamp）の環境（霧・薄暗い空）
             if dom == TROPICAL:
                 env.update(TROPICAL_ENV)
-            if not sea_frac > 0.35 and dom == FOREST and not is_swamp:
+            isf_frac = float((t['island_forest'][ys, xs] & L).sum()) / max(1, int(L.sum()))   # K の島の森が、マップの 2 割以上: 暗い森の環境（深い森）
+            if not sea_frac > 0.35 and (dom == FOREST or isf_frac > 0.2) and not is_swamp:
                 env.update(DARK_FOREST_ENV)   # 大森林: だいぶ薄暗い（大湿原より、少し暗い。近くは見え、遠くは霧に沈む）
             layout = [[int(v) for v in row] for row in o]   # 物体 ID（番号）の行の配列
             heights = [''.join(CH36[min(35, int(v))] for v in row) for row in el]

@@ -12,7 +12,7 @@ ISLAND_TOWNS = {'k': (794, 160), 'k1': (788, 228)}   # マカヒキ国の城下�
 LAKE = (750, 150, 11)           # 湖（y, x, 半径）: 北寄り。街から 40 マス以上・メッシュの境（x 128・y 768）から 7 マス以上
 RIVER = [(758, 156), (770, 170), (784, 183), (798, 190), (812, 204), (822, 222), (826, 250)]   # 小さな河（湖 → 南東の海。(y, x)）。街の壁から 14 マス以上
 RIVER_WIDTH = 3
-FORST = (835, 125, 27)          # 森（y, x, 半径）: 南西。街の敷地から 26 マス以上
+FORST = (835, 125, 33)          # 森（y, x, 半径）: 南西。街の敷地から 26 マス以上。半径 27 → 33（草案・仮。2026-12-05 ユーザー「もう少し深い森にする」。島の遺跡〔旧名: 島の洞窟。14-3 の左上・13-3 との境〕の入口を隠すため）
 
 
 def _blob(ys, xs, cy, cx, r, seed):
@@ -72,7 +72,9 @@ def add_island(g):
     biome = np.where(isl, GRASS, biome).astype(np.uint8)
     # 森（南西）
     fy, fx, fr = FORST
-    biome = np.where(_blob(ys, xs, fy, fx, fr, 211) & isl, FOREST, biome).astype(np.uint8)
+    island_forest = _blob(ys, xs, fy, fx, fr, 211) & isl
+    biome = np.where(island_forest, FOREST, biome).astype(np.uint8)
+    g.island_forest = island_forest   # 島の森（world_tiles._tiles_forest が、木を濃くする。gen_world が、暗い環境にする）
     # 湖と小さな河
     ly, lx, lr = LAKE
     lake = _blob(ys, xs, ly, lx, lr, 212) & isl
