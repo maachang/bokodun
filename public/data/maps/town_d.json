@@ -280,7 +280,7 @@
    }
   },
   "3,12": {
-   "nextMap": "shop",
+   "nextMap": "shop_d",
    "params": {
     "shopId": "item_shop"
    },
@@ -293,7 +293,7 @@
    }
   },
   "8,12": {
-   "nextMap": "shop",
+   "nextMap": "shop_d",
    "params": {
     "shopId": "weapon_shop"
    },
@@ -316,7 +316,7 @@
    }
   },
   "13,4": {
-   "nextMap": "city_inn",
+   "nextMap": "city_inn_d",
    "message": "宿屋・酒場に入る",
    "icon": "innIcon",
    "back": {
@@ -326,7 +326,7 @@
    }
   },
   "28,4": {
-   "nextMap": "guild_mage",
+   "nextMap": "guild_mage_d",
    "message": "魔法ギルドに入る",
    "icon": "mageGuildIcon",
    "back": {
@@ -336,7 +336,7 @@
    }
   },
   "33,4": {
-   "nextMap": "guild_training",
+   "nextMap": "guild_training_d",
    "message": "職業訓練所に入る",
    "icon": "trainingIcon",
    "back": {

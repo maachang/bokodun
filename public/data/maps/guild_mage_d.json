@@ -1,0 +1,85 @@
+{
+ "id": "guild_mage_d",
+ "name": "魔法ギルド（グリーン王国）",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "nextMap": "town_d",
+ "spawn": {
+  "x": 5,
+  "z": 7,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": true,
+  "ceilingTexture": "cityWall",
+  "ambientLight": 15259832,
+  "directionalLight": 13615264,
+  "fogColor": 2760728,
+  "fogNear": 20,
+  "fogFar": 60,
+  "visibility": 0.9,
+  "skyColor": 2760728
+ },
+ "legend": {
+  "W": "city_wall",
+  "F": "wood_floor",
+  "E": "building_exit",
+  "u": "rug",
+  "t": "table",
+  "h": "chair",
+  "C": "counter",
+  "L": "wall_sconce",
+  "K": "chandelier_mansion_rug",
+  "Q": "quest_board",
+  "X": "crate",
+  "k": "bookshelf",
+  "a": "wall_window_stone",
+  "d": "wooden_door"
+ },
+ "enemies": {},
+ "layout": [
+  "WWWaWWWaWWW",
+  "WkkFFFFFkkW",
+  "WFFFFFFFFFW",
+  "LCCCCCCCCCL",
+  "WFFFFuFFFFd",
+  "WFFFFKFFFFW",
+  "LFFFFuFFFFL",
+  "WFFFFuFFFFW",
+  "WaWWWEWaWWW"
+ ],
+ "npcs": [
+  {
+   "id": "mage_clerk_woman",
+   "x": 3,
+   "z": 2,
+   "speed": 0,
+   "wanderRadius": 0,
+   "oz": 0.705,
+   "behindCounter": true
+  },
+  {
+   "id": "mage_clerk_man",
+   "x": 7,
+   "z": 2,
+   "speed": 0,
+   "wanderRadius": 0,
+   "shopId": "magic_guild",
+   "oz": 0.705,
+   "behindCounter": true
+  }
+ ],
+ "links": {
+  "10,4": {
+   "nextMap": "guild_mage_master_d",
+   "message": "ギルド長の部屋に入る",
+   "back": {
+    "x": 9,
+    "z": 4,
+    "angle": 1.570795
+   }
+  }
+ }
+}

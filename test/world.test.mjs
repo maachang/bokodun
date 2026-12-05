@@ -1428,8 +1428,8 @@ test('D（グリーン王国・最初の街）: 施設 7 つ（武器屋・道�
     const t = readJson('public/data/maps/town_d.json');
     const npcDefs = readJson('public/data/npcs.json');
     const doors = Object.entries(t.links).filter(([k]) => { const [c, r] = k.split(',').map(Number); return objects[t.legend[t.layout[r][c]]]?.type === 'door' && !/^(district_gate|gate_[a-z]+|castle_gate)$/.test(t.legend[t.layout[r][c]]); });   // 門・城門は除く
-    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn', 'guild_adv_d', 'guild_mage', 'guild_training', 'shop', 'shop', 'temple']);
-    assert.deepEqual(doors.filter(([, l]) => l.nextMap === 'shop').map(([, l]) => l.params.shopId).sort(), ['item_shop', 'weapon_shop']);
+    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_d', 'guild_adv_d', 'guild_mage_d', 'guild_training_d', 'shop_d', 'shop_d', 'temple']);
+    assert.deepEqual(doors.filter(([, l]) => l.nextMap === 'shop_d').map(([, l]) => l.params.shopId).sort(), ['item_shop', 'weapon_shop']);
     for (const [key, l] of doors) {
         const [c, r] = key.split(',').map(Number);
         assert.ok(fs.existsSync(path.join(root, `public/data/maps/${l.nextMap}.json`)), `${l.nextMap}: 中のマップがある`);

@@ -48,6 +48,15 @@ GUILDS = [
 for _k, _n in (('b', 'フランケル聖国'), ('c', 'ミレニアム自由都市'), ('e', 'ガリレオ連盟'), ('h', 'ダマスカス自治領'), ('i', 'カナロア公国'), ('j', 'カラー魔導国')):
     GUILDS.append(('guild_adv', f'guild_adv_{_k}', f'冒険者ギルド（{_n}）', f'town_{_k}', {}, {'guild_adv_master': f'guild_adv_master_{_k}'}))
     GUILDS.append(('guild_adv_master', f'guild_adv_master_{_k}', f'冒険者ギルド長の部屋（{_n}）', f'guild_adv_{_k}', {}, {}))
+# 国ごとの専用の中（段階 2 以降。docs/interior-plan.md）。D（グリーン王国）: 店・宿屋・魔法ギルド・職業訓練所（神殿は、中が 10 部屋あるため、あとで）
+ROOMS_BY_COUNTRY = {'d': ('shop', 'city_inn', 'guild_mage', 'guild_training')}   # 国 → 街の扉の行き先を、専用に替える中のマップ（gen_world.py が使う）
+for _k, _n in (('d', 'グリーン王国'),):
+    GUILDS.append(('shop', f'shop_{_k}', f'店（{_n}）', f'town_{_k}', {}, {}))
+    GUILDS.append(('city_inn', f'city_inn_{_k}', f'宿屋・酒場（{_n}）', f'town_{_k}', {}, {'city_inn_2f': f'city_inn_2f_{_k}'}))
+    GUILDS.append(('city_inn_2f', f'city_inn_2f_{_k}', f'宿屋の客室（{_n}）', f'city_inn_{_k}', {}, {'city_inn': f'city_inn_{_k}'}))
+    GUILDS.append(('guild_mage', f'guild_mage_{_k}', f'魔法ギルド（{_n}）', f'town_{_k}', {}, {'guild_mage_master': f'guild_mage_master_{_k}'}))
+    GUILDS.append(('guild_mage_master', f'guild_mage_master_{_k}', f'魔法ギルド長の部屋（{_n}）', f'guild_mage_{_k}', {}, {}))
+    GUILDS.append(('guild_training', f'guild_training_{_k}', f'職業訓練所（{_n}）', f'town_{_k}', {}, {}))
 # 冒険者ギルドの中の見た目（壁・窓・壁の灯り・天井）。街の外の壁の素材に合わせる（草案・仮。ユーザー指示 2026-12-05「見た目は国ごとに変える」）
 #   国 → (壁, 窓, 壁の灯り, 天井の絵, 床)。窓・灯りは、その素材の専用がないものは石造り用。天井は、床の物体（floor_tile）の ceilingTexture が優先されるため、床も替える
 SKIN_ADV = {
@@ -80,7 +89,7 @@ def build():
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
-        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith('guild_adv') else None
+        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
             m['legend'] = {k: swap.get(v, v) for k, v in m['legend'].items()}
