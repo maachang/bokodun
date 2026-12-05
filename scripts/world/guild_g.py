@@ -119,6 +119,17 @@ INN_DINING_ROWS = ((6, 8), (5, 9), (6, 10), (5, 8), (7, 10))   # 食卓の列（
 INN_VARIANT = {'city_inn_d': dict(rows=(5, 9), side='both', crates=((1, 10), (10, 10)))}   # 場所 → 食卓の部品の組み合わせ（試し）
 
 
+def inn_variant_for(new):
+    """宿屋 1 階（K 以外）の食卓の組み合わせを、場所の ID から決める（同じ ID なら毎回同じ。場所ごとに並びが変わる）。D は INN_VARIANT の指定"""
+    if new in INN_VARIANT: return INN_VARIANT[new]
+    if not new.startswith('city_inn_') or new.startswith('city_inn_2f') or new.split('_')[2] == 'k': return None
+    import zlib
+    h = zlib.crc32(new.encode())
+    side = ('both', 'left', 'right', 'both')[h % 4]
+    cr = (((1, 10), (10, 10)), ((10, 10),), ((1, 10),), ((1, 5), (10, 10)))[(h >> 3) % 4]
+    return dict(rows=INN_DINING_ROWS[(h >> 5) % len(INN_DINING_ROWS)], side=side, crates=cr)
+
+
 def _inn_dining(m, v):
     """宿屋 1 階の食堂（行 5〜10・列 1〜10）を、部品（食卓 hth の並び・木箱）の組み合わせで描き直す。絨毯（列 5〜6）・壁・街の人の立つマスは変えない"""
     L = [list(r) for r in m['layout']]
@@ -150,7 +161,7 @@ def build(rows=None):
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
-        if new in INN_VARIANT: _inn_dining(m, INN_VARIANT[new])   # 段階 5 の試し
+        if inn_variant_for(new): _inn_dining(m, inn_variant_for(new))   # 段階 5 の試し
         sk = SKIN_ADV.get(SKIN_FOR.get(new) or new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_', 'village_pub_', 'town_pub_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
