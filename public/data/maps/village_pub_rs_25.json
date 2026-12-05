@@ -19,11 +19,12 @@
   "fogNear": 22,
   "fogFar": 80,
   "visibility": 0.9,
-  "skyColor": 9683955
+  "skyColor": 9683955,
+  "ceilingTexture": "adobeWall"
  },
  "legend": {
-  "W": "wooden_wall",
-  "F": "wood_floor",
+  "W": "adobe_wall",
+  "F": "brick_floor",
   "E": "building_exit",
   "U": "stairs_wood_up",
   "t": "table",
@@ -35,8 +36,8 @@
   "a": "sink",
   "i": "kitchen_hearth",
   "b": "barrel",
-  "L": "wall_sconce_wood",
-  "c": "wall_window_wood"
+  "L": "wall_sconce",
+  "c": "wall_window_stone"
  },
  "layout": [
   "WWWWWLWWWcW",

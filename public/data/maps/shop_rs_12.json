@@ -14,7 +14,7 @@
   "floorType": "stone",
   "hasCeiling": true,
   "footstep": "stone",
-  "ceilingTexture": "woodWall",
+  "ceilingTexture": "whiteWall",
   "ambientLight": 10096512,
   "directionalLight": 13615264,
   "fogColor": 2761760,
@@ -24,7 +24,7 @@
   "skyColor": 2761760
  },
  "legend": {
-  "W": "wooden_wall",
+  "W": "white_wall",
   "F": "shop_floor",
   "k": "bookshelf",
   "t": "table",

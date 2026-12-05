@@ -13,7 +13,7 @@
  "environment": {
   "floorType": "stone",
   "hasCeiling": true,
-  "ceilingTexture": "brick",
+  "ceilingTexture": "cityWall",
   "ambientLight": 15259832,
   "directionalLight": 13615264,
   "fogColor": 2760728,

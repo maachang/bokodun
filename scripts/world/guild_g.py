@@ -103,6 +103,10 @@ SKIN_ADV = {
     'h': ('brick_wall', 'wall_window_stone', 'wall_sconce', 'brick', 'brick_floor'),
     'i': ('lake_wall', 'wall_window_stone', 'wall_sconce', 'lakeStone', 'brick_floor'),
     'j': ('mage_wall', 'wall_window_stone', 'wall_sconce', 'mageStone', 'marble_floor'),
+    'a': ('city_wall', 'wall_window_stone', 'wall_sconce', 'cityWall', 'wood_floor'),   # 雪国: 外の壁と同じ石。暖炉は別（HEARTH_A）
+    # F（山岳・鉱山の国）は、岩の壁（rock_wall）を試したが、室内が暗く見えたため見送り（未決。元の木のまま）
+    'k': ('edo_wall', 'wall_window_wood', 'wall_sconce_wood', 'edoWood', 'wood_floor'),   # 江戸風: 外の壁と同じ板
+    # G（森の国）は、元から木の壁なので、そのまま
 }
 HEARTH_A = {   # 新しい ID → [(x, y, 種類)]。北の壁ぎわの床。宿屋の 1 階（city_inn）には、元から暖炉がある
     'shop_a': [(3, 1, 'hearth')], 'guild_adv_a': [(5, 1, 'hearth')], 'guild_adv_master_a': [(4, 1, 'hearth')],

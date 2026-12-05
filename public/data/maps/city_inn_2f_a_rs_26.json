@@ -13,7 +13,7 @@
  "environment": {
   "floorType": "stone",
   "hasCeiling": true,
-  "ceilingTexture": "woodWall",
+  "ceilingTexture": "cityWall",
   "ambientLight": 15259832,
   "directionalLight": 13615264,
   "fogColor": 4864552,
@@ -23,7 +23,7 @@
   "skyColor": 4864552
  },
  "legend": {
-  "W": "wooden_wall",
+  "W": "city_wall",
   "F": "wood_floor",
   "d": "wooden_door",
   "D": "stairs_wood_down",
@@ -35,8 +35,8 @@
   "b": "barrel",
   "X": "crate",
   "y": "sack_pile",
-  "L": "wall_sconce_wood",
-  "a": "wall_window_wood",
+  "L": "wall_sconce",
+  "a": "wall_window_stone",
   "s": "hearth"
  },
  "layout": [

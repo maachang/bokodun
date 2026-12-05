@@ -54,7 +54,7 @@
  "npcs": [
   {
    "id": "trainer",
-      "shopId": "training",
+   "shopId": "training",
    "x": 5,
    "z": 3,
    "speed": 0,

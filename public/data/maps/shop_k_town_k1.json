@@ -13,7 +13,7 @@
  "environment": {
   "floorType": "stone",
   "hasCeiling": true,
-  "ceilingTexture": "woodWall",
+  "ceilingTexture": "edoWood",
   "ambientLight": 10096512,
   "directionalLight": 13615264,
   "fogColor": 2761760,
@@ -23,7 +23,7 @@
   "skyColor": 2761760
  },
  "legend": {
-  "W": "wooden_wall",
+  "W": "edo_wall",
   "F": "wood_floor",
   "k": "bookshelf",
   "t": "table",
