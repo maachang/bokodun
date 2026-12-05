@@ -33,6 +33,9 @@ GUILDS = [
     ('city_inn', 'city_inn_c', '宿屋・酒場（ミレニアム自由都市）', 'town_c', {}, {'city_inn_2f': 'city_inn_2f_c'}),   # 砂漠の国: 暖炉なし
     ('city_inn_2f', 'city_inn_2f_c', '宿屋の客室（ミレニアム自由都市）', 'city_inn_c', {}, {'city_inn': 'city_inn_c'}),
     ('guild_training', 'guild_training_f', '職業訓練所（ライアン獣王国）', 'town_f', {'trainer': 'bear_trainer'}, {}),
+    # D（グリーン王国）: 最初の街。冒険者ギルドは専用（出口は town_d。共通の guild_adv の出口は、サンプルの街 city のため。復活先の初期値。ユーザー決定 2026-12-05）。街の人は、共通のまま
+    ('guild_adv', 'guild_adv_d', '冒険者ギルド（グリーン王国）', 'town_d', {}, {'guild_adv_master': 'guild_adv_master_d'}),
+    ('guild_adv_master', 'guild_adv_master_d', '冒険者ギルド長の部屋（グリーン王国）', 'guild_adv_d', {}, {}),
     # A（キュラビッド帝国）: 雪国なので、建物の中に暖炉を 1 部屋に 1 つ（HEARTH_A）。街の人は、共通のまま
     ('shop', 'shop_a', '店（キュラビッド帝国）', 'town_a', {}, {}),
     ('guild_adv', 'guild_adv_a', '冒険者ギルド（キュラビッド帝国）', 'town_a', {}, {'guild_adv_master': 'guild_adv_master_a'}),

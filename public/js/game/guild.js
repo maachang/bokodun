@@ -3,7 +3,7 @@
 //   死んだときは、墓の画面（js/playUi.js の die）→ 最後にセーブしたギルドで復活（HP・MP・スタミナを全回復。経験値・所持金・持ち物・開けた宝箱は、そのまま。自動保存はしない）。
 //   一度もギルドでセーブしていないときは、最初の街（グリーン王国）の冒険者ギルド（ユーザー決定 2026-11-30。冒険者の作成の時点で、保存されているため）。
 
-export const START_GUILD_ID = 'guild_adv';
+export const START_GUILD_ID = 'guild_adv_d';   // グリーン王国の冒険者ギルド（共通の guild_adv は、出口がサンプルの街 city のため使わない。ユーザー決定 2026-12-05）
 
 export const guildMethods = {
     // ギルドの受付のメニュー（shops.json の guild: true）。m: this.shopMenu

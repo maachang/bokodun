@@ -10,7 +10,7 @@ const shops = readJson('public/data/shops.json');
 
 test('ギルドの受付: 国ごとの冒険者ギルドの受付（カウンターの奥の 2 人）だけが、ギルドのメニュー（セーブ）の対象', () => {
     assert.equal(shops.adventurer_guild.guild, true);
-    for (const id of ['guild_adv', 'guild_adv_a', 'guild_adv_f', 'guild_adv_g', 'guild_adv_k']) {
+    for (const id of ['guild_adv', 'guild_adv_a', 'guild_adv_d', 'guild_adv_f', 'guild_adv_g', 'guild_adv_k']) {
         const m = readJson(`public/data/maps/${id}.json`);
         const clerks = m.npcs.filter((n) => n.behindCounter);
         assert.equal(clerks.length, 2, `${id}: 受付は 2 人`);
@@ -18,7 +18,7 @@ test('ギルドの受付: 国ごとの冒険者ギルドの受付（カウンタ
     }
     // ほかのマップに、ギルドのメニューの店主はいない
     const withGuild = fs.readdirSync('public/data/maps').filter((f) => readJson(`public/data/maps/${f}`).npcs?.some((n) => n.shopId === 'adventurer_guild'));
-    assert.deepEqual(withGuild.sort(), ['guild_adv.json', 'guild_adv_a.json', 'guild_adv_f.json', 'guild_adv_g.json', 'guild_adv_k.json']);
+    assert.deepEqual(withGuild.sort(), ['guild_adv.json', 'guild_adv_a.json', 'guild_adv_d.json', 'guild_adv_f.json', 'guild_adv_g.json', 'guild_adv_k.json']);
 });
 
 async function engine() {
@@ -53,9 +53,10 @@ test('死亡: 1 回だけ墓の画面を出す。復活は、最後にセーブ�
     g.playerDie('毒で力尽きた…'); g.playerDie('力尽きた…');
     assert.deepEqual(shown, ['冒険者は 毒で力尽きた…'], '二重に呼ばれても、墓の画面は 1 回');
     assert.equal(g.sounds, 1); assert.equal(g.player.hp, 0); assert.deepEqual(g.player.status, {});
-    assert.equal(g.guildRespawnId(), 'guild_adv', '一度もセーブしていない: 最初の街（グリーン王国）の冒険者ギルド');
+    assert.equal(g.guildRespawnId(), 'guild_adv_d', '一度もセーブしていない: 最初の街（グリーン王国）の冒険者ギルド（専用。出口は town_d）');
+    assert.equal(readJson('public/data/maps/guild_adv_d.json').nextMap, 'town_d', '復活先のギルドの出口は、グリーン王国の街');
     await g.reviveAtGuild();
-    assert.deepEqual(g.loaded, ['guild_adv']);
+    assert.deepEqual(g.loaded, ['guild_adv_d']);
     assert.deepEqual([g.player.hp, g.player.mp, g.player.stamina, g.player.staminaExhausted, g.player.fallDepth, g.player.fallVelocityY, g.player.pitch, g.player.dying], [35, 20, 100, false, 0, 0, 0, false]);
     g.guildLastId = 'guild_adv_g'; g.playerDie(); await g.reviveAtGuild();
     assert.equal(g.loaded.at(-1), 'guild_adv_g', '最後にセーブしたギルドで復活');
