@@ -123,26 +123,12 @@ def inn_variant_for(new):
     """宿屋 1 階（K 以外）の食卓の組み合わせを、場所の ID から決める（同じ ID なら毎回同じ。場所ごとに並びが変わる）。D は INN_VARIANT の指定"""
     if new in INN_VARIANT: return INN_VARIANT[new]
     if not new.startswith('city_inn_') or new.startswith('city_inn_2f') or new.split('_')[2] == 'k': return None
-    import zlib
-    h = zlib.crc32(new.encode())
-    side = ('both', 'left', 'right', 'both')[h % 4]
-    cr = (((1, 10), (10, 10)), ((10, 10),), ((1, 10),), ((1, 5), (10, 10)))[(h >> 3) % 4]
-    return dict(rows=INN_DINING_ROWS[(h >> 5) % len(INN_DINING_ROWS)], side=side, crates=cr)
-
-
-SHOP_SHELF_ROWS = ('kkFkk', 'kFkFk', 'kkkkk', 'kFkkk', 'kkkFk')   # 店（7×6）の奥の棚の行（部品）
-SHOP_CUP_ROWS = ('gFFFg', 'FgFgF', 'gFFFF', 'FFFFg', 'gFFgF')      # 食器棚の行（店主のマス 3 は空ける）
-
-
-def shop_variant(m, new):
-    """店（7×6 の標準の形）の棚・食器棚の並びを、場所の ID から決める（D は元のまま）。形が違う店は変えない"""
-    import zlib
-    if not new.startswith('shop_') or new.split('_')[1] == 'd' or len(m['layout']) != 6 or m['layout'][1] != 'WkkFkkW': return
-    h = zlib.crc32(new.encode())
-    cup = SHOP_CUP_ROWS[(h >> 4) % len(SHOP_CUP_ROWS)]
-    if cup[2] != 'F': return
-    L = list(m['layout']); L[1] = 'W' + SHOP_SHELF_ROWS[h % len(SHOP_SHELF_ROWS)] + 'W'; L[2] = 'W' + cup + 'W'
-    m['layout'] = L
+    # 国の文字（a〜j）ごとに、食卓の行 5 × 置く側 3 × 木箱 4 = 60 通りから、重ならない組み合わせを選ぶ
+    i = ord(new.split('_')[2][0]) - ord('a')
+    k = (i * 7 + 2) % 60
+    sides = ('both', 'left', 'right')
+    crates = (((1, 10), (10, 10)), ((10, 10),), ((1, 10),), ((1, 5), (10, 10)))
+    return dict(rows=INN_DINING_ROWS[k % 5], side=sides[(k // 5) % 3], crates=crates[(k // 15) % 4])
 
 
 def _inn_dining(m, v):
