@@ -145,5 +145,7 @@
   "white_opal_ward": { "sdId": 522 },
   "obsidian_ward": { "sdId": 523 },
   "malachite_ward": { "sdId": 524 },
-  "rainbow_diamond_ward": { "sdId": 525 }
+  "rainbow_diamond_ward": { "sdId": 525 },
+  "light": { "sdId": 548 },
+  "torch": { "sdId": 547 }
 }
