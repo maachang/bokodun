@@ -16206,7 +16206,7 @@
     "sdId": 545,
     "texture": "fSnowGrass",
     "count": 3,
-    "scale": [1.6, 1.7],
+    "scale": [1.54, 1.7],
     "spread": 3.0,
     "description": "雪の中に生える草（見た目だけで当たり判定なし。sdServer 画像。雪の地域用）"
   },
@@ -16366,7 +16366,7 @@
     "sdId": 253,
     "texture": "fMarshFlower",
     "count": 3,
-    "scale": [1.11, 1.5],
+    "scale": [1.05, 1.5],
     "spread": 3.0,
     "description": "湿地の毒々しい花（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
