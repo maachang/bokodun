@@ -255,7 +255,7 @@
    }
   },
   "3,9": {
-   "nextMap": "shop_k",
+   "nextMap": "shop_k_town_k1",
    "params": {
     "shopId": "item_shop"
    },
@@ -268,7 +268,7 @@
    }
   },
   "8,9": {
-   "nextMap": "city_inn_k",
+   "nextMap": "city_inn_k_town_k1",
    "message": "旅籠・酒場に入る",
    "icon": "innIcon",
    "back": {
@@ -278,7 +278,7 @@
    }
   },
   "21,9": {
-   "nextMap": "shop_k",
+   "nextMap": "shop_k_town_k1",
    "params": {
     "shopId": "weapon_shop"
    },
@@ -291,7 +291,7 @@
    }
   },
   "22,17": {
-   "nextMap": "shop_k",
+   "nextMap": "shop_k_town_k1",
    "params": {
     "shopId": "ferry_k1"
    },

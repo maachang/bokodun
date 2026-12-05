@@ -1663,7 +1663,7 @@ test('B（フランケル聖国）: 大教会が街の中心の北の最上位�
     assert.ok(jRun >= 16, `大教会（幅 16 以上）がある: ${jRun}`);
     assert.equal(m.links['23,5']?.nextMap, 'temple_b', '大教会の扉から、B の大教会（教皇）へ入れる');
     assert.ok(readJson('public/data/maps/temple_b.json').npcs.some(n => n.id === 'pope') && readJson('public/data/maps/temple_b.json').npcs.some(n => n.id === 'cardinal'), '教皇と枢機卿は、大教会の中');
-    assert.ok(Object.values(m.links).some(l => l.nextMap === 'temple_town'), '礼拝堂がある');
+    assert.ok(Object.values(m.links).some(l => l.nextMap === 'temple_town_b'), '礼拝堂がある');
     assert.equal(m.links['42,0']?.nextMap, 'castle_b', '小さな王城の城門は、北東');
     const cb = readJson('public/data/maps/castle_b.json');
     assert.deepEqual(cb.npcs.slice(0, 2).map(n => n.id), ['king_b', 'prince_b'], '愚かな王と王子');

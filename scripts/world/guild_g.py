@@ -88,7 +88,7 @@ def _tree_rows(root, k, back, label=None):
     return rows
 
 
-TREES_BY_COUNTRY = {k: 'temple' for k in 'acdehi'}   # 国 → 神殿（中に 15 部屋）を専用に複製（B は、temple_b が専用。F G J K は、神殿なし・専用）
+TREES_BY_COUNTRY = {**{k: 'temple' for k in 'acdehi'}, 'b': 'temple_town'}   # 国 → 神殿（中に 15 部屋）を専用に複製（B は、temple_b が専用。F G J K は、神殿なし・専用）
 for _k, _root in TREES_BY_COUNTRY.items():
     for _row in _tree_rows(_root, _k, f'town_{_k}'):
         if _row[1] not in _have: _have.add(_row[1]); GUILDS.append(_row)

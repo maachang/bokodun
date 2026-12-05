@@ -352,7 +352,7 @@
    }
   },
   "36,13": {
-   "nextMap": "temple_town",
+   "nextMap": "temple_town_b",
    "message": "礼拝堂に入る",
    "icon": "templeIcon",
    "back": {
