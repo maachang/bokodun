@@ -58,7 +58,8 @@
       "speed": 0,
       "wanderRadius": 0,
       "oz": 0.71,
-      "behindCounter": true
+      "behindCounter": true,
+      "shopId": "merchant_guild"
     },
     {
       "id": "merchant_clerk_woman",
@@ -67,7 +68,8 @@
       "speed": 0,
       "wanderRadius": 0,
       "oz": 0.708,
-      "behindCounter": true
+      "behindCounter": true,
+      "shopId": "merchant_guild"
     },
     {
       "id": "senior_merchant_man",

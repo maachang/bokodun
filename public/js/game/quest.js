@@ -23,7 +23,15 @@ export const questMethods = {
         if (!def) return null;
         const p = this.questProgress(def, cur);
         const min = cur.acceptedAt ?? 0, day = Math.floor(min / 1440) + 1, hh = String(Math.floor((min % 1440) / 60)).padStart(2, '0'), mm = String(Math.floor(min % 60)).padStart(2, '0');
-        return { id: cur.id, name: def.name, at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: `${p.have} / ${p.need}`, label: def.objective.label ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
+        return { id: cur.id, name: def.name, at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: `${p.have} / ${p.need}`, deadline: this.deadlineText?.(cur, def) ?? '', label: def.objective.label ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
+    },
+
+    // 期限の表示（ゲーム内の日。なければ空）
+    deadlineText(cur, def) {
+        const t = this.questTiming(cur, def);
+        if (!t) return '';
+        const left = t.soft - t.now;
+        return left >= 0 ? `期限まで あと ${Math.ceil(left / 1440)} 日` : t.now <= t.hard ? '期限を過ぎています（達成の貢献度は半分）' : '期限切れ';
     },
 
     // 画面（js/playUi.js）へ、依頼が変わったことを知らせる
@@ -45,8 +53,52 @@ export const questMethods = {
         return { ok: true, message: `依頼「${def.name}」を受けました。` };
     },
 
+    // 依頼の期限（ゲーム内の分。quests.json の guildRank.deadline・questDays。草案・仮）。{ soft: 期限, hard: キャンセル期限, now }（定義がなければ null）
+    questTiming(cur, def) {
+        const g = this.rankDefs?.();
+        if (!g || !cur || !def) return null;
+        const days = def.days ?? g.questDays?.[def.rank ?? g.ranks[0].id];
+        if (!(days > 0)) return null;
+        const at = cur.acceptedAt ?? 0;
+        return { soft: at + days * 1440, hard: at + days * 1440 * (g.deadline?.cancelFactor ?? 2), now: Math.floor(this.gameMinutes?.() ?? 0) };
+    },
+
+    // その依頼が貢献度を入れるギルド（'adv' 冒険者／'merchant' 商人。依頼の guild。省略は冒険者）
+    questGuildKind(def) { return def?.guild === 'merchant' ? 'merchant' : 'adv'; },
+
+    // キャンセル期限を過ぎていたら、自動で取り消す（貢献度が大きく下がる）。取り消したら true
+    questCheckExpire() {
+        const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id), t = this.questTiming(cur, def);
+        if (!t || t.now <= t.hard) return false;
+        const pt = Math.round(this.questContributionOf(def) * (this.rankDefs?.().deadline?.expired ?? 2));
+        this.addGuildContribution(this.questGuildKind(def), -pt);
+        st.current = null; this.questChanged();
+        this.addPopup?.(`依頼「${def.name}」は、キャンセル期限を過ぎたため、取り消されました（貢献度 −${pt}）`, '#ef4444');
+        return true;
+    },
+
+    // 毎フレーム呼ぶ（5 秒ごとに、期限を調べる）
+    updateQuestExpire(dt) {
+        this._qeTimer = (this._qeTimer ?? 0) - dt;
+        if (this._qeTimer > 0 || !this.quest?.current) return;
+        this._qeTimer = 5; this.questCheckExpire();
+    },
+
+    // 自分でキャンセルする（ギルドの受付）。期限内は少しのマイナス・期限を過ぎてからは中くらいのマイナス。依頼は、また受けられる
+    cancelQuest() {
+        const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id);
+        if (!def) return { ok: false, message: '受けている依頼は、ありません。' };
+        if (this.questCheckExpire()) return { ok: true, message: '期限を過ぎていたため、依頼は取り消されました。' };
+        const t = this.questTiming(cur, def), D = this.rankDefs?.()?.deadline ?? {};
+        const late = !!t && t.now > t.soft, pt = Math.round(this.questContributionOf(def) * (late ? (D.late ?? 1) : (D.inTime ?? 0.25)));
+        this.addGuildContribution(this.questGuildKind(def), -pt);
+        st.current = null; this.questChanged();
+        return { ok: true, message: `依頼「${def.name}」をキャンセルしました。${pt ? `貢献度 −${pt}` : ''}` };
+    },
+
     // ギルドの受付で、達成を報告する（集めた道具は、渡す。報酬を受け取る）
     reportQuest() {
+        if (this.questCheckExpire()) return { ok: false, message: 'キャンセル期限を過ぎていたため、依頼は取り消されました。' };
         const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id);
         if (!def) return { ok: false, message: '受けている依頼は、ありません。' };
         const p = this.questProgress(def, cur);
@@ -55,11 +107,12 @@ export const questMethods = {
         const r = def.reward ?? {}, got = [];
         if (r.gold) { this.player.gold = (this.player.gold ?? 0) + r.gold; got.push(`${r.gold}G`); }
         for (const [item, n] of Object.entries(r.items ?? {})) { this.addItem(item, n); got.push(`${this.items?.[item]?.name ?? item} ${n} 個`); }
-        const pt = this.questContributionOf?.(def) ?? 0;   // 冒険者ギルドの貢献度（期限はまだないので、満額。js/game/guildRank.js）
-        if (pt) this.addAdvContribution(pt);
+        const t = this.questTiming(cur, def), late = !!t && t.now > t.soft;   // 期限を過ぎてからの達成は、貢献度が半分（キャンセル期限までなら、達成できる）
+        const pt = Math.round((this.questContributionOf?.(def) ?? 0) * (late ? (this.rankDefs?.()?.deadline?.lateReward ?? 0.5) : 1));   // 貢献度（js/game/guildRank.js）
+        if (pt) this.addGuildContribution?.(this.questGuildKind(def), pt);
         st.done.push(cur.id); st.current = null;
         this.questChanged();
-        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}` : ''}` };
+        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}` };
     },
 
     // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所の倒したときから呼ぶ）

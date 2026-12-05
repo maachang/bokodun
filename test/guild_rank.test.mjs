@@ -55,3 +55,39 @@ test('依頼のランクで、貢献度が決まる（依頼の contribution が
     assert.equal(g.questContributionOf({ rank: 'D', contribution: 7 }), 7);
     assert.equal(questDefs.quests.herb_gathering.rank, 'G');
 });
+
+test('商人ランク: 商人系のレベルと商人の貢献度で昇格。冒険者のランクとは別。特典（割引・売値の上乗せ）は商人のランク', async () => {
+    const g = await engine();
+    g.player.jobs.levels = { fighter: 50, merchant: 12 };
+    assert.equal(g.guildHighestLevel('merchant'), 12);
+    g.addGuildContribution('merchant', 60);
+    assert.equal(g.promoteGuild('merchant').ok, true);
+    assert.equal(g.guildRankId('merchant'), 'F');
+    assert.equal(g.advRankId(), 'G', '冒険者のランクは変わらない');
+    const perk = g.guildPerk('merchant');
+    assert.ok(perk > 0);
+    assert.equal(g.shopPrice(100), Math.round(100 * (1 - perk / 100)));
+    assert.equal(g.sellBonus(100), Math.floor(100 * (1 + perk / 100)));
+    assert.equal(g.innDiscount(100), 100, '宿代は冒険者のランク（G は 0%）');
+});
+
+test('依頼の期限: 期限内・期限後・キャンセル期限超過。キャンセルは貢献度が減る', async () => {
+    const g = await engine();
+    const def = { id: 'q', name: 'テスト', rank: 'G' };
+    let now = 0;
+    const st = { current: { id: 'q', acceptedAt: 0 }, done: [] };
+    Object.assign(g, { gameMinutes: () => now, questState: () => st, questDef: () => def, questChanged() {} });
+    const { questMethods } = await import(path.join(copyGameModules('rank-q-'), 'game', 'quest.js'));
+    for (const k of ['questTiming', 'questGuildKind', 'questCheckExpire', 'cancelQuest']) g[k] = questMethods[k];
+    const days = questDefs.guildRank.questDays.G;
+    assert.equal(g.questTiming(st.current, def).soft, days * 1440);
+    g.addGuildContribution('adv', 20);
+    now = days * 1440 * 3;   // キャンセル期限（期限の 2 倍）を超えた
+    assert.equal(g.questCheckExpire(), true);
+    assert.equal(st.current, null);
+    assert.ok(g.advContribution < 20, '期限切れで貢献度が減る');
+    st.current = { id: 'q', acceptedAt: 0 }; now = 0;
+    const before = g.advContribution;
+    assert.equal(g.cancelQuest().ok, true);
+    assert.ok(g.advContribution <= before);
+});

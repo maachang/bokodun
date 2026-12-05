@@ -700,6 +700,12 @@
     "guild": true,
     "_comment": "冒険者ギルドの受付（Eキー）。『セーブする』を選べる（ユーザー指示 2026-11-30）。セーブしたギルドが、死亡したときの復活場所になる。預かりは、あとで作る"
   },
+  "merchant_guild": {
+    "name": "商人ギルド",
+    "keeper": "merchant_clerk_man",
+    "merchantGuild": true,
+    "_comment": "商人ギルドの受付（Eキー）。ランクの昇格・依頼の達成の報告・キャンセル（2026-12-06。ランクの特典は、買い物の割引と売却の上乗せ。草案・仮）"
+  },
   "quest_board": {
     "name": "依頼の掲示板",
     "keeper": "adv_clerk_man",

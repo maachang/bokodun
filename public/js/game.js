@@ -330,7 +330,7 @@ export class GameEngine {
         this.slashEffects.update(dt);
         this.strikeEffects.update(dt);
         this.spellEffects.update(dt);
-        this.updateClock(dt);   // ゲーム内の時間・天気（js/game/clock.js。歩いている間だけ進む）
+        this.updateQuestExpire?.(dt); this.updateClock(dt);   // 依頼のキャンセル期限（js/game/quest.js）／ゲーム内の時間・天気（js/game/clock.js。歩いている間だけ進む）
         this.updateTimeOfDay(dt);   // 空・光・霧の、時間帯の色（js/game/timeLight.js）
         this.updateWeatherFx(dt);   // 天気の見た目（くもり・雨・雪・雷。js/game/weatherFx.js）
         this.updateLife(dt); this.updateBossBar(dt);   // 時間による、街の窓・屋台・人の変化（js/game/life.js）／ボスの HP バー（js/game/bossBar.js）

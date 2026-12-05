@@ -9,7 +9,8 @@ const FADE_IN = 0.6, HOLD = 2.4, FADE_OUT = 0.8;   // 暗転・暗いまま（�
 export const innMethods = {
     // 今いる場所の宿代（shops.json の priceRules。当たらなければ price）
     innPrice(shop) {
-        return pickByRules(shop.priceRules, this.currentMapId ?? '', this.bgmMapType, this.bgmMapName, 'price') ?? shop.price ?? 0;
+        const base = pickByRules(shop.priceRules, this.currentMapId ?? '', this.bgmMapType, this.bgmMapName, 'price') ?? shop.price ?? 0;
+        return this.innDiscount?.(base) ?? base;   // 冒険者ギルドのランクの割引（js/game/guildRank.js）
     },
 
     // 泊まる（店のメニューの「泊まる」）。{ ok, message }。全部満タンなら、お金は取らない

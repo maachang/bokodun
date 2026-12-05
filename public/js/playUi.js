@@ -143,6 +143,7 @@ function initWindow(S) {
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた日時</span><span>${q.at}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた場所</span><span>${q.place}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">目標</span><span>${q.label}</span></div>
+            ${q.deadline ? html`<div class="cols" style="--c:7em 1fr"><span class="title">期限</span><span>${q.deadline}</span></div>` : ''}
             <div class="cols" style="--c:7em 1fr"><span class="title">進み具合</span><span>${q.progress}${q.complete ? '（達成。ギルドの受付に報告）' : ''}</span></div>
             <div class="title" style="margin-top:8px">詳細内容</div><p>${q.detail}</p>` : html`<h3>受注イベント</h3><p>いま、受けている依頼は、ありません。冒険者ギルドの掲示板で、受けられます。</p>`);
         S.openWindow(null);

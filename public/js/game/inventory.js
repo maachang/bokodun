@@ -38,12 +38,13 @@ export const inventoryMethods = {
         if (!it) return { ok: false, message: '買えません' };
         if (this.itemCount(good.itemId) >= MAX_COUNT) return { ok: false, message: `${it.name}は、これ以上持てません（${MAX_COUNT} 個まで）` };
         if (!(good.itemId in p.inventory) && Object.keys(p.inventory).length >= MAX_KINDS) return { ok: false, message: `持てる種類が、いっぱいです（${MAX_KINDS} 種類まで）` };
-        if ((p.gold ?? 0) < good.price) return { ok: false, message: `お金が足りません（${good.price}G・所持 ${p.gold ?? 0}G）` };
-        p.gold -= good.price;
+        const price = this.shopPrice?.(good.price) ?? good.price;   // 商人ギルドのランクの割引（js/game/guildRank.js）
+        if ((p.gold ?? 0) < price) return { ok: false, message: `お金が足りません（${price}G・所持 ${p.gold ?? 0}G）` };
+        p.gold -= price;
         this.addItem(good.itemId, 1);
         this.updateUI?.();   // 所持金の表示
         this.sound?.playCoin?.();
-        return { ok: true, message: `${it.name}を買いました（${good.price}G・所持 ${this.itemCount(good.itemId)} 個）` };
+        return { ok: true, message: `${it.name}を買いました（${price}G・所持 ${this.itemCount(good.itemId)} 個）` };
     },
 
     // 回復道具の効果の倍率（薬師・医術師のレベルで増える。jobs.json の healItemRatePerLevel。魔法のヒールには掛けない）

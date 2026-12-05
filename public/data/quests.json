@@ -3,15 +3,18 @@
   "guildRank": {
     "_note": "冒険者ギルドのランクと、依頼の貢献度（草案・仮。2026-12-05 ユーザー「暫定値で作っておいて、後で変更する」。docs/guild-economy-spec.md 2 章）。ランクの条件 = 戦闘職でいちばん高いレベル level 以上 かつ 貢献度 contribution 以上（昇格は、冒険者ギルドの受付で手続き）。依頼の貢献度 = 依頼のランク（rank。省略は G）の questContribution（依頼ごとに contribution で上書きもできる）。貢献度が下がって、今のランクの条件を下回ると、ランクも下がる。",
     "ranks": [
-      { "id": "G", "name": "Gランク（見習い）", "level": 1, "contribution": 0 },
-      { "id": "F", "name": "Fランク", "level": 10, "contribution": 50 },
-      { "id": "E", "name": "Eランク", "level": 20, "contribution": 150 },
-      { "id": "D", "name": "Dランク", "level": 40, "contribution": 400 },
-      { "id": "C", "name": "Cランク", "level": 60, "contribution": 1000 },
-      { "id": "B", "name": "Bランク", "level": 80, "contribution": 2500 },
-      { "id": "A", "name": "Aランク", "level": 90, "contribution": 4000 },
-      { "id": "S", "name": "Sランク", "level": 99, "contribution": 6000 }
+      { "id": "G", "name": "Gランク（見習い）", "level": 1, "contribution": 0, "perk": 0 },
+      { "id": "F", "name": "Fランク", "level": 10, "contribution": 50, "perk": 5 },
+      { "id": "E", "name": "Eランク", "level": 20, "contribution": 150, "perk": 10 },
+      { "id": "D", "name": "Dランク", "level": 40, "contribution": 400, "perk": 15 },
+      { "id": "C", "name": "Cランク", "level": 60, "contribution": 1000, "perk": 20 },
+      { "id": "B", "name": "Bランク", "level": 80, "contribution": 2500, "perk": 25 },
+      { "id": "A", "name": "Aランク", "level": 90, "contribution": 4000, "perk": 30 },
+      { "id": "S", "name": "Sランク", "level": 99, "contribution": 6000, "perk": 35 }
     ],
+    "merchantJobs": ["merchant", "tycoon", "broker"],
+    "questDays": { "G": 3, "F": 4, "E": 5, "D": 7, "C": 10, "B": 14, "A": 20, "S": 30 },
+    "deadline": { "_note": "依頼の期限（ゲーム内の日数。草案・仮。docs/guild-economy-spec.md 3 章）。期限内に達成 ×1・期限後〜キャンセル期限（期限の cancelFactor 倍）の達成 ×lateReward・自分でキャンセル: 期限内 −inTime・期限後 −late・キャンセル期限を超えると自動で取り消し −expired（いずれも、その依頼の貢献度に掛ける）", "cancelFactor": 2, "lateReward": 0.5, "inTime": 0.25, "late": 1, "expired": 2 },
     "questContribution": { "G": 5, "F": 8, "E": 15, "D": 30, "C": 60, "B": 120, "A": 200, "S": 300 }
   },
   "quests": {
