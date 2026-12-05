@@ -48,15 +48,28 @@ GUILDS = [
 for _k, _n in (('b', 'フランケル聖国'), ('c', 'ミレニアム自由都市'), ('e', 'ガリレオ連盟'), ('h', 'ダマスカス自治領'), ('i', 'カナロア公国'), ('j', 'カラー魔導国')):
     GUILDS.append(('guild_adv', f'guild_adv_{_k}', f'冒険者ギルド（{_n}）', f'town_{_k}', {}, {'guild_adv_master': f'guild_adv_master_{_k}'}))
     GUILDS.append(('guild_adv_master', f'guild_adv_master_{_k}', f'冒険者ギルド長の部屋（{_n}）', f'guild_adv_{_k}', {}, {}))
-# 国ごとの専用の中（段階 2 以降。docs/interior-plan.md）。D（グリーン王国）: 店・宿屋・魔法ギルド・職業訓練所（神殿は、中が 10 部屋あるため、あとで）
-ROOMS_BY_COUNTRY = {'d': ('shop', 'city_inn', 'guild_mage', 'guild_training')}   # 国 → 街の扉の行き先を、専用に替える中のマップ（gen_world.py が使う）
-for _k, _n in (('d', 'グリーン王国'),):
-    GUILDS.append(('shop', f'shop_{_k}', f'店（{_n}）', f'town_{_k}', {}, {}))
-    GUILDS.append(('city_inn', f'city_inn_{_k}', f'宿屋・酒場（{_n}）', f'town_{_k}', {}, {'city_inn_2f': f'city_inn_2f_{_k}'}))
-    GUILDS.append(('city_inn_2f', f'city_inn_2f_{_k}', f'宿屋の客室（{_n}）', f'city_inn_{_k}', {}, {'city_inn': f'city_inn_{_k}'}))
-    GUILDS.append(('guild_mage', f'guild_mage_{_k}', f'魔法ギルド（{_n}）', f'town_{_k}', {}, {'guild_mage_master': f'guild_mage_master_{_k}'}))
-    GUILDS.append(('guild_mage_master', f'guild_mage_master_{_k}', f'魔法ギルド長の部屋（{_n}）', f'guild_mage_{_k}', {}, {}))
-    GUILDS.append(('guild_training', f'guild_training_{_k}', f'職業訓練所（{_n}）', f'town_{_k}', {}, {}))
+# 国ごとの専用の中（段階 2。docs/interior-plan.md）。街の扉の行き先を、国ごとの専用に替える（神殿は、中が 10 部屋あるため、あとで）。すでに専用があるもの（A F G K の一部・C の宿屋ほか）は、そのまま
+COUNTRY_NAME = {'a': 'キュラビッド帝国', 'b': 'フランケル聖国', 'c': 'ミレニアム自由都市', 'd': 'グリーン王国', 'e': 'ガリレオ連盟', 'f': 'ライアン獣王国', 'g': 'デイラミ精霊国', 'h': 'ダマスカス自治領', 'i': 'カナロア公国', 'j': 'カラー魔導国', 'k': 'マカヒキ国'}
+ROOMS_BY_COUNTRY = {   # 国 → 専用に替える中のマップ（元の ID）
+    'a': ('guild_smith',), 'b': ('shop', 'city_inn'), 'c': ('shop',), 'd': ('shop', 'city_inn', 'guild_mage', 'guild_training'),
+    'e': ('shop', 'city_inn', 'guild_merchant'), 'f': ('shop',), 'g': ('shop',), 'h': ('shop', 'city_inn', 'guild_training'),
+    'i': ('shop', 'city_inn', 'guild_merchant'), 'j': ('shop', 'city_inn', 'guild_mage', 'guild_training'),
+}
+_ROOM_NAME = {'shop': '店', 'city_inn': '宿屋・酒場', 'city_inn_2f': '宿屋の客室', 'guild_mage': '魔法ギルド', 'guild_mage_master': '魔法ギルド長の部屋',
+              'guild_merchant': '商人ギルド', 'guild_merchant_master': '商人ギルド長の部屋', 'guild_training': '職業訓練所', 'guild_smith': '鍛冶屋'}
+_ROOM_SUB = {'city_inn': ('city_inn_2f',), 'guild_mage': ('guild_mage_master',), 'guild_merchant': ('guild_merchant_master',)}   # 中の部屋（出口の links をたどる）
+_have = {g[1] for g in GUILDS}
+for _k, _bases in ROOMS_BY_COUNTRY.items():
+    for _b in _bases:
+        _subs = _ROOM_SUB.get(_b, ())
+        for _src in (_b,) + _subs:
+            _new = f'{_src}_{_k}'
+            if _new in _have: continue
+            _have.add(_new)
+            _links = {}
+            if _src == _b: _links = {x: f'{x}_{_k}' for x in _subs}
+            elif _src.startswith('city_inn'): _links = {_b: f'{_b}_{_k}'}
+            GUILDS.append((_src, _new, f'{_ROOM_NAME[_src]}（{COUNTRY_NAME[_k]}）', f'town_{_k}' if _src == _b else f'{_b}_{_k}', {}, _links))
 # 冒険者ギルドの中の見た目（壁・窓・壁の灯り・天井）。街の外の壁の素材に合わせる（草案・仮。ユーザー指示 2026-12-05「見た目は国ごとに変える」）
 #   国 → (壁, 窓, 壁の灯り, 天井の絵, 床)。窓・灯りは、その素材の専用がないものは石造り用。天井は、床の物体（floor_tile）の ceilingTexture が優先されるため、床も替える
 SKIN_ADV = {
@@ -89,7 +102,7 @@ def build():
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
-        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_')) else None
+        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
             m['legend'] = {k: swap.get(v, v) for k, v in m['legend'].items()}

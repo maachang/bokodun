@@ -244,7 +244,7 @@
  ],
  "links": {
   "36,9": {
-   "nextMap": "shop",
+   "nextMap": "shop_i",
    "params": {
     "shopId": "item_shop"
    },
@@ -257,7 +257,7 @@
    }
   },
   "31,9": {
-   "nextMap": "shop",
+   "nextMap": "shop_i",
    "params": {
     "shopId": "weapon_shop"
    },
@@ -270,7 +270,7 @@
    }
   },
   "26,9": {
-   "nextMap": "city_inn",
+   "nextMap": "city_inn_i",
    "message": "宿屋・酒場に入る",
    "icon": "innIcon",
    "back": {
@@ -290,7 +290,7 @@
    }
   },
   "36,21": {
-   "nextMap": "guild_merchant",
+   "nextMap": "guild_merchant_i",
    "message": "商人ギルドに入る",
    "icon": "merchantGuildIcon",
    "back": {

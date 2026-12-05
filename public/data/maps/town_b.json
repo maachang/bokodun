@@ -306,7 +306,7 @@
    }
   },
   "4,13": {
-   "nextMap": "shop",
+   "nextMap": "shop_b",
    "params": {
     "shopId": "item_shop"
    },
@@ -319,7 +319,7 @@
    }
   },
   "10,13": {
-   "nextMap": "shop",
+   "nextMap": "shop_b",
    "params": {
     "shopId": "weapon_shop"
    },
@@ -342,7 +342,7 @@
    }
   },
   "29,13": {
-   "nextMap": "city_inn",
+   "nextMap": "city_inn_b",
    "message": "巡礼者の宿・酒場に入る",
    "icon": "innIcon",
    "back": {

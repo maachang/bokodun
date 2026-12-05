@@ -1476,7 +1476,7 @@ test('H（ダマスカス自治領・辺境の街）: 施設 6 つ＋自治領�
     const at = (c, r) => objects[t.legend[t.layout[r][c]]];
     const lv = (c, r) => parseInt(t.heights[r][c], 36);
     const doors = Object.entries(t.links).filter(([k]) => at(...k.split(',').map(Number))?.type === 'door' && !/^(district_gate|gate_[a-z]+)$/.test(t.legend[t.layout[+k.split(',')[1]][+k.split(',')[0]]]));
-    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn', 'guild_adv_h', 'guild_training', 'mansion_lord_h', 'shop', 'shop', 'temple']);
+    assert.deepEqual(doors.map(([, l]) => l.nextMap).sort(), ['city_inn_h', 'guild_adv_h', 'guild_training_h', 'mansion_lord_h', 'shop_h', 'shop_h', 'temple']);
     assert.ok(!doors.some(([, l]) => l.nextMap === 'castle'), '城はない');
     for (const [key, l] of doors) {
         const [c, r] = key.split(',').map(Number);
@@ -1736,7 +1736,7 @@ test('F（ライアン獣王国）: 山の麓の街。D と同じ作りで、小
     assert.ok(ids('guild_merchant_master_f').includes('cat_merchant_master'), '商人ギルド長は猫の獣人');
     assert.deepEqual(ids('guild_training_f'), ['bear_trainer'], '職業訓練所の教官は熊の獣人');
     assert.equal(readJson('public/data/maps/guild_adv_f.json').links['10,4'].nextMap, 'guild_adv_master_f');
-    assert.equal(Object.values(m.links).find(l => l.nextMap === 'shop' && l.params.shopId.startsWith('item_shop')).params.shopId, 'item_shop_f', '神殿の品は道具屋で売る（神殿がない）');
+    assert.equal(Object.values(m.links).find(l => l.nextMap === 'shop_f' && l.params.shopId.startsWith('item_shop')).params.shopId, 'item_shop_f', '神殿の品は道具屋で売る（神殿がない）');
     assert.ok(m.npcs.some(n => n.id === 'dwarf_smith'), 'ドワーフの鍛冶屋');
     assert.ok(m.npcs.filter(n => /^(beast_|dwarf_)/.test(n.id)).length >= 8, '獣人・ドワーフの住民（sdServer の画像）');
     assert.equal(m.legend.H, 'wooden_house');
@@ -1750,7 +1750,7 @@ test('G（デイラミ精霊国）: 大森林の中心にある。街の中は D
     const all = Object.values(m.links).map(l => l.nextMap);
     for (const need of ['guild_mage_g', 'guild_adv_g', 'city_inn_g']) assert.ok(all.includes(need), `${need} がある`);
     for (const bad of ['guild_training', 'temple', 'guild_mage', 'guild_adv']) assert.ok(!all.includes(bad), `${bad} は置かない（神殿なし。ギルドは G 専用の複製）`);
-    const shopLink = Object.values(m.links).find(l => l.nextMap === 'shop');
+    const shopLink = Object.values(m.links).find(l => l.nextMap === 'shop_g');
     assert.equal(shopLink.params.shopId, 'item_shop_g', '神殿の品は道具屋で売る');
     const shops = readJson('public/data/shops.json');
     for (const id of ['item_shop_g', 'item_shop_f']) assert.ok(shops[id].goods.some(x => x.itemId === 'revive_potion'), `${id}: 神殿の品（蘇生の薬）を売る`);
@@ -1922,11 +1922,11 @@ test('修正: D（グリーン王国）の王城に王子はいない・E（ガ�
     // D の王は質素で、王子（愚か者）はいない
     const ids = (n) => readJson(`public/data/maps/${n}.json`).npcs.map(x => x.id);
     assert.ok(ids('castle').includes('king_d') && !ids('castle').includes('prince'), 'D の王城: 王だけ（王子はいない）');
-    // E: 議長の館（議長 chairman_e）。商人ギルドは、共通のまま
+    // E: 議長の館（議長 chairman_e）。商人ギルドは、専用（guild_merchant_e）
     const e = readJson('public/data/maps/town_e.json');
     assert.equal(Object.values(e.links).find(l => l.nextMap === 'mansion_chairman_e')?.message, '議長の館に入る');
     assert.ok(ids('mansion_chairman_e').includes('chairman_e'));
-    assert.ok(Object.values(e.links).some(l => l.nextMap === 'guild_merchant'), 'E の商人ギルドは、共通のマップ');
+    assert.ok(Object.values(e.links).some(l => l.nextMap === 'guild_merchant_e'), 'E の商人ギルドは、共通のマップ');
     // 街の中の、すべての出入口（扉・門・城門）は、マスの高さが、前（back）のマスと同じ: 高台の門に、段差で落ちて、落下ダメージを受けない
     for (const id of 'abcdefgh') {
         const t = readJson(`public/data/maps/town_${id}.json`);

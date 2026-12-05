@@ -178,7 +178,7 @@
    }
   },
   "4,13": {
-   "nextMap": "shop",
+   "nextMap": "shop_c",
    "params": {
     "shopId": "item_shop"
    },
@@ -191,7 +191,7 @@
    }
   },
   "9,13": {
-   "nextMap": "shop",
+   "nextMap": "shop_c",
    "params": {
     "shopId": "weapon_shop"
    },

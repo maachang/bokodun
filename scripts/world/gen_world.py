@@ -148,7 +148,7 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
             m['layout'], m['heights'] = TF.build(w, h, m['legend'], city_legend, m['links'], m['npcs'])
         elif site['id'] in ('d', 'h', 'e', 'b', 'c', 'i'):   # D（最初の街）・H・E（大きな港）は、施設・街の人・高低・川（港）を置く（scripts/world/town_d.py・town_h.py・town_e.py）
             m['layout'], m['heights'] = {'d': TD, 'h': TH, 'e': TE, 'b': TB, 'c': TC, 'i': TI}[site['id']].build(w, h, m['legend'], city_legend, m['links'], m['npcs'])
-        if site['id'] in 'dbcehij':   # D B C E H I J の冒険者ギルドは専用（共通の guild_adv の出口は、サンプルの街 city のため。guild_g.py。ユーザー決定 2026-12-05）
+        if site['id'] in 'abcdefghij':   # D B C E H I J の冒険者ギルドは専用（共通の guild_adv の出口は、サンプルの街 city のため。guild_g.py。ユーザー決定 2026-12-05）
             for l in m['links'].values():
                 if l.get('nextMap') == 'guild_adv': l['nextMap'] = f"guild_adv_{site['id']}"
                 elif l.get('nextMap') in GG.ROOMS_BY_COUNTRY.get(site['id'], ()): l['nextMap'] = f"{l['nextMap']}_{site['id']}"   # 専用の中（段階 2。docs/interior-plan.md）

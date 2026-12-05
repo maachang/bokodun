@@ -292,7 +292,7 @@
    }
   },
   "29,6": {
-   "nextMap": "guild_smith",
+   "nextMap": "guild_smith_a",
    "message": "鍛冶屋に入る",
    "icon": "smithIcon",
    "back": {
