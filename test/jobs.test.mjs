@@ -34,19 +34,23 @@ test('初期の冒険者の職業と、経験値のストック', async () => {
     assert.equal(g.player.level, 1, '経験値を貯めても、レベルは上がらない（訓練所で上げる）');
 });
 
-test('レベルアップ: 必要な経験値は round(expBase × n^1.5)。足りなければ断る', async () => {
+test('レベルアップ: 必要な経験値は、新しい曲線（案 A。combat.json の expCurve）× expBase ÷ 20。足りなければ断る', async () => {
     const g = await engine();
     assert.equal(g.expCost('fighter'), R.expToNextLevel(defs, 'fighter', 1));
-    assert.equal(g.expCost('fighter'), 20);   // expBase 20
+    assert.equal(g.expCost('fighter'), 12);   // 基準の曲線 Lv1 → 2 = 12（ファイターの expBase 20 は ×1）
     assert.equal(g.levelUpJob('fighter').ok, false);
     g.gainExp(25);
     const r = g.levelUpJob('fighter');
     assert.equal(r.ok, true);
-    assert.equal(g.player.jobs.expStock, 5);
+    assert.equal(g.player.jobs.expStock, 13);
     assert.equal(g.player.jobs.levels.fighter, 2);
     assert.equal(g.player.level, 2);
     assert.equal(g.player.maxHp, 28 + 2, '第一職業のレベルで、最大 HP が増える');
-    assert.equal(g.expCost('fighter'), Math.round(20 * Math.pow(2, 1.5)));
+    assert.equal(g.expCost('fighter'), Math.round(R.expCurveAt(defs.combat.expCurve, 2)));
+    assert.deepEqual([1, 5, 10, 20, 50, 98].map((l) => R.expToNextLevel(defs, 'fighter', l)), [12, 72, 300, 840, 15000, 250000], '案 A の表（基準の職）');
+    assert.equal(R.expToNextLevel(defs, 'wizard', 20), Math.round(840 * 50 / 20), '上位職は expBase の比で重い');
+    let sum = 0; for (let l = 1; l <= 98; l++) sum += R.expToNextLevel(defs, 'fighter', l);
+    assert.ok(sum > 4.3e6 && sum < 5e6, `Lv99 までの合計は、概算 500 万前後（${sum}）`);
     assert.equal(g.levelUpJob('wizard').ok, false, '覚えていない職業は上げられない');
     g.player.jobs.levels.fighter = 99;
     assert.equal(g.expCost('fighter'), null, '最大レベル');
@@ -96,14 +100,14 @@ test('訓練所のメニュー（画面の遷移と、操作の結果）', async
     assert.deepEqual(labels(), ['レベルを上げる', '職業を覚える', '第一職業を変える', 'サブ職業を決める', 'やめる']);
     g.trainingChoices(m)[0].act();   // レベルを上げる
     assert.equal(m.screen, 'levelup');
-    assert.match(labels()[0], /ファイター　Lv\.1.*必要 20/);
+    assert.match(labels()[0], /ファイター　Lv\.1.*必要 12/);
     g.trainingChoices(m)[0].act();
     assert.match(m.note, /経験値が足りません/);
     g.gainExp(30);
     g.trainingChoices(m)[0].act();
     assert.equal(g.player.level, 2);
     assert.match(m.note, /Lv\.2/);
-    assert.match(g.trainingTitle(m), /レベルを上げる　経験値のストック 10/);
+    assert.match(g.trainingTitle(m), /レベルを上げる　経験値のストック 18/);
     g.trainingChoices(m).at(-1).act();   // もどる
     assert.equal(m.screen, 'top');
     g.trainingChoices(m)[1].act();   // 職業を覚える

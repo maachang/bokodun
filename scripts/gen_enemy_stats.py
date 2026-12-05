@@ -88,7 +88,7 @@ for eid, e in enemies.items():
         'level': rk['level'],
         'hp': round(rk['hp'] * fam['hp'] * mul),
         'attack': {'weight': w, 'dice': {'n': ad['n'], 'm': ad['m'], 'k': k}, 'expected': round(expected(w, k, rk['level']), 1)},
-        'exp': rk['exp'],
+        'exp': rk['exp'] * ((R['bossExp']['mid'] if mul == bh['mid'] else R['bossExp']['normal']) if e['boss'] else 1),   # ボスは ×5（中ボス）／×10（案 A。2026-12-05）
     }
     if e['boss']:
         stats['hpMul'] = mul

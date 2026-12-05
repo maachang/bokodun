@@ -40,7 +40,7 @@
         },
         "expected": 10.8
       },
-      "exp": 2
+      "exp": 4
     }
   },
   "skeleton": {
@@ -81,7 +81,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "goblin": {
@@ -127,7 +127,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "goblin_archer": {
@@ -175,7 +175,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "mimic": {
@@ -220,7 +220,7 @@
         },
         "expected": 18.7
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "tarantula_swamp": {
@@ -265,7 +265,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "parasite_wasp": {
@@ -310,7 +310,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "maria_mosquito": {
@@ -355,7 +355,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "acid_worm": {
@@ -403,7 +403,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "poison_moth": {
@@ -451,7 +451,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "poison_toad": {
@@ -495,7 +495,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "acid_slime": {
@@ -528,7 +528,7 @@
         },
         "expected": 11.1
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "quicksilver_slime": {
@@ -561,7 +561,7 @@
         },
         "expected": 13.6
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "slime_emperor": {
@@ -595,7 +595,7 @@
         },
         "expected": 16.0
       },
-      "exp": 506,
+      "exp": 3000,
       "hpMul": 5
     }
   },
@@ -628,7 +628,7 @@
         },
         "expected": 13.6
       },
-      "exp": 2
+      "exp": 4
     }
   },
   "ant_knight": {
@@ -661,7 +661,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "ant_general": {
@@ -694,7 +694,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "ant_queen": {
@@ -728,7 +728,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707,
+      "exp": 6000,
       "hpMul": 5
     }
   },
@@ -762,7 +762,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "beetle_king": {
@@ -796,7 +796,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506,
+      "exp": 3000,
       "hpMul": 5
     }
   },
@@ -830,7 +830,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "scorpion": {
@@ -863,7 +863,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "cobra": {
@@ -895,7 +895,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "snapping_turtle": {
@@ -928,7 +928,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "venom_snake": {
@@ -961,7 +961,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "giant_rat": {
@@ -999,7 +999,7 @@
         },
         "expected": 13.6
       },
-      "exp": 2
+      "exp": 4
     }
   },
   "sand_rat": {
@@ -1032,7 +1032,7 @@
         },
         "expected": 13.6
       },
-      "exp": 2
+      "exp": 4
     }
   },
   "giant_bat": {
@@ -1065,7 +1065,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "mandrill": {
@@ -1098,7 +1098,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "great_wolf": {
@@ -1131,7 +1131,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "fenrir": {
@@ -1166,7 +1166,7 @@
         },
         "expected": 27.0
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 5
     }
   },
@@ -1200,7 +1200,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "griffon": {
@@ -1243,7 +1243,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "cockatrice": {
@@ -1276,7 +1276,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "chimera": {
@@ -1310,7 +1310,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -1344,7 +1344,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930
+      "exp": 1200
     }
   },
   "goblin_scout": {
@@ -1377,7 +1377,7 @@
         },
         "expected": 13.6
       },
-      "exp": 2
+      "exp": 4
     }
   },
   "goblin_soldier": {
@@ -1409,7 +1409,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "goblin_king": {
@@ -1443,7 +1443,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329,
+      "exp": 750,
       "hpMul": 3
     }
   },
@@ -1479,7 +1479,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 8
     }
   },
@@ -1513,7 +1513,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "hobgoblin_female": {
@@ -1546,7 +1546,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "orc_warrior": {
@@ -1578,7 +1578,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "orc_general": {
@@ -1611,7 +1611,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "orc_king": {
@@ -1645,7 +1645,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -1679,7 +1679,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "cyclops": {
@@ -1713,7 +1713,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -1747,7 +1747,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "naga_male": {
@@ -1780,7 +1780,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "naga_female": {
@@ -1813,7 +1813,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "dark_elf": {
@@ -1846,7 +1846,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "dog_warrior_male": {
@@ -1879,7 +1879,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "dog_warrior_female": {
@@ -1912,7 +1912,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "swordsman": {
@@ -1942,7 +1942,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "thief": {
@@ -1975,7 +1975,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "assassin": {
@@ -2008,7 +2008,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "mage": {
@@ -2040,7 +2040,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "magician": {
@@ -2072,7 +2072,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "wizard": {
@@ -2105,7 +2105,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "archmage": {
@@ -2140,7 +2140,7 @@
         },
         "expected": 27.0
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 5
     }
   },
@@ -2171,7 +2171,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "bandit_grunt": {
@@ -2204,7 +2204,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "bandit_leader": {
@@ -2238,7 +2238,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329,
+      "exp": 750,
       "hpMul": 3
     }
   },
@@ -2274,7 +2274,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -2308,7 +2308,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "fallen_priestess": {
@@ -2341,7 +2341,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "guard_light_spear": {
@@ -2373,7 +2373,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "guard_heavy_spear": {
@@ -2406,7 +2406,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "guard_elite": {
@@ -2438,7 +2438,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "zombie": {
@@ -2471,7 +2471,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "ghost": {
@@ -2504,7 +2504,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "ghoul": {
@@ -2537,7 +2537,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "banshee": {
@@ -2570,7 +2570,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "lich": {
@@ -2605,7 +2605,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -2639,7 +2639,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "vampire_lord": {
@@ -2674,7 +2674,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -2710,7 +2710,7 @@
         },
         "expected": 30.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -2746,7 +2746,7 @@
         },
         "expected": 30.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -2780,7 +2780,7 @@
         },
         "expected": 24.2
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "red_dragon": {
@@ -2815,7 +2815,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 8
     }
   },
@@ -2850,7 +2850,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 8
     }
   },
@@ -2885,7 +2885,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 8
     }
   },
@@ -2921,7 +2921,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -2957,7 +2957,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -2992,7 +2992,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 8
     }
   },
@@ -3028,7 +3028,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -3061,7 +3061,7 @@
         },
         "expected": 16.4
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "stone_golem": {
@@ -3094,7 +3094,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "iron_golem": {
@@ -3127,7 +3127,7 @@
         },
         "expected": 24.2
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "mithril_golem": {
@@ -3161,7 +3161,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 5
     }
   },
@@ -3197,7 +3197,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 5
     }
   },
@@ -3257,7 +3257,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "will_o_wisp": {
@@ -3290,7 +3290,7 @@
         },
         "expected": 15.4
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "sylph": {
@@ -3323,7 +3323,7 @@
         },
         "expected": 18.7
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "undine": {
@@ -3356,7 +3356,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "salamander": {
@@ -3389,7 +3389,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "gnome": {
@@ -3422,7 +3422,7 @@
         },
         "expected": 16.4
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "jack_o_lantern": {
@@ -3455,7 +3455,7 @@
         },
         "expected": 22.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "dullahan": {
@@ -3490,7 +3490,7 @@
         },
         "expected": 26.4
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -3524,7 +3524,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "arch_demon": {
@@ -3557,7 +3557,7 @@
         },
         "expected": 26.4
       },
-      "exp": 930
+      "exp": 1200
     }
   },
   "arch_devil": {
@@ -3591,7 +3591,7 @@
         },
         "expected": 29.7
       },
-      "exp": 1431,
+      "exp": 24000,
       "hpMul": 5
     }
   },
@@ -3627,7 +3627,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -3661,7 +3661,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "brown_bear": {
@@ -3693,7 +3693,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "grizzly": {
@@ -3726,7 +3726,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "horn_rabbit": {
@@ -3758,7 +3758,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "almiraj": {
@@ -3791,7 +3791,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "cerberus": {
@@ -3824,7 +3824,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930
+      "exp": 1200
     }
   },
   "giant_hawk": {
@@ -3857,7 +3857,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "giant_hornet": {
@@ -3890,7 +3890,7 @@
         },
         "expected": 17.0
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "dragonfly": {
@@ -3923,7 +3923,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "armored_pillbug": {
@@ -3956,7 +3956,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "horned_toad": {
@@ -3988,7 +3988,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "lesser_vampire": {
@@ -4020,7 +4020,7 @@
         },
         "expected": 15.0
       },
-      "exp": 63
+      "exp": 30
     }
   },
   "phantom": {
@@ -4054,7 +4054,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "ogre_general": {
@@ -4087,7 +4087,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "ogre_king": {
@@ -4121,7 +4121,7 @@
         },
         "expected": 24.0
       },
-      "exp": 930,
+      "exp": 12000,
       "hpMul": 5
     }
   },
@@ -4154,7 +4154,7 @@
         },
         "expected": 20.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "berserker": {
@@ -4187,7 +4187,7 @@
         },
         "expected": 22.0
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "balor": {
@@ -4220,7 +4220,7 @@
         },
         "expected": 22.0
       },
-      "exp": 506
+      "exp": 300
     }
   },
   "kraken": {
@@ -4252,7 +4252,7 @@
         },
         "expected": 24.2
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "hydra": {
@@ -4285,7 +4285,7 @@
         },
         "expected": 26.4
       },
-      "exp": 930
+      "exp": 1200
     }
   },
   "king_hydra": {
@@ -4320,7 +4320,7 @@
         },
         "expected": 33.0
       },
-      "exp": 1970,
+      "exp": 50000,
       "hpMul": 8
     }
   },
@@ -4353,7 +4353,7 @@
         },
         "expected": 24.2
       },
-      "exp": 707
+      "exp": 600
     }
   },
   "unicorn": {
@@ -4385,7 +4385,7 @@
         },
         "expected": 20.4
       },
-      "exp": 329
+      "exp": 150
     }
   },
   "pegasus": {
@@ -4418,7 +4418,7 @@
         },
         "expected": 18.7
       },
-      "exp": 179
+      "exp": 70
     }
   },
   "fat_sparrow": {
@@ -4448,7 +4448,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "pirate_grunt_a": {
@@ -4478,7 +4478,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "pirate_grunt_b": {
@@ -4508,7 +4508,7 @@
         },
         "expected": 14.0
       },
-      "exp": 22
+      "exp": 12
     }
   },
   "pirate_captain": {
@@ -4540,7 +4540,7 @@
         },
         "expected": 18.6
       },
-      "exp": 329,
+      "exp": 750,
       "hpMul": 3
     }
   }

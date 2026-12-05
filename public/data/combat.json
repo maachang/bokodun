@@ -1,5 +1,6 @@
 {
   "_comment": "戦闘ルール定数（草案）。仕様: docs/character-spec.md。バランス調整はここを変更する。",
+  "expCurve": { "_note": "レベル n → n+1 に必要な経験値（基本職の基準。草案・仮。案 A。2026-12-05 ユーザー決定）。anchors（レベル, 必要経験値）の間は、対数でなめらかにつなぐ（Lv98 より上は、最後の傾きで伸ばす）。職ごとの必要経験値 = 基準 × expBase ÷ baseExpBase（ファイターの 20 が ×1）。", "baseExpBase": 20, "anchors": [[1, 12], [5, 72], [10, 300], [20, 840], [30, 2250], [40, 6000], [50, 15000], [60, 36000], [80, 96000], [98, 250000]] },
   "levelBonus": { "maxLevel": 99, "maxBonus": 15, "_note": "攻撃値に加算する値 = floor(第一職業レベル × maxBonus / maxLevel)" },
   "critRate": {
     "normal": 10,

@@ -253,9 +253,20 @@ export function equipmentPrice(defs, kind, weight, dice) {
 
 // ---- 職業のレベルと経験値 ----
 
-/** 職業のレベル n → n+1 に必要な経験値 ＝ round(expBase × n^1.5)（character-spec 6 章） */
+/** 基本職の基準の曲線（combat.json の expCurve）: レベル lv → lv+1 に必要な経験値。anchors の間は、対数でなめらかにつなぐ（最後より上は、最後の傾きで伸ばす） */
+export function expCurveAt(curve, lv) {
+    const A = curve.anchors;
+    let i = 0;
+    while (i < A.length - 2 && lv > A[i + 1][0]) i++;   // lv が入る区間（最後より上は、最後の区間の傾き）
+    const [l0, e0] = A[i], [l1, e1] = A[i + 1];
+    return Math.exp(Math.log(e0) + (Math.log(e1) - Math.log(e0)) * (lv - l0) / (l1 - l0));
+}
+
+/** 職業のレベル n → n+1 に必要な経験値。曲線（expCurve。案 A）× expBase ÷ 基準（ファイターの 20 が ×1）。曲線がなければ、旧式 round(expBase × n^1.5)（character-spec 6 章） */
 export function expToNextLevel(defs, jobId, lv) {
-    return Math.round(defs.jobs[jobId].expBase * Math.pow(lv, 1.5));
+    const eb = defs.jobs[jobId].expBase, curve = defs.combat?.expCurve;
+    if (!curve) return Math.round(eb * Math.pow(lv, 1.5));
+    return Math.round(expCurveAt(curve, lv) * eb / curve.baseExpBase);
 }
 
 /** 職業を覚える条件を、満たしているか。levels は { 職業 ID: レベル }（requires の職業が、すべて必要なレベル以上） */

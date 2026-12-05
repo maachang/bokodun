@@ -1,16 +1,16 @@
 {
   "_comment": "敵のランク表（草案）。仕様: docs/enemy-spec.md 6章。scripts/gen_enemy_stats.py が enemies.json の stats を生成するときに使う。",
   "ranks": {
-    "1":  { "level": 1,  "hp": 38,  "attack": 13.5, "exp": 2 },
-    "2":  { "level": 5,  "hp": 38,  "attack": 14,   "exp": 22 },
-    "3":  { "level": 10, "hp": 43,  "attack": 15,   "exp": 63 },
-    "4":  { "level": 20, "hp": 52,  "attack": 17,   "exp": 179 },
-    "5":  { "level": 30, "hp": 57,  "attack": 18.5, "exp": 329 },
-    "6":  { "level": 40, "hp": 66,  "attack": 20,   "exp": 506 },
-    "7":  { "level": 50, "hp": 72,  "attack": 22,   "exp": 707 },
-    "8":  { "level": 60, "hp": 81,  "attack": 24,   "exp": 930 },
-    "9":  { "level": 80, "hp": 97,  "attack": 27,   "exp": 1431 },
-    "10": { "level": 99, "hp": 112, "attack": 30,   "exp": 1970 }
+    "1":  { "level": 1,  "hp": 38,  "attack": 13.5, "exp": 4 },
+    "2":  { "level": 5,  "hp": 38,  "attack": 14,   "exp": 12 },
+    "3":  { "level": 10, "hp": 43,  "attack": 15,   "exp": 30 },
+    "4":  { "level": 20, "hp": 52,  "attack": 17,   "exp": 70 },
+    "5":  { "level": 30, "hp": 57,  "attack": 18.5, "exp": 150 },
+    "6":  { "level": 40, "hp": 66,  "attack": 20,   "exp": 300 },
+    "7":  { "level": 50, "hp": 72,  "attack": 22,   "exp": 600 },
+    "8":  { "level": 60, "hp": 81,  "attack": 24,   "exp": 1200 },
+    "9":  { "level": 80, "hp": 97,  "attack": 27,   "exp": 2400 },
+    "10": { "level": 99, "hp": 112, "attack": 30,   "exp": 5000 }
   },
   "families": {
     "slime":     { "name": "スライム",   "hp": 1.2, "attack": 0.8 },
@@ -25,6 +25,7 @@
     "dragon":    { "name": "竜",         "hp": 1.6, "attack": 1.1 },
     "demon":     { "name": "悪魔",       "hp": 1.4, "attack": 1.1 }
   },
+  "bossExp": { "_note": "ボスの経験値の倍率（草案・仮。docs/enemy-behavior-spec.md 5 章。中ボス ×5・ボス ×10）。中ボス = HP 倍率が mid のボス（ランク midMaxRank 以下）。それ以外のボス（topIds を含む）は ×10。", "mid": 5, "normal": 10 },
   "bossHp": {
     "_note": "ボスのHP倍率。top に挙げたボスは top、それ以外はランク midMaxRank 以下が mid、上が normal。",
     "mid": 3,
