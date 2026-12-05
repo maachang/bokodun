@@ -94,6 +94,7 @@ for _k, _root in TREES_BY_COUNTRY.items():
         if _row[1] not in _have: _have.add(_row[1]); GUILDS.append(_row)
 # 冒険者ギルドの中の見た目（壁・窓・壁の灯り・天井）。街の外の壁の素材に合わせる（草案・仮。ユーザー指示 2026-12-05「見た目は国ごとに変える」）
 #   国 → (壁, 窓, 壁の灯り, 天井の絵, 床)。窓・灯りは、その素材の専用がないものは石造り用。天井は、床の物体（floor_tile）の ceilingTexture が優先されるため、床も替える
+SKIN_FOR = {}   # 中のマップの ID → 見た目の国（道沿いの町・村の複製に、その国の表を当てる。gen_world.py の rs_inner_copies が書く）
 SKIN_ADV = {
     'd': ('city_wall', 'wall_window_stone', 'wall_sconce', 'cityWall', 'wood_floor'),
     'b': ('white_wall', 'wall_window_curtain_marble', 'wall_sconce_marble', 'whiteWall', 'marble_floor'),
@@ -124,7 +125,7 @@ def build(rows=None):
         if new == 'guild_training_f':   # F（ライアン獣王国）の職業訓練所は、専用の店（shops.json の training_f）。元の地図は共通の training のため、ここで差し替える
             for n in m.get('npcs', []):
                 if n.get('shopId') == 'training': n['shopId'] = 'training_f'
-        sk = SKIN_ADV.get(new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_')) else None
+        sk = SKIN_ADV.get(SKIN_FOR.get(new) or new.rsplit('_', 1)[-1]) if new.startswith(('guild_adv', 'shop_', 'city_inn_', 'guild_mage_', 'guild_training_', 'guild_merchant_', 'guild_smith_', 'village_pub_', 'town_pub_')) else None
         if sk:   # 国ごとの見た目（壁・窓・灯り・天井）
             swap = {'wooden_wall': sk[0], 'wall_window_wood': sk[1], 'wall_sconce_wood': sk[2], 'wood_floor': sk[4]}
             m['legend'] = {k: swap.get(v, v) for k, v in m['legend'].items()}

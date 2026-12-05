@@ -152,7 +152,7 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
             for l in m['links'].values():
                 if l.get('nextMap') == 'guild_adv': l['nextMap'] = f"guild_adv_{site['id']}"
                 elif l.get('nextMap') in GG.ROOMS_BY_COUNTRY.get(site['id'], ()) or (l.get('nextMap') == GG.TREES_BY_COUNTRY.get(site['id'])): l['nextMap'] = f"{l['nextMap']}_{site['id']}"   # 専用の中（段階 2。docs/interior-plan.md）
-        if site['id'] == 'k1': rs_inner_copies(m)   # K1（コマチ港町）の店・宿屋も、専用の複製（段階 3）
+        if site['id'] == 'k1': rs_inner_copies(m, 'k')   # K1（コマチ港町）の店・宿屋も、専用の複製（段階 3）
         if site['id'] == 'c':   # C（砂漠の自由都市）: 砂漠の環境（霧は、街が見えるよう薄め）・砂の地面
             m['environment'] = dict(desert_env, floorType='desert', fogNear=24, fogFar=72); m['decorFloor'] = 'packedEarth'
         TS.add(site['id'], m, city_legend)   # 屋台と、屋台の前の賑わい（town_stalls.py）
@@ -167,7 +167,7 @@ def gen_towns(t, city_legend, env, snow_env, desert_env):
         json.dump(cf, open(os.path.join(MAPS, cf['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
-def rs_inner_copies(rm):
+def rs_inner_copies(rm, country=None):
     """道沿いの村・町・宿場の中の建物（店・パブ・神殿・宿屋・町長の家・男爵の館）は、場所ごとに別々の複製にする（docs/interior-plan.md 段階 3。形は元と同じ）。rm の links の行き先を、複製に替えて書き出す"""
     roots = []
     for l in rm['links'].values():
@@ -178,7 +178,7 @@ def rs_inner_copies(rm):
     rows, seen_ids = [], set()
     for root in roots:
         for row in GG._tree_rows(root, rm['id'], rm['id'], label=rm['name']):
-            if row[1] not in seen_ids: seen_ids.add(row[1]); rows.append(row)
+            if row[1] not in seen_ids: seen_ids.add(row[1]); rows.append(row); GG.SKIN_FOR[row[1]] = country   # 国の見た目の表（SKIN_ADV）
     for gm in GG.build(rows): json.dump(gm, open(os.path.join(MAPS, gm['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
@@ -274,7 +274,7 @@ def main():
     gen_towns(t, city['legend'], city['environment'], envs[SNOW], envs[DESERT])
     for p in RS.PLACED:   # 道沿いの村・町・宿場の中（rs_番号）
         rm = RS.build_inner(p, envs, envs[SNOW])
-        rs_inner_copies(rm)   # 中の建物は、場所ごとの複製（段階 3）
+        rs_inner_copies(rm, p['country'])   # 中の建物は、場所ごとの複製（段階 3）
         json.dump(rm, open(os.path.join(MAPS, rm['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # 最初のマップ: 島の中心に近く、ほとんどが陸で、草原が多いメッシュ
     # ゲーム開始は、最初の街（START_TOWN）の門の前。その街の外のマップを start にする
