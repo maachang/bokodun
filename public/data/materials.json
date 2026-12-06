@@ -324,6 +324,174 @@
   "kraken_tentacle": {
    "name": "クラーケンの足",
    "price": 700
+  },
+  "antidote_grass": {
+   "name": "毒消し草",
+   "price": 10
+  },
+  "wild_strawberry": {
+   "name": "野いちご",
+   "price": 8
+  },
+  "forest_mushroom": {
+   "name": "森のきのこ",
+   "price": 20
+  },
+  "magic_branch": {
+   "name": "魔木の枝",
+   "price": 30
+  },
+  "tree_sap": {
+   "name": "樹液",
+   "price": 25
+  },
+  "jungle_moss": {
+   "name": "樹海の苔",
+   "price": 40
+  },
+  "snow_flower": {
+   "name": "雪花草",
+   "price": 35
+  },
+  "ice_crystal": {
+   "name": "氷結晶",
+   "price": 80
+  },
+  "cold_mushroom": {
+   "name": "寒冷きのこ",
+   "price": 25
+  },
+  "iron_ore": {
+   "name": "鉄鉱石",
+   "price": 40
+  },
+  "copper_ore": {
+   "name": "銅鉱石",
+   "price": 25
+  },
+  "mountain_herb": {
+   "name": "山の薬草",
+   "price": 30
+  },
+  "magic_crystal_raw": {
+   "name": "魔晶の原石",
+   "price": 200
+  },
+  "mithril_ore_raw": {
+   "name": "ミスリルの鉱石",
+   "price": 600
+  },
+  "cactus_pulp": {
+   "name": "サボテンの果肉",
+   "price": 15
+  },
+  "desert_salt": {
+   "name": "砂漠の塩",
+   "price": 30
+  },
+  "amber": {
+   "name": "琥珀",
+   "price": 120
+  },
+  "water_grass": {
+   "name": "水草",
+   "price": 10
+  },
+  "pearl_shell": {
+   "name": "真珠貝",
+   "price": 90
+  },
+  "clear_water": {
+   "name": "清水",
+   "price": 10
+  },
+  "lava_rock": {
+   "name": "火山岩",
+   "price": 60
+  },
+  "sulfur": {
+   "name": "硫黄",
+   "price": 70
+  },
+  "flame_stone": {
+   "name": "火炎石",
+   "price": 220
+  },
+  "poison_herb": {
+   "name": "毒草",
+   "price": 30
+  },
+  "swamp_mushroom": {
+   "name": "沼のきのこ",
+   "price": 35
+  },
+  "peat": {
+   "name": "泥炭",
+   "price": 20
+  },
+  "palm_fruit": {
+   "name": "ヤシの実",
+   "price": 12
+  },
+  "seashell": {
+   "name": "貝殻",
+   "price": 10
+  },
+  "coral_piece": {
+   "name": "珊瑚のかけら",
+   "price": 70
+  },
+  "aroma_herb": {
+   "name": "香草",
+   "price": 25
+  },
+  "rock_salt": {
+   "name": "岩塩",
+   "price": 20
+  },
+  "bamboo": {
+   "name": "竹",
+   "price": 12
+  },
+  "wa_herb": {
+   "name": "和の薬草",
+   "price": 30
+  },
+  "old_moss": {
+   "name": "古い苔",
+   "price": 60
+  },
+  "magic_stone_s": {
+   "name": "小魔石",
+   "price": 10
+  },
+  "magic_stone_m": {
+   "name": "中魔石",
+   "price": 100
+  },
+  "magic_stone_l": {
+   "name": "大魔石",
+   "price": 900
+  },
+  "magic_stone_xl": {
+   "name": "極大魔石",
+   "price": 5000
+  },
+  "meat_small": {
+   "name": "小動物の肉",
+   "price": 5
+  },
+  "meat_beast": {
+   "name": "獣の肉",
+   "price": 25
+  },
+  "meat_fine": {
+   "name": "上等な獣の肉",
+   "price": 120
+  },
+  "meat_dragon": {
+   "name": "竜の肉",
+   "price": 600
   }
  },
  "drops": {

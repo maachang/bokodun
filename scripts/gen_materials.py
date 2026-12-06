@@ -50,6 +50,23 @@ for mid, name, ens in M:
             d['count'] = [2, 3]; d['rare'] = mid + '_rare'
             mats[mid + '_rare'] = {'name': name + '（極上）', 'price': RANK_PRICE[E[e]['rank'] - 1] * 3}
         drops[e] = d
+
+# 採取ポイント・魔石・肉の素材（docs/drop-list.md 5・6 章の草案。名前・売値は仮。どこで・誰が落とすかは未実装なので、データだけ）
+EXTRA = [
+ ('antidote_grass', '毒消し草', 10), ('wild_strawberry', '野いちご', 8), ('forest_mushroom', '森のきのこ', 20), ('magic_branch', '魔木の枝', 30),
+ ('tree_sap', '樹液', 25), ('jungle_moss', '樹海の苔', 40), ('snow_flower', '雪花草', 35), ('ice_crystal', '氷結晶', 80), ('cold_mushroom', '寒冷きのこ', 25),
+ ('iron_ore', '鉄鉱石', 40), ('copper_ore', '銅鉱石', 25), ('mountain_herb', '山の薬草', 30), ('magic_crystal_raw', '魔晶の原石', 200),
+ ('mithril_ore_raw', 'ミスリルの鉱石', 600), ('cactus_pulp', 'サボテンの果肉', 15), ('desert_salt', '砂漠の塩', 30), ('amber', '琥珀', 120),
+ ('water_grass', '水草', 10), ('pearl_shell', '真珠貝', 90), ('clear_water', '清水', 10), ('lava_rock', '火山岩', 60), ('sulfur', '硫黄', 70),
+ ('flame_stone', '火炎石', 220), ('poison_herb', '毒草', 30), ('swamp_mushroom', '沼のきのこ', 35), ('peat', '泥炭', 20),
+ ('palm_fruit', 'ヤシの実', 12), ('seashell', '貝殻', 10), ('coral_piece', '珊瑚のかけら', 70), ('aroma_herb', '香草', 25), ('rock_salt', '岩塩', 20),
+ ('bamboo', '竹', 12), ('wa_herb', '和の薬草', 30), ('old_moss', '古い苔', 60),
+ ('magic_stone_s', '小魔石', 10), ('magic_stone_m', '中魔石', 100), ('magic_stone_l', '大魔石', 900), ('magic_stone_xl', '極大魔石', 5000),
+ ('meat_small', '小動物の肉', 5), ('meat_beast', '獣の肉', 25), ('meat_fine', '上等な獣の肉', 120), ('meat_dragon', '竜の肉', 600),
+]
+for mid, name, price in EXTRA:
+    assert mid not in mats, mid
+    mats[mid] = {'name': name, 'price': price}
 human = [k for k, v in E.items() if v.get('family') == 'human']
 missing = [k for k in E if k not in seen and k not in human]
 assert not missing, missing
