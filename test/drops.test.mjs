@@ -1,0 +1,34 @@
+// 敵のドロップ（素材・お金。materials.json は草案・仮）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copyGameModules } from './helpers/game.mjs';
+import { buildItems } from '../public/js/game/itemDefs.js';
+
+const J = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data', f), 'utf-8'));
+const mat = J('materials.json'), enemies = J('enemies.json');
+
+test('全部の敵に、ドロップの定義がある。素材は、素材の定義と、売値がある', () => {
+    for (const id of Object.keys(enemies)) assert.ok(mat.drops[id], `${id}: ドロップ`);
+    for (const d of Object.values(mat.drops)) for (const k of [d.material, d.rare].filter(Boolean)) assert.ok(mat.materials[k]?.price > 0, k);
+    assert.equal(mat.rate.length, 10);
+});
+
+async function engine(items = {}) {
+    const { dropMethods } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
+    const stock = {};
+    return { ...dropMethods, materialDefs: mat, enemyDefinitions: enemies, player: { gold: 0 }, items: buildItems(items, { weapons: [] }, { spells: {} }, mat), stock, addItem(id, n) { stock[id] = (stock[id] ?? 0) + n; } };
+}
+
+test('通常の敵: 確率で素材 1 個。ボス: 必ず 2〜3 個＋極上 1 個。人間系: お金', async () => {
+    const g = await engine();
+    assert.deepEqual(g.rollEnemyDrop({ type: 'slime' }, () => 0.99), null, '外れ');
+    assert.deepEqual(g.rollEnemyDrop({ type: 'slime' }, () => 0).materials, { slime_jelly: 1 });
+    const b = g.rollEnemyDrop({ type: 'lich' }, () => 0.99);
+    assert.deepEqual(b.materials, { lich_crystal: 3, lich_crystal_rare: 1 });
+    const h = g.rollEnemyDrop({ type: 'thief' }, () => 0);
+    assert.ok(h.gold > 0 && g.player.gold === h.gold);
+    assert.equal(g.items.lich_crystal_rare.price, 1500 * 3, '極上素材は、ランクの売値の 3 倍（リッチは r8 = 1500G）');
+    assert.equal(g.items.slime_jelly.kind, 'material');
+});

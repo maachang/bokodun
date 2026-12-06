@@ -35,7 +35,7 @@ function loadDefs() {
         races: new Set(Object.keys(readJson('races.json').races)),
         jobs: new Set(Object.keys(readJson('jobs.json').jobs)),
         maxLevel: readJson('jobs.json').maxLevel || 99,
-        items: new Set(Object.keys(items)),
+        items: new Set([...Object.keys(items), ...Object.keys(readJson('materials.json').materials)]),   // 素材（敵のドロップ。materials.json）も持ち物にできる
         gearRanges: Object.fromEntries([...(equipment.weapons || []), ...(equipment.armors || []), ...(equipment.helms || []), ...(equipment.shields || [])].map(x => [x.id, x.weight])),   // 持てる武器・防具と、購入時に選べる重さの範囲
         weaponDefs: { ...Object.fromEntries(Object.values(items).filter(x => x.kind === 'weapon').map(x => [x.id, x])), ...Object.fromEntries((equipment.weapons || []).map(x => [x.id, x])) },
         classes: readJson('weaponClasses.json'),

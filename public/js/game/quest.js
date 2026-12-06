@@ -118,6 +118,7 @@ export const questMethods = {
     // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所の倒したときから呼ぶ）
     onEnemyDefeated(m) {
         this.gainExp(m.exp);
+        this.rollEnemyDrop?.(m);   // 素材・お金のドロップ（js/game/drops.js）
         const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
         if (o?.type === 'defeat' && o.enemy === m.type && (cur.progress ?? 0) < o.count) { cur.progress = (cur.progress ?? 0) + 1; this.questChanged(); }
     },

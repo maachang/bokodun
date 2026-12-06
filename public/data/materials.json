@@ -1,0 +1,922 @@
+{
+ "_comment": "敵の素材（ドロップ）の草案（仮。2026-12-06）。scripts/gen_materials.py が出力する。rate: 通常の敵のドロップ率（敵のランク 1〜10）。ボスは必ず落とし（count 個）、極上素材（rare）が 1 個付く。人間系の敵は素材の代わりにお金（gold の範囲）。武器・防具のドロップ（人間系 10%）は未実装。",
+ "rate": [
+  0.5,
+  0.5,
+  0.45,
+  0.45,
+  0.4,
+  0.4,
+  0.35,
+  0.35,
+  0.3,
+  0.3
+ ],
+ "materials": {
+  "slime_jelly": {
+   "name": "スライムゼリー",
+   "price": 5
+  },
+  "acid_fluid": {
+   "name": "酸の体液",
+   "price": 12
+  },
+  "quicksilver_drop": {
+   "name": "水銀のしずく",
+   "price": 70
+  },
+  "slime_core": {
+   "name": "スライムの核",
+   "price": 320
+  },
+  "slime_core_rare": {
+   "name": "スライムの核（極上）",
+   "price": 960
+  },
+  "old_bone": {
+   "name": "古びた骨片",
+   "price": 12
+  },
+  "ghost_cloth": {
+   "name": "霊布の切れ端",
+   "price": 70
+  },
+  "ghoul_claw": {
+   "name": "グールの爪",
+   "price": 70
+  },
+  "vampire_fang": {
+   "name": "吸血鬼の牙",
+   "price": 320
+  },
+  "vampire_fang_rare": {
+   "name": "吸血鬼の牙（極上）",
+   "price": 4500
+  },
+  "lich_crystal": {
+   "name": "リッチの魔晶",
+   "price": 1500
+  },
+  "lich_crystal_rare": {
+   "name": "リッチの魔晶（極上）",
+   "price": 4500
+  },
+  "deadking_relic": {
+   "name": "死王の遺物",
+   "price": 8000
+  },
+  "deadking_relic_rare": {
+   "name": "死王の遺物（極上）",
+   "price": 24000
+  },
+  "goblin_fang": {
+   "name": "ゴブリンの牙",
+   "price": 5
+  },
+  "goblin_fang_rare": {
+   "name": "ゴブリンの牙（極上）",
+   "price": 4500
+  },
+  "hobgoblin_hide": {
+   "name": "ホブゴブリンの皮",
+   "price": 30
+  },
+  "orc_tusk": {
+   "name": "オークの牙",
+   "price": 70
+  },
+  "orc_tusk_rare": {
+   "name": "オークの牙（極上）",
+   "price": 4500
+  },
+  "ogre_horn": {
+   "name": "オーガの角",
+   "price": 320
+  },
+  "ogre_horn_rare": {
+   "name": "オーガの角（極上）",
+   "price": 4500
+  },
+  "cyclops_eye": {
+   "name": "巨人の眼球",
+   "price": 1500
+  },
+  "cyclops_eye_rare": {
+   "name": "巨人の眼球（極上）",
+   "price": 4500
+  },
+  "lizard_scale": {
+   "name": "トカゲの鱗",
+   "price": 70
+  },
+  "naga_scale": {
+   "name": "ナーガの鱗",
+   "price": 150
+  },
+  "dark_elf_charm": {
+   "name": "闇の護符",
+   "price": 320
+  },
+  "dog_fur": {
+   "name": "犬獣人の毛皮",
+   "price": 30
+  },
+  "mimic_fitting": {
+   "name": "古びた宝箱の金具",
+   "price": 70
+  },
+  "wood_chip": {
+   "name": "魔木の欠片",
+   "price": 30
+  },
+  "stone_chunk": {
+   "name": "魔石の塊",
+   "price": 150
+  },
+  "iron_lump": {
+   "name": "鉄塊",
+   "price": 700
+  },
+  "mithril_ore": {
+   "name": "ミスリル鉱",
+   "price": 3500
+  },
+  "mithril_ore_rare": {
+   "name": "ミスリル鉱（極上）",
+   "price": 10500
+  },
+  "diamond_shard": {
+   "name": "金剛石の欠片",
+   "price": 8000
+  },
+  "diamond_shard_rare": {
+   "name": "金剛石の欠片（極上）",
+   "price": 24000
+  },
+  "spider_silk": {
+   "name": "強靭な蜘蛛糸",
+   "price": 30
+  },
+  "wasp_sting": {
+   "name": "ワスプの毒針",
+   "price": 30
+  },
+  "mosquito_wing": {
+   "name": "蚊の透明な羽",
+   "price": 12
+  },
+  "moth_scale": {
+   "name": "毒蛾の鱗粉",
+   "price": 12
+  },
+  "ant_shell": {
+   "name": "蟻の外殻",
+   "price": 5
+  },
+  "ant_shell_rare": {
+   "name": "蟻の外殻（極上）",
+   "price": 2100
+  },
+  "centipede_fang": {
+   "name": "ムカデの毒牙",
+   "price": 70
+  },
+  "beetle_horn": {
+   "name": "甲虫の角",
+   "price": 320
+  },
+  "beetle_horn_rare": {
+   "name": "甲虫の角（極上）",
+   "price": 960
+  },
+  "mantis_scythe": {
+   "name": "カマキリの鎌",
+   "price": 320
+  },
+  "scorpion_tail": {
+   "name": "サソリの毒尾",
+   "price": 70
+  },
+  "dragonfly_wing": {
+   "name": "トンボの羽",
+   "price": 150
+  },
+  "pillbug_plate": {
+   "name": "ダンゴムシの甲殻",
+   "price": 30
+  },
+  "toad_skin": {
+   "name": "毒蛙の皮",
+   "price": 12
+  },
+  "snake_skin": {
+   "name": "蛇の皮",
+   "price": 30
+  },
+  "turtle_shell": {
+   "name": "カメの甲羅",
+   "price": 70
+  },
+  "rat_tail": {
+   "name": "ねずみのしっぽ",
+   "price": 5
+  },
+  "bat_wing": {
+   "name": "コウモリの翼膜",
+   "price": 12
+  },
+  "beast_fur": {
+   "name": "獣の毛皮",
+   "price": 30
+  },
+  "wolf_fang": {
+   "name": "狼の牙",
+   "price": 70
+  },
+  "wolf_fang_rare": {
+   "name": "狼の牙（極上）",
+   "price": 10500
+  },
+  "leopard_pelt": {
+   "name": "ユキヒョウの毛皮",
+   "price": 150
+  },
+  "griffon_feather": {
+   "name": "鷲獅子の羽",
+   "price": 12
+  },
+  "cockatrice_feather": {
+   "name": "コカトリスの尾羽",
+   "price": 320
+  },
+  "chimera_mane": {
+   "name": "キマイラのたてがみ",
+   "price": 1500
+  },
+  "chimera_mane_rare": {
+   "name": "キマイラのたてがみ（極上）",
+   "price": 4500
+  },
+  "rabbit_horn": {
+   "name": "兎の角",
+   "price": 12
+  },
+  "wyvern_scale": {
+   "name": "飛竜の鱗",
+   "price": 700
+  },
+  "dragon_scale": {
+   "name": "竜の鱗",
+   "price": 3500
+  },
+  "dragon_scale_rare": {
+   "name": "竜の鱗（極上）",
+   "price": 24000
+  },
+  "hydra_fang": {
+   "name": "ヒドラの牙",
+   "price": 1500
+  },
+  "hydra_fang_rare": {
+   "name": "ヒドラの牙（極上）",
+   "price": 24000
+  },
+  "wisp_dust": {
+   "name": "鬼火の灰",
+   "price": 12
+  },
+  "fairy_dust": {
+   "name": "妖精の粉",
+   "price": 30
+  },
+  "water_essence": {
+   "name": "水の精髄",
+   "price": 150
+  },
+  "fire_essence": {
+   "name": "火の精髄",
+   "price": 150
+  },
+  "unicorn_horn": {
+   "name": "ユニコーンの角",
+   "price": 150
+  },
+  "dullahan_armor": {
+   "name": "首なし騎士の鎧片",
+   "price": 1500
+  },
+  "dullahan_armor_rare": {
+   "name": "首なし騎士の鎧片（極上）",
+   "price": 4500
+  },
+  "demon_horn": {
+   "name": "悪魔の角",
+   "price": 150
+  },
+  "devil_wing": {
+   "name": "魔王の翼片",
+   "price": 3500
+  },
+  "devil_wing_rare": {
+   "name": "魔王の翼片（極上）",
+   "price": 24000
+  },
+  "kraken_tentacle": {
+   "name": "クラーケンの足",
+   "price": 700
+  }
+ },
+ "drops": {
+  "slime": {
+   "material": "slime_jelly"
+  },
+  "acid_slime": {
+   "material": "acid_fluid"
+  },
+  "acid_worm": {
+   "material": "acid_fluid"
+  },
+  "quicksilver_slime": {
+   "material": "quicksilver_drop"
+  },
+  "slime_emperor": {
+   "material": "slime_core",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "slime_core_rare"
+  },
+  "skeleton": {
+   "material": "old_bone"
+  },
+  "zombie": {
+   "material": "old_bone"
+  },
+  "lesser_vampire": {
+   "material": "old_bone"
+  },
+  "ghost": {
+   "material": "ghost_cloth"
+  },
+  "phantom": {
+   "material": "ghost_cloth"
+  },
+  "banshee": {
+   "material": "ghost_cloth"
+  },
+  "ghoul": {
+   "material": "ghoul_claw"
+  },
+  "vampire": {
+   "material": "vampire_fang"
+  },
+  "vampire_lord": {
+   "material": "vampire_fang",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "vampire_fang_rare"
+  },
+  "lich": {
+   "material": "lich_crystal",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "lich_crystal_rare"
+  },
+  "no_life_king": {
+   "material": "deadking_relic",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "deadking_relic_rare"
+  },
+  "no_life_king_f": {
+   "material": "deadking_relic",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "deadking_relic_rare"
+  },
+  "goblin": {
+   "material": "goblin_fang"
+  },
+  "goblin_archer": {
+   "material": "goblin_fang"
+  },
+  "goblin_scout": {
+   "material": "goblin_fang"
+  },
+  "goblin_soldier": {
+   "material": "goblin_fang"
+  },
+  "goblin_king": {
+   "material": "goblin_fang",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "goblin_fang_rare"
+  },
+  "goblin_emperor": {
+   "material": "goblin_fang",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "goblin_fang_rare"
+  },
+  "hobgoblin_male": {
+   "material": "hobgoblin_hide"
+  },
+  "hobgoblin_female": {
+   "material": "hobgoblin_hide"
+  },
+  "orc_warrior": {
+   "material": "orc_tusk"
+  },
+  "orc_general": {
+   "material": "orc_tusk"
+  },
+  "orc_king": {
+   "material": "orc_tusk",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "orc_tusk_rare"
+  },
+  "ogre": {
+   "material": "ogre_horn"
+  },
+  "ogre_general": {
+   "material": "ogre_horn"
+  },
+  "ogre_king": {
+   "material": "ogre_horn",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "ogre_horn_rare"
+  },
+  "cyclops": {
+   "material": "cyclops_eye",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "cyclops_eye_rare"
+  },
+  "lizardman": {
+   "material": "lizard_scale"
+  },
+  "naga_male": {
+   "material": "naga_scale"
+  },
+  "naga_female": {
+   "material": "naga_scale"
+  },
+  "dark_elf": {
+   "material": "dark_elf_charm"
+  },
+  "dog_warrior_male": {
+   "material": "dog_fur"
+  },
+  "dog_warrior_female": {
+   "material": "dog_fur"
+  },
+  "mimic": {
+   "material": "mimic_fitting"
+  },
+  "wood_golem": {
+   "material": "wood_chip"
+  },
+  "stone_golem": {
+   "material": "stone_chunk"
+  },
+  "gargoyle": {
+   "material": "stone_chunk"
+  },
+  "iron_golem": {
+   "material": "iron_lump"
+  },
+  "mithril_golem": {
+   "material": "mithril_ore",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "mithril_ore_rare"
+  },
+  "diamond_golem": {
+   "material": "diamond_shard",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "diamond_shard_rare"
+  },
+  "tarantula_swamp": {
+   "material": "spider_silk"
+  },
+  "parasite_wasp": {
+   "material": "wasp_sting"
+  },
+  "giant_hornet": {
+   "material": "wasp_sting"
+  },
+  "maria_mosquito": {
+   "material": "mosquito_wing"
+  },
+  "poison_moth": {
+   "material": "moth_scale"
+  },
+  "ant_pawn": {
+   "material": "ant_shell"
+  },
+  "ant_knight": {
+   "material": "ant_shell"
+  },
+  "ant_general": {
+   "material": "ant_shell"
+  },
+  "ant_queen": {
+   "material": "ant_shell",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "ant_shell_rare"
+  },
+  "assassin_centipede": {
+   "material": "centipede_fang"
+  },
+  "beetle_king": {
+   "material": "beetle_horn",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "beetle_horn_rare"
+  },
+  "killer_mantis": {
+   "material": "mantis_scythe"
+  },
+  "scorpion": {
+   "material": "scorpion_tail"
+  },
+  "dragonfly": {
+   "material": "dragonfly_wing"
+  },
+  "armored_pillbug": {
+   "material": "pillbug_plate"
+  },
+  "poison_toad": {
+   "material": "toad_skin"
+  },
+  "horned_toad": {
+   "material": "toad_skin"
+  },
+  "cobra": {
+   "material": "snake_skin"
+  },
+  "venom_snake": {
+   "material": "snake_skin"
+  },
+  "snapping_turtle": {
+   "material": "turtle_shell"
+  },
+  "giant_rat": {
+   "material": "rat_tail"
+  },
+  "sand_rat": {
+   "material": "rat_tail"
+  },
+  "giant_bat": {
+   "material": "bat_wing"
+  },
+  "mandrill": {
+   "material": "beast_fur"
+  },
+  "giant_boar": {
+   "material": "beast_fur"
+  },
+  "brown_bear": {
+   "material": "beast_fur"
+  },
+  "grizzly": {
+   "material": "beast_fur"
+  },
+  "great_wolf": {
+   "material": "wolf_fang"
+  },
+  "fenrir": {
+   "material": "wolf_fang",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "wolf_fang_rare"
+  },
+  "cerberus": {
+   "material": "wolf_fang"
+  },
+  "snow_leopard": {
+   "material": "leopard_pelt"
+  },
+  "griffon": {
+   "material": "griffon_feather"
+  },
+  "giant_hawk": {
+   "material": "griffon_feather"
+  },
+  "fat_sparrow": {
+   "material": "griffon_feather"
+  },
+  "cockatrice": {
+   "material": "cockatrice_feather"
+  },
+  "chimera": {
+   "material": "chimera_mane",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "chimera_mane_rare"
+  },
+  "manticore": {
+   "material": "chimera_mane"
+  },
+  "horn_rabbit": {
+   "material": "rabbit_horn"
+  },
+  "almiraj": {
+   "material": "rabbit_horn"
+  },
+  "wyvern": {
+   "material": "wyvern_scale"
+  },
+  "water_dragon": {
+   "material": "wyvern_scale"
+  },
+  "red_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "green_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "white_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "earth_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "dark_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "golden_dragon": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "dragon_emperor": {
+   "material": "dragon_scale",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dragon_scale_rare"
+  },
+  "hydra": {
+   "material": "hydra_fang"
+  },
+  "king_hydra": {
+   "material": "hydra_fang",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "hydra_fang_rare"
+  },
+  "will_o_wisp": {
+   "material": "wisp_dust"
+  },
+  "jack_o_lantern": {
+   "material": "wisp_dust"
+  },
+  "sylph": {
+   "material": "fairy_dust"
+  },
+  "gnome": {
+   "material": "fairy_dust"
+  },
+  "pegasus": {
+   "material": "fairy_dust"
+  },
+  "undine": {
+   "material": "water_essence"
+  },
+  "salamander": {
+   "material": "fire_essence"
+  },
+  "unicorn": {
+   "material": "unicorn_horn"
+  },
+  "dullahan": {
+   "material": "dullahan_armor",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "dullahan_armor_rare"
+  },
+  "lesser_demon": {
+   "material": "demon_horn"
+  },
+  "arch_demon": {
+   "material": "demon_horn"
+  },
+  "balor": {
+   "material": "demon_horn"
+  },
+  "arch_devil": {
+   "material": "devil_wing",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "devil_wing_rare"
+  },
+  "demon_lord": {
+   "material": "devil_wing",
+   "count": [
+    2,
+    3
+   ],
+   "rare": "devil_wing_rare"
+  },
+  "kraken": {
+   "material": "kraken_tentacle"
+  },
+  "swordsman": {
+   "gold": [
+    30,
+    90
+   ]
+  },
+  "thief": {
+   "gold": [
+    30,
+    90
+   ]
+  },
+  "assassin": {
+   "gold": [
+    320,
+    960
+   ]
+  },
+  "mage": {
+   "gold": [
+    70,
+    210
+   ]
+  },
+  "magician": {
+   "gold": [
+    12,
+    36
+   ]
+  },
+  "wizard": {
+   "gold": [
+    700,
+    2100
+   ]
+  },
+  "archmage": {
+   "gold": [
+    3500,
+    10500
+   ]
+  },
+  "mohawk_thug": {
+   "gold": [
+    12,
+    36
+   ]
+  },
+  "bandit_grunt": {
+   "gold": [
+    12,
+    36
+   ]
+  },
+  "bandit_leader": {
+   "gold": [
+    150,
+    450
+   ]
+  },
+  "bandit_boss": {
+   "gold": [
+    1500,
+    4500
+   ]
+  },
+  "fallen_priest": {
+   "gold": [
+    70,
+    210
+   ]
+  },
+  "fallen_priestess": {
+   "gold": [
+    70,
+    210
+   ]
+  },
+  "guard_light_spear": {
+   "gold": [
+    30,
+    90
+   ]
+  },
+  "guard_heavy_spear": {
+   "gold": [
+    150,
+    450
+   ]
+  },
+  "guard_elite": {
+   "gold": [
+    700,
+    2100
+   ]
+  },
+  "serial_killer": {
+   "gold": [
+    320,
+    960
+   ]
+  },
+  "berserker": {
+   "gold": [
+    700,
+    2100
+   ]
+  },
+  "pirate_grunt_a": {
+   "gold": [
+    12,
+    36
+   ]
+  },
+  "pirate_grunt_b": {
+   "gold": [
+    12,
+    36
+   ]
+  },
+  "pirate_captain": {
+   "gold": [
+    150,
+    450
+   ]
+  }
+ }
+}

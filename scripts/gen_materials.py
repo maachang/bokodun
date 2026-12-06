@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""敵の素材（ドロップ）の草案を、public/data/materials.json に出力する（2026-12-06。ユーザー承認: 草案の数値を入れる・名前の草案まで。すべて仮）。
+  仕様: docs/guild-economy-spec.md「数値の草案」・docs/item-spec.md 6 章。敵のドロップは素材のみ（人間系は、お金）。宝箱＝良い素材・武器などは、別（未実装）。
+  素材 1 つ = (素材 ID, 名前, [敵 ID...])。複数の敵で共通にする素材もある。売値は、共有する敵のうち最も低いランクの値。
+  実行: python3 scripts/gen_materials.py"""
+import json, os
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+E = json.load(open(os.path.join(ROOT, 'public/data/enemies.json'), encoding='utf-8'))
+RANK_PRICE = [5, 12, 30, 70, 150, 320, 700, 1500, 3500, 8000]   # 敵のランク 1〜10（G〜SSS）の素材 1 個の売値〔仮〕
+DROP_RATE = [.5, .5, .45, .45, .4, .4, .35, .35, .3, .3]   # 通常の敵のドロップ率〔仮〕
+M = [
+ ('slime_jelly', 'スライムゼリー', ['slime']), ('acid_fluid', '酸の体液', ['acid_slime', 'acid_worm']),
+ ('quicksilver_drop', '水銀のしずく', ['quicksilver_slime']), ('slime_core', 'スライムの核', ['slime_emperor']),
+ ('old_bone', '古びた骨片', ['skeleton', 'zombie', 'lesser_vampire']), ('ghost_cloth', '霊布の切れ端', ['ghost', 'phantom', 'banshee']),
+ ('ghoul_claw', 'グールの爪', ['ghoul']), ('vampire_fang', '吸血鬼の牙', ['vampire', 'vampire_lord']),
+ ('lich_crystal', 'リッチの魔晶', ['lich']), ('deadking_relic', '死王の遺物', ['no_life_king', 'no_life_king_f']),
+ ('goblin_fang', 'ゴブリンの牙', ['goblin', 'goblin_archer', 'goblin_scout', 'goblin_soldier', 'goblin_king', 'goblin_emperor']),
+ ('hobgoblin_hide', 'ホブゴブリンの皮', ['hobgoblin_male', 'hobgoblin_female']), ('orc_tusk', 'オークの牙', ['orc_warrior', 'orc_general', 'orc_king']),
+ ('ogre_horn', 'オーガの角', ['ogre', 'ogre_general', 'ogre_king']), ('cyclops_eye', '巨人の眼球', ['cyclops']),
+ ('lizard_scale', 'トカゲの鱗', ['lizardman']), ('naga_scale', 'ナーガの鱗', ['naga_male', 'naga_female']),
+ ('dark_elf_charm', '闇の護符', ['dark_elf']), ('dog_fur', '犬獣人の毛皮', ['dog_warrior_male', 'dog_warrior_female']),
+ ('mimic_fitting', '古びた宝箱の金具', ['mimic']), ('wood_chip', '魔木の欠片', ['wood_golem']), ('stone_chunk', '魔石の塊', ['stone_golem', 'gargoyle']),
+ ('iron_lump', '鉄塊', ['iron_golem']), ('mithril_ore', 'ミスリル鉱', ['mithril_golem']), ('diamond_shard', '金剛石の欠片', ['diamond_golem']),
+ ('spider_silk', '強靭な蜘蛛糸', ['tarantula_swamp']), ('wasp_sting', 'ワスプの毒針', ['parasite_wasp', 'giant_hornet']),
+ ('mosquito_wing', '蚊の透明な羽', ['maria_mosquito']), ('moth_scale', '毒蛾の鱗粉', ['poison_moth']),
+ ('ant_shell', '蟻の外殻', ['ant_pawn', 'ant_knight', 'ant_general', 'ant_queen']), ('centipede_fang', 'ムカデの毒牙', ['assassin_centipede']),
+ ('beetle_horn', '甲虫の角', ['beetle_king']), ('mantis_scythe', 'カマキリの鎌', ['killer_mantis']), ('scorpion_tail', 'サソリの毒尾', ['scorpion']),
+ ('dragonfly_wing', 'トンボの羽', ['dragonfly']), ('pillbug_plate', 'ダンゴムシの甲殻', ['armored_pillbug']),
+ ('toad_skin', '毒蛙の皮', ['poison_toad', 'horned_toad']), ('snake_skin', '蛇の皮', ['cobra', 'venom_snake']), ('turtle_shell', 'カメの甲羅', ['snapping_turtle']),
+ ('rat_tail', 'ねずみのしっぽ', ['giant_rat', 'sand_rat']), ('bat_wing', 'コウモリの翼膜', ['giant_bat']), ('beast_fur', '獣の毛皮', ['mandrill', 'giant_boar', 'brown_bear', 'grizzly']),
+ ('wolf_fang', '狼の牙', ['great_wolf', 'fenrir', 'cerberus']), ('leopard_pelt', 'ユキヒョウの毛皮', ['snow_leopard']),
+ ('griffon_feather', '鷲獅子の羽', ['griffon', 'giant_hawk', 'fat_sparrow']), ('cockatrice_feather', 'コカトリスの尾羽', ['cockatrice']),
+ ('chimera_mane', 'キマイラのたてがみ', ['chimera', 'manticore']), ('rabbit_horn', '兎の角', ['horn_rabbit', 'almiraj']),
+ ('wyvern_scale', '飛竜の鱗', ['wyvern', 'water_dragon']), ('dragon_scale', '竜の鱗', ['red_dragon', 'green_dragon', 'white_dragon', 'earth_dragon', 'dark_dragon', 'golden_dragon', 'dragon_emperor']),
+ ('hydra_fang', 'ヒドラの牙', ['hydra', 'king_hydra']),
+ ('wisp_dust', '鬼火の灰', ['will_o_wisp', 'jack_o_lantern']), ('fairy_dust', '妖精の粉', ['sylph', 'gnome', 'pegasus']), ('water_essence', '水の精髄', ['undine']),
+ ('fire_essence', '火の精髄', ['salamander']), ('unicorn_horn', 'ユニコーンの角', ['unicorn']), ('dullahan_armor', '首なし騎士の鎧片', ['dullahan']),
+ ('demon_horn', '悪魔の角', ['lesser_demon', 'arch_demon', 'balor']), ('devil_wing', '魔王の翼片', ['arch_devil', 'demon_lord']), ('kraken_tentacle', 'クラーケンの足', ['kraken']),
+]
+mats, drops, seen = {}, {}, set()
+for mid, name, ens in M:
+    for e in ens:
+        assert e in E and e not in seen, e
+        seen.add(e)
+    r = min(E[e]['rank'] for e in ens)
+    mats[mid] = {'name': name, 'price': RANK_PRICE[r - 1]}
+    for e in ens:
+        d = {'material': mid}
+        if E[e].get('boss'):
+            d['count'] = [2, 3]; d['rare'] = mid + '_rare'
+            mats[mid + '_rare'] = {'name': name + '（極上）', 'price': RANK_PRICE[E[e]['rank'] - 1] * 3}
+        drops[e] = d
+human = [k for k, v in E.items() if v.get('family') == 'human']
+missing = [k for k in E if k not in seen and k not in human]
+assert not missing, missing
+for k in human: drops[k] = {'gold': [RANK_PRICE[E[k]['rank'] - 1], RANK_PRICE[E[k]['rank'] - 1] * 3]}
+out = {'_comment': '敵の素材（ドロップ）の草案（仮。2026-12-06）。scripts/gen_materials.py が出力する。rate: 通常の敵のドロップ率（敵のランク 1〜10）。ボスは必ず落とし（count 個）、極上素材（rare）が 1 個付く。人間系の敵は素材の代わりにお金（gold の範囲）。武器・防具のドロップ（人間系 10%）は未実装。',
+       'rate': DROP_RATE, 'materials': mats, 'drops': drops}
+json.dump(out, open(os.path.join(ROOT, 'public/data/materials.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(len(mats), 'materials', len(drops), 'enemies')

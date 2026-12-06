@@ -52,6 +52,7 @@ import { bossBarMethods } from '/js/game/bossBar.js';
 import { guildMethods } from '/js/game/guild.js';
 import { questMethods } from '/js/game/quest.js';
 import { guildRankMethods } from '/js/game/guildRank.js';
+import { dropMethods } from '/js/game/drops.js';
 import { guildStorageMethods } from '/js/game/guildStorage.js';
 import { lifeMethods } from '/js/game/life.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TEST_RUN_SPEED_SCALE, CLIMB_RISE, CLIMB_SEC, CLIMB_HOLD_SEC, compassDirection, NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE, CULL_CHUNK, FOOTSTEP_STRIDE, effectPower, HIT_FEEDBACK, SHOP_PAGE_SIZE } from '/js/game/constants.js';
@@ -117,7 +118,8 @@ export class GameEngine {
             this.enemyDefinitions = await enemyRes.json();
             const [equipment, magic] = await Promise.all(['equipment', 'magic'].map(async (n) => (await fetch(`/data/${n}.json`)).json()));
             this.setGearDefs(equipment);   // 防具（鎧・兜・盾）の定義
-            this.items = buildItems(await itemRes.json(), equipment, magic);   // 武器（equipment.json）・魔法（magic.json）を重ねる
+            this.materialDefs = await (await fetch('/data/materials.json')).json();   // 敵の素材（ドロップ。js/game/drops.js）
+            this.items = buildItems(await itemRes.json(), equipment, magic, this.materialDefs);   // 武器（equipment.json）・魔法（magic.json）を重ねる
             this.weaponClasses = await classRes.json();
             this.npcDefinitions = await npcRes.json();
             this.iconIds = new Set(Object.keys(await (await fetch('/data/icons.json')).json()).filter(k => !k.startsWith('_')));   // アイコンのあるアイテム ID（画像は /images/icons/<ID>.png）
@@ -380,4 +382,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, guildRankMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, guildRankMethods, dropMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

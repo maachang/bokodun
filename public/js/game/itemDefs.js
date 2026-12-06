@@ -4,8 +4,9 @@
 //   呪文: items.json の見た目・効果（type・visual・status など）に、magic.json の weight・costType・dice・price・tier・magicKind（攻撃・回復・補助）・target（スタミナ回復）・effect（補助の効果と時間）を足す。
 //         消費 MP・威力は、式（rules.js）で決まるので、items.json には持たない。
 
-export function buildItems(items, equipment, magic) {
+export function buildItems(items, equipment, magic, materials = null) {
     const out = { ...items };
+    for (const [id, m] of Object.entries(materials?.materials ?? {})) out[id] = { id, name: m.name, kind: 'material', price: m.price };   // 敵の素材（materials.json。js/game/drops.js）
     for (const w of equipment.weapons) {
         out[w.id] = { id: w.id, name: w.name, kind: 'weapon', weaponClass: w.weaponClass, category: w.category, blunt: !!w.blunt, twoHanded: !!w.twoHanded, weightRange: w.weight, dice: w.dice };
     }
