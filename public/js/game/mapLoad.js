@@ -38,6 +38,7 @@ export const mapLoadMethods = {
         this.colliders = [];
         this.monsters = [];
         this.projectiles = [];
+        this.dropItems = [];   // 落ちたドロップ（js/game/dropItems.js。マップを替えると消える）
         this.portals = [];   // ポータル（次のマップへの入口）。マップに複数置ける
         this.waterMeshes = [];
         this.seaCells = [];

@@ -2,6 +2,18 @@
 //   定義: public/data/materials.json（scripts/gen_materials.py が出力。数値・名前は草案・仮。2026-12-06）。
 //   通常の敵: 敵のランクごとの確率で素材 1 個。ボス: 必ず素材 2〜3 個＋極上素材 1 個。人間系の敵: 素材の代わりにお金。
 //   宝箱（良い素材・武器など）と、人間系の武器・防具のドロップは、未実装。
+// 落ちたドロップの、目印・寿命（ユーザー決定 2026-12-07。数値は草案・仮。docs/drop-list.md 7 章）
+export const DROP_LIFE = 180;   // 落ちてから消えるまでの秒数（3 分）
+export const DROP_BLINK = 10;   // 消える前に点滅する秒数
+// 目印の色と、光の柱の有無。極上の素材（〜_rare）は金色＋光の柱。通常の素材は白っぽい黄色（宝箱は、ランクごとの色にする予定。未実装）
+export function dropMark(id) { const rare = id.endsWith('_rare'); return { color: rare ? 0xfbbf24 : 0xfff3b0, beam: rare }; }
+// 落ちてから age 秒たったときの見え方: null＝消えた／true＝見える／false＝点滅の消えている間
+export function dropVisible(age) {
+    const left = DROP_LIFE - age;
+    if (left <= 0) return null;
+    return left > DROP_BLINK ? true : Math.floor(left * 4) % 2 === 0;
+}
+
 export const dropMethods = {
     // 倒した敵 m（m.type: 敵 ID）のドロップを決めて、持ち物・所持金に入れる。入れたものを { materials: {id: 個数}, gold } で返す（なければ null）
     rollEnemyDrop(m, rnd = Math.random) {
@@ -16,11 +28,9 @@ export const dropMethods = {
             const rank = this.enemyDefinitions?.[m.type]?.rank ?? 1;
             if (rnd() < (D.rate?.[rank - 1] ?? 0.5)) got.materials[d.material] = 1;
         }
-        const names = [];
-        for (const [id, n] of Object.entries(got.materials)) { this.addItem(id, n); names.push(`${this.items?.[id]?.name ?? id}${n > 1 ? ` ×${n}` : ''}`); }
-        if (got.gold) { this.player.gold = (this.player.gold ?? 0) + got.gold; names.push(`${got.gold}G`); }
-        if (!names.length) return null;
-        this.addPopup?.(`入手: ${names.join('・')}`, '#fde68a');
+        for (const [id, n] of Object.entries(got.materials)) this.spawnDrop(id, n, m);   // 素材は、倒した場所に画像で落ちる（触れると取れる。js/game/dropItems.js）
+        if (got.gold) { this.player.gold = (this.player.gold ?? 0) + got.gold; this.addPopup?.(`入手: ${got.gold}G`, '#fde68a'); }   // お金は画像がないので、すぐ入る
+        if (!got.gold && !Object.keys(got.materials).length) return null;
         return got;
     }
 };

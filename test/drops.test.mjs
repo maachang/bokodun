@@ -18,7 +18,7 @@ test('全部の敵に、ドロップの定義がある。素材は、素材の�
 async function engine(items = {}) {
     const { dropMethods } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
     const stock = {};
-    return { ...dropMethods, materialDefs: mat, enemyDefinitions: enemies, player: { gold: 0 }, items: buildItems(items, { weapons: [] }, { spells: {} }, mat), stock, addItem(id, n) { stock[id] = (stock[id] ?? 0) + n; } };
+    return { ...dropMethods, materialDefs: mat, enemyDefinitions: enemies, player: { gold: 0 }, items: buildItems(items, { weapons: [] }, { spells: {} }, mat), stock, addItem(id, n) { stock[id] = (stock[id] ?? 0) + n; }, spawnDrop(id, n) { stock[id] = (stock[id] ?? 0) + n; } };
 }
 
 test('通常の敵: 確率で素材 1 個。ボス: 必ず 2〜3 個＋極上 1 個。人間系: お金', async () => {
@@ -31,4 +31,20 @@ test('通常の敵: 確率で素材 1 個。ボス: 必ず 2〜3 個＋極上 1 
     assert.ok(h.gold > 0 && g.player.gold === h.gold);
     assert.equal(g.items.lich_crystal_rare.price, 1500 * 3, '極上素材は、ランクの売値の 3 倍（リッチは r8 = 1500G）');
     assert.equal(g.items.slime_jelly.kind, 'material');
+});
+
+test('落ちたドロップの目印と寿命: 極上は金色＋光の柱。3 分で消え、最後の 10 秒は点滅', async () => {
+    const { dropMark, dropVisible, DROP_LIFE, DROP_BLINK } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
+    assert.equal(dropMark('lich_crystal').beam, false);
+    assert.deepEqual(dropMark('lich_crystal_rare'), { color: 0xfbbf24, beam: true });
+    assert.equal(DROP_LIFE, 180);
+    assert.equal(dropVisible(0), true);
+    assert.equal(dropVisible(DROP_LIFE - DROP_BLINK - 1), true);
+    const flick = [0, 0.25, 0.5, 0.75].map((t) => dropVisible(DROP_LIFE - DROP_BLINK + 5 + t));
+    assert.ok(flick.includes(true) && flick.includes(false), '点滅する');
+    assert.equal(dropVisible(DROP_LIFE), null);
+});
+
+test('ドロップ画像: 素材（極上を含む）の画像が、すべて public/images/drop/ にある', () => {
+    for (const id of Object.keys(mat.materials)) assert.ok(fs.existsSync(path.join(process.cwd(), 'public/images/drop', `${id}.png`)), id);
 });
