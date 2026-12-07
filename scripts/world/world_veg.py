@@ -71,3 +71,23 @@ def forest(g):
     inring = ring & ~np.isin(obj, trees) & np.isin(obj, [O.empty, O.fern])
     put(inring & (u3 < 0.60), O.fern); put(inring & (u3 >= 0.60) & (u3 < 0.85), O.meadow_grass)   # 穴の周りは、シダ・草が密集
     put(gap & np.isin(obj, [O.empty, O.fern, O.meadow_grass]) & (u2 < 0.06), O.bush_flower)         # 穴の中に、まれに花の茂み（目印にならない程度）
+
+
+def snow(g):
+    """雪山・雪の裾野: 風の強い尾根は薄く、風下のくぼみに草が集まる。針葉樹林のあたりは、地面の草（コケ・地衣類の代わり）が連続した面になる。岩のそばに、低い木（森林限界の木が、岩の風下に育つ）"""
+    from terrain import SNOW, CONIFER
+    biome, elev, free, obj, put, u, u2, u3 = g.biome, g.elev, g.free, g.obj, g.put, g.u, g.u2, g.u3
+    foot = free & np.isin(biome, [SNOW, CONIFER])
+    e = elev.astype(np.float32)
+    rel = e - T.gauss(e, 8)                                                     # 周りより高い（尾根）か、低い（くぼみ）か
+    ridge = foot & (rel > 0.6); hollow = foot & (rel < -0.4)
+    plants = [O.highland_grass, O.highland_weed]
+    obj[ridge & np.isin(obj, plants) & (u2 < 0.7)] = O.empty                    # 風の強い尾根: 草は薄い（7 割消す）
+    cn = T.fbm(111, (12, 5, 2))
+    put(hollow & (obj == O.empty) & (e <= 14) & (cn > 0.50) & (u3 < 0.65), O.highland_grass)    # 風下のくぼみ: 草のかたまり
+    mat = foot & (obj == O.empty) & (e >= 4) & (e <= 12) & ~ridge & (T.fbm(112, (14, 5, 2)) > 0.46)
+    put(mat & (u < 0.60), O.highland_weed)                                      # 針葉樹林のあたり: 地面を覆う草（かたまりの中は、連続した面）
+    rock = np.isin(obj, [O.mountain_rock_a, O.mountain_rock_b, O.mountain_rock_c, O.mountain_rock_d]).astype(np.float32)
+    nr = T.box_mean(rock, 2) > 0.02
+    kr = foot & nr & (obj == O.empty) & (e >= 8) & (e <= 20)
+    put(min_spacing(kr & (u < 0.25), u), O.conifer_tree_b)                      # 岩のそばの、低い木（ほぼ等間隔）
