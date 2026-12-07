@@ -207,6 +207,7 @@ export const tilesNature = {
 
     chest(t) {
         const { c, objDef, r, wx, wz } = t;
+        if (objDef.dropImage) return tilesNature.chestImage.call(this, t);   // ランクの画像の宝箱（public/images/drop/chest_*.png。表示の試し・草案）
         // Antique Treasure Chest (or Mimic Monster in disguise)
         const chestGroup = new THREE.Group();
         const chestMat = new THREE.MeshLambertMaterial({ map: this.textures.chest });
@@ -277,6 +278,38 @@ export const tilesNature = {
             };
             chestObj.collider = collider;
             this.colliders.push(collider);
+        }
+    },
+
+    // 画像の宝箱（ランクごとの絵。dropImage: /images/drop/ 以下のファイル名・dropAspect: 画像の幅/高さ・dropWidth: 世界での幅（草案: 1.4））。
+    //   開閉の仕組み（chests の項目）は、箱の宝箱と同じ。蓋の動きはないので、開けたら、絵を薄くして、開いたことを示す（仮）
+    chestImage(t) {
+        const { c, objDef, r, wx, wz } = t;
+        const group = new THREE.Group();
+        const w = objDef.dropWidth ?? 1.4, h = w / (objDef.dropAspect ?? 1.5);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.getObjectImageTexture(`/images/drop/${objDef.dropImage}`), transparent: true, alphaTest: 0.05 }));
+        sprite.center.set(0.5, 0.0);
+        sprite.scale.set(w, h, 1);
+        sprite.position.set(0, -0.02, 0);   // 足もとを、わずかに地面へ
+        group.add(sprite);
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.1, w * 0.8), new THREE.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.5 }));
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.set(0, 0.015, 0);
+        group.add(shadow);
+        group.position.set(wx, 0, wz);
+        this.scene.add(group);
+        const chestObj = {
+            floorY: this.heightLevelAtTile(r, c) * this.heightStep, group, lidPivot: new THREE.Group(), baseMesh: null, sprite,
+            x: wx, z: wz, isMimic: !!objDef.isMimic, isOpen: false, targetLidAngle: 0, currentLidAngle: 0, respawnTimer: 0,
+            respawnDuration: objDef.respawnTime || 120,
+            lootTable: objDef.lootTable || [{ type: 'gold', min: 30, max: 80, name: 'ゴールド' }],
+            radius: objDef.radius || 1.4, rank: objDef.rank
+        };
+        this.chests.push(chestObj);
+        if (objDef.solid) {
+            const rad = 0.7;
+            chestObj.collider = { minX: wx - rad, maxX: wx + rad, minZ: wz - rad, maxZ: wz + rad, blocksProjectiles: true };
+            this.colliders.push(chestObj.collider);
         }
     },
 

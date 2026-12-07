@@ -93,7 +93,7 @@ export const renderSupportMethods = {
     getObjectImageTexture(file) {
         this.objectImageTextures = this.objectImageTextures || {};
         if (!this.objectImageTextures[file]) {
-            const tex = new THREE.TextureLoader().load(`/images/objects/${file}`);
+            const tex = new THREE.TextureLoader().load(file.startsWith('/') ? file : `/images/objects/${file}`);   // '/' で始まるパスは、そのまま（ドロップの画像 /images/drop/ など）
             tex.colorSpace = THREE.SRGBColorSpace;   // 写実的な絵なので、色をそのまま出す
             this.objectImageTextures[file] = tex;
         }

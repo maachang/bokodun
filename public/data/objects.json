@@ -1283,6 +1283,132 @@
     ],
     "description": "アンティーク宝箱（開けるとアイテム・ゴールド入手。設定時間後にリポップ）"
   },
+  "treasure_chest_wood": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_wood.png",
+    "rank": "wood",
+    "dropAspect": 1.596,
+    "dropWidth": 1.4,
+    "solid": true,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "木の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_copper": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_copper.png",
+    "rank": "copper",
+    "dropAspect": 1.384,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "銅の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_iron": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_iron.png",
+    "rank": "iron",
+    "dropAspect": 1.374,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "鉄の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_silver": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_silver.png",
+    "rank": "silver",
+    "dropAspect": 1.512,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "銀の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_gold": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_gold.png",
+    "rank": "gold",
+    "dropAspect": 1.551,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "金の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_black": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_black.png",
+    "rank": "black",
+    "dropAspect": 1.402,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "漆黒の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
+  "treasure_chest_rainbow": {
+    "type": "chest",
+    "texture": "chest",
+    "dropImage": "chest_rainbow.png",
+    "rank": "rainbow",
+    "dropAspect": 1.531,
+    "dropWidth": 1.4,
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": false,
+    "respawnTime": 120,
+    "lootTable": [
+      { "type": "gold", "min": 25, "max": 60, "name": "ゴールド" },
+      { "type": "heal_potion", "heal": 40, "name": "HPポーション" },
+      { "type": "mp_potion", "heal": 30, "name": "MPポーション" }
+    ],
+    "description": "虹色の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
+  },
   "mimic_chest": {
     "type": "chest",
     "texture": "chest",

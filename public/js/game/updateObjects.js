@@ -50,6 +50,7 @@ export const updateObjectMethods = {
                 // Smooth opening/closing lid rotation
                 ch.currentLidAngle += (ch.targetLidAngle - ch.currentLidAngle) * 8 * dt;
                 ch.lidPivot.rotation.x = ch.currentLidAngle;
+                if (ch.sprite) ch.sprite.material.opacity = ch.isOpen ? 0.4 : 1;   // 画像の宝箱: 開けたら薄く（仮）
 
                 // Handle Respawn timer if open
                 if (ch.isOpen && !ch.isDestroyed) {
