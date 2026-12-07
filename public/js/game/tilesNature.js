@@ -298,7 +298,11 @@ export const tilesNature = {
         group.add(shadow);
         group.position.set(wx, 0, wz);
         this.scene.add(group);
+        // 開いた画像（あれば）: 開けたら、画像を入れ替える（閉じた画像・大きさは、再出現で戻す）
+        const closed = { map: sprite.material.map, w, h };
+        const open = objDef.dropOpenImage ? { map: this.getObjectImageTexture(`/images/drop/${objDef.dropOpenImage}`), w: objDef.dropOpenWidth ?? w, h: (objDef.dropOpenWidth ?? w) / (objDef.dropOpenAspect ?? 1) } : null;
         const chestObj = {
+            closedLook: closed, openLook: open,
             floorY: this.heightLevelAtTile(r, c) * this.heightStep, group, lidPivot: new THREE.Group(), baseMesh: null, sprite,
             x: wx, z: wz, isMimic: !!objDef.isMimic, isOpen: false, targetLidAngle: 0, currentLidAngle: 0, respawnTimer: 0,
             respawnDuration: objDef.respawnTime || 120,

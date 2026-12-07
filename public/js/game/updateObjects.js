@@ -50,7 +50,14 @@ export const updateObjectMethods = {
                 // Smooth opening/closing lid rotation
                 ch.currentLidAngle += (ch.targetLidAngle - ch.currentLidAngle) * 8 * dt;
                 ch.lidPivot.rotation.x = ch.currentLidAngle;
-                if (ch.sprite) ch.sprite.material.opacity = ch.isOpen ? 0.4 : 1;   // 画像の宝箱: 開けたら薄く（仮）
+                if (ch.sprite && ch.openLook) {   // 画像の宝箱: 開けたら「開いた画像」に入れ替える（閉じたときは戻す）
+                    const look = ch.isOpen ? ch.openLook : ch.closedLook;
+                    if (ch.sprite.material.map !== look.map) {
+                        ch.sprite.material.map = look.map;
+                        ch.sprite.material.needsUpdate = true;
+                        ch.sprite.scale.set(look.w, look.h, 1);
+                    }
+                }
 
                 // Handle Respawn timer if open
                 if (ch.isOpen && !ch.isDestroyed) {
