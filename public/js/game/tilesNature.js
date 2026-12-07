@@ -207,6 +207,8 @@ export const tilesNature = {
 
     chest(t) {
         const { c, objDef, r, wx, wz } = t;
+        const disg = objDef.disguiseAs && this.objectDefinitions?.[objDef.disguiseAs];   // ミミック: 化けた先の宝箱の画像（ランク）で出す。見た目・大きさは同じで、中身は敵（通れるのも同じ）
+        if (disg) return tilesNature.chestImage.call(this, { ...t, objDef: { ...disg, isMimic: true, solid: !!objDef.solid, respawnTime: objDef.respawnTime ?? disg.respawnTime } });
         if (objDef.dropImage) return tilesNature.chestImage.call(this, t);   // ランクの画像の宝箱（public/images/drop/chest_*.png。表示の試し・草案）
         // Antique Treasure Chest (or Mimic Monster in disguise)
         const chestGroup = new THREE.Group();

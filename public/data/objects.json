@@ -1444,6 +1444,76 @@
     ],
     "description": "虹色の宝箱（画像。表示の試し・草案。solid は木だけ true。中身は、箱の宝箱と同じ仮）"
   },
+  "mimic_chest_wood": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_wood",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（木の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_copper": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_copper",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（銅の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_iron": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_iron",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（鉄の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_silver": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_silver",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（銀の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_gold": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_gold",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（金の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_black": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_black",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（漆黒の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
+  "mimic_chest_rainbow": {
+    "type": "chest",
+    "texture": "chest",
+    "disguiseAs": "treasure_chest_rainbow",
+    "solid": false,
+    "radius": 0.8,
+    "isMimic": true,
+    "respawnTime": 180,
+    "description": "ミミック（虹色の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
+  },
   "mimic_chest": {
     "type": "chest",
     "texture": "chest",

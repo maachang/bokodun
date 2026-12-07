@@ -43,7 +43,7 @@
     "V": "pop_hidden_spikes",
     "C": "pop_crumbling_floor",
     "A": "wall_dart_trap",
-    "U": "mimic_chest",
+    "U": "mimic_chest_iron",
     "F": "fire_jet_trap",
     "B": "rail_buzzsaw",
     "L": "cave_torch"
