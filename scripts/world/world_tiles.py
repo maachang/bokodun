@@ -608,6 +608,7 @@ def build_tiles(t):
     _tiles_rockMines(g)
     _tiles_beach(g)
     _tiles_wetland(g)
+    veg.desert(g)   # 砂漠のサボテン・多肉植物・乾いた草（水・親木のそばに、ほぼ等間隔。world_veg.py）
     veg.riverside(g)   # 草原の、湖・川のほとり（水辺の草・低木・木の帯。world_veg.py）
     swamp.place(g)   # 大きな湿地帯（カナロア大湖の北西。world_swamp.py）
     _tiles_water(g)

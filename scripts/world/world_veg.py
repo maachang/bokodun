@@ -29,3 +29,24 @@ def riverside(g):
     put(min_spacing(bank & ok & (d_water > 3) & (d_water <= 8) & (nz > 0.50) & (u3 < 0.28), u3), O.bush_flower)   # 低木（茂み）: ほぼ等間隔
     tree = bank & ok & lat & (d_water >= 4) & (d_water <= 10) & (nz > 0.60) & (u < 0.45)   # 水辺の木: 2 マスおきの格子の点だけ（木の間は、必ず通れる）
     put(tree, O.riverside_tree)
+
+
+def desert(g):
+    """砂漠: サボテン・多肉植物は、水（オアシス・川）と、枯れ木・ヤシ（親木）のそばに集まり、ほぼ等間隔（水・日陰の取り合い）。乾いた草は、サボテンのそばに少し"""
+    from terrain import DESERT
+    biome, d_water, free, land, obj, put, t, u, u2, u3 = g.biome, g.d_water, g.free, g.land, g.obj, g.put, g.t, g.u, g.u2, g.u3
+    oa = t['oasis']
+    de = free & (biome == DESERT) & ~oa['clear'] & ~oa['grass'] & ~oa['sand'] & (T._distance(land & (biome != DESERT)) > 10)
+    keep = [O.empty, O.arid_grass, O.cactus, O.succulent]
+    de &= np.isin(obj, keep)
+    for ch in (O.cactus, O.succulent): obj[de & (obj == ch)] = O.empty       # 独立な散らばりを、いったん消して、置き直す
+    wnear = np.clip(1 - d_water / 16.0, 0, 1)                                   # 水（川・オアシス）のそば（16 マスまで）
+    parent = np.isin(obj, [O.dead_tree, O.palm, O.tropical_tree]).astype(np.float32)
+    tnear = T.box_mean(parent, 3) > 0.01                                        # 親木（枯れ木・ヤシ）のそば（3 マス）
+    dens = T.fbm(108, (22, 8, 3)) + 0.22 * wnear + 0.18 * tnear
+    prob = 0.004 + 0.30 * np.clip((dens - 0.50) / 0.12, 0, 1) ** 2             # 少ない所はごくまれ、多い所は 30%（そのあと、間隔を空ける）
+    cand = de & (u2 < prob)
+    sp = min_spacing(cand, u2)
+    put(sp & (u3 < 0.78), O.cactus); put(sp & (u3 >= 0.78), O.succulent)
+    near_c = T.box_mean(np.isin(obj, [O.cactus, O.succulent]).astype(np.float32), 2) > 0.03
+    put(min_spacing(de & (obj == O.empty) & near_c & (u < 0.40), u), O.arid_grass)   # サボテンのそばに、乾いた草（ほぼ等間隔）
