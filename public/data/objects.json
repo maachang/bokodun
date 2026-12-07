@@ -16286,7 +16286,7 @@
     "sdId": 245,
     "texture": "fAridGrassThick",
     "count": 3,
-    "scale": [1.11, 1.2],
+    "scale": [1.03, 1.2],
     "spread": 3.0,
     "description": "乾燥地の茂み草（見た目だけで、当たり判定なし。sdServer 画像。まだどのマップにも置いていない）"
   },
@@ -16385,7 +16385,7 @@
     "imageFile": "field/succulent.png",
     "sdId": 679,
     "texture": "fSucculent",
-    "aspect": 1.417,
+    "aspect": 0.716,
     "height": 1.5,
     "solid": true,
     "description": "砂漠の多肉植物（sdServer 画像）"
