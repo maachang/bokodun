@@ -161,11 +161,11 @@ def _tiles_desert(g):
     # 緑の帯（オアシスのまわり・砂漠の川の岸）: 参考画像（砂漠の川）のように、水のそばに、密な緑（低木・草・ヤシ・木・ガマ）。帯の外は、すぐ砂。木は 2 マスおきの格子にだけ置く（木の間は、必ず通れる）
     def lush(mask, d_w):
         m0 = mask & free & (obj == O.empty)
-        put(m0 & (u < 0.62), O.meadow_grass); put(m0 & (u3 < 0.22), O.fern); put(m0 & (u3 >= 0.22) & (u3 < 0.30), O.bush_flower); put(m0 & (u3 >= 0.30) & (u3 < 0.34), O.roadside_flowers)
+        put(m0 & (u < 0.62), O.meadow_grass); put(m0 & (u3 < 0.22), O.marsh_grass); put(m0 & (u3 >= 0.22) & (u3 < 0.30), O.bush_flower); put(m0 & (u3 >= 0.30) & (u3 < 0.34), O.roadside_flowers)
         g = m0 & lat
         put(g & (u2 < 0.34), O.palm); put(g & (u2 >= 0.34) & (u2 < 0.50), O.tropical_tree)              # ヤシ・南国の木（格子）
         put(g & (d_w > 3) & (u2 >= 0.50) & (u2 < 0.68), O.tropical_forest_a); put(g & (d_w > 3) & (u2 >= 0.68) & (u2 < 0.80), O.tropical_forest_b)   # 少し離れた所は、ジャングルの木（2 倍）
-        put(m0 & (d_w <= 2) & (u2 < 0.7), O.fern)                                          # 水のすぐそば: シダ（密）。ガマは湿地帯のものなので、砂漠の水辺には置かない
+        put(m0 & (d_w <= 2) & (u2 < 0.7), O.marsh_grass)                                   # 水のすぐそば: 水辺の草（密。ヨシ・イグサの帯）。シダは森・湿った所の植物なので、砂漠には置かない（2026-12-07 調査）。ガマは湿地帯のものなので、砂漠の水辺には置かない
     oag = oa['grass'] & free & (d_water <= 5) & (obj == O.empty)                    # オアシスの緑は、池のふちから 5 マスまで（砂漠の川の岸と、同じくらいの狭さ）
     lush(oag, d_water)
     oag2 = oa['grass'] & free & (d_water > 5) & ~oa['clear'] & (obj == O.empty)

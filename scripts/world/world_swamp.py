@@ -66,4 +66,5 @@ def place(g):
     put(land_free & free_obj & (n_tree < 0.12), O.marsh_weed)                  # 湿地の雑草
     put(land_free & free_obj & (tr_n > 0.60) & (g.u3 > 0.80) & g.lat & (inner >= 3), O.swamp_tree_a)    # 湿地の木: かたまり（小さな高まり）に、通れる間隔で
     put(land_free & free_obj & (g.u > 0.985) & (inner >= 3), DEAD_CH)  # 枯れた根の木
+    put(land_free & ~near_water & (tr_n > 0.50) & np.isin(obj, [O.empty, O.marsh_grass]) & (g.u2 < 0.22), O.fern)   # シダ: 湿地林（木のかたまり）の下の、湿った日陰に（調査 2026-12-07: シダは湿った森・沼地林に多い。草案・仮）
     return swamp
