@@ -104,8 +104,9 @@ def _tiles_grass(g):
     clump = T.fbm(103, (14, 6, 3))                                              # 草のかたまり（草案: 低い周波数の密度の地図。数値は仮）
     wnear = np.clip(1 - d_water / 7.0, 0, 1)                                    # 水のそば（7 マスまで）ほど、かたまりやすい
     dens = clump + 0.14 * wnear
-    cand = gr & (u < np.where(dens > 0.54, 0.50, 0.025 + 0.4 * np.clip((dens - 0.40) / 0.14, 0, 1) ** 2))
-    put(_min_spacing(cand, u), O.meadow_grass)                                  # かたまりの中は、ほぼ等間隔（隣り合う草を作らない）
+    cand = gr & (u < np.where(dens > 0.52, 0.85, 0.03 + 0.7 * np.clip((dens - 0.38) / 0.14, 0, 1) ** 2))
+    core = dens > 0.56                                                          # かたまりの芯は、びっしり（間隔を空けない）
+    put((_min_spacing(cand, u) & ~core) | (cand & core & (u < 0.80)), O.meadow_grass)  # 芯の周りは、ほぼ等間隔（隣り合う草を作らない）
     fl_c = T.fbm(104, (18, 7, 3))                                               # 花のかたまり（ドリフト）
     fl_m = gr & (fl_c > 0.60) & (u3 < 0.16) | gr & (u3 < 0.008)
     kind = u2 * 7 % 1.0
