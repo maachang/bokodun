@@ -299,9 +299,11 @@ def _tiles_wetland(g):
     wet_w = (((jungle | trans) & low) | delta | lakeside | floodplain) & (patch2 > 0.32) & free     # 水のそば（ガマもある）
     wet = wet_w | (basin & (patch2 > 0.32) & free)                                            # 盆地・谷底（湿地の草・雑草だけ）
     free_obj = np.isin(obj, [O.empty, O.meadow_grass, O.fern, O.weed_flower, O.roadside_flowers, O.path_flower, O.bush_flower, O.highland_grass, O.highland_weed, O.lavender_flower])
-    put(wet_w & free_obj & (d_water <= 4) & (u2 < 0.175), O.cattail_cluster)                 # ガマ（群生。多い版）
-    put(wet_w & free_obj & (d_water <= 4) & (u2 >= 0.175) & (u2 < 0.35), O.cattail_single)   # ガマ（単体。少ない版。ユーザー指示 2026-11-30。割合は半々で仮）
-    put(wet & free_obj & (d_water > 4) & (u3 < 0.15), O.marsh_grass); put(wet & free_obj & (u < 0.06), O.marsh_weed)
+    cat_n, gr_n = T.fbm(106, (11, 4, 2)), T.fbm(107, (13, 5, 2))                          # ガマ・湿地の草の、かたまり（大きなかたまり。草案・仮）
+    put(wet_w & free_obj & (d_water <= 4) & (cat_n > 0.48) & (u2 < 0.70), O.cattail_cluster)   # ガマ（群生）: 大きなかたまりの中は、びっしり（ガマは、湿地帯だけ）
+    put(wet_w & free_obj & (d_water <= 4) & (cat_n <= 0.48) & (u2 < 0.07), O.cattail_single)   # ガマ（単体）: かたまりの外に、まばらに（ユーザー指示 2026-11-30）
+    put(wet & free_obj & (d_water > 4) & (gr_n > 0.50) & (u3 < 0.55), O.marsh_grass); put(wet & free_obj & (d_water > 4) & (gr_n <= 0.50) & (u3 < 0.04), O.marsh_grass)
+    put(wet & free_obj & (u < 0.06), O.marsh_weed)
 
 
 def _tiles_water(g):
