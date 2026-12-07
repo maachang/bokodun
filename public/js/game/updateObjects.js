@@ -1,6 +1,7 @@
 // 扉・宝箱・案内の表示・マップの端・ポータルの毎フレームの更新。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は public/js/game/updateWorld.js（長すぎて、編集の誤りが増えるため分割した）
 import { clampToWorld, edgeCrossing } from '/js/world.js';
+import { MIMIC_RESPAWN_RATE } from '/js/game/mimic.js';
 
 export const updateObjectMethods = {
     updateDoors(dt) {
@@ -67,6 +68,8 @@ export const updateObjectMethods = {
                         ch.isOpen = false;
                         ch.targetLidAngle = 0;
                         ch.respawnTimer = 0;
+                        ch.inspected = false; ch.inspectTried = false;   // 調べた結果は、リポップで消える
+                        if (ch.sprite && !ch.fixedMimic) ch.isMimic = Math.random() < MIMIC_RESPAWN_RATE;   // 画像の宝箱: リポップのたびに、一定の確率でミミックになる（見た目は同じ。ユーザー指示 2026-12-08。確率は草案）
                         if (!ch.group.visible) {
                             ch.group.visible = true; // Make visible again if mimic was defeated
                         }

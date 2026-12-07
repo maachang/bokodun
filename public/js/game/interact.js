@@ -5,6 +5,7 @@ import { Monster } from '/js/entities.js';
 import { SHOP_PAGE_SIZE } from '/js/game/constants.js';
 import { iconTag } from '/js/game/itemDefs.js';
 import { talkDuration } from '/js/audio/audioTalk.js';
+import { inspectChest, mimicDef as mimicDefFor, mimicBite } from '/js/game/mimic.js';
 
 export const interactMethods = {
     // 壁（colliders）の判定範囲（プレイヤーの半径ぶん外側へ広げた矩形）の中に (x, z) があるか
@@ -96,12 +97,34 @@ export const interactMethods = {
                 if (ch.isOpen || !ch.group.visible) continue;
                 const dist = Math.hypot(this.player.x - ch.x, this.player.z - ch.z);
                 if (dist <= ch.radius + 1.2 && this.sameFloorAs(ch.floorY)) {
+                    if (this.inspectChestFirst(ch)) return true;   // スカウト系: 開ける前に、1 回だけ調べる（次に押すと開ける）
                     this.openChest(ch);
                     return true;
                 }
             }
         }
         return false;
+    },
+
+    // 宝箱を、開ける前に調べる（スカウト系の職業だけ。1 つの宝箱につき 1 回。調べたら、次に押すと開ける）。true なら、この押下は「調べた」ので、開けない
+    //   わかった: ミミックか、安全かが分かる（ミミックと分かれば、奇襲を受けない）／ わからなかった: 何も起きない（次は、そのまま開ける）／ 失敗: 罠の発動（ミミックなら、奇襲を受けて開く）
+    inspectChestFirst(chest) {
+        if (chest.inspectTried) return false;
+        const r = inspectChest(this, chest.rank);
+        if (!r) return false;   // スカウト系でない: 判定できない（そのまま開ける）
+        chest.inspectTried = true;
+        if (r.kind === 'know') {
+            chest.inspected = true;
+            this.addPopup(chest.isMimic ? '調べた：ミミックだ！ 内容がわかった' : '調べた：ただの宝箱だ。安全だ', chest.isMimic ? '#facc15' : '#4ade80');
+            return true;
+        }
+        if (r.kind === 'fail' && chest.isMimic) {   // 失敗＝罠の発動
+            this.addPopup('調べに失敗した！', '#ef4444');
+            this.openChest(chest);
+            return true;
+        }
+        this.addPopup('よく分からなかった…', '#94a3b8');   // わからなかった（ミミックでない宝箱の失敗も、同じ表示。まだ罠の仕組みがないため）
+        return true;
     },
 
     // Open chest or trigger Mimic encounter
@@ -114,14 +137,18 @@ export const interactMethods = {
         if (chest.isMimic) {
             // MIMIC TRAP!
             this.sound.playMimicGrowl();
-            this.sound.playHurt();
-            this.flashDamageScreen();
 
-            // Bite damage!
-            const biteDamage = 28;
-            this.playerTakeDamage(biteDamage, new THREE.Vector3(0, 0, 0));
-            this.particles.spawnBurst(chest.x, 1.2, chest.z, 0xdc2626, 20, 5.0);
-            this.addPopup(`ガブッ！ミミックの奇襲！ -${biteDamage}`, '#ef4444');
+            // 調べて内容がわかっていれば（chest.inspected）、奇襲は受けない。調べていない・わからなかった・失敗・スカウト系でない、は、奇襲される（ユーザー指示 2026-12-08。数値は草案）
+            if (chest.inspected) {
+                this.addPopup('ミミックだと分かっていた！ 構えて戦える', '#facc15');
+            } else {
+                this.sound.playHurt();
+                this.flashDamageScreen();
+                const biteDamage = mimicBite(chest.rank);
+                this.playerTakeDamage(biteDamage, new THREE.Vector3(0, 0, 0));
+                this.particles.spawnBurst(chest.x, 1.2, chest.z, 0xdc2626, 20, 5.0);
+                this.addPopup(`ガブッ！ミミックの奇襲！ -${biteDamage}`, '#ef4444');
+            }
 
             // Hide stationary chest object & disable solid collider so mimic and player can move freely
             chest.group.visible = false;
@@ -137,9 +164,10 @@ export const interactMethods = {
                 exp: 80,
                 radius: 0.95
             };
-            const m = new Monster('mimic', chest.x, chest.z, this.textures, mimicDef);
+            const scaled = mimicDefFor(mimicDef, chest.rank);   // 化けた宝箱のランクで、強さを変える（虹色は S ランクの相当。草案）
+            const m = new Monster('mimic', chest.x, chest.z, this.textures, scaled);
             // On mimic defeat: gives high rewards
-            m.exp = mimicDef.exp || 80;
+            m.exp = scaled.exp || 80;
             this.monsters.push(m);
             this.scene.add(m.sprite);
             this.notifyEnemyEngaged(m);

@@ -306,7 +306,7 @@ export const tilesNature = {
         const chestObj = {
             closedLook: closed, openLook: open,
             floorY: this.heightLevelAtTile(r, c) * this.heightStep, group, lidPivot: new THREE.Group(), baseMesh: null, sprite,
-            x: wx, z: wz, isMimic: !!objDef.isMimic, isOpen: false, targetLidAngle: 0, currentLidAngle: 0, respawnTimer: 0,
+            x: wx, z: wz, isMimic: !!objDef.isMimic, fixedMimic: !!objDef.isMimic, isOpen: false, targetLidAngle: 0, currentLidAngle: 0, respawnTimer: 0,
             respawnDuration: objDef.respawnTime || 120,
             lootTable: objDef.lootTable || [{ type: 'gold', min: 30, max: 80, name: 'ゴールド' }],
             radius: objDef.radius || 1.4, rank: objDef.rank
