@@ -311,7 +311,7 @@ export const tilesNature = {
         };
         this.chests.push(chestObj);
         if (objDef.solid) {
-            const rad = 0.7;
+            const rad = w * 0.5;   // 当たりは、画像の幅の半分（幅 1.4 のときの 0.7 と同じ割合）
             chestObj.collider = { minX: wx - rad, maxX: wx + rad, minZ: wz - rad, maxZ: wz + rad, blocksProjectiles: true };
             this.colliders.push(chestObj.collider);
         }

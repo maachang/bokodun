@@ -210,7 +210,7 @@ export const updatePlayerMethods = {
         if (this.player.climb) this.updateClimb(dt);   // よじ登り中: 目線の高さは、登りの動きで決める
         const targetFloorY = this.getFloorHeight(this.player.x, this.player.z, this.player.heightLevel);
         if (!this.player.climb) this.player.floorY = (this.player.floorY ?? targetFloorY) + (targetFloorY - (this.player.floorY ?? targetFloorY)) * Math.min(1, dt * 10);
-        const eyeHeight = 1.8 + (this.player.debugLift || 0) + this.player.floorY - playerFloorDepth - (this.player.isFalling ? this.player.fallDepth : 0);
+        const eyeHeight = 1.5 + (this.player.debugLift || 0) + this.player.floorY - playerFloorDepth - (this.player.isFalling ? this.player.fallDepth : 0);   // 目の高さ 1.8 → 1.5（ユーザー指示 2026-12-07: 子供・猫・宝箱が、完全に隠れてしまうため。1.5 は仮）
         this.updateCullChunks();   // 木の描画（近い木は従来どおり・遠い木は切り抜き）と、霧で見えなくなる遠さの木・影・草の非表示（区画ごと。1 マス動いたときだけ）
         this.camera.position.set(this.player.x, eyeHeight, this.player.z);
         this.fitCameraFar();   // 高い所では、描画距離をのばす
