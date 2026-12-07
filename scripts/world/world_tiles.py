@@ -116,9 +116,9 @@ def _tiles_grass(g):
     # 草原の見どころ（43-54）: 林（木のかたまり。格子の点だけなので、木の間は通れる）・茂み（花の茂みのかたまり）・お花畑・丘の上の一本木・池のまわりの草
     grove = gr & (patch2 > 0.60) & (d_water > 3)
     put(grove & lat & (u < 0.55), O.grass_tree)
-    put(grove & ~lat & (u2 < 0.10), O.bush_flower)
+    put(grove & ~lat & (u2 < 0.04), O.bush_flower)
     thicket = gr & (patch > 0.68) & (patch2 <= 0.60)
-    put(thicket & (u3 < 0.22), O.bush_flower); put(thicket & (u3 >= 0.22) & (u3 < 0.30), O.meadow_grass)
+    put(thicket & (u3 < 0.08), O.bush_flower); put(thicket & (u3 >= 0.08) & (u3 < 0.30), O.meadow_grass)   # 茂み: 花の茂み（オレンジ）を減らし（22%→8%）、草に
     meadow_f = gr & (patch < 0.26) & (patch2 < 0.5)                              # お花畑: 花が、まとまって咲く
     put(meadow_f & (u < 0.30), O.weed_flower); put(meadow_f & (u >= 0.30) & (u < 0.42), O.roadside_flowers); put(meadow_f & (u >= 0.42) & (u < 0.48), O.path_flower)
     put(gr & (elev >= 9) & (u < 0.012) & lat, O.grass_tree)                               # 丘の上の一本木
