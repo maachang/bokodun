@@ -207,6 +207,17 @@ def _tiles_snowRegion(g):
     for ch in grass:
         m = north & (obj == ch)
         obj[m & (u2 < 0.46)] = O.snow_dry_grass; obj[m & (u2 >= 0.46) & (u2 < 0.92)] = O.snow_grass; obj[m & (u2 >= 0.92)] = O.snow_moss
+    # 苔・地衣類は、ツンドラの地面と岩肌にだけ生える（雪・氷の上にはない）。ツンドラでは、かたまり（ノイズの高い所）が連続した面になる（調査 2026-12-07。草案・仮。苔の緑が目立つ、という 2026-12-05 の指摘があるので、かたまりの中だけ）
+    fl_ = g.floor
+    moss_ok = north & np.isin(fl_, [ord('u'), ord('r')])
+    m = north & (obj == O.snow_moss) & ~moss_ok
+    obj[m & (u2 < 0.5)] = O.snow_dry_grass; obj[m & (u2 >= 0.5)] = O.snow_grass                         # 雪・氷の上の苔は、草に
+    mat = moss_ok & (T.fbm(118, (16, 6, 2)) > 0.58)                                                     # 苔のかたまり（連続した面）
+    other = np.isin(obj, [O.snow_dry_grass, O.snow_grass, O.empty])
+    obj[mat & other & (u2 < 0.55) & g.free] = O.snow_moss
+    e = g.elev.astype(np.float32); cliff = (np.abs(np.diff(e, axis=1, prepend=e[:, :1])) >= 2) | (np.abs(np.diff(e, axis=0, prepend=e[:1, :])) >= 2)
+    nearc = T.box_mean(cliff.astype(np.float32), 2) > 0.03                                              # 岩肌（崖）のそばは、苔
+    obj[north & nearc & moss_ok & other & (g.u3 < 0.40) & g.free] = O.snow_moss
     for ch in flower: obj[north & (obj == ch)] = O.snow_flower
     for ch in tree: obj[north & (obj == ch)] = O.bare_tree
     g.floor[north & (g.floor == ord('g'))] = ord('u')   # 草の地面（海岸）は、ツンドラの地面に（ユーザー決定 2026-12-04 案 B）
@@ -612,6 +623,7 @@ def build_tiles(t):
     veg.tropical(g)   # 南国: 海沿いのヤシ・低い草のかたまり、シダはジャングルの木・水のそば（world_veg.py）
     veg.snow(g)   # 雪山・裾野: 尾根は薄く、くぼみに草、地面を覆う草、岩のそばの低い木（world_veg.py）
     veg.forest(g)   # 大森林: 床は薄く、光の穴の周りにシダ・草が密集（world_veg.py）
+    veg.cliff_foot(g)   # 崖・岩肌のそば: 草（草原）・シダ（森・南国）・多肉植物（砂漠）が増える（world_veg.py）
     veg.riverside(g)   # 草原の、湖・川のほとり（水辺の草・低木・木の帯。world_veg.py）
     swamp.place(g)   # 大きな湿地帯（カナロア大湖の北西。world_swamp.py）
     _tiles_water(g)

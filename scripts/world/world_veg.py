@@ -110,3 +110,20 @@ def tropical(g):
     cn = T.fbm(115, (14, 5, 2))
     put(min_spacing(coast & (obj == O.empty) & (cn > 0.52) & (u2 < 0.45), u2), O.palm)                  # 海沿いのヤシ: かたまり・ほぼ等間隔
     put(coast & (obj == O.empty) & (d_sea <= 8) & (T.fbm(116, (11, 4, 2)) > 0.50) & (u < 0.35), O.meadow_grass)   # 浜に近い低い草: かたまり
+
+
+def cliff_foot(g):
+    """崖・岩肌（隣との高さの差が 2 段以上）のそば: 水と日陰がたまるので、植物が増える（調査 2026-12-07。木のそばの草は、草原で入れてある）。
+    草原: 草、大森林・南国: シダ、砂漠: 多肉植物（岩のかげで苗が育つ）。雪の地域のコケは、world_tiles.py の _tiles_snowRegion（雪の地域の植物は、あとで置き換えるため）。
+    世界には、単独の岩の物体がほとんどないので、岩は、崖（地形の段差）で数える。数値は草案・仮"""
+    from terrain import GRASS, FOREST, TROPICAL, DESERT
+    biome, elev, free, obj, put, u, u2, u3 = g.biome, g.elev, g.free, g.obj, g.put, g.u, g.u2, g.u3
+    e = elev.astype(np.float32)
+    gx = np.abs(np.diff(e, axis=1, prepend=e[:, :1])); gy = np.abs(np.diff(e, axis=0, prepend=e[:1, :]))
+    cliff = (gx >= 2) | (gy >= 2)
+    near = T.box_mean(cliff.astype(np.float32), 2) > 0.03                       # 崖の 2 マス以内
+    emp = free & near & (obj == O.empty)
+    put(min_spacing(emp & (biome == GRASS) & (u < 0.35), u), O.meadow_grass)       # 草原: 崖のふもとは、草
+    put(emp & np.isin(biome, [FOREST, TROPICAL]) & (u2 < 0.30), O.fern)         # 湿った森・ジャングル: 崖のふもとは、シダ
+    put(min_spacing(emp & (biome == DESERT) & (g.floor == ord('d')) & (T._distance(g.land & (biome != DESERT)) > 10) & (u3 < 0.10), u3), O.succulent)      # 砂漠: 岩のかげに、多肉植物（まばら）
+
