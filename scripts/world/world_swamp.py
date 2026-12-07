@@ -58,13 +58,12 @@ def place(g):
     land_free = swamp & ~poison & ~pond
     near_water = _cheb_dist(pond, 6) <= 3                  # ガマは、浅い沼（水）のそばだけ（毒沼は、水に数えない）
     put = g.put
-    cat_n, gr_n, fl_n, tr_n = T.fbm(216, (10, 4, 2)), T.fbm(217, (12, 5, 2)), T.fbm(218, (14, 5, 2)), T.fbm(219, (9, 4, 2))   # ガマ・草・花・木の、かたまり（草案・仮）
+    cat_n, gr_n, tr_n = T.fbm(216, (10, 4, 2)), T.fbm(217, (12, 5, 2)), T.fbm(219, (9, 4, 2))   # ガマ・草・木の、かたまり（花は置かない: 毒々しい花の湿地の花は、北の湿地に置かない既存の規則）（草案・仮）
     put(land_free & free_obj & near_water & (cat_n > 0.46) & (g.u2 < 0.75), O.cattail_cluster)       # ガマ（群生）: 水のそばの、大きなかたまり
     put(land_free & free_obj & near_water & (cat_n <= 0.46) & (g.u2 < 0.08), O.cattail_single)   # ガマ（単体）: かたまりの外に、まばらに（ユーザー指示 2026-11-30）
     put(land_free & free_obj & ~near_water & (gr_n > 0.46) & (g.u3 < 0.80), O.marsh_grass)      # 湿地の草: かたまりの中は、びっしり
     put(land_free & free_obj & ~near_water & (gr_n <= 0.46) & (g.u3 < 0.12), O.marsh_grass)     # かたまりの外は、まばら
     put(land_free & free_obj & (n_tree < 0.12), O.marsh_weed)                  # 湿地の雑草
-    put(land_free & free_obj & (fl_n > 0.64) & (g.u2 < 0.18), O.marsh_flower)   # 湿地の花: かたまり（ドリフト）で咲く
     put(land_free & free_obj & (tr_n > 0.60) & (g.u3 > 0.80) & g.lat & (inner >= 3), O.swamp_tree_a)    # 湿地の木: かたまり（小さな高まり）に、通れる間隔で
     put(land_free & free_obj & (g.u > 0.985) & (inner >= 3), DEAD_CH)  # 枯れた根の木
     return swamp
