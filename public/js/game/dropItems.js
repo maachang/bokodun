@@ -1,6 +1,6 @@
 // 地面に落ちたドロップ（素材）の表示・目印・取得・寿命。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   仕様: docs/drop-list.md 7 章（ユーザー決定 2026-12-07。数値は草案・仮）。画像は public/images/drop/<素材ID>.png。
-//   素材は体当たり（触れる）で取れる。頭上でひし形が回り、足もとに光の輪。極上は光の柱も出る。3 分で消える（最後の 10 秒は点滅）。
+//   素材は体当たり（触れる）で取れる。マップを替えても消えない（そのマップに戻れば、残っている）。頭上でひし形が回り、足もとに光の輪。極上は光の柱も出る。3 分で消える（最後の 10 秒は点滅）。
 //   宝箱・イベント用のアイテムは未実装（宝箱は、開ける手間の仕様が未決）。
 import * as THREE from '/js/three.module.js';
 import { DROP_LIFE, dropMark, dropVisible } from '/js/game/drops.js';
@@ -42,7 +42,11 @@ export const dropItemMethods = {
     // 倒した敵 m の近くへ、素材 id を n 個、落とす（画像・目印つき）
     spawnDrop(id, n, m) {
         const a = Math.random() * Math.PI * 2, r = 0.1 + Math.random() * 0.4;
-        const x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r;
+        this.spawnDropAt(id, n, m.x + Math.cos(a) * r, m.z + Math.sin(a) * r, 0);
+    },
+
+    // 位置 (x, z)・落ちてから age 秒たった状態で、ドロップを置く（マップへ戻ったときの復元にも使う）
+    spawnDropAt(id, n, x, z, age) {
         const y = this.getFloorHeight(x, z, this.player.heightLevel);
         const mark = dropMark(id), tex = this.dropMarkTextures();
         const g = new THREE.Group();
@@ -60,7 +64,7 @@ export const dropItemMethods = {
         }
         g.position.set(x, y, z);
         this.scene.add(g);
-        (this.dropItems ??= []).push({ id, n, x, z, y, age: 0, g, item, diamond, halo });
+        (this.dropItems ??= []).push({ id, n, x, z, y, age, g, item, diamond, halo });
     },
 
     // 毎フレーム: 回転・ゆれ・点滅・寿命・取得
@@ -84,6 +88,25 @@ export const dropItemMethods = {
             d.diamond.position.y = 1.3 + Math.sin(d.age * 3) * 0.06;
             d.diamond.scale.set(Math.max(0.04, Math.abs(Math.cos(d.age * Math.PI * 2))) * 0.28, 0.38, 1);   // 1 秒に 1 回転（コマのように幅が変わる）
             d.halo.material.opacity = 0.35 + 0.15 * Math.sin(d.age * 2.5);
+        }
+    },
+
+    // マップを出るとき、落ちているドロップを、そのマップの分として覚える（消さない。近くで戦っていて、途中でマップが切り替わっても、戻れば残っている）。
+    //   消えるまでの時間は、マップを離れている間も進む（3 分で消える。離れた時刻 at を覚えて、戻ったときに、離れていた分を足す）
+    stashDrops(mapId) {
+        const L = this.dropItems ?? [];
+        if (L.length) (this.dropStore ??= {})[mapId] = [...(this.dropStore?.[mapId] ?? []), ...L.map(({ id, n, x, z, age }) => ({ id, n, x, z, age, at: Date.now() }))];
+        while (this.dropItems?.length) this.removeDrop(this.dropItems.length - 1);
+    },
+
+    // マップへ入ったとき、そのマップに覚えてあるドロップを、置き直す
+    restoreDrops(mapId) {
+        const L = this.dropStore?.[mapId];
+        if (!L) return;
+        delete this.dropStore[mapId];
+        for (const d of L) {
+            const age = d.age + (Date.now() - d.at) / 1000;   // 離れていた間の時間も進める
+            if (dropVisible(age) !== null) this.spawnDropAt(d.id, d.n, d.x, d.z, age);   // 3 分たっていたら、戻らない（消えた）
         }
     },
 

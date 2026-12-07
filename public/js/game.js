@@ -205,6 +205,7 @@ export class GameEngine {
         if (!loaded) return;   // マップのデータが読めなかったら、読み込みを打ち切る
         const { prevEnv, mapData } = loaded;
 
+        this.stashDrops(fromMapId);   // 落ちているドロップは、マップごとに覚える（js/game/dropItems.js）
         this.resetMapState();
 
         await this.resolveWeatherOuter(mapData);   // 街・町・村などの天気は、外のマップの延長（mapLoad.js）
@@ -243,6 +244,7 @@ export class GameEngine {
         // Spawn player
         // 別のマップから来たときの出現位置は、マップの spawnFrom（{ 元のマップID: {x, z, angle} }）があればそれを使う
         this.placePlayer(opts, fromMapId, mapId, mapData, tileSize);
+        this.restoreDrops(mapId);   // このマップに覚えてあるドロップを置き直す
 
         // Check if player spawns inside a collider and push out safely
         for (const c of this.colliders) {

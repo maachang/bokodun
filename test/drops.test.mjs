@@ -48,3 +48,19 @@ test('落ちたドロップの目印と寿命: 極上は金色＋光の柱。3 �
 test('ドロップ画像: 素材（極上を含む）の画像が、すべて public/images/drop/ にある', () => {
     for (const id of Object.keys(mat.materials)) assert.ok(fs.existsSync(path.join(process.cwd(), 'public/images/drop', `${id}.png`)), id);
 });
+
+test('マップを替えても、落ちているドロップは消えない（そのマップに戻れば残っている）。経過時間も引き継ぐ', async () => {
+    const { dropItemMethods } = await import(path.join(copyGameModules('drop-'), 'game', 'dropItems.js')).catch(() => ({}));
+    assert.ok(dropItemMethods, 'dropItems.js を読み込めない');
+    const removed = [];
+    const g = { ...dropItemMethods, dropItems: [{ id: 'a', n: 2, x: 1, z: 2, age: 30 }], removeDrop(i) { removed.push(i); this.dropItems.splice(i, 1); }, spawnDropAt(id, n, x, z, age) { this.dropItems.push({ id, n, x, z, age }); } };
+    g.stashDrops('m1');
+    assert.equal(g.dropItems.length, 0);
+    g.restoreDrops('m2'); assert.equal(g.dropItems.length, 0, '別のマップには出ない');
+    g.restoreDrops('m1');
+    assert.equal(g.dropItems.length, 1); assert.ok(g.dropItems[0].age >= 30 && g.dropItems[0].age < 31, '経過時間を引き継ぐ');
+    g.stashDrops('m1');
+    g.dropStore.m1[0].at -= 200 * 1000;   // 200 秒、離れていた
+    g.restoreDrops('m1');
+    assert.equal(g.dropItems.length, 0, '離れている間も進み、3 分たっていたら、消えている');
+});
