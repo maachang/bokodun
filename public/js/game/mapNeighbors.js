@@ -204,7 +204,7 @@ export const mapNeighborMethods = {
             const baseH = def.height ?? 4.8;
             const sv = baseH + ((gr * 5 + gc * 3) % 4 + 4) % 4 * 0.5 * (baseH / 4.8);
             tree.scale.set(sv * (def.aspect ?? (899 / 893)), sv, 1);
-            tree.position.set(wx, y0 - 0.08, wz);
+            tree.position.set(wx, y0 - 0.08 - (def.sinkRate ?? 0) * sv, wz);   // sinkRate: tilesNature.js と同じ（隣のマップの先読み）
             this.scene.add(tree);
             tree.updateMatrix(); tree.matrixAutoUpdate = false;
             this.treeSprites.push({ sprite: tree, shadow: null, far: treeMat, near: treeMatNear, vis: true });

@@ -44,7 +44,7 @@ export const tilesNature = {
             for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) lo = Math.min(lo, this.heightLevelAtTile(r + dr, c + dc));
             sink = liftH - lo * this.heightStep;
         }
-        tree.position.set(wx, -0.08 - sink, wz);
+        tree.position.set(wx, -0.08 - sink - (objDef.sinkRate ?? 0) * scaleVar, wz);   // sinkRate: 高さに対する割合だけ、さらに地面へ埋める（サボテン・多肉植物など。省略時は埋めない。仮）
         this.scene.add(tree);
         tree.updateMatrix(); tree.matrixAutoUpdate = false;   // 動かない: 毎フレームの行列の計算をしない
 
