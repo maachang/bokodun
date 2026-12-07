@@ -16385,9 +16385,8 @@
     "imageFile": "field/succulent.png",
     "sdId": 679,
     "texture": "fSucculent",
-    "sinkRate": 0.14,
     "aspect": 1.417,
-    "height": 1.8,
+    "height": 1.5,
     "solid": true,
     "description": "砂漠の多肉植物（sdServer 画像）"
   },
