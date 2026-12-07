@@ -14,8 +14,8 @@ export function plantMaterial(g, plantTex, texName, tint) {
     return g.plantMats.get(key);
 }
 
-// 草系は、すべて、高さの 8% を地面に埋める（仮。ユーザー指示 2026-11-30「全体に入れて」）。画像の下端が水平にそろって切れて見えるのを、地面で隠す
-export const PLANT_SINK = 0.08;
+// 草系は、すべて、高さの 14% を地面に埋める（仮。ユーザー指示 2026-11-30「全体に入れて」→ 2026-12-07「少し植物系は土に埋めても良さそう」で 8% から 14% へ）。画像の下端が水平にそろって切れて見えるのを、地面で隠す
+export const PLANT_SINK = 0.14;
 
 export const tilesNature = {
     tree(t) {
