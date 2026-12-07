@@ -609,6 +609,7 @@ def build_tiles(t):
     _tiles_beach(g)
     _tiles_wetland(g)
     veg.desert(g)   # 砂漠のサボテン・多肉植物・乾いた草（水・親木のそばに、ほぼ等間隔。world_veg.py）
+    veg.tropical(g)   # 南国: 海沿いのヤシ・低い草のかたまり、シダはジャングルの木・水のそば（world_veg.py）
     veg.snow(g)   # 雪山・裾野: 尾根は薄く、くぼみに草、地面を覆う草、岩のそばの低い木（world_veg.py）
     veg.forest(g)   # 大森林: 床は薄く、光の穴の周りにシダ・草が密集（world_veg.py）
     veg.riverside(g)   # 草原の、湖・川のほとり（水辺の草・低木・木の帯。world_veg.py）

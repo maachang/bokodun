@@ -91,3 +91,22 @@ def snow(g):
     nr = T.box_mean(rock, 2) > 0.02
     kr = foot & nr & (obj == O.empty) & (e >= 8) & (e <= 20)
     put(min_spacing(kr & (u < 0.25), u), O.conifer_tree_b)                      # 岩のそばの、低い木（ほぼ等間隔）
+
+
+def tropical(g):
+    """南国: 浜に近い帯は、低い草のかたまりとヤシ（かたまり・ほぼ等間隔）。シダは、ジャングルの木・水のそばにかたまる（床全体に独立にはまかない）"""
+    from terrain import TROPICAL
+    biome, d_sea, d_water, free, land, obj, put, u, u2, u3 = g.biome, g.d_sea, g.d_water, g.free, g.land, g.obj, g.put, g.u, g.u2, g.u3
+    tr = free & (biome == TROPICAL) & (T._distance(land & (biome != TROPICAL)) > 14)
+    ferns = [O.fern]
+    obj[tr & (obj == O.fern)] = O.empty                                         # 独立なシダを、いったん消して、置き直す
+    forest = np.isin(obj, [O.tropical_forest_a, O.tropical_forest_b, O.tropical_palm_forest, O.tropical_tree, O.palm, O.swamp_tree_a]).astype(np.float32)
+    nf = T.fbm(114, (10, 4, 2))
+    wn = np.clip(1 - d_water / 6.0, 0, 1)
+    fn = nf + 0.25 * (T.box_mean(forest, 3) > 0.05) + 0.15 * wn                 # 木のそば・水のそばは、シダが増える
+    ok = tr & (obj == O.empty)
+    put(ok & (fn > 0.58) & (u3 < 0.70), O.fern); put(ok & (fn <= 0.58) & (u3 < 0.03), O.fern)
+    coast = tr & (d_sea > 0) & (d_sea <= 14)
+    cn = T.fbm(115, (14, 5, 2))
+    put(min_spacing(coast & (obj == O.empty) & (cn > 0.52) & (u2 < 0.45), u2), O.palm)                  # 海沿いのヤシ: かたまり・ほぼ等間隔
+    put(coast & (obj == O.empty) & (d_sea <= 8) & (T.fbm(116, (11, 4, 2)) > 0.50) & (u < 0.35), O.meadow_grass)   # 浜に近い低い草: かたまり
