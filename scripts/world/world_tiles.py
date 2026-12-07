@@ -88,13 +88,28 @@ def _tiles_forest(g):
     put(thin_fo & (obj == O.empty) & (u < 0.15), O.meadow_grass)
 
 
+def _min_spacing(cand, key):
+    """候補のうち、3×3 の窓で key が最小のものだけ残す（隣り合わず、ほぼ等間隔になる。ポアソンディスクの簡易版）"""
+    k = np.where(cand, key, 2.0).astype(np.float32)
+    p = np.pad(k, 1, mode='constant', constant_values=2.0)
+    m = np.minimum.reduce([p[dy:dy + k.shape[0], dx:dx + k.shape[1]] for dy in range(3) for dx in range(3)])
+    return cand & (k <= m)
+
+
 def _tiles_grass(g):
     """草原。共有する変数は g（段階の間の入れ物）から受け取り、後の段階で使う変数は g へ書き戻す（元は build_tiles の一部）"""
     biome, d_water, elev, free, lat, obj, patch, patch2, put, u, u2, u3 = g.biome, g.d_water, g.elev, g.free, g.lat, g.obj, g.patch, g.patch2, g.put, g.u, g.u2, g.u3
     # --- 草原 ---
     gr = free & (biome == GRASS)
-    put(gr & (u < 0.12), O.meadow_grass)
-    put(gr & (u3 < 0.02), O.weed_flower); put(gr & (u3 >= 0.02) & (u3 < 0.035), O.roadside_flowers); put(gr & (u3 >= 0.035) & (u3 < 0.042), O.path_flower); put(gr & (u3 >= 0.042) & (u3 < 0.05), O.bush_flower)
+    clump = T.fbm(103, (14, 6, 3))                                              # 草のかたまり（草案: 低い周波数の密度の地図。数値は仮）
+    wnear = np.clip(1 - d_water / 7.0, 0, 1)                                    # 水のそば（7 マスまで）ほど、かたまりやすい
+    dens = clump + 0.14 * wnear
+    cand = gr & (u < np.where(dens > 0.54, 0.50, 0.025 + 0.4 * np.clip((dens - 0.40) / 0.14, 0, 1) ** 2))
+    put(_min_spacing(cand, u), O.meadow_grass)                                  # かたまりの中は、ほぼ等間隔（隣り合う草を作らない）
+    fl_c = T.fbm(104, (18, 7, 3))                                               # 花のかたまり（ドリフト）
+    fl_m = gr & (fl_c > 0.60) & (u3 < 0.16) | gr & (u3 < 0.008)
+    kind = u2 * 7 % 1.0
+    put(fl_m & (kind < 0.40), O.weed_flower); put(fl_m & (kind >= 0.40) & (kind < 0.70), O.roadside_flowers); put(fl_m & (kind >= 0.70) & (kind < 0.85), O.path_flower); put(fl_m & (kind >= 0.85), O.bush_flower)
     put(gr & (u2 < 0.01), O.lavender_flower); put(gr & (u3 > 0.995), O.grass_tree)                      # 一本立ちの木は、まれに
     # 草原の見どころ（43-54）: 林（木のかたまり。格子の点だけなので、木の間は通れる）・茂み（花の茂みのかたまり）・お花畑・丘の上の一本木・池のまわりの草
     grove = gr & (patch2 > 0.60) & (d_water > 3)
@@ -106,6 +121,8 @@ def _tiles_grass(g):
     put(meadow_f & (u < 0.30), O.weed_flower); put(meadow_f & (u >= 0.30) & (u < 0.42), O.roadside_flowers); put(meadow_f & (u >= 0.42) & (u < 0.48), O.path_flower)
     put(gr & (elev >= 9) & (u < 0.012) & lat, O.grass_tree)                               # 丘の上の一本木
     put(gr & (d_water <= 2) & (d_water > 0) & (u2 < 0.35) & (obj == O.empty), O.meadow_grass)  # 水辺は、草が濃い
+    near_tree = T.box_mean(obj == O.grass_tree, 3) > 0.02                       # 木のそば（3 マス）は、草が増える（草原は湿っているので、真下は薄くしない。仮）
+    put(_min_spacing(gr & near_tree & (obj == O.empty) & (u2 < 0.30), u2), O.meadow_grass)
     g.gr = gr
 
 
