@@ -7,6 +7,7 @@ sdServer の画像を、画像ID（sdId）で問い合わせて、更新のあ�
  - 判定: sdServer の image_updated_at が、scripts/sdImages.manifest.json に保存した値と違えば更新
  - 取り込み: 透明部分を自動クロップして（エントリに flip: true があれば、左右反転も）、エントリの画像ファイルに上書き（エントリに cropBottom があれば、さらに画像の下をその割合だけ切り取る。fullHeight があれば、高さ = fullHeight × (1 - cropBottom)）
  - 反映: 敵は scale の幅（高さは維持）、NPC・オブジェクトは aspect を、新しい画像の縦横比で更新
+ - 宝箱（objects.json の treasure_chest_*。dropSdId＝閉じた画像、dropOpenSdId＝開いた画像）は、特別扱い: 取り込んだあと、閉じた画像と開いた画像の「胴（下側）の幅」が同じになるように、開いた画像の表示幅（dropOpenWidth）と縦横比（dropAspect・dropOpenAspect）を計算して書く（ユーザー指示 2026-12-07）。画像は public/images/drop/ に置く
  - 記録: manifest に imageUpdatedAt（sdServer 側の更新時刻）と fileUpdatedAt（画像ファイルの更新時刻）を保存
 画像の URL（/uploads/…）は更新のたびに変わるため、保存するのは ID だけで、URL は毎回 API から取得する。
 
@@ -94,6 +95,53 @@ def set_field(path, key, field, fn):
     open(path, 'w', encoding='utf-8').write(t)
 
 
+def chest_targets():
+    """宝箱: (キー, 閉じた画像の sdId, 開いた画像の sdId, 閉じた画像の名前, 開いた画像の名前)"""
+    p = os.path.join(ROOT, 'public/data/objects.json')
+    return [(k, int(v['dropSdId']), int(v['dropOpenSdId']), v['dropImage'], v['dropOpenImage'])
+            for k, v in json.load(open(p, encoding='utf-8')).items() if 'dropSdId' in v and 'dropOpenSdId' in v]
+
+
+def body_width(im, frac):
+    """画像の下側（frac の割合）の、絵のある幅（画素）。宝箱の胴の幅"""
+    a = im.convert('RGBA').getchannel('A').point(lambda v: 255 if v > 16 else 0)
+    bb = a.crop((0, int(im.height * (1 - frac)), im.width, im.height)).getbbox()
+    return bb[2] - bb[0]
+
+
+def chest_align(key):
+    """閉じた画像と開いた画像の胴の幅を、同じにそろえる: 閉じた画像の表示幅（dropWidth）を基準に、開いた画像の表示幅・縦横比を、エントリへ書く"""
+    p = os.path.join(ROOT, 'public/data/objects.json')
+    d = json.load(open(p, encoding='utf-8'))[key]
+    c = Image.open(os.path.join(IMG, 'drop', d['dropImage'])); o = Image.open(os.path.join(IMG, 'drop', d['dropOpenImage']))
+    w = d.get('dropWidth', 1.4)
+    ow = w * (body_width(c, 0.4) / body_width(o, 0.3)) * o.width / c.width   # 閉じた胴の幅 = w × 胴/全幅（閉）。開いた胴の幅 = ow × 胴/全幅（開）。この 2 つを等しくする
+    set_field(p, key, 'dropAspect', lambda _: str(round(c.width / c.height, 3)))
+    set_field(p, key, 'dropOpenAspect', lambda _: str(round(o.width / o.height, 3)))
+    set_field(p, key, 'dropOpenWidth', lambda _: str(round(ow, 3)))
+    return round(ow, 3)
+
+
+def chest_stale(api, man, force):
+    """更新のあった宝箱（閉じた・開いたの、どちらかが更新）。戻り値: [(キー, [(sdId, 名前), ...])]"""
+    out = []
+    for key, cid, oid, cn, on in chest_targets():
+        st = [(sid, n) for sid, n in ((cid, cn), (oid, on)) if sid in api and (force or
+              man.get(str(sid), {}).get('imageUpdatedAt') != api[sid]['image_updated_at'] or not os.path.exists(os.path.join(IMG, 'drop', n)))]
+        if st: out.append((key, st))
+    return out
+
+
+def chest_apply(sd, api, man, todo):
+    for key, st in todo:
+        for sid, n in st:
+            im = trim(Image.open(io.BytesIO(urllib.request.urlopen(sd + api[sid]['image_path']).read())).convert('RGBA'))
+            dst = os.path.join(IMG, 'drop', n)
+            im.save(dst, optimize=True)
+            man[str(sid)] = {'imageUpdatedAt': api[sid]['image_updated_at'], 'fileUpdatedAt': iso(os.path.getmtime(dst))}
+        print('  宝箱 %-22s 開いた画像の幅を、胴の幅にそろえた: dropOpenWidth = %s' % (key, chest_align(key)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sd', default='http://127.0.0.1:3010')
@@ -139,9 +187,12 @@ def main():
             or not os.path.exists(os.path.join(IMG, rel))
         if stale:
             todo.append((path, key, sid, rel, kind))
-    print('更新対象: %d 件' % len(todo))
+    ctodo = chest_stale(api, man, a.force)
+    print('更新対象: %d 件（宝箱 %d 種）' % (len(todo), len(ctodo)))
     for path, key, sid, rel, kind in todo:
         print('  ID %-4d %-28s %s (sd: %s)' % (sid, rel, '' if a.apply else '←更新あり', api[sid]['image_updated_at']))
+    for key, st in ctodo:
+        print('  宝箱 %-22s %s' % (key, ' '.join('ID %d %s' % x for x in st) + ('' if a.apply else ' ←更新あり')))
     if not a.apply:
         return
 
@@ -162,6 +213,7 @@ def main():
         apply_size(path, key, kind, d0, im)
         if crop and 'fullHeight' in d0: set_field(path, key, 'height', lambda _: str(round(d0['fullHeight'] * (1 - crop), 2)))
         man[str(sid)] = {'imageUpdatedAt': api[sid]['image_updated_at'], 'fileUpdatedAt': iso(os.path.getmtime(dst))}
+    chest_apply(a.sd, api, man, ctodo)
     json.dump(dict(sorted(man.items(), key=lambda x: int(x[0]))), open(MANIFEST, 'w'), indent=2)
     open(MANIFEST, 'a').write('\n')
     print('取り込み完了: %d 件（画像 %d 枚）' % (len(todo), len(done)))
