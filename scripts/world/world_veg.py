@@ -50,3 +50,24 @@ def desert(g):
     put(sp & (u3 < 0.78), O.cactus); put(sp & (u3 >= 0.78), O.succulent)
     near_c = T.box_mean(np.isin(obj, [O.cactus, O.succulent]).astype(np.float32), 2) > 0.03
     put(min_spacing(de & (obj == O.empty) & near_c & (u < 0.40), u), O.arid_grass)   # サボテンのそばに、乾いた草（ほぼ等間隔）
+
+
+def forest(g):
+    """大森林: 林の床は薄く（暗い）、木が倒れてできた光の穴（空き地）の周りに、シダ・草が密集する。木の根元には、シダが付く。K の島の森（濃く決めてある）は、触らない"""
+    from terrain import FOREST
+    biome, free, land, obj, put, t, u, u2, u3 = g.biome, g.free, g.land, g.obj, g.put, g.t, g.u, g.u2, g.u3
+    isf = t.get('island_forest')
+    fo = free & (biome == FOREST) & (T._distance(land & (biome != FOREST)) > 14)
+    if isf is not None: fo &= ~isf
+    trees = [O.great_tree_a, O.great_tree_b]
+    gap = fo & (T.fbm(109, (20, 8, 3)) > 0.665)                                 # 光の穴（空き地。草案・仮）
+    for ch in trees: obj[gap & (obj == ch)] = O.empty                           # 穴の木は、倒れた
+    ring = fo & (T.box_mean(gap.astype(np.float32), 4) > 0.05)                  # 穴とそのまわり（4 マス）
+    obj[fo & (obj == O.fern) & ~ring] = O.empty                                 # 床の下草は、いったん消す（暗い所は薄い）
+    base = fo & ~ring & (obj == O.empty)
+    put(base & (u3 < 0.04), O.fern)                                             # 床は、まばら（4%）
+    root = fo & (T.box_mean(np.isin(obj, trees).astype(np.float32), 1) > 0.05) & ~np.isin(obj, trees) & (obj == O.empty)
+    put(root & (u2 < 0.22), O.fern)                                             # 木の根元は、シダ
+    inring = ring & ~np.isin(obj, trees) & np.isin(obj, [O.empty, O.fern])
+    put(inring & (u3 < 0.60), O.fern); put(inring & (u3 >= 0.60) & (u3 < 0.85), O.meadow_grass)   # 穴の周りは、シダ・草が密集
+    put(gap & np.isin(obj, [O.empty, O.fern, O.meadow_grass]) & (u2 < 0.06), O.bush_flower)         # 穴の中に、まれに花の茂み（目印にならない程度）
