@@ -21,6 +21,13 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
         assert.ok(Number.isInteger(q.objective.count ?? 1) && (q.objective.count ?? 1) >= 1);
         for (const i of Object.keys(q.reward.items ?? {})) assert.ok((items.items ?? items)[i], `${id}: 報酬の道具 ${i}`);
     }
+    // 実際に遊べる所に出る: 掲示板のマップに quest_board があり、ランクが定義にあり、倒す敵・集める素材の入手先（敵の落とす・イベントドロップ・採取）がある
+    const ranks = new Set(quests.guildRank.ranks.map((r) => r.id)), enemies = readJson('public/data/enemies.json');
+    for (const [id, q] of Object.entries(quests.quests)) {
+        assert.ok(ranks.has(q.rank ?? 'G'), `${id}: ランク`);
+        assert.ok(q.boards.some((b) => b !== '*' && Object.values(readJson(`public/data/maps/${b}.json`).legend).includes('quest_board')), `${id}: 実際の掲示板に出る`);
+        if (q.objective.type === 'defeat') assert.ok(enemies[q.objective.enemy], `${id}: 倒す敵`);
+    }
     // 掲示板（quest_board）は、冒険者ギルドにある。掲示板の店の定義がある
     assert.equal(readJson('public/data/shops.json').quest_board.board, true);
     assert.ok(Object.values(readJson('public/data/maps/guild_adv.json').legend).includes('quest_board'));

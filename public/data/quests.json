@@ -23,7 +23,7 @@
       "client": "宿屋の主人",
       "place": "グリーン王国　城下町の宿屋",
       "detail": "城下町の宿屋の主人が、薬草を切らして困っている。薬草を 5 つ集めて、ギルドの受付に報告する。",
-      "boards": ["guild_adv"],
+      "boards": ["guild_adv", "guild_adv_d"],
       "objective": { "type": "collect", "item": "herb", "count": 5, "label": "薬草を 5 つ集める" },
       "reward": { "gold": 200 }
     },
@@ -32,13 +32,106 @@
       "client": "道具屋の主人",
       "place": "グリーン王国　城下町の道具屋",
       "detail": "道具屋の主人が、ゴブリンの牙を仕入れたがっている。ゴブリンを倒して牙を 3 つ集め、ギルドの受付に報告する。依頼を受けている間だけ、ゴブリンが牙を（水色の目印で・消えずに）落とす。〔文章・数値は仮〕",
-      "boards": ["guild_adv"],
+      "boards": ["guild_adv", "guild_adv_d"],
       "objective": { "type": "collect", "item": "goblin_fang", "count": 3, "label": "ゴブリンの牙を 3 つ集める" },
       "eventDrops": [
         { "enemy": "goblin", "item": "goblin_fang", "rate": 0.6 }, { "enemy": "goblin_archer", "item": "goblin_fang", "rate": 0.6 },
         { "enemy": "goblin_scout", "item": "goblin_fang", "rate": 0.6 }, { "enemy": "goblin_soldier", "item": "goblin_fang", "rate": 0.6 }
       ],
       "reward": { "gold": 300 }
+    },
+    "strawberry_picking": {
+      "name": "野いちご集め", "rank": "G",
+      "client": "宿屋のおかみ",
+      "place": "グリーン王国　城下町の宿屋",
+      "detail": "宿屋のおかみが、デザート用の野いちごを欲しがっている。草原の草や花の上の「採取ポイント」で、野いちごを 5 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "wild_strawberry", "count": 5, "label": "野いちごを 5 つ集める"},
+      "reward": {"gold": 80}
+    },
+    "antidote_grass_picking": {
+      "name": "毒消し草集め", "rank": "G",
+      "client": "道具屋の女将",
+      "place": "グリーン王国　城下町の道具屋",
+      "detail": "道具屋の女将が、毒消しの材料の毒消し草を探している。草原の採取ポイントで、毒消し草を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "antidote_grass", "count": 4, "label": "毒消し草を 4 つ集める"},
+      "reward": {"gold": 90, "items": {"herb": 1}}
+    },
+    "rat_hunt": {
+      "name": "大ねずみ退治", "rank": "G",
+      "client": "道具屋の女将",
+      "place": "グリーン王国　城下町の道具屋",
+      "detail": "店の倉庫に大ねずみが増えて困っている。大ねずみを 5 匹倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "defeat", "enemy": "giant_rat", "count": 5, "label": "大ねずみを 5 匹倒す"},
+      "reward": {"gold": 70}
+    },
+    "slime_hunt": {
+      "name": "スライム退治", "rank": "G",
+      "client": "村長",
+      "place": "グリーン王国　近くの村",
+      "detail": "道ばたにスライムが増えている。スライムを 5 匹倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "defeat", "enemy": "slime", "count": 5, "label": "スライムを 5 匹倒す"},
+      "reward": {"gold": 60}
+    },
+    "small_meat": {
+      "name": "小動物の肉集め", "rank": "F",
+      "client": "宿屋の料理人",
+      "place": "グリーン王国　城下町の宿屋",
+      "detail": "宿屋の料理人が、まかない用の小動物の肉を欲しがっている。ねずみ・兎などを倒して、肉を 3 つ集める。依頼を受けている間は、大ねずみ・一角大兎が、肉を（水色の目印で・消えずに）落とす。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "meat_small", "count": 3, "label": "小動物の肉を 3 つ集める"},
+      "eventDrops": [ {"enemy": "giant_rat", "item": "meat_small", "rate": 0.5}, {"enemy": "horn_rabbit", "item": "meat_small", "rate": 0.5} ],
+      "reward": {"gold": 150, "items": {"potion": 1}}
+    },
+    "forest_mushroom_picking": {
+      "name": "森のきのこ集め", "rank": "F",
+      "client": "薬師",
+      "place": "グリーン王国　城下町の薬屋",
+      "detail": "薬師が、薬の材料の森のきのこを探している。樹海のシダや草の上の採取ポイントで、森のきのこを 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "forest_mushroom", "count": 4, "label": "森のきのこを 4 つ集める"},
+      "reward": {"gold": 180, "items": {"herb": 2}}
+    },
+    "rabbit_horn_hunt": {
+      "name": "一角大兎の角集め", "rank": "F",
+      "client": "武器屋の主人",
+      "place": "グリーン王国　城下町の武器屋",
+      "detail": "武器屋の主人が、飾り用の兎の角を欲しがっている。一角大兎を倒して、兎の角を 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "rabbit_horn", "count": 3, "label": "兎の角を 3 つ集める"},
+      "reward": {"gold": 200}
+    },
+    "small_stone": {
+      "name": "小魔石集め", "rank": "E",
+      "client": "魔法ギルドの受付",
+      "place": "グリーン王国　魔法ギルド",
+      "detail": "魔法ギルドの受付が、実験用の小魔石を集めている。アンデッド・妖精などを倒して、小魔石を 3 つ集める。依頼を受けている間は、スケルトン剣士・ゴースト・ノームが、小魔石を（水色の目印で・消えずに）落とす。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "magic_stone_s", "count": 3, "label": "小魔石を 3 つ集める"},
+      "eventDrops": [ {"enemy": "skeleton", "item": "magic_stone_s", "rate": 0.6}, {"enemy": "ghost", "item": "magic_stone_s", "rate": 0.6}, {"enemy": "gnome", "item": "magic_stone_s", "rate": 0.6} ],
+      "reward": {"gold": 350, "items": {"potion": 1}}
+    },
+    "copper_ore_picking": {
+      "name": "銅鉱石の調達", "rank": "E",
+      "client": "ドワーフの鍛冶屋",
+      "place": "グリーン王国　城下町の鍛冶屋",
+      "detail": "ドワーフの鍛冶屋が、銅鉱石を欲しがっている。山地の草の上の採取ポイントなどで、銅鉱石を 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "copper_ore", "count": 3, "label": "銅鉱石を 3 つ集める"},
+      "reward": {"gold": 400}
+    },
+    "wolf_fang_hunt": {
+      "name": "大狼の牙集め", "rank": "D",
+      "client": "道具屋の女将",
+      "place": "グリーン王国　城下町の道具屋",
+      "detail": "街道に大狼が出て、商人が困っている。大狼を倒して、狼の牙を 3 つ集める。依頼を受けている間は、大狼が牙を（水色の目印で・消えずに）落とす。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "collect", "item": "wolf_fang", "count": 3, "label": "狼の牙を 3 つ集める"},
+      "eventDrops": [ {"enemy": "great_wolf", "item": "wolf_fang", "rate": 0.6} ],
+      "reward": {"gold": 800, "items": {"high_potion": 1}}
     }
   }
 }
