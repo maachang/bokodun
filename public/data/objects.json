@@ -1514,15 +1514,6 @@
     "respawnTime": 180,
     "description": "ミミック（虹色の宝箱に化けた凶悪モンスター。見た目は宝箱の画像と同じで、開けようとすると襲いかかる。宝箱と同じく通れる）"
   },
-  "mimic_chest": {
-    "type": "chest",
-    "texture": "chest",
-    "solid": true,
-    "radius": 0.8,
-    "isMimic": true,
-    "respawnTime": 180,
-    "description": "ミミック宝箱（外見は宝箱だが開けようとすると牙を剥いて襲いかかる凶悪モンスター）"
-  },
   "fire_jet_trap": {
     "type": "fire_jet",
     "texture": "fireVent",

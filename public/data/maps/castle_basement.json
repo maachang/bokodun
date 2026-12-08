@@ -34,7 +34,7 @@
     "X": "pop_chomper",
     "V": "pop_hidden_spikes",
     "F": "fire_jet_trap",
-    "U": "mimic_chest"
+    "U": "mimic_chest_iron"
   },
   "enemies": {
     "S": "slime",
