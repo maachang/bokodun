@@ -54,6 +54,7 @@ import { questMethods } from '/js/game/quest.js';
 import { guildRankMethods } from '/js/game/guildRank.js';
 import { dropMethods } from '/js/game/drops.js';
 import { dropItemMethods } from '/js/game/dropItems.js';
+import { gatherMethods } from '/js/game/gather.js';
 import { guildStorageMethods } from '/js/game/guildStorage.js';
 import { lifeMethods } from '/js/game/life.js';
 import { TREE_SHADOWS, TREE_SHADOW_OPACITY, TEST_RUN_SPEED_SCALE, CLIMB_RISE, CLIMB_SEC, CLIMB_HOLD_SEC, compassDirection, NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE, CULL_CHUNK, FOOTSTEP_STRIDE, effectPower, HIT_FEEDBACK, SHOP_PAGE_SIZE } from '/js/game/constants.js';
@@ -244,6 +245,7 @@ export class GameEngine {
         // Spawn player
         // 別のマップから来たときの出現位置は、マップの spawnFrom（{ 元のマップID: {x, z, angle} }）があればそれを使う
         this.placePlayer(opts, fromMapId, mapId, mapData, tileSize);
+        this.spawnGatherPoints(mapData, tileSize);   // 採取ポイントの目印（js/game/gather.js）
         this.restoreDrops(mapId);   // このマップに覚えてあるドロップを置き直す
 
         // Check if player spawns inside a collider and push out safely
@@ -339,7 +341,7 @@ export class GameEngine {
         this.updateTimeOfDay(dt);   // 空・光・霧の、時間帯の色（js/game/timeLight.js）
         this.updateWeatherFx(dt);   // 天気の見た目（くもり・雨・雪・雷。js/game/weatherFx.js）
         this.updateLife(dt); this.updateBossBar(dt);   // 時間による、街の窓・屋台・人の変化（js/game/life.js）／ボスの HP バー（js/game/bossBar.js）
-        this.updateSkyFx(dt); this.updateDrops(dt);   // 空の太陽・月・星（js/game/skyFx.js）／落ちたドロップ（js/game/dropItems.js）
+        this.updateSkyFx(dt); this.updateDrops(dt); this.updateGather(dt);   // 空の太陽・月・星（js/game/skyFx.js）／落ちたドロップ（js/game/dropItems.js）
         this.updateBgm(dt);   // BGM（場面・ボスで、曲を切り替える）
         this.updateAmbience(dt);   // 環境音（場面で、風・波・鳥・水滴などを切り替える）
 
@@ -385,4 +387,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, guildRankMethods, dropMethods, dropItemMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, guildRankMethods, dropMethods, dropItemMethods, gatherMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

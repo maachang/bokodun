@@ -103,6 +103,8 @@ export const interactMethods = {
                 }
             }
         }
+        // 2. 採取ポイント（草・きのこ・鉱石など。js/game/gather.js）
+        if (this.tryGather()) return true;
         return false;
     },
 

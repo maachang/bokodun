@@ -80,3 +80,19 @@ test('マップを替えても、落ちているドロップは消えない（�
     g.restoreDrops('m1');
     assert.equal(g.dropItems.length, 0, '離れている間も進み、3 分たっていたら、消えている');
 });
+
+test('採取ポイント: 外の世界のマップだけ。1 メッシュに 3〜6 か所・間隔 8 マス以上・毎回同じ。素材は、定義のあるもの', async () => {
+    const { pickGatherPoints, GATHER_RULES, GATHER_SPACING } = await import(path.join(copyGameModules('drop-'), 'game', 'gather.js'));
+    for (const r of GATHER_RULES) for (const [id] of r.mats) assert.ok(mat.materials[id]?.price > 0, `${id}: 素材の定義`);
+    const dir = path.join(process.cwd(), 'public/data/maps');
+    let n = 0;
+    for (const f of fs.readdirSync(dir).filter((x) => /^w_\d+_\d+\.json$/.test(x)).filter((_, i) => i % 6 === 0)) {
+        const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')), p = pickGatherPoints(d);
+        assert.ok(p.length >= 3 && p.length <= 6, `${f}: ${p.length} か所`);
+        assert.deepEqual(pickGatherPoints(d), p, `${f}: 毎回同じ`);
+        for (const a of p) for (const b of p) if (a !== b) assert.ok(Math.hypot(a.r - b.r, a.c - b.c) >= GATHER_SPACING, `${f}: 間隔`);
+        n++;
+    }
+    assert.ok(n > 20);
+    assert.deepEqual(pickGatherPoints({ id: 'town', layout: [[1]], legend: { 1: 'fern' }, floorLayer: ['f'] }), [], '世界のマップ以外には、出ない');
+});
