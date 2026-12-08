@@ -97,6 +97,23 @@ test('回復道具: 重さ＋ダイスをダメージ表に通した分だけ回
     assert.equal(g.player.staminaExhausted, false);
 });
 
+test('肉を食べる: HP とスタミナが回復（竜の肉は MP も）。どれも満タンなら食べない（減らない）', async () => {
+    const g = await engine();
+    g.items = buildItems(D('items.json'), D('equipment.json'), D('magic.json'), D('materials.json'));
+    g.addItem('meat_beast', 2); g.addItem('meat_dragon', 1);
+    g.player.hp = g.player.maxHp; g.player.mp = g.player.maxMp; g.player.stamina = g.player.maxStamina;
+    assert.equal(g.useItem('meat_beast').ok, false);
+    assert.equal(g.itemCount('meat_beast'), 2, '満タンなら、減らない');
+    g.player.hp = 3; g.player.stamina = 2;
+    const r = withRandom(0.5, () => g.useItem('meat_beast'));
+    assert.equal(r.ok, true); assert.match(r.message, /HP \+.*スタミナ \+/);
+    assert.ok(g.player.hp > 3 && g.player.stamina > 2 && g.itemCount('meat_beast') === 1);
+    g.player.mp = 0; g.player.maxMp = Math.max(g.player.maxMp, 20);
+    const d = withRandom(0.5, () => g.useItem('meat_dragon'));
+    assert.match(d.message, /MP \+/, '竜の肉は MP も回復');
+    assert.equal(g.items.meat_beast.kind, 'material', '売る素材のまま');
+});
+
 test('薬師・医術師のレベルで、回復道具の効果が増える', async () => {
     const g = await engine();
     assert.equal(g.healItemRate(), 1);

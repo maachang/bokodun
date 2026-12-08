@@ -6,7 +6,7 @@
 
 export function buildItems(items, equipment, magic, materials = null) {
     const out = { ...items };
-    for (const [id, m] of Object.entries(materials?.materials ?? {})) out[id] = { id, name: m.name, kind: 'material', price: m.price };   // 敵の素材（materials.json。js/game/drops.js）
+    for (const [id, m] of Object.entries(materials?.materials ?? {})) out[id] = { id, name: m.name, kind: 'material', price: m.price, ...(m.eat ? { effect: { type: 'eat', ...m.eat } } : {}) };   // 敵の素材（materials.json。js/game/drops.js）
     for (const w of equipment.weapons) {
         out[w.id] = { id: w.id, name: w.name, kind: 'weapon', weaponClass: w.weaponClass, category: w.category, blunt: !!w.blunt, twoHanded: !!w.twoHanded, weightRange: w.weight, dice: w.dice };
     }

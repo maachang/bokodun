@@ -64,9 +64,19 @@ EXTRA = [
  ('magic_stone_s', '小魔石', 10), ('magic_stone_m', '中魔石', 100), ('magic_stone_l', '大魔石', 900), ('magic_stone_xl', '極大魔石', 5000),
  ('meat_small', '小動物の肉', 5), ('meat_beast', '獣の肉', 25), ('meat_fine', '上等な獣の肉', 120), ('meat_dragon', '竜の肉', 600),
 ]
+# 肉を食べたときの回復（2026-12-08。ユーザー指示「HP とスタミナが回復する（竜は MP も）」。重さ・ダイスは草案・仮。道具の回復と同じ形: 重さ＋ダイス → ダメージ表）
+#   小動物 ≒ 薬草・気付け草、獣 ≒ ポーション、上等 ≒ ハイポーション、竜 ≒ ハイポーション以上＋魔力の霊水
+D = lambda w, k: {'weight': w, 'dice': {'n': 1, 'm': 4, 'k': k}}
+EAT = {
+    'meat_small': {'hp': D(10, 16), 'stamina': D(10, 10)},
+    'meat_beast': {'hp': D(25, 20), 'stamina': D(10, 20)},
+    'meat_fine': {'hp': D(40, 28), 'stamina': D(25, 22)},
+    'meat_dragon': {'hp': D(40, 40), 'stamina': D(40, 30), 'mp': D(25, 16)},
+}
 for mid, name, price in EXTRA:
     assert mid not in mats, mid
     mats[mid] = {'name': name, 'price': price}
+    if mid in EAT: mats[mid]['eat'] = EAT[mid]
 # 魔石・肉の割り当て（2026-12-08。ユーザー指示「魔石・肉の割り当て」。割り当て・確率は草案・仮。docs/drop-list.md 6 章）
 #   魔石: アンデッド・妖精・悪魔・竜（飛竜系は除く）・ゴーレム（ミミックは除く）。ランク 1〜3 小・4〜6 中・7〜8 大・9〜10 極大。素材とは別に、もう 1 回判定する（草案。素材の確率と同じ。ボスは必ず 1 個）
 #   肉: 獣・爬虫類・竜。素材の確率の半分（ボスも同じ）。獣は敵ごとに小動物／獣／上等な獣を割り当て、竜は SS 以上のみ竜の肉

@@ -83,6 +83,18 @@ export const inventoryMethods = {
                 if (p.staminaExhausted && p.stamina >= p.maxStamina * this.staminaDef.resumeRatio) p.staminaExhausted = false;
                 return done(`${it.name}を使いました（スタミナ +${Math.round(p.stamina - before)}）`);
             }
+            case 'eat': {   // 肉を食べる: HP・スタミナ（竜の肉は MP も）が、同時に回復する。どれも回復できないときは、使わない（js/game/itemDefs.js・scripts/gen_materials.py。数値は草案・仮）
+                const got = [];
+                if (e.hp && p.hp < p.maxHp) { const b = p.hp; p.hp = Math.min(p.maxHp, p.hp + this.rollHealAmount(e.hp)); got.push(`HP +${Math.round(p.hp - b)}`); }
+                if (e.mp && p.mp < p.maxMp) { const b = p.mp; p.mp = Math.min(p.maxMp, p.mp + this.rollHealAmount(e.mp)); got.push(`MP +${Math.round(p.mp - b)}`); }
+                if (e.stamina && (p.stamina < p.maxStamina || p.staminaExhausted)) {
+                    const b = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + this.rollHealAmount(e.stamina)); p.staminaPause = 0;
+                    if (p.staminaExhausted && p.stamina >= p.maxStamina * this.staminaDef.resumeRatio) p.staminaExhausted = false;
+                    got.push(`スタミナ +${Math.round(p.stamina - b)}`);
+                }
+                if (!got.length) return { ok: false, message: 'いまは食べる必要がありません（満タンです）' };
+                return done(`${it.name}を食べました（${got.join('・')}）`);
+            }
             case 'regen_boost':   // 疲労回復の香: 一定時間、スタミナの自然回復が増える。回復遅延も打ち消す
                 p.buffs = { ...p.buffs, staminaRegenRate: { t: e.duration, rate: e.rate } };
                 if (e.cureRegenDelay) p.staminaPause = 0;

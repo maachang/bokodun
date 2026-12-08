@@ -479,19 +479,99 @@
   },
   "meat_small": {
    "name": "小動物の肉",
-   "price": 5
+   "price": 5,
+   "eat": {
+    "hp": {
+     "weight": 10,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 16
+     }
+    },
+    "stamina": {
+     "weight": 10,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 10
+     }
+    }
+   }
   },
   "meat_beast": {
    "name": "獣の肉",
-   "price": 25
+   "price": 25,
+   "eat": {
+    "hp": {
+     "weight": 25,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 20
+     }
+    },
+    "stamina": {
+     "weight": 10,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 20
+     }
+    }
+   }
   },
   "meat_fine": {
    "name": "上等な獣の肉",
-   "price": 120
+   "price": 120,
+   "eat": {
+    "hp": {
+     "weight": 40,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 28
+     }
+    },
+    "stamina": {
+     "weight": 25,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 22
+     }
+    }
+   }
   },
   "meat_dragon": {
    "name": "竜の肉",
-   "price": 600
+   "price": 600,
+   "eat": {
+    "hp": {
+     "weight": 40,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 40
+     }
+    },
+    "stamina": {
+     "weight": 40,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 30
+     }
+    },
+    "mp": {
+     "weight": 25,
+     "dice": {
+      "n": 1,
+      "m": 4,
+      "k": 16
+     }
+    }
+   }
   }
  },
  "drops": {
