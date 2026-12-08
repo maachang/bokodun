@@ -16,7 +16,8 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
         assert.ok(q.name && q.detail && q.objective.label, `${id}: 名前・詳細・目標の文章`);
         for (const b of q.boards) assert.ok(b === '*' || maps.includes(`${b}.json`), `${id}: 掲示板のギルド ${b}`);
         assert.ok(['collect', 'defeat', 'visit'].includes(q.objective.type), `${id}: 目標の種類`);
-        if (q.objective.type === 'collect') assert.ok((items.items ?? items)[q.objective.item], `${id}: 集める道具が、定義にある`);
+        if (q.objective.type === 'collect') assert.ok((items.items ?? items)[q.objective.item] || readJson('public/data/materials.json').materials[q.objective.item], `${id}: 集める道具・素材が、定義にある`);
+        for (const e of q.eventDrops ?? []) assert.ok(readJson('public/data/enemies.json')[e.enemy] && readJson('public/data/materials.json').materials[e.item] && e.rate > 0 && e.rate <= 1, `${id}: イベントドロップ ${e.enemy}`);
         assert.ok(Number.isInteger(q.objective.count ?? 1) && (q.objective.count ?? 1) >= 1);
         for (const i of Object.keys(q.reward.items ?? {})) assert.ok((items.items ?? items)[i], `${id}: 報酬の道具 ${i}`);
     }
@@ -25,7 +26,7 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
     assert.ok(Object.values(readJson('public/data/maps/guild_adv.json').legend).includes('quest_board'));
 });
 
-async function engine(defs = quests) {
+async function engine(defs = { ...quests, quests: { herb_gathering: quests.quests.herb_gathering } }) {   // 既定は、見本の「薬草集め」だけ（ほかの依頼を足しても、この仕組みのテストは変わらない）
     const { questMethods } = await import(path.join(copyGameModules('quest-'), 'game', 'quest.js'));
     const inv = { herb: 0 };
     const g = { ...questMethods, questDefs: defs, currentMapId: 'guild_adv', mapData: { name: '冒険者ギルド', tileSize: 4, layout: [], legend: {} }, gameMinutes: () => 1440 + 14 * 60 + 5,

@@ -1,5 +1,5 @@
 {
-  "_comment": "依頼（受注イベント）の定義（ユーザー指示 2026-11-30: 冒険者ギルドの掲示板で受け、ギルドの受付に達成を報告する。同時に 1 つだけ・達成した依頼は、もう受けられない）。今は、仕組みの見本が 1 件だけ（数値・文章は仮）。依頼の中身は、ユーザーと決めながら足す。形: name（依頼の名前）・client（依頼主）・place（場所）・detail（詳細）・boards（掲示板に出すギルドのマップ ID の一覧。'*' はすべてのギルド）・objective（目標。type は collect＝道具を集める {item, count} ／ defeat＝敵を倒す {enemy, count}（受けたあとに倒した数） ／ visit＝人に会いに行く {npc, map}（その人の話しかけられる距離まで行く）。label＝目標の文章）・reward（報酬。gold・items {道具 ID: 個数}）。",
+  "_comment": "依頼（受注イベント）の定義（ユーザー指示 2026-11-30: 冒険者ギルドの掲示板で受け、ギルドの受付に達成を報告する。同時に 1 つだけ・達成した依頼は、もう受けられない）。今は、仕組みの見本が 1 件だけ（数値・文章は仮）。依頼の中身は、ユーザーと決めながら足す。形: name（依頼の名前）・client（依頼主）・place（場所）・detail（詳細）・boards（掲示板に出すギルドのマップ ID の一覧。'*' はすべてのギルド）・objective（目標。type は collect＝道具を集める {item, count} ／ defeat＝敵を倒す {enemy, count}（受けたあとに倒した数） ／ visit＝人に会いに行く {npc, map}（その人の話しかけられる距離まで行く）。label＝目標の文章）・reward（報酬。gold・items {道具 ID: 個数}）。　eventDrops（任意。2026-12-08 追加。数値は仮）: 〔{ enemy, item, rate, count }〕。この依頼を受けている間だけ、その敵を倒すと、確率 rate で、item を「イベントアイテム」（水色の目印・消えない）として落とす（js/game/drops.js の rollEventDrop）。",
   "guildRank": {
     "_note": "冒険者ギルドのランクと、依頼の貢献度（草案・仮。2026-12-05 ユーザー「暫定値で作っておいて、後で変更する」。docs/guild-economy-spec.md 2 章）。ランクの条件 = 戦闘職でいちばん高いレベル level 以上 かつ 貢献度 contribution 以上（昇格は、冒険者ギルドの受付で手続き）。依頼の貢献度 = 依頼のランク（rank。省略は G）の questContribution（依頼ごとに contribution で上書きもできる）。貢献度が下がって、今のランクの条件を下回ると、ランクも下がる。",
     "ranks": [
@@ -26,6 +26,19 @@
       "boards": ["guild_adv"],
       "objective": { "type": "collect", "item": "herb", "count": 5, "label": "薬草を 5 つ集める" },
       "reward": { "gold": 200 }
+    },
+    "goblin_fang_hunt": {
+      "name": "ゴブリンの牙集め", "rank": "G",
+      "client": "道具屋の主人",
+      "place": "グリーン王国　城下町の道具屋",
+      "detail": "道具屋の主人が、ゴブリンの牙を仕入れたがっている。ゴブリンを倒して牙を 3 つ集め、ギルドの受付に報告する。依頼を受けている間だけ、ゴブリンが牙を（水色の目印で・消えずに）落とす。〔文章・数値は仮〕",
+      "boards": ["guild_adv"],
+      "objective": { "type": "collect", "item": "goblin_fang", "count": 3, "label": "ゴブリンの牙を 3 つ集める" },
+      "eventDrops": [
+        { "enemy": "goblin", "item": "goblin_fang", "rate": 0.6 }, { "enemy": "goblin_archer", "item": "goblin_fang", "rate": 0.6 },
+        { "enemy": "goblin_scout", "item": "goblin_fang", "rate": 0.6 }, { "enemy": "goblin_soldier", "item": "goblin_fang", "rate": 0.6 }
+      ],
+      "reward": { "gold": 300 }
     }
   }
 }

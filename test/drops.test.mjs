@@ -96,3 +96,20 @@ test('採取ポイント: 外の世界のマップだけ。1 メッシュに 3�
     assert.ok(n > 20);
     assert.deepEqual(pickGatherPoints({ id: 'town', layout: [[1]], legend: { 1: 'fern' }, floorLayer: ['f'] }), [], '世界のマップ以外には、出ない');
 });
+
+test('イベントアイテム: 依頼中だけ、指定の敵が落とす。水色の目印で、消えない', async () => {
+    const { dropMark, dropVisible } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
+    assert.deepEqual(dropMark('goblin_fang', true), { color: 0x67e8f9, beam: true });
+    assert.equal(dropVisible(99999, true), true, '消えない・点滅しない');
+    assert.equal(dropVisible(99999), null);
+    const quests = J('quests.json'), spawned = [];
+    const g = await engine();
+    Object.assign(g, { questDef: (id) => quests.quests[id], spawnDrop: (id, n, m, ev) => spawned.push([id, n, ev]), quest: { current: null, done: [] } });
+    g.rollEventDrop({ type: 'goblin' }, () => 0);
+    assert.equal(spawned.length, 0, '依頼を受けていないときは、落とさない');
+    g.quest.current = { id: 'goblin_fang_hunt' };
+    g.rollEventDrop({ type: 'goblin' }, () => 0);
+    assert.deepEqual(spawned, [['goblin_fang', 1, true]]);
+    g.rollEventDrop({ type: 'goblin' }, () => 0.99); g.rollEventDrop({ type: 'slime' }, () => 0);
+    assert.equal(spawned.length, 1, '確率に外れたとき・別の敵は、落とさない');
+});
