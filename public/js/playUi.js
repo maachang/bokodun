@@ -236,9 +236,15 @@ function initItems(S) {
     const itemDetailBody = (id, note = '') => {
         const it = game.items[id];
         return html`<h3>${it.name}</h3><p>所持 ${game.itemCount(id)} 個</p><p>${effectText(it)}</p><p>価格 ${it.price ?? '—'}${it.price ? ' G' : ''}</p>`
-            + (game.itemCount(id) > 0 ? html`<div style="margin:8px 0"><button data-use="${id}">使う</button></div>` : '') + html`<p style="color:#fbbf24;min-height:1.4em">${note}</p>`;
+            + (game.itemCount(id) > 0 ? html`<div style="margin:8px 0"><button data-use="${id}">使う</button></div>` : '')
+            + (it.autoUsable ? html`<div style="margin:8px 0"><button data-auto="${id}">自動使用: ${game.isAutoUse(id) ? 'ON' : 'OFF'}</button>　<small>必要になったとき、自動で使う</small></div>` : '') + html`<p style="color:#fbbf24;min-height:1.4em">${note}</p>`;
     };
     on(E.winBody, 'click', '.pick[data-item]', (e, t) => { S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.item)); S.setBack(() => S.openWin('item')); });
+    on(E.winBody, 'click', '[data-auto]', (e, t) => {   // 自動使用の ON / OFF（js/game/autoUse.js）
+        game.setAutoUse(t.dataset.auto, !game.isAutoUse(t.dataset.auto));
+        S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.auto, `自動使用を ${game.isAutoUse(t.dataset.auto) ? 'ON' : 'OFF'} にしました`));
+        S.setBack(() => S.openWin('item'));
+    });
     on(E.winBody, 'click', '[data-use]', (e, t) => {
         const r = game.useItem(t.dataset.use);
         S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.use, r.message));

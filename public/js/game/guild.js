@@ -54,6 +54,7 @@ export const guildMethods = {
     playerDie(cause = '力尽きた…') {
         const p = this.player;
         if (p.dying) return;
+        if (this.tryAutoRevive?.(cause)) return;   // 蘇生の薬の自動使用が ON なら、死なずに復帰する（js/game/autoUse.js）
         p.dying = true; p.hp = 0; p.status = {};
         this.sound?.playPlayerDeath?.();
         if (this.ui?.die) { this.ui.die(`冒険者は ${cause}`); return; }

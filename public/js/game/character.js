@@ -105,7 +105,7 @@ export const characterMethods = {
     selfSpellUseless(spell) {
         const p = this.player;
         if (spell.type !== 'heal') return null;
-        if (spell.target === 'status') return p.status?.poison?.t > 0 ? null : '毒にかかっていません';   // キュアーポイズン
+        if (spell.target === 'status') return (p.status?.poison?.t > 0 || p.status?.venom?.t > 0) ? null : '毒にかかっていません';   // キュアーポイズン
         if (spell.target === 'stamina') return (p.stamina >= p.maxStamina && !p.staminaExhausted) ? 'スタミナは満タンです' : null;
         return p.hp >= p.maxHp ? 'HPは満タンです' : null;
     },
@@ -119,7 +119,7 @@ export const characterMethods = {
             if (p.staminaExhausted && p.stamina >= p.maxStamina * this.staminaDef.resumeRatio) p.staminaExhausted = false;
             this.addPopup(`スタミナ +${Math.round(p.stamina - before)}`, '#facc15');
         } else if (spell.type === 'heal' && spell.target === 'status') {
-            delete p.status.poison;   // 毒と猛毒を治す（猛毒の状態は、まだ毒と同じ扱い。inventory.js の毒消しと同じ）
+            delete p.status.poison; delete p.status.venom;   // 毒と猛毒を治す
             this.addPopup('毒が治った', '#c084fc');
         } else if (spell.type === 'heal') {
             const before = p.hp;

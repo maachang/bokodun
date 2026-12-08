@@ -312,9 +312,9 @@ export const combatMethods = {
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする
     applyPlayerStatus(type, opt = {}) {
-        const names = { poison: '毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い' };
-        const colors = { poison: '#a3e635', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc' };
-        if (this.isStatusImmune(type)) return false;   // アクセサリで無効（毒・麻痺。accessory.js）
+        const names = { poison: '毒', venom: '猛毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い' };
+        const colors = { poison: '#a3e635', venom: '#65a30d', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc' };
+        if (this.isStatusImmune(type === 'venom' ? 'poison' : type)) return false;   // アクセサリで無効（毒・麻痺。猛毒は、毒の無効が効く。accessory.js）
         this.player.status ??= {};
         const cur = this.player.status[type];
         const t = opt.t ?? 4;
@@ -332,16 +332,16 @@ export const combatMethods = {
             const e = st[type];
             e.t -= dt;
             if (e.t <= 0) { delete st[type]; continue; }
-            if ((type === 'poison' || type === 'burn') && e.dps) {
+            if ((type === 'poison' || type === 'venom' || type === 'burn') && e.dps) {
                 e.tick -= dt;
                 if (e.tick <= 0) {
                     e.tick += 0.5;
                     const dmg = Math.max(1, Math.round(e.dps * 0.5));
                     this.player.hp = Math.max(0, this.player.hp - dmg);
                     this.sound.playHurt?.();
-                    this.particles.spawnBurst(this.player.x, (this.player.floorY ?? 0) + 1.0, this.player.z, type === 'poison' ? 0xa3e635 : 0xfb923c, 4, 1.5);
+                    this.particles.spawnBurst(this.player.x, (this.player.floorY ?? 0) + 1.0, this.player.z, type === 'poison' ? 0xa3e635 : type === 'venom' ? 0x65a30d : 0xfb923c, 4, 1.5);
                     if (this.player.hp <= 0) {
-                        this.playerDie(type === 'poison' ? '毒で力尽きた…' : '火傷で力尽きた…');   // 墓の画面 → 最後にセーブしたギルドで復活（js/game/guild.js）
+                        this.playerDie(type === 'poison' ? '毒で力尽きた…' : type === 'venom' ? '猛毒で力尽きた…' : '火傷で力尽きた…');   // 墓の画面 → 最後にセーブしたギルドで復活（js/game/guild.js）
                         return;
                     }
                 }

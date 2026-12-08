@@ -102,10 +102,15 @@ export const inventoryMethods = {
             case 'light':   // たいまつ: 一定時間、暗さ（夜・暗い洞窟）で悪くなった視界を戻す（魔法のライトと同じ効果。js/game/timeLight.js）
                 p.buffs = { ...p.buffs, light: { t: e.duration, restore: e.restore, minFar: e.minFar } };
                 return done(`${it.name}をともしました（${e.duration}秒間、明るくなります）`);
-            case 'cure_poison': case 'cure_venom':   // 猛毒の状態は、まだない（毒だけ）
-                if (!(p.status?.poison?.t > 0)) return { ok: false, message: '毒にかかっていません' };
-                delete p.status.poison;
-                return done(`${it.name}を使いました（毒が治りました）`);
+            case 'cure_poison': case 'cure_venom': {   // 毒消し: 毒を治す。猛毒は、薬師 Lv20 以上か医術師だけが治せる（venomRequires）。猛毒消し: 誰でも、毒と猛毒を治す（docs/item-spec.md 3 章）
+                const poison = p.status?.poison?.t > 0, venom = p.status?.venom?.t > 0;
+                if (!poison && !venom) return { ok: false, message: '毒にかかっていません' };
+                const canVenom = e.type === 'cure_venom' || (e.venomRequires ?? []).some((q) => (p.jobs?.levels?.[q.job] ?? 0) >= q.level);
+                if (venom && !canVenom && !poison) return { ok: false, message: '猛毒には、この毒消しは効きません（猛毒消しが必要です）' };
+                if (poison) delete p.status.poison;
+                if (venom && canVenom) delete p.status.venom;
+                return done(`${it.name}を使いました（${venom && !canVenom ? '毒が治りました。猛毒は残っています' : venom && poison ? '毒と猛毒が治りました' : venom ? '猛毒が治りました' : '毒が治りました'}）`);
+            }
             case 'cure_paralysis':
                 if (!(p.status?.paralysis?.t > 0)) return { ok: false, message: '麻痺していません' };
                 delete p.status.paralysis;

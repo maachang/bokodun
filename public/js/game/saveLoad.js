@@ -46,6 +46,7 @@ export const saveLoadMethods = {
             plus: { ...(p.plus ?? {}) },
             stock: this.buildStockSave(),
             magics: [...p.magics],
+            autoUse: { ...(p.autoUse ?? {}) },   // 道具の自動使用の ON/OFF（js/game/autoUse.js）
             world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) },   // ゲーム内の分（js/game/clock.js）
             quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done] },   // 依頼（js/game/quest.js）
             guild: { lastId: this.guildLastId ?? null, contribution: this.advContribution ?? 0, rank: this.advRankId?.() ?? 'G', merchantContribution: this.merchContribution ?? 0, merchantRank: this.guildRankId?.('merchant') ?? 'G', storage: { ...this.guildBox().items }, gear: Object.fromEntries(Object.entries(this.guildBox().gear).map(([id, g]) => [id, { ...g }])) }   // 最後にセーブしたギルドと、預かり（js/game/guild.js・guildStorage.js）   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
@@ -84,6 +85,10 @@ export const saveLoadMethods = {
             for (const [id, n] of Object.entries(data.guild.storage ?? {})) if (['consumable', 'key'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(box.items).length < 99) box.items[id] = n;
             for (const [id, g] of Object.entries(data.guild.gear ?? {})) { const e = this.equipDefOf(id); if (e && id !== 'fists' && isInt(g?.weight, e.range[0], e.range[1]) && Object.keys(box.items).length + Object.keys(box.gear).length < 99) box.gear[id] = { weight: g.weight, plus: isInt(g.plus, 1, this.rules.combat.plusMax ?? 3) ? g.plus : 0 }; }
             this._guildBox = box;
+        }
+        if (data.autoUse && typeof data.autoUse === 'object') {   // 自動使用: 自動使用できる道具の ID・真偽値だけ
+            p.autoUse = {};
+            for (const [id, b] of Object.entries(data.autoUse)) if (this.items[id]?.autoUsable && typeof b === 'boolean') p.autoUse[id] = b;
         }
         if (data.inventory && typeof data.inventory === 'object') {   // 所持品（定義にある道具だけ。個数は 1〜99）
             p.inventory = {};

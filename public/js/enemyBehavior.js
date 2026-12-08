@@ -100,7 +100,7 @@ function deriveInflictions(p, ab, def) {
     // 状態異常（プレイヤーへ）: 攻撃が当たったとき、能力に応じて、一定の確率で、プレイヤーを状態異常にする
     //   poison=毒（継続ダメージ）/ burn=火傷（継続ダメージ）/ slow=鈍足 / paralysis=麻痺（少しの間、動けない）/ silence=沈黙（魔法が使えない）/ curse=呪い（攻撃力が下がる）
     p.inflict = [];
-    if (ab.has('venom')) p.inflict.push({ type: 'poison', chance: 0.55, t: 8, dps: 4 });
+    if (ab.has('venom')) p.inflict.push({ type: 'venom', chance: 0.55, t: 12, dps: 6 });   // 猛毒: 毒の約 2 倍のダメージ・長く続く（2026-12-08。数値は草案・仮。docs/item-spec.md 3 章）
     else if (ab.has('poison')) p.inflict.push({ type: 'poison', chance: 0.45, t: 6, dps: 3 });
     if (ab.has('burn')) p.inflict.push({ type: 'burn', chance: 0.4, t: 4, dps: 4 });
     if (ab.has('paralysis')) p.inflict.push({ type: 'paralysis', chance: 0.3, t: 1.0 });

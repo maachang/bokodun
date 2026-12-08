@@ -373,7 +373,8 @@ test('クマ: 縄張りの中でウロウロし、攻撃を始めると、近く
 test('個性（能力から自動）: 状態異常・盾持ち・召喚・瞬間移動・潜る・待ち伏せ・範囲攻撃・盗む・生命力吸収が、能力から決まる', async () => {
     const { deriveProfile } = await load();
     const pf = (id) => deriveProfile({ ...defs[id], id });
-    assert.ok(pf('cobra').inflict.some(f => f.type === 'poison'), 'コブラは毒');
+    assert.ok(pf('cobra').inflict.some(f => f.type === 'venom' && f.dps > 3 && f.t > 6), 'コブラは猛毒（毒の約 2 倍のダメージ・長く続く）');
+    assert.ok(pf('poison_toad').inflict.some(f => f.type === 'poison'), '毒蛙は毒');
     assert.ok(pf('naga_female').inflict.some(f => f.type === 'paralysis') && pf('naga_female').inflict.some(f => f.type === 'silence'), 'ナーガ（雌）は、麻痺・沈黙');
     assert.ok(pf('fallen_priest').inflict.some(f => f.type === 'curse'), '堕落した司祭は、呪い');
     assert.ok(pf('hobgoblin_female').inflict.some(f => f.type === 'slow'), '鈍足');

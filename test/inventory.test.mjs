@@ -114,6 +114,59 @@ test('肉を食べる: HP とスタミナが回復（竜の肉は MP も）。�
     assert.equal(g.items.meat_beast.kind, 'material', '売る素材のまま');
 });
 
+test('猛毒: 毒消しは、薬師 Lv20 以上か医術師だけが治せる。猛毒消しは、誰でも毒と猛毒を治す', async () => {
+    const g = await engine();
+    g.addItem('antidote', 3); g.addItem('venom_cure', 1);
+    g.player.jobs.levels = { fighter: 1 };
+    g.player.status = { venom: { t: 10, dps: 6 } };
+    const r = g.useItem('antidote');
+    assert.equal(r.ok, false); assert.match(r.message, /猛毒消しが必要/);
+    assert.equal(g.itemCount('antidote'), 3, '効かなければ、減らない');
+    g.player.status = { poison: { t: 5, dps: 3 }, venom: { t: 10, dps: 6 } };
+    assert.match(g.useItem('antidote').message, /猛毒は残っています/);
+    assert.equal(g.player.status.poison, undefined); assert.ok(g.player.status.venom);
+    assert.equal(g.useItem('venom_cure').ok, true);
+    assert.equal(g.player.status.venom, undefined, '猛毒消しは、誰でも治せる');
+    g.player.jobs.levels = { apothecary: 20 };
+    g.player.status = { venom: { t: 10, dps: 6 } };
+    assert.equal(g.useItem('antidote').ok, true, '薬師 Lv20 なら、毒消しで治せる');
+    assert.equal(g.player.status.venom, undefined);
+    g.player.jobs.levels = { physician: 1 };
+    g.player.status = { venom: { t: 10, dps: 6 } };
+    assert.equal(g.useItem('antidote').ok, true, '医術師なら、毒消しで治せる');
+});
+
+test('自動使用: 既定は OFF。ON にした道具だけ、必要になったとき（HP 30% 以下・毒・猛毒・麻痺・力尽き・死亡）、足りる中でいちばん弱いものを使う', async () => {
+    const g = await engine();
+    g.player.hp = g.player.maxHp = 100; g.player.mp = g.player.maxMp = 50; g.player.jobs.levels = { fighter: 1 };
+    g.addItem('herb', 3); g.addItem('potion', 3); g.addItem('antidote', 1); g.addItem('venom_cure', 1); g.addItem('paralysis_cure', 1); g.addItem('revive_potion', 1);
+    g.player.hp = 10;
+    g.updateAutoUse(0.1); assert.equal(g.itemCount('herb'), 3, '既定は OFF');
+    g.setAutoUse('herb', true); g.setAutoUse('potion', true); g.setAutoUse('no_such', true);
+    assert.equal(g.player.autoUse.no_such, undefined, '自動使用できない・定義にないものは、入れない');
+    g.player.hp = 50; g.updateAutoUse(0.1); assert.equal(g.itemCount('herb'), 3, 'HP が 30% より多ければ、使わない');
+    g.player.hp = 29; g.updateAutoUse(0.1);
+    assert.equal(g.itemCount('herb') + g.itemCount('potion'), 5, '1 個だけ使う');
+    assert.ok(g.player.hp > 29);
+    g.player.hp = 5; g.updateAutoUse(0.1); assert.equal(g.itemCount('herb') + g.itemCount('potion'), 5, '1 秒は、次を使わない');
+    g.updateAutoUse(1.2); assert.equal(g.itemCount('herb') + g.itemCount('potion'), 4);
+    // 毒・猛毒・麻痺
+    g.setAutoUse('antidote', true); g.setAutoUse('venom_cure', true); g.setAutoUse('paralysis_cure', true);
+    g.player.hp = 100; g.player.autoUseCd = 0;
+    g.player.status = { paralysis: { t: 2 } }; g.updateAutoUse(0.1);
+    assert.equal(g.player.status.paralysis, undefined, '麻痺は、すぐ治す'); assert.equal(g.itemCount('paralysis_cure'), 0);
+    g.player.autoUseCd = 0; g.player.status = { venom: { t: 9, dps: 6 } }; g.updateAutoUse(0.1);
+    assert.equal(g.player.status.venom, undefined); assert.equal(g.itemCount('venom_cure'), 0, '毒消しが効かない人は、猛毒消しを使う');
+    g.player.autoUseCd = 0; g.player.status = { poison: { t: 9, dps: 3 } }; g.updateAutoUse(0.1);
+    assert.equal(g.player.status.poison, undefined); assert.equal(g.itemCount('antidote'), 0);
+    // 死亡: 蘇生の薬
+    assert.equal(g.tryAutoRevive('力尽きた…'), false, '自動使用が OFF なら、復帰しない');
+    g.setAutoUse('revive_potion', true);
+    assert.equal(g.tryAutoRevive('奈落の底で力尽きた…'), false, '奈落の底は、対象外');
+    g.player.hp = 0; assert.equal(g.tryAutoRevive('力尽きた…'), true);
+    assert.ok(g.player.hp >= 1); assert.equal(g.itemCount('revive_potion'), 0);
+});
+
 test('薬師・医術師のレベルで、回復道具の効果が増える', async () => {
     const g = await engine();
     assert.equal(g.healItemRate(), 1);
