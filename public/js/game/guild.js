@@ -61,6 +61,14 @@ export const guildMethods = {
         this.addPopup?.(`GAME OVER! ${cause}`, '#ef4444');   // 画面（ui）がないとき（テストなど）は、表示だけ
     },
 
+    // 帰還の石: 最後にセーブしたギルドへ戻る（マップを読み込み直す。HP・MP・持ち物はそのまま）
+    async returnToGuild(id = this.guildRespawnId()) {
+        const p = this.player;
+        p.fallDepth = 0; p.fallVelocityY = 0; p.pitch = 0;
+        try { await this.loadMap(id); }
+        catch (e) { console.warn('ギルドへ戻れません:', id, e?.message); }
+    },
+
     // 墓の画面のあと: 最後にセーブしたギルドで復活する（マップを読み込み直すが、保存データは読み直さない）
     async reviveAtGuild() {
         const p = this.player;

@@ -30,7 +30,7 @@ export function initPlayUi(game) {
     initTalk(S);
     initKeys(S);
     initTimeAndFit(S);
-    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die, questChanged: () => S.questChanged?.() };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
+    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die, closeWin: () => S.closeWin(), questChanged: () => S.questChanged?.() };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
     S.renderSlots(); S.renderMenu(); S.showTime(); S.fit();
     // 動きの確認は、ブラウザのコンソールから（例: mock.die()、mock.bossHit()、mock.talk('村人', '…')、mock.guild()）
     window.mock = { die: () => S.game.playerDie(), guild: S.guild, talk: S.talk, openDebug: S.openDebug, bossHit: S.bossHit, bossEnd: S.bossEnd };

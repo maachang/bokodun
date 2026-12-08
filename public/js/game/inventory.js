@@ -115,8 +115,15 @@ export const inventoryMethods = {
                 if (!(p.status?.paralysis?.t > 0)) return { ok: false, message: '麻痺していません' };
                 delete p.status.paralysis;
                 return done(`${it.name}を使いました（麻痺が治りました）`);
-            case 'revive': return { ok: false, message: '戦闘不能のときに使う道具です（いまは使えません）' };
-            case 'return_town': return { ok: false, message: '帰還の機能は、まだありません' };
+            case 'revive': return { ok: false, message: '蘇生の薬は、倒れたときに使う道具です。「自動使用」を ON にしておくと、倒れたときに自動で使われます' };
+            case 'return_town': {   // 帰還の石: 最後にセーブしたギルドの前へ戻る（死んだときの復活先と同じ。HP などはそのまま。草案・仮）
+                const to = this.guildRespawnId();
+                if (this.currentMapId === to) return { ok: false, message: 'ここが、戻る先です（最後にセーブしたギルド）' };
+                if (p.isFalling || p.dying) return { ok: false, message: 'いまは使えません' };
+                this.ui?.closeWin?.();   // 道具の画面を閉じて、戻る（マップを読み込み直す）
+                this.returnToGuild(to);
+                return done(`${it.name}を使いました（光に包まれて、ギルドへ戻ります）`);
+            }
             default: return { ok: false, message: 'いまは使えません' };
         }
     }

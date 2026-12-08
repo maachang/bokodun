@@ -167,6 +167,19 @@ test('自動使用: 既定は OFF。ON にした道具だけ、必要になっ�
     assert.ok(g.player.hp >= 1); assert.equal(g.itemCount('revive_potion'), 0);
 });
 
+test('帰還の石: 最後にセーブしたギルドへ戻る（HP・持ち物はそのまま）。ギルドにいるときは使えず、減らない', async () => {
+    const g = await engine();
+    const loaded = [];
+    g.loadMap = async (id) => { loaded.push(id); g.currentMapId = id; };
+    g.addItem('return_stone', 2);
+    g.currentMapId = 'w_05_05'; g.guildLastId = 'guild_adv_d'; g.player.hp = 7;
+    const r = g.useItem('return_stone');
+    assert.equal(r.ok, true); await Promise.resolve();
+    assert.deepEqual(loaded, ['guild_adv_d']); assert.equal(g.itemCount('return_stone'), 1); assert.equal(g.player.hp, 7, 'HP はそのまま');
+    const r2 = g.useItem('return_stone');
+    assert.equal(r2.ok, false); assert.match(r2.message, /戻る先/); assert.equal(g.itemCount('return_stone'), 1, 'ギルドでは、減らない');
+});
+
 test('薬師・医術師のレベルで、回復道具の効果が増える', async () => {
     const g = await engine();
     assert.equal(g.healItemRate(), 1);
@@ -202,7 +215,7 @@ test('状態異常を治す道具・疲労回復の香・使えない道具', as
     g.updateStamina(25);
     assert.ok(!(g.player.buffs.staminaRegenRate.t > 0), '20 秒で切れる');
     // まだ使えないもの
-    for (const id of ['revive_potion', 'return_stone', 'key']) { assert.equal(g.useItem(id).ok, false, id); assert.equal(g.itemCount(id), 1, `${id}: 減らない`); }
+    for (const id of ['revive_potion', 'key']) { assert.equal(g.useItem(id).ok, false, id); assert.equal(g.itemCount(id), 1, `${id}: 減らない`); }
     assert.equal(g.useItem('no_such').ok, false);
     assert.equal(g.useItem('herb').ok, false, '持っていない');
 });
