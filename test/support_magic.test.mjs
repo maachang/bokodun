@@ -100,12 +100,16 @@ test('スピーディー: 重ね掛けはせず、かけ直すと時間が戻る
     assert.equal(g.player.buffs.moveSpeedRate.rate, 1.3, '倍率は重ならない');
 });
 
-test('フライ: 浮遊する。基本 30 秒に、レベル × 0.5 秒を足す。切れたら降りる', async () => {
+test('フライ: 浮遊する。基本 30 秒に、レベル × 0.5 秒と、知力が 10 を超えた分 × 1 秒を足す。切れたら降りる', async () => {
     const { g } = await engine();
     assert.equal(g.isFloating(), false);
     g.player.level = 10;
     g.castSelfSpell(g.items.fly, 0);
-    assert.equal(g.player.buffs.fly.t, 35);
+    const intel = g.effAbilities().intel;
+    assert.equal(g.player.buffs.fly.t, 35 + Math.max(0, intel - 10), `知力 ${intel}`);
+    g.player.buffs = {}; g.player.abilities = { ...g.player.abilities, intel: 30 }; g.castSelfSpell(g.items.fly, 0);
+    assert.ok(g.player.buffs.fly.t >= 35 + 10, '知力が高いほど長い');
+    g.player.buffs = {}; g.castSelfSpell(g.items.fly, 0);
     assert.equal(g.isFloating(), true);
     g.player.buffs.fly.t = 0;
     assert.equal(g.isFloating(), false);

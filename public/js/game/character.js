@@ -126,7 +126,8 @@ export const characterMethods = {
             p.hp = Math.min(p.maxHp, p.hp + power);
             this.addPopup(`HP +${Math.round(p.hp - before)}`, '#4ade80');
         } else if (spell.effect) {
-            const sec = Math.round(spell.effect.duration + (spell.effect.perLevel ?? 0) * p.level);   // フライは、基本 30 秒に、レベルで伸びる（草案）
+            const pa = spell.effect.perAbility;   // 能力でも伸びる（フライ: 知力が 10 を超えた分 × 1 秒。2026-12-09 草案・仮。アクセサリ込みの能力値）
+            const sec = Math.round(spell.effect.duration + (spell.effect.perLevel ?? 0) * p.level + (pa ? Math.max(0, (this.effAbilities()[pa.key] ?? 0) - pa.base) * pa.per : 0));   // フライは、基本 30 秒に、レベルと能力で伸びる（草案）
             p.buffs = { ...p.buffs, [spell.effect.type]: { t: sec, rate: spell.effect.rate, restore: spell.effect.restore, minFar: spell.effect.minFar } };   // 同じ効果は、時間をつけ直す（重ね掛けなし）
             this.addPopup(`${spell.name}！ ${sec}秒`, '#60a5fa');
         }
