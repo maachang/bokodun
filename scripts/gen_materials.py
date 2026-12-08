@@ -67,6 +67,27 @@ EXTRA = [
 for mid, name, price in EXTRA:
     assert mid not in mats, mid
     mats[mid] = {'name': name, 'price': price}
+# 魔石・肉の割り当て（2026-12-08。ユーザー指示「魔石・肉の割り当て」。割り当て・確率は草案・仮。docs/drop-list.md 6 章）
+#   魔石: アンデッド・妖精・悪魔・竜（飛竜系は除く）・ゴーレム（ミミックは除く）。ランク 1〜3 小・4〜6 中・7〜8 大・9〜10 極大。素材とは別に、もう 1 回判定する（草案。素材の確率と同じ。ボスは必ず 1 個）
+#   肉: 獣・爬虫類・竜。素材の確率の半分（ボスも同じ）。獣は敵ごとに小動物／獣／上等な獣を割り当て、竜は SS 以上のみ竜の肉
+STONE_FAM = {'undead', 'fairy', 'demon', 'dragon', 'golem'}
+STONE_NOT = {'mimic', 'wyvern', 'water_dragon'}
+STONE_ID = lambda r: 'magic_stone_s' if r <= 3 else 'magic_stone_m' if r <= 6 else 'magic_stone_l' if r <= 8 else 'magic_stone_xl'
+MEAT_SMALL = {'giant_rat', 'sand_rat', 'giant_bat', 'horn_rabbit', 'almiraj', 'fat_sparrow', 'poison_toad', 'horned_toad', 'cobra'}
+MEAT_FINE = {'griffon', 'chimera', 'manticore', 'cerberus', 'fenrir'}
+for k, v in E.items():
+    if v.get('family') == 'human':
+        continue
+    r, ex = v['rank'], []
+    if v.get('family') in STONE_FAM and k not in STONE_NOT:
+        ex.append({'id': STONE_ID(r), 'p': 1.0 if v.get('boss') else DROP_RATE[r - 1]})
+    meat = None
+    if v.get('family') == 'dragon' and r >= 9: meat = 'meat_dragon'
+    elif k in MEAT_SMALL: meat = 'meat_small'
+    elif k in MEAT_FINE: meat = 'meat_fine'
+    elif v.get('family') in ('beast', 'reptile'): meat = 'meat_beast'
+    if meat: ex.append({'id': meat, 'p': round(DROP_RATE[r - 1] / 2, 3)})
+    if ex: drops[k]['extra'] = ex
 human = [k for k, v in E.items() if v.get('family') == 'human']
 missing = [k for k in E if k not in seen and k not in human]
 assert not missing, missing

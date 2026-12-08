@@ -26,11 +26,27 @@ test('通常の敵: 確率で素材 1 個。ボス: 必ず 2〜3 個＋極上 1 
     assert.deepEqual(g.rollEnemyDrop({ type: 'slime' }, () => 0.99), null, '外れ');
     assert.deepEqual(g.rollEnemyDrop({ type: 'slime' }, () => 0).materials, { slime_jelly: 1 });
     const b = g.rollEnemyDrop({ type: 'lich' }, () => 0.99);
-    assert.deepEqual(b.materials, { lich_crystal: 3, lich_crystal_rare: 1 });
+    assert.deepEqual(b.materials, { lich_crystal: 3, lich_crystal_rare: 1, magic_stone_l: 1 }, 'ボスは魔石（大）も必ず 1 個');
     const h = g.rollEnemyDrop({ type: 'thief' }, () => 0);
     assert.ok(h.gold > 0 && g.player.gold === h.gold);
     assert.equal(g.items.lich_crystal_rare.price, 1500 * 3, '極上素材は、ランクの売値の 3 倍（リッチは r8 = 1500G）');
     assert.equal(g.items.slime_jelly.kind, 'material');
+});
+
+test('魔石・肉の割り当て: 魔石はアンデッド・妖精・悪魔・竜（飛竜除く）・ゴーレム、肉は獣・爬虫類・竜。人間・スライム・虫にはない', async () => {
+    for (const d of Object.values(mat.drops)) for (const x of d.extra ?? []) assert.ok(mat.materials[x.id]?.price > 0 && x.p > 0 && x.p <= 1, x.id);
+    const ids = (k) => (mat.drops[k].extra ?? []).map((x) => x.id);
+    assert.deepEqual(ids('skeleton'), ['magic_stone_s']);
+    assert.deepEqual(ids('stone_golem'), ['magic_stone_m']);
+    assert.deepEqual(ids('wyvern'), [], '飛竜は魔石なし');
+    assert.deepEqual(ids('red_dragon'), ['magic_stone_xl', 'meat_dragon']);
+    assert.deepEqual(ids('giant_rat'), ['meat_small']);
+    assert.deepEqual(ids('great_wolf'), ['meat_beast']);
+    assert.deepEqual(ids('griffon'), ['meat_fine']);
+    for (const k of ['slime', 'ant_pawn', 'thief', 'goblin', 'mimic']) assert.deepEqual(ids(k), [], k);
+    const g = await engine();
+    assert.deepEqual(g.rollEnemyDrop({ type: 'giant_rat' }, () => 0).materials, { rat_tail: 1, meat_small: 1 }, '素材と肉の両方');
+    assert.deepEqual(g.rollEnemyDrop({ type: 'giant_rat' }, () => 0.4).materials, { rat_tail: 1 }, '肉は素材の確率の半分（0.25）');
 });
 
 test('落ちたドロップの目印と寿命: 極上は金色＋光の柱。3 分で消え、最後の 10 秒は点滅', async () => {

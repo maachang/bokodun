@@ -516,28 +516,76 @@
    "rare": "slime_core_rare"
   },
   "skeleton": {
-   "material": "old_bone"
+   "material": "old_bone",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.45
+    }
+   ]
   },
   "zombie": {
-   "material": "old_bone"
+   "material": "old_bone",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.5
+    }
+   ]
   },
   "lesser_vampire": {
-   "material": "old_bone"
+   "material": "old_bone",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.45
+    }
+   ]
   },
   "ghost": {
-   "material": "ghost_cloth"
+   "material": "ghost_cloth",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.45
+    }
+   ]
   },
   "phantom": {
-   "material": "ghost_cloth"
+   "material": "ghost_cloth",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "banshee": {
-   "material": "ghost_cloth"
+   "material": "ghost_cloth",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "ghoul": {
-   "material": "ghoul_claw"
+   "material": "ghoul_claw",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.45
+    }
+   ]
   },
   "vampire": {
-   "material": "vampire_fang"
+   "material": "vampire_fang",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "vampire_lord": {
    "material": "vampire_fang",
@@ -545,7 +593,13 @@
     2,
     3
    ],
-   "rare": "vampire_fang_rare"
+   "rare": "vampire_fang_rare",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 1.0
+    }
+   ]
   },
   "lich": {
    "material": "lich_crystal",
@@ -553,7 +607,13 @@
     2,
     3
    ],
-   "rare": "lich_crystal_rare"
+   "rare": "lich_crystal_rare",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 1.0
+    }
+   ]
   },
   "no_life_king": {
    "material": "deadking_relic",
@@ -561,7 +621,13 @@
     2,
     3
    ],
-   "rare": "deadking_relic_rare"
+   "rare": "deadking_relic_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "no_life_king_f": {
    "material": "deadking_relic",
@@ -569,7 +635,13 @@
     2,
     3
    ],
-   "rare": "deadking_relic_rare"
+   "rare": "deadking_relic_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "goblin": {
    "material": "goblin_fang"
@@ -663,16 +735,40 @@
    "material": "mimic_fitting"
   },
   "wood_golem": {
-   "material": "wood_chip"
+   "material": "wood_chip",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.45
+    }
+   ]
   },
   "stone_golem": {
-   "material": "stone_chunk"
+   "material": "stone_chunk",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "gargoyle": {
-   "material": "stone_chunk"
+   "material": "stone_chunk",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "iron_golem": {
-   "material": "iron_lump"
+   "material": "iron_lump",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 0.35
+    }
+   ]
   },
   "mithril_golem": {
    "material": "mithril_ore",
@@ -680,7 +776,13 @@
     2,
     3
    ],
-   "rare": "mithril_ore_rare"
+   "rare": "mithril_ore_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "diamond_golem": {
    "material": "diamond_shard",
@@ -688,7 +790,13 @@
     2,
     3
    ],
-   "rare": "diamond_shard_rare"
+   "rare": "diamond_shard_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "tarantula_swamp": {
    "material": "spider_silk"
@@ -746,43 +854,121 @@
    "material": "pillbug_plate"
   },
   "poison_toad": {
-   "material": "toad_skin"
+   "material": "toad_skin",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "horned_toad": {
-   "material": "toad_skin"
+   "material": "toad_skin",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.225
+    }
+   ]
   },
   "cobra": {
-   "material": "snake_skin"
+   "material": "snake_skin",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.225
+    }
+   ]
   },
   "venom_snake": {
-   "material": "snake_skin"
+   "material": "snake_skin",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.2
+    }
+   ]
   },
   "snapping_turtle": {
-   "material": "turtle_shell"
+   "material": "turtle_shell",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.225
+    }
+   ]
   },
   "giant_rat": {
-   "material": "rat_tail"
+   "material": "rat_tail",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "sand_rat": {
-   "material": "rat_tail"
+   "material": "rat_tail",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "giant_bat": {
-   "material": "bat_wing"
+   "material": "bat_wing",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "mandrill": {
-   "material": "beast_fur"
+   "material": "beast_fur",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.225
+    }
+   ]
   },
   "giant_boar": {
-   "material": "beast_fur"
+   "material": "beast_fur",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.225
+    }
+   ]
   },
   "brown_bear": {
-   "material": "beast_fur"
+   "material": "beast_fur",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.225
+    }
+   ]
   },
   "grizzly": {
-   "material": "beast_fur"
+   "material": "beast_fur",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.2
+    }
+   ]
   },
   "great_wolf": {
-   "material": "wolf_fang"
+   "material": "wolf_fang",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.225
+    }
+   ]
   },
   "fenrir": {
    "material": "wolf_fang",
@@ -790,25 +976,67 @@
     2,
     3
    ],
-   "rare": "wolf_fang_rare"
+   "rare": "wolf_fang_rare",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.15
+    }
+   ]
   },
   "cerberus": {
-   "material": "wolf_fang"
+   "material": "wolf_fang",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.175
+    }
+   ]
   },
   "snow_leopard": {
-   "material": "leopard_pelt"
+   "material": "leopard_pelt",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.2
+    }
+   ]
   },
   "griffon": {
-   "material": "griffon_feather"
+   "material": "griffon_feather",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.175
+    }
+   ]
   },
   "giant_hawk": {
-   "material": "griffon_feather"
+   "material": "griffon_feather",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.2
+    }
+   ]
   },
   "fat_sparrow": {
-   "material": "griffon_feather"
+   "material": "griffon_feather",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "cockatrice": {
-   "material": "cockatrice_feather"
+   "material": "cockatrice_feather",
+   "extra": [
+    {
+     "id": "meat_beast",
+     "p": 0.2
+    }
+   ]
   },
   "chimera": {
    "material": "chimera_mane",
@@ -816,16 +1044,40 @@
     2,
     3
    ],
-   "rare": "chimera_mane_rare"
+   "rare": "chimera_mane_rare",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.175
+    }
+   ]
   },
   "manticore": {
-   "material": "chimera_mane"
+   "material": "chimera_mane",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.175
+    }
+   ]
   },
   "horn_rabbit": {
-   "material": "rabbit_horn"
+   "material": "rabbit_horn",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.25
+    }
+   ]
   },
   "almiraj": {
-   "material": "rabbit_horn"
+   "material": "rabbit_horn",
+   "extra": [
+    {
+     "id": "meat_small",
+     "p": 0.225
+    }
+   ]
   },
   "wyvern": {
    "material": "wyvern_scale"
@@ -839,7 +1091,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "green_dragon": {
    "material": "dragon_scale",
@@ -847,7 +1109,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "white_dragon": {
    "material": "dragon_scale",
@@ -855,7 +1127,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "earth_dragon": {
    "material": "dragon_scale",
@@ -863,7 +1145,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "dark_dragon": {
    "material": "dragon_scale",
@@ -871,7 +1163,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "golden_dragon": {
    "material": "dragon_scale",
@@ -879,7 +1181,17 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "dragon_emperor": {
    "material": "dragon_scale",
@@ -887,10 +1199,26 @@
     2,
     3
    ],
-   "rare": "dragon_scale_rare"
+   "rare": "dragon_scale_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "hydra": {
-   "material": "hydra_fang"
+   "material": "hydra_fang",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 0.35
+    }
+   ]
   },
   "king_hydra": {
    "material": "hydra_fang",
@@ -898,31 +1226,89 @@
     2,
     3
    ],
-   "rare": "hydra_fang_rare"
+   "rare": "hydra_fang_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    },
+    {
+     "id": "meat_dragon",
+     "p": 0.15
+    }
+   ]
   },
   "will_o_wisp": {
-   "material": "wisp_dust"
+   "material": "wisp_dust",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.5
+    }
+   ]
   },
   "jack_o_lantern": {
-   "material": "wisp_dust"
+   "material": "wisp_dust",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "sylph": {
-   "material": "fairy_dust"
+   "material": "fairy_dust",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.45
+    }
+   ]
   },
   "gnome": {
-   "material": "fairy_dust"
+   "material": "fairy_dust",
+   "extra": [
+    {
+     "id": "magic_stone_s",
+     "p": 0.45
+    }
+   ]
   },
   "pegasus": {
-   "material": "fairy_dust"
+   "material": "fairy_dust",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.45
+    }
+   ]
   },
   "undine": {
-   "material": "water_essence"
+   "material": "water_essence",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "salamander": {
-   "material": "fire_essence"
+   "material": "fire_essence",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "unicorn": {
-   "material": "unicorn_horn"
+   "material": "unicorn_horn",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "dullahan": {
    "material": "dullahan_armor",
@@ -930,16 +1316,40 @@
     2,
     3
    ],
-   "rare": "dullahan_armor_rare"
+   "rare": "dullahan_armor_rare",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 1.0
+    }
+   ]
   },
   "lesser_demon": {
-   "material": "demon_horn"
+   "material": "demon_horn",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "arch_demon": {
-   "material": "demon_horn"
+   "material": "demon_horn",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 0.35
+    }
+   ]
   },
   "balor": {
-   "material": "demon_horn"
+   "material": "demon_horn",
+   "extra": [
+    {
+     "id": "magic_stone_m",
+     "p": 0.4
+    }
+   ]
   },
   "arch_devil": {
    "material": "devil_wing",
@@ -947,7 +1357,13 @@
     2,
     3
    ],
-   "rare": "devil_wing_rare"
+   "rare": "devil_wing_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "demon_lord": {
    "material": "devil_wing",
@@ -955,10 +1371,22 @@
     2,
     3
    ],
-   "rare": "devil_wing_rare"
+   "rare": "devil_wing_rare",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 1.0
+    }
+   ]
   },
   "kraken": {
-   "material": "kraken_tentacle"
+   "material": "kraken_tentacle",
+   "extra": [
+    {
+     "id": "magic_stone_l",
+     "p": 0.35
+    }
+   ]
   },
   "swordsman": {
    "gold": [

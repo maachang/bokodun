@@ -28,6 +28,7 @@ export const dropMethods = {
             const rank = this.enemyDefinitions?.[m.type]?.rank ?? 1;
             if (rnd() < (D.rate?.[rank - 1] ?? 0.5)) got.materials[d.material] = 1;
         }
+        for (const x of d.extra ?? []) if (rnd() < x.p) got.materials[x.id] = (got.materials[x.id] ?? 0) + 1;   // 魔石・肉（素材とは別に判定。scripts/gen_materials.py の割り当て。草案・仮）
         for (const [id, n] of Object.entries(got.materials)) this.spawnDrop(id, n, m);   // 素材は、倒した場所に画像で落ちる（触れると取れる。js/game/dropItems.js）
         if (got.gold) { this.player.gold = (this.player.gold ?? 0) + got.gold; this.addPopup?.(`入手: ${got.gold}G`, '#fde68a'); }   // お金は画像がないので、すぐ入る
         if (!got.gold && !Object.keys(got.materials).length) return null;
