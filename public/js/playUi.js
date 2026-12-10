@@ -245,7 +245,14 @@ function initItems(S) {
         S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.auto, `自動使用を ${game.isAutoUse(t.dataset.auto) ? 'ON' : 'OFF'} にしました`));
         S.setBack(() => S.openWin('item'));
     });
+    on(E.winBody, 'click', '[data-cancel-use]', (e, t) => { S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.cancelUse)); S.setBack(() => S.openWin('item')); });
     on(E.winBody, 'click', '[data-use]', (e, t) => {
+        // 帰還の石は、使う前に確認する（誤操作で戻されないため。ユーザー決定 2026-12-10）
+        if (game.items[t.dataset.use]?.effect?.type === 'return_town' && !t.dataset.yes) {
+            S.setBody('<h3>道具</h3>' + html`<p>${game.items[t.dataset.use].name}: 最後にセーブしたギルドへ戻ります。使いますか？</p><div style="margin:8px 0"><button data-use="${t.dataset.use}" data-yes="1">戻る</button>　<button data-cancel-use="${t.dataset.use}">やめる</button></div>`);
+            S.setBack(() => S.openWin('item'));
+            return;
+        }
         const r = game.useItem(t.dataset.use);
         S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.use, r.message));
         S.setBack(() => S.openWin('item'));
