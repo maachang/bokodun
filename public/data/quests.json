@@ -132,6 +132,267 @@
       "objective": {"type": "collect", "item": "wolf_fang", "count": 3, "label": "狼の牙を 3 つ集める"},
       "eventDrops": [ {"enemy": "great_wolf", "item": "wolf_fang", "rate": 0.6} ],
       "reward": {"gold": 800, "items": {"high_potion": 1}}
+    },
+    "snow_flower_picking": {
+      "name": "雪花草集め", "rank": "G",
+      "client": "薬師",
+      "place": "キュラビッド帝国　薬屋",
+      "detail": "薬師が、寒さに効く薬の材料の雪花草を欲しがっている。雪原の草の上の「採取ポイント」で、雪花草を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "snow_flower", "count": 4, "label": "雪花草を 4 つ集める"},
+      "reward": {"gold": 90}
+    },
+    "cold_mushroom_picking": {
+      "name": "寒冷きのこ集め", "rank": "F",
+      "client": "宿屋の主人",
+      "place": "キュラビッド帝国　宿屋",
+      "detail": "宿屋の主人が、鍋用の寒冷きのこを探している。雪原の採取ポイントで、寒冷きのこを 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "cold_mushroom", "count": 4, "label": "寒冷きのこを 4 つ集める"},
+      "reward": {"gold": 180, "items": {"herb": 2}}
+    },
+    "ice_crystal_picking": {
+      "name": "氷結晶集め", "rank": "E",
+      "client": "鍛冶屋",
+      "place": "キュラビッド帝国　鍛冶屋",
+      "detail": "鍛冶屋が、刃を冷やす氷結晶を集めている。雪原の採取ポイントで、氷結晶を 3 つ集める（出にくい）。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "ice_crystal", "count": 3, "label": "氷結晶を 3 つ集める"},
+      "reward": {"gold": 380, "items": {"potion": 1}}
+    },
+    "aroma_herb_picking": {
+      "name": "香草集め", "rank": "G",
+      "client": "見習いの修道士",
+      "place": "フランケル聖国　神殿",
+      "detail": "神殿の見習いの修道士が、お香用の香草を集めている。草原・高原の採取ポイントで、香草を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_b"],
+      "objective": {"type": "collect", "item": "aroma_herb", "count": 4, "label": "香草を 4 つ集める"},
+      "reward": {"gold": 100}
+    },
+    "clear_water_picking": {
+      "name": "清水集め", "rank": "F",
+      "client": "修道女",
+      "place": "フランケル聖国　神殿",
+      "detail": "神殿の修道女が、儀式に使う清水を欲しがっている。水辺のガマの採取ポイントで、清水を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_b"],
+      "objective": {"type": "collect", "item": "clear_water", "count": 4, "label": "清水を 4 つ集める"},
+      "reward": {"gold": 200, "items": {"herb": 2}}
+    },
+    "skeleton_hunt": {
+      "name": "スケルトン退治", "rank": "E",
+      "client": "神殿の衛兵",
+      "place": "フランケル聖国　神殿",
+      "detail": "神殿の衛兵が、さまよう骸骨を祓う人手を探している。スケルトン剣士を 5 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_b"],
+      "objective": {"type": "defeat", "enemy": "skeleton", "count": 5, "label": "スケルトン剣士を 5 体倒す"},
+      "reward": {"gold": 400, "items": {"potion": 1}}
+    },
+    "cactus_pulp_picking": {
+      "name": "サボテンの果肉集め", "rank": "G",
+      "client": "露店の商人",
+      "place": "ミレニアム自由都市　市場",
+      "detail": "市場の商人が、水分の多いサボテンの果肉を求めている。砂漠のサボテンの採取ポイントで、4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "collect", "item": "cactus_pulp", "count": 4, "label": "サボテンの果肉を 4 つ集める"},
+      "reward": {"gold": 90}
+    },
+    "desert_salt_picking": {
+      "name": "砂漠の塩集め", "rank": "F",
+      "client": "塩商人",
+      "place": "ミレニアム自由都市　市場",
+      "detail": "塩商人が、砂漠の塩を欲しがっている。砂漠の枯れ草・枯れ木の採取ポイントで、砂漠の塩を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "collect", "item": "desert_salt", "count": 4, "label": "砂漠の塩を 4 つ集める"},
+      "reward": {"gold": 200, "items": {"herb": 2}}
+    },
+    "amber_picking": {
+      "name": "琥珀集め", "rank": "E",
+      "client": "宝石商",
+      "place": "ミレニアム自由都市　宝石店",
+      "detail": "宝石商が、砂漠でまれに取れる琥珀を探している。砂漠の採取ポイントで、琥珀を 2 つ集める（出にくい）。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "collect", "item": "amber", "count": 2, "label": "琥珀を 2 つ集める"},
+      "reward": {"gold": 450, "items": {"potion": 1}}
+    },
+    "palm_fruit_picking": {
+      "name": "ヤシの実集め", "rank": "G",
+      "client": "屋台の売り子",
+      "place": "ガリレオ連盟　港",
+      "detail": "港の屋台の売り子が、ジュース用のヤシの実を欲しがっている。南国の木の採取ポイントで、ヤシの実を 5 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "collect", "item": "palm_fruit", "count": 5, "label": "ヤシの実を 5 つ集める"},
+      "reward": {"gold": 80}
+    },
+    "pirate_a_hunt": {
+      "name": "海賊の部下退治", "rank": "F",
+      "client": "港の役人",
+      "place": "ガリレオ連盟　港",
+      "detail": "港の役人が、港を荒らす海賊の部下を退治する人手を探している。海賊の部下（カットラス）を 4 人倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "defeat", "enemy": "pirate_grunt_a", "count": 4, "label": "海賊の部下（カットラス）を 4 人倒す"},
+      "reward": {"gold": 220, "items": {"potion": 1}}
+    },
+    "pirate_b_hunt": {
+      "name": "海賊の下っ端退治", "rank": "E",
+      "client": "船乗り",
+      "place": "ガリレオ連盟　港",
+      "detail": "船乗りが、荷を狙う海賊の下っ端に困っている。海賊の部下（ダガー）を 6 人倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "defeat", "enemy": "pirate_grunt_b", "count": 6, "label": "海賊の部下（ダガー）を 6 人倒す"},
+      "reward": {"gold": 400, "items": {"potion": 1}}
+    },
+    "mountain_herb_picking": {
+      "name": "山の薬草集め", "rank": "G",
+      "client": "鉱夫",
+      "place": "ライアン獣王国　鉱山",
+      "detail": "鉱夫が、けが用の山の薬草を欲しがっている。山地・高原の採取ポイントで、山の薬草を 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_f"],
+      "objective": {"type": "collect", "item": "mountain_herb", "count": 3, "label": "山の薬草を 3 つ集める"},
+      "reward": {"gold": 100}
+    },
+    "iron_ore_picking": {
+      "name": "鉄鉱石集め", "rank": "F",
+      "client": "ドワーフの鍛冶屋",
+      "place": "ライアン獣王国　鍛冶屋",
+      "detail": "ドワーフの鍛冶屋が、鉄鉱石の手が足りないと嘆いている。岩山の岩壁の採取ポイントで、鉄鉱石を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_f"],
+      "objective": {"type": "collect", "item": "iron_ore", "count": 4, "label": "鉄鉱石を 4 つ集める"},
+      "reward": {"gold": 220, "items": {"potion": 1}}
+    },
+    "brown_bear_hunt": {
+      "name": "ヒグマ退治", "rank": "D",
+      "client": "猟師",
+      "place": "ライアン獣王国　山の麓",
+      "detail": "猟師が、山の麓の畑を荒らすヒグマを倒す人手を探している。ヒグマを 2 頭倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_f"],
+      "objective": {"type": "defeat", "enemy": "brown_bear", "count": 2, "label": "ヒグマを 2 頭倒す"},
+      "reward": {"gold": 700, "items": {"high_potion": 1}}
+    },
+    "tree_sap_picking": {
+      "name": "樹液集め", "rank": "G",
+      "client": "森の薬師",
+      "place": "デイラミ精霊国　森",
+      "detail": "森の薬師が、薬の材料の樹液を集めている。大樹の採取ポイントで、樹液を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "collect", "item": "tree_sap", "count": 4, "label": "樹液を 4 つ集める"},
+      "reward": {"gold": 90}
+    },
+    "jungle_moss_picking": {
+      "name": "樹海の苔集め", "rank": "F",
+      "client": "森の薬師",
+      "place": "デイラミ精霊国　森",
+      "detail": "森の薬師が、傷薬用の樹海の苔を欲しがっている。樹海のシダの採取ポイントで、樹海の苔を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "collect", "item": "jungle_moss", "count": 4, "label": "樹海の苔を 4 つ集める"},
+      "reward": {"gold": 190, "items": {"herb": 2}}
+    },
+    "magic_branch_picking": {
+      "name": "魔木の枝集め", "rank": "E",
+      "client": "エルフの工人",
+      "place": "デイラミ精霊国　森",
+      "detail": "エルフの工人が、杖の材料の魔木の枝を欲しがっている。大樹の採取ポイントで、魔木の枝を 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "collect", "item": "magic_branch", "count": 3, "label": "魔木の枝を 3 つ集める"},
+      "reward": {"gold": 380, "items": {"potion": 1}}
+    },
+    "rock_salt_picking": {
+      "name": "岩塩集め", "rank": "G",
+      "client": "雑貨屋",
+      "place": "ダマスカス自治領　雑貨屋",
+      "detail": "雑貨屋が、岩塩を切らしている。乾燥地帯・高原の採取ポイントで、岩塩を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "collect", "item": "rock_salt", "count": 4, "label": "岩塩を 4 つ集める"},
+      "reward": {"gold": 90}
+    },
+    "bandit_hunt": {
+      "name": "山賊退治", "rank": "F",
+      "client": "村の自警団",
+      "place": "ダマスカス自治領　町",
+      "detail": "辺境の街道に出る山賊の下っ端を倒す人手を、自警団が探している。山賊の下っ端を 4 人倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "defeat", "enemy": "bandit_grunt", "count": 4, "label": "山賊の下っ端を 4 人倒す"},
+      "reward": {"gold": 200, "items": {"potion": 1}}
+    },
+    "wood_golem_hunt": {
+      "name": "ウッドゴーレム退治", "rank": "E",
+      "client": "木こり",
+      "place": "ダマスカス自治領　森の入口",
+      "detail": "木こりが、森の入口に現れたウッドゴーレムに困っている。ウッドゴーレムを 3 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "defeat", "enemy": "wood_golem", "count": 3, "label": "ウッドゴーレムを 3 体倒す"},
+      "reward": {"gold": 400, "items": {"potion": 1}}
+    },
+    "water_grass_picking": {
+      "name": "水草集め", "rank": "G",
+      "client": "漁師",
+      "place": "カナロア公国　湖畔",
+      "detail": "漁師が、網の手入れ用の水草を欲しがっている。水辺のガマの採取ポイントで、水草を 5 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_i"],
+      "objective": {"type": "collect", "item": "water_grass", "count": 5, "label": "水草を 5 つ集める"},
+      "reward": {"gold": 80}
+    },
+    "clear_water_picking": {
+      "name": "清水集め", "rank": "F",
+      "client": "料理人",
+      "place": "カナロア公国　湖畔",
+      "detail": "料理人が、湖の魚の料理に使う清水を欲しがっている。水辺のガマの採取ポイントで、清水を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_i"],
+      "objective": {"type": "collect", "item": "clear_water", "count": 4, "label": "清水を 4 つ集める"},
+      "reward": {"gold": 180, "items": {"herb": 2}}
+    },
+    "horned_toad_hunt": {
+      "name": "ツノガエル退治", "rank": "E",
+      "client": "漁師",
+      "place": "カナロア公国　湖畔",
+      "detail": "湖畔の岸に増えたツノガエルが、漁の邪魔をしている。ツノガエルを 4 匹倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_i"],
+      "objective": {"type": "defeat", "enemy": "horned_toad", "count": 4, "label": "ツノガエルを 4 匹倒す"},
+      "reward": {"gold": 380, "items": {"antidote": 1}}
+    },
+    "aroma_herb_picking": {
+      "name": "香草集め", "rank": "G",
+      "client": "見習いの魔術師",
+      "place": "カラー魔導国　魔法ギルド",
+      "detail": "見習いの魔術師が、魔法薬用の香草を集めている。草原・高原の採取ポイントで、香草を 4 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_j"],
+      "objective": {"type": "collect", "item": "aroma_herb", "count": 4, "label": "香草を 4 つ集める"},
+      "reward": {"gold": 100}
+    },
+    "wisp_hunt": {
+      "name": "ウィルオーウィスプ退治", "rank": "F",
+      "client": "魔法ギルドの受付",
+      "place": "カラー魔導国　魔法ギルド",
+      "detail": "魔法ギルドの受付が、実験場から逃げた鬼火を片づける人手を探している。ウィルオーウィスプを 4 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_j"],
+      "objective": {"type": "defeat", "enemy": "will_o_wisp", "count": 4, "label": "ウィルオーウィスプを 4 体倒す"},
+      "reward": {"gold": 200, "items": {"potion": 1}}
+    },
+    "magic_crystal_picking": {
+      "name": "魔晶の原石集め", "rank": "E",
+      "client": "魔法ギルドの受付",
+      "place": "カラー魔導国　魔法ギルド",
+      "detail": "魔法ギルドの受付が、研究用の魔晶の原石を探している。岩山の岩壁の採取ポイントで、魔晶の原石を 2 つ集める（出にくい）。〔文章・数値は仮〕",
+      "boards": ["guild_adv_j"],
+      "objective": {"type": "collect", "item": "magic_crystal_raw", "count": 2, "label": "魔晶の原石を 2 つ集める"},
+      "reward": {"gold": 450, "items": {"mana_drop": 1}}
+    },
+    "herb_gathering_k": {
+      "name": "薬草集め", "rank": "G",
+      "client": "薬屋",
+      "place": "マカヒキ国　薬屋",
+      "detail": "薬屋が、薬草を切らして困っている。薬草を 5 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "collect", "item": "herb", "count": 5, "label": "薬草を 5 つ集める"},
+      "reward": {"gold": 150}
+    },
+    "rat_hunt_k": {
+      "name": "大ねずみ退治", "rank": "G",
+      "client": "米屋",
+      "place": "マカヒキ国　米屋",
+      "detail": "米蔵に大ねずみが増えて困っている。大ねずみを 5 匹倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "defeat", "enemy": "giant_rat", "count": 5, "label": "大ねずみを 5 匹倒す"},
+      "reward": {"gold": 70}
     }
   }
 }
