@@ -123,5 +123,8 @@
  "snow_dry_grass": 2003,
  "snow_grass": 2004,
  "lava": 2005,
- "cliff_volcanic_wall": 2006
+ "cliff_volcanic_wall": 2006,
+ "seashell_drift": 2007,
+ "coral_drift": 2008,
+ "bamboo": 2009
 }

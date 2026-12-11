@@ -127,3 +127,25 @@ def cliff_foot(g):
     put(emp & np.isin(biome, [FOREST, TROPICAL]) & (u2 < 0.30), O.fern)         # 湿った森・ジャングル: 崖のふもとは、シダ
     put(min_spacing(emp & (biome == DESERT) & (g.floor == ord('d')) & (T._distance(g.land & (biome != DESERT)) > 10) & (u3 < 0.10), u3), O.succulent)      # 砂漠: 岩のかげに、多肉植物（まばら）
 
+
+def beach_drift(g):
+    """白い砂浜（床 w）の、波打ち際（海から 3 マス以内）: 打ち上げられた貝殻（やや多め）と、珊瑚のかけら（海に近い所だけ、少なめ）。
+    見た目は小さく、半分ほど砂に埋める（objects.json の sink。ユーザー提案 2026-12-12）。採取点は gather.js。数値は草案・仮"""
+    d_sea, free, floor, obj, put, u3 = g.d_sea, g.free, g.floor, g.obj, g.put, g.u3
+    beach = free & (floor == ord('w')) & (d_sea > 0) & (d_sea <= 3) & np.isin(obj, FREE_OBJ)
+    put(beach & (u3 < 0.035), O.seashell_drift)                                  # 貝殻: 浜辺の 3.5%
+    put(beach & (d_sea <= 2) & (u3 >= 0.035) & (u3 < 0.05), O.coral_drift)        # 珊瑚: 波打ち際（2 マス以内）の 1.5%
+
+
+def bamboo_grove(g):
+    """マカヒキ島（K）の竹やぶ: 草地（森の床は除く。島の森は、古い苔の採取点のため、そのまま）で、海から離れた所の、かたまり（乱数の濃い所）に竹を置く。株は、隣り合わない（間は必ず通れる）。数値は草案・仮"""
+    from terrain_island import ISLAND_MESH
+    from terrain import MESH
+    d_sea, free, floor, obj, put, u = g.d_sea, g.free, g.floor, g.obj, g.put, g.u
+    y0, x0, y1, x1 = ISLAND_MESH
+    box = np.zeros(obj.shape, bool); box[y0 * MESH:(y1 + 1) * MESH, x0 * MESH:(x1 + 1) * MESH] = True
+    ys, xs = g.ys_, g.xs_
+    edge = (np.minimum(xs % MESH, MESH - 1 - xs % MESH) < 3) | (np.minimum(ys % MESH, MESH - 1 - ys % MESH) < 3)   # マップの継ぎ目の 3 マス以内: 通れない竹を置かない（継ぎ目の歩ける・歩けないを、そろえるため。火山と同じ）
+    grove = box & free & ~edge & (floor == ord('g')) & (d_sea > 5) & np.isin(obj, FREE_OBJ) & (T.fbm(121, (14, 5, 2)) > 0.58)
+    put(min_spacing(grove & (u < 0.5), u), O.bamboo)
+

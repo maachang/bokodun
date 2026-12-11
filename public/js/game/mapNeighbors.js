@@ -221,7 +221,7 @@ export const mapNeighborMethods = {
                 sprite.center.set(0.5, 0.0);
                 const k = 0.8 + fx * 0.5;
                 sprite.scale.set(pw * k, ph * k, 1);
-                sprite.position.set(wx + (fx - 0.5) * (def.spread || ts * 0.8), y0 - 0.02 - ph * k * PLANT_SINK, wz + (fz - 0.5) * (def.spread || ts * 0.8));
+                sprite.position.set(wx + (fx - 0.5) * (def.spread || ts * 0.8), y0 - 0.02 - ph * k * (def.sink ?? PLANT_SINK), wz + (fz - 0.5) * (def.spread || ts * 0.8));
                 this.scene.add(sprite);
                 sprite.updateMatrix(); sprite.matrixAutoUpdate = false;
                 this.cullSprites.push(sprite);

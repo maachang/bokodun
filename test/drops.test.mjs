@@ -115,6 +115,19 @@ test('採取ポイント: 火山地帯（3-11・3-12）は、火山岩・硫黄�
     assert.ok([...mats].some((m) => ['lava_rock', 'sulfur', 'flame_stone'].includes(m)), `火山の素材が出る: ${[...mats]}`);
 });
 
+test('採取ポイント: 浜辺の貝殻・珊瑚、K 島の竹が取れる。物体の画像と、半分埋める沈み量がある', async () => {
+    const { pickGatherPoints } = await import(path.join(copyGameModules('dropb-'), 'game', 'gather.js'));
+    const dir = path.join(process.cwd(), 'public/data/maps'), mats = new Set();
+    for (const f of fs.readdirSync(dir).filter((n) => /^w_\d+_\d+\.json$/.test(n))) for (const p of pickGatherPoints(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')))) mats.add(p.mat);
+    for (const m of ['seashell', 'coral_piece', 'bamboo']) assert.ok(mats.has(m), `${m} が、どこかで取れる`);
+    const objs = J('objects.json');
+    for (const k of ['seashell_drift', 'coral_drift']) {
+        assert.ok(objs[k].sink >= 0.3 && objs[k].sink <= 0.6, `${k}: 半分ほど埋める`);
+        assert.ok(fs.existsSync(path.join(process.cwd(), 'public/images/objects', objs[k].imageFile)), `${k}: 画像がある`);
+    }
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'public/images/objects', objs.bamboo.imageFile)));
+});
+
 test('イベントアイテム: 依頼中だけ、指定の敵が落とす。水色の目印で、消えない', async () => {
     const { dropMark, dropVisible } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
     assert.deepEqual(dropMark('goblin_fang', true), { color: 0x67e8f9, beam: true });

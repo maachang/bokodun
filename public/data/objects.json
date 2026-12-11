@@ -16533,6 +16533,38 @@
     "spread": 3.0,
     "description": "池のガマの穂（1 株）（見た目だけで、当たり判定なし。sdServer 画像。湿地帯（field_swamp・swamp）を中心に、水辺（湖畔・川辺）に置く）"
   },
+  "seashell_drift": {
+    "type": "plant",
+    "imageFile": "field/seashell_drift.png",
+    "sdId": 691,
+    "texture": "fSeashellDrift",
+    "count": 2,
+    "scale": [0.98, 0.55],
+    "spread": 3.0,
+    "sink": 0.45,
+    "description": "浜辺に打ち上げられた貝殻（見た目だけで、当たり判定なし。sdServer ID 691。画像が大きいので、小さく描き、高さの 45% を砂に埋める〔仮。ユーザー提案 2026-12-12〕。白い砂浜の、波打ち際に置く。貝殻の採取点）"
+  },
+  "coral_drift": {
+    "type": "plant",
+    "imageFile": "field/coral_drift.png",
+    "sdId": 692,
+    "texture": "fCoralDrift",
+    "count": 1,
+    "scale": [0.9, 0.7],
+    "spread": 3.0,
+    "sink": 0.4,
+    "description": "浜辺に打ち上げられた珊瑚のかけら（見た目だけで、当たり判定なし。sdServer ID 692。小さく描き、高さの 40% を砂に埋める〔仮。ユーザー提案 2026-12-12〕。白い砂浜の、波打ち際に置く。珊瑚の採取点）"
+  },
+  "bamboo": {
+    "type": "tree",
+    "imageFile": "field/bamboo.png",
+    "sdId": 690,
+    "texture": "fBamboo",
+    "aspect": 0.733,
+    "height": 5.0,
+    "solid": true,
+    "description": "竹（3 本の株。sdServer ID 690）。マカヒキ国（K 島）の竹やぶ用。木と同じく、株どうしの間は通れるように、間をあけて置く。竹の採取点"
+  },
   "path_flower": {
     "type": "plant",
     "imageFile": "field/path_flower.png",

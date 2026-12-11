@@ -358,7 +358,7 @@ export const tilesNature = {
             sprite.center.set(0.5, 0.0);
             const k = 0.8 + fx * 0.5;   // 大きさのばらつき
             sprite.scale.set(pw * k, ph * k, 1);
-            sprite.position.set(wx + (fx - 0.5) * spread, -0.02 - ph * k * PLANT_SINK, wz + (fz - 0.5) * spread);
+            sprite.position.set(wx + (fx - 0.5) * spread, -0.02 - ph * k * (objDef.sink ?? PLANT_SINK), wz + (fz - 0.5) * spread);   // 物体の sink（貝殻・珊瑚は、半分ほど砂に埋める）があれば、それを使う
             this.scene.add(sprite);
             sprite.updateMatrix(); sprite.matrixAutoUpdate = false;   // 動かない
             this.cullSprites.push(sprite);

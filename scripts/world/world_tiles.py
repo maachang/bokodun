@@ -626,6 +626,8 @@ def build_tiles(t):
     veg.forest(g)   # 大森林: 床は薄く、光の穴の周りにシダ・草が密集（world_veg.py）
     veg.cliff_foot(g)   # 崖・岩肌のそば: 草（草原）・シダ（森・南国）・多肉植物（砂漠）が増える（world_veg.py）
     veg.riverside(g)   # 草原の、湖・川のほとり（水辺の草・低木・木の帯。world_veg.py）
+    veg.beach_drift(g)   # 白い砂浜の波打ち際: 貝殻・珊瑚のかけら（半分、砂に埋める。world_veg.py）
+    veg.bamboo_grove(g)   # マカヒキ島の竹やぶ（world_veg.py）
     swamp.place(g)   # 大きな湿地帯（カナロア大湖の北西。world_swamp.py）
     _tiles_water(g)
     _tiles_mineEntrances(g)
