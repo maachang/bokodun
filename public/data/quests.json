@@ -465,6 +465,87 @@
       "boards": ["guild_adv_a"],
       "objective": {"type": "collect", "item": "flame_stone", "count": 2, "label": "火炎石を 2 つ集める"},
       "reward": {"gold": 1500, "items": {"high_potion": 1}}
+    },
+    "visit_a": {
+      "name": "雪の街の古老への伝言", "rank": "G",
+      "client": "古老",
+      "place": "キュラビッド帝国　街の通り",
+      "detail": "雪深い街の古老が、旅の冒険者に昔話を聞かせたがっている。街の通りにいる古老に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "visit", "npc": "snow_old_man", "map": "town_a", "label": "雪の街の古老に会う"},
+      "reward": {"gold": 50}
+    },
+    "visit_b": {
+      "name": "おばあさんへの届け物", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "フランケル聖国　街の通り",
+      "detail": "街のおばあさんが、冒険者に頼みたいことがあるらしい。街の通りにいるおばあさんに会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_b"],
+      "objective": {"type": "visit", "npc": "town_old_woman", "map": "town_b", "label": "街のおばあさんに会う"},
+      "reward": {"gold": 50}
+    },
+    "visit_c": {
+      "name": "砂漠の老人の頼みごと", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "ミレニアム自由都市　街の通り",
+      "detail": "砂漠をよく知る老人が、旅人に話をしたがっている。街の通りにいる老人に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "visit", "npc": "desert_old_man", "map": "town_c", "label": "砂漠の老人に会う"},
+      "reward": {"gold": 60}
+    },
+    "visit_e": {
+      "name": "港町の長老へのあいさつ", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "ガリレオ連盟　街の通り",
+      "detail": "港町の長老は、新しく来た冒険者の顔を見ておきたいという。通りにいる長老に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "visit", "npc": "elder_man", "map": "town_e", "label": "港町の長老に会う"},
+      "reward": {"gold": 50}
+    },
+    "visit_g": {
+      "name": "エルフの青年への言づて", "rank": "F",
+      "client": "ギルドの受付",
+      "place": "デイラミ精霊国　街の通り",
+      "detail": "エルフの青年が、森の外の話を聞きたがっている。街の通りにいるエルフの青年に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "visit", "npc": "elf_man_a", "map": "town_g", "label": "エルフの青年に会う"},
+      "reward": {"gold": 80, "items": {"potion": 1}}
+    },
+    "visit_h": {
+      "name": "若い商人への届け物", "rank": "F",
+      "client": "ギルドの受付",
+      "place": "ダマスカス自治領　街の通り",
+      "detail": "取引の相談をしたい若い商人がいる。街の通りにいる若い商人に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "visit", "npc": "junior_merchant_man", "map": "town_h", "label": "若い商人に会う"},
+      "reward": {"gold": 80, "items": {"potion": 1}}
+    },
+    "visit_i": {
+      "name": "長老へのあいさつ", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "カナロア公国　街の通り",
+      "detail": "公国の街の長老が、新しい冒険者に声をかけたいという。通りにいる長老に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_i"],
+      "objective": {"type": "visit", "npc": "elder_woman", "map": "town_i", "label": "長老に会う"},
+      "reward": {"gold": 50}
+    },
+    "visit_j": {
+      "name": "研究者への伝言", "rank": "F",
+      "client": "ギルドの受付",
+      "place": "カラー魔導国　街の通り",
+      "detail": "魔法の研究者が、冒険者に調べものの相談をしたいという。街の通りにいる研究者に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_j"],
+      "objective": {"type": "visit", "npc": "mage_researcher_man", "map": "town_j", "label": "魔法の研究者に会う"},
+      "reward": {"gold": 90, "items": {"potion": 1}}
+    },
+    "visit_k": {
+      "name": "岡っ引きへのご挨拶", "rank": "F",
+      "client": "ギルドの受付",
+      "place": "マカヒキ国　街の通り",
+      "detail": "町を見回る岡っ引きが、よそ者の冒険者に話を聞きたいという。町の通りにいる岡っ引きに会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "visit", "npc": "okappiki_k", "map": "town_k", "label": "岡っ引きに会う"},
+      "reward": {"gold": 80, "items": {"potion": 1}}
     }
   }
 }
