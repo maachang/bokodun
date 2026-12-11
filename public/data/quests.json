@@ -438,6 +438,33 @@
       "boards": ["guild_adv_k"],
       "objective": {"type": "collect", "item": "old_moss", "count": 3, "label": "古い苔を 3 つ集める"},
       "reward": {"gold": 300}
+    },
+    "sulfur_picking": {
+      "name": "硫黄集め", "rank": "E",
+      "client": "薬師",
+      "place": "キュラビッド帝国　薬師の店",
+      "detail": "北の火山地帯でしか取れない硫黄が、軟膏の材料として足りない。硫黄を 5 つ集める。火口のまわりは、溶岩に注意。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "sulfur", "count": 5, "label": "硫黄を 5 つ集める"},
+      "reward": {"gold": 700}
+    },
+    "lava_rock_picking": {
+      "name": "火山岩の調達", "rank": "E",
+      "client": "石工",
+      "place": "キュラビッド帝国　石工の工房",
+      "detail": "炉の内張りに使う黒い火山岩が欲しい。火山地帯の岩壁から、火山岩を 6 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "lava_rock", "count": 6, "label": "火山岩を 6 つ集める"},
+      "reward": {"gold": 650}
+    },
+    "flame_stone_picking": {
+      "name": "火炎石の採集", "rank": "D",
+      "client": "鍛冶師",
+      "place": "キュラビッド帝国　鍛冶場",
+      "detail": "火山の岩壁に、まれに混じる火炎石を、鍛冶師が探している。火炎石を 2 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "collect", "item": "flame_stone", "count": 2, "label": "火炎石を 2 つ集める"},
+      "reward": {"gold": 1500, "items": {"high_potion": 1}}
     }
   }
 }
