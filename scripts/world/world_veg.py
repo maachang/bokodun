@@ -135,6 +135,7 @@ def beach_drift(g):
     beach = free & (floor == ord('w')) & (d_sea > 0) & (d_sea <= 3) & np.isin(obj, FREE_OBJ)
     put(beach & (u3 < 0.035), O.seashell_drift)                                  # 貝殻: 浜辺の 3.5%
     put(beach & (d_sea <= 2) & (u3 >= 0.035) & (u3 < 0.05), O.coral_drift)        # 珊瑚: 波打ち際（2 マス以内）の 1.5%
+    put(beach & (u3 >= 0.05) & (u3 < 0.065), O.clam_drift)                        # 二枚貝: 浜辺の 1.5%（貝殻と同じ扱い。2026-12-12）
 
 
 def bamboo_grove(g):

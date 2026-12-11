@@ -16544,6 +16544,17 @@
     "sink": 0.45,
     "description": "浜辺に打ち上げられた貝殻（見た目だけで、当たり判定なし。sdServer ID 691。画像が大きいので、小さく描き、高さの 45% を砂に埋める〔仮。ユーザー提案 2026-12-12〕。白い砂浜の、波打ち際に置く。貝殻の採取点）"
   },
+  "clam_drift": {
+    "type": "plant",
+    "imageFile": "field/clam_drift.png",
+    "sdId": 693,
+    "texture": "fClamDrift",
+    "count": 2,
+    "scale": [0.89, 0.55],
+    "spread": 3.0,
+    "sink": 0.45,
+    "description": "浜辺に打ち上げられた二枚貝（見た目だけで、当たり判定なし。sdServer ID 693。貝殻（seashell_drift）と同じ扱い〔ユーザー指示 2026-12-12〕: 小さく描き、高さの 45% を砂に埋める。白い砂浜の波打ち際に置く。貝殻・真珠貝の採取点）"
+  },
   "coral_drift": {
     "type": "plant",
     "imageFile": "field/coral_drift.png",

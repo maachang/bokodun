@@ -119,9 +119,9 @@ test('採取ポイント: 浜辺の貝殻・珊瑚、K 島の竹が取れる。�
     const { pickGatherPoints } = await import(path.join(copyGameModules('dropb-'), 'game', 'gather.js'));
     const dir = path.join(process.cwd(), 'public/data/maps'), mats = new Set();
     for (const f of fs.readdirSync(dir).filter((n) => /^w_\d+_\d+\.json$/.test(n))) for (const p of pickGatherPoints(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')))) mats.add(p.mat);
-    for (const m of ['seashell', 'coral_piece', 'bamboo']) assert.ok(mats.has(m), `${m} が、どこかで取れる`);
+    for (const m of ['seashell', 'coral_piece', 'bamboo', 'pearl_shell']) assert.ok(mats.has(m), `${m} が、どこかで取れる`);
     const objs = J('objects.json');
-    for (const k of ['seashell_drift', 'coral_drift']) {
+    for (const k of ['seashell_drift', 'clam_drift', 'coral_drift']) {
         assert.ok(objs[k].sink >= 0.3 && objs[k].sink <= 0.6, `${k}: 半分ほど埋める`);
         assert.ok(fs.existsSync(path.join(process.cwd(), 'public/images/objects', objs[k].imageFile)), `${k}: 画像がある`);
     }

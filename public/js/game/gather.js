@@ -36,6 +36,7 @@ export const GATHER_RULES = [
     { objs: ['cattail_cluster', 'cattail_single'], floors: null, mats: [['water_grass', 3], ['clear_water', 2]] },   // 水辺
     { objs: ['palm', 'tropical_tree'], floors: null, mats: [['palm_fruit', 1]] },   // 南国
     { objs: ['seashell_drift'], floors: 'w', mats: [['seashell', 4], ['pearl_shell', 1]] },   // 浜辺の貝殻（真珠貝は、まれ〔仮。2026-12-12〕）
+    { objs: ['clam_drift'], floors: 'w', mats: [['seashell', 4], ['pearl_shell', 1]] },   // 浜辺の二枚貝（貝殻と同じ〔仮。2026-12-12〕）
     { objs: ['coral_drift'], floors: 'w', mats: [['coral_piece', 4], ['pearl_shell', 1]] },   // 浜辺の珊瑚のかけら〔仮〕
     { objs: ['bamboo'], floors: null, mats: [['bamboo', 1]] },   // マカヒキ島の竹やぶ〔仮〕
 ];

@@ -99,6 +99,7 @@ export const textureSetupMethods = {
             fRoadsideFlowers: RetroTextureGenerator.createFieldImageTexture('roadside_flowers'),
             fWeedFlower: RetroTextureGenerator.createFieldImageTexture('weed_flower'),
             fSeashellDrift: RetroTextureGenerator.createFieldImageTexture('seashell_drift'),   // 浜辺の貝殻（半分、砂に埋める）
+            fClamDrift: RetroTextureGenerator.createFieldImageTexture('clam_drift'),   // 浜辺の二枚貝（貝殻と同じ扱い）
             fCoralDrift: RetroTextureGenerator.createFieldImageTexture('coral_drift'),   // 浜辺の珊瑚のかけら（同上）
             fBamboo: RetroTextureGenerator.createFieldImageTexture('bamboo'),   // 竹（K 島の竹やぶ）
             fMarshFlower: RetroTextureGenerator.createFieldImageTexture('marsh_flower'),
