@@ -10,6 +10,8 @@ MESHES = {(2, 10), (2, 11)}   # (行, 列)。画面の名前では 3-11・3-12
 CX, CY = 10 * MESH + 38, 2 * MESH + 34   # 火口の中心（世界のマス。3-11 の中央よりやや西・南。斜面が西の端で切れないように、端から 38 マス〔仮〕）
 R_CRATER = 15       # 火口のくぼ地の半径（マス）〔仮〕
 R_SLOPE = 34        # 灰・黒い岩の斜面の半径〔仮〕
+R_CONE = 30         # 円すい（山の盛り上がり）の半径。南の端（火口から 30 マス）で、元の高さに戻る〔仮〕
+RISE = 10           # 円すいの高さ（段。火口の縁で、元の高さ +RISE×(1−縁の半径/R_CONE)）〔仮。1 マス 1 段以内のゆるい傾き。高さの上限 35 で切る〕
 R_SKIRT_X, R_SKIRT_Y = 100, 40   # 裾野（東西に長く、3-12 まで）の半径〔仮〕
 DEPTH = 5           # 火口の底の深さ（段）〔仮。くぼ地は 1 マスで 1 段以内のゆるい傾き＝崖にならない。縁に黒い岩壁を、切れ目つきで置く〕
 
@@ -49,14 +51,18 @@ def place(g):
     obj[clear & (obj != O.cliff_rock_wall)] = O.empty
     # 地面: 火口＝灰・斜面＝灰と黒い岩・赤茶の縞・裾野＝岩と灰（雪は、外へ）
     ash = T.fbm(312, (14, 5, 2)) > 0.45
-    strata = np.sin(d * 0.6 + T.fbm(313, (20, 7, 2)) * 6) > 0.55
+    strata = np.sin(d * 0.6 + T.fbm(313, (20, 7, 2)) * 6) > 0.82   # 赤茶の縞（細め）
     floor[free & crater] = ord('a')
     floor[free & slope] = ord('r'); floor[free & slope & ash] = ord('a'); floor[free & slope & strata] = ord('m')
     floor[free & skirt] = ord('r'); floor[free & skirt & (ash | (dsk > 0.8) & (u3 < 0.4))] = ord('a')
     # くぼ地（火口）: 底へ向けて、1 マス 1 段以内のゆるい傾き。
-    bowl = np.clip((R_CRATER + 8 - d) / (R_CRATER + 8) * (DEPTH * 1.6), 0, DEPTH).astype(elev.dtype)
-    m = box & (d < R_CRATER + 8)
-    elev[m & free] = np.maximum(elev[m & free] - bowl[m & free], 1)
+    # 山の形: 縁まで、なだらかに盛り上がる円すい（元の高さに足す）。火口の中は、縁から、ゆるいすり鉢（1 マス 1 段以内）
+    cone = RISE * np.clip(1.0 - d / R_CONE, 0, 1)
+    rim = RISE * (1.0 - R_CRATER / R_CONE)
+    inside = rim - DEPTH * (1.0 - np.clip(d / R_CRATER, 0, 1) ** 2)
+    add = np.where(d < R_CRATER, inside, cone)
+    m = box & (d < R_CONE) & free
+    elev[m] = np.clip(np.rint(elev[m].astype(np.float32) + add[m]), 1, 35).astype(elev.dtype)
     # 溶岩: 火口の底の池・斜面の流れ（ノイズの細い帯）
     pool = free & (d < R_CRATER * 0.5 + (T.fbm(314, (8, 3, 1)) - 0.5) * 6)
     obj[pool & ~edge] = O.lava
