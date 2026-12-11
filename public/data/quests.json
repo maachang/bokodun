@@ -582,6 +582,78 @@
       "boards": ["guild_adv_e"],
       "objective": {"type": "collect", "item": "pearl_shell", "count": 2, "label": "真珠貝を 2 つ集める"},
       "reward": {"gold": 700, "items": {"potion": 1}}
+    },
+    "ogre_hunt": {
+      "name": "オーガ討伐", "rank": "C",
+      "client": "辺境の領主の使い",
+      "place": "グリーン王国　街道",
+      "detail": "街道に出る人食い鬼のオーガが、旅人を襲っている。オーガを 3 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "defeat", "enemy": "ogre", "count": 3, "label": "オーガを 3 体倒す"},
+      "reward": {"gold": 1800, "items": {"high_potion": 2}}
+    },
+    "killer_mantis_hunt": {
+      "name": "キラーマンティス討伐", "rank": "C",
+      "client": "薬草商人",
+      "place": "デイラミ精霊国　森",
+      "detail": "森の薬草畑を、大きなカマキリが荒らしている。キラーマンティスを 4 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "defeat", "enemy": "killer_mantis", "count": 4, "label": "キラーマンティスを 4 体倒す"},
+      "reward": {"gold": 1600, "items": {"high_potion": 2}}
+    },
+    "dark_elf_hunt": {
+      "name": "ダークエルフ討伐", "rank": "C",
+      "client": "隊商の護衛頭",
+      "place": "ミレニアム自由都市　砂漠の道",
+      "detail": "砂漠の道で、隊商がダークエルフの待ち伏せにあった。ダークエルフを 3 人倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "defeat", "enemy": "dark_elf", "count": 3, "label": "ダークエルフを 3 体倒す"},
+      "reward": {"gold": 1900, "items": {"high_potion": 2}}
+    },
+    "wyvern_hunt": {
+      "name": "ワイバーン討伐", "rank": "B",
+      "client": "山岳の衛兵隊長",
+      "place": "キュラビッド帝国　山道",
+      "detail": "雪の山道の上空を、ワイバーンが飛び回っている。荷車が通れない。ワイバーンを 2 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "defeat", "enemy": "wyvern", "count": 2, "label": "ワイバーンを 2 体倒す"},
+      "reward": {"gold": 4200, "items": {"high_potion": 2, "revive_potion": 1}}
+    },
+    "iron_golem_hunt": {
+      "name": "アイアンゴーレム討伐", "rank": "B",
+      "client": "鉱山の監督",
+      "place": "ライアン獣王国　鉱山",
+      "detail": "坑道の奥で、鉄の巨人が動き出し、採掘ができない。アイアンゴーレムを 2 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_f"],
+      "objective": {"type": "defeat", "enemy": "iron_golem", "count": 2, "label": "アイアンゴーレムを 2 体倒す"},
+      "reward": {"gold": 3800, "items": {"high_potion": 2, "revive_potion": 1}}
+    },
+    "manticore_hunt": {
+      "name": "マンティコア討伐", "rank": "A",
+      "client": "港の役人",
+      "place": "ガリレオ連盟　街道",
+      "detail": "人の顔を持つ獣、マンティコアが、街道の商人を襲っている。マンティコアを 2 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "defeat", "enemy": "manticore", "count": 2, "label": "マンティコアを 2 体倒す"},
+      "reward": {"gold": 9000, "items": {"revive_potion": 2}}
+    },
+    "cerberus_hunt": {
+      "name": "ケルベロス討伐", "rank": "A",
+      "client": "交易商の組合長",
+      "place": "ダマスカス自治領　街道",
+      "detail": "三つ首の魔犬、ケルベロスが、交易路に居座っている。ケルベロスを 1 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "defeat", "enemy": "cerberus", "count": 1, "label": "ケルベロスを 1 体倒す"},
+      "reward": {"gold": 8500, "items": {"revive_potion": 2}}
+    },
+    "red_dragon_hunt": {
+      "name": "レッドドラゴン討伐", "rank": "S",
+      "client": "魔導国の長老",
+      "place": "カラー魔導国　火山",
+      "detail": "火を吐く古い竜、レッドドラゴンが、山で目を覚ました。国の存亡にかかわる。レッドドラゴンを 1 体倒す。〔文章・数値は仮〕",
+      "boards": ["guild_adv_j"],
+      "objective": {"type": "defeat", "enemy": "red_dragon", "count": 1, "label": "レッドドラゴンを 1 体倒す"},
+      "reward": {"gold": 30000, "items": {"revive_potion": 3}}
     }
   }
 }
