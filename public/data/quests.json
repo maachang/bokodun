@@ -546,6 +546,42 @@
       "boards": ["guild_adv_k"],
       "objective": {"type": "visit", "npc": "okappiki_k", "map": "town_k", "label": "岡っ引きに会う"},
       "reward": {"gold": 80, "items": {"potion": 1}}
+    },
+    "bamboo_picking": {
+      "name": "竹の調達", "rank": "F",
+      "client": "竹細工の職人",
+      "place": "マカヒキ国　竹細工の工房",
+      "detail": "竹細工に使う竹が足りない。島の草地にある竹やぶで、竹を 5 本集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "collect", "item": "bamboo", "count": 5, "label": "竹を 5 本集める"},
+      "reward": {"gold": 130}
+    },
+    "seashell_picking": {
+      "name": "浜辺の貝殻集め", "rank": "G",
+      "client": "屋台の売り子",
+      "place": "ガリレオ連盟　港",
+      "detail": "港の屋台が、飾り用の貝殻を欲しがっている。浜辺の波打ち際で、貝殻を 6 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "collect", "item": "seashell", "count": 6, "label": "貝殻を 6 つ集める"},
+      "reward": {"gold": 120}
+    },
+    "coral_picking": {
+      "name": "珊瑚のかけら集め", "rank": "E",
+      "client": "装飾品の職人",
+      "place": "ガリレオ連盟　港",
+      "detail": "装飾品の材料にする珊瑚のかけらが足りない。浜辺の波打ち際に打ち上げられた珊瑚のかけらを 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "collect", "item": "coral_piece", "count": 3, "label": "珊瑚のかけらを 3 つ集める"},
+      "reward": {"gold": 450}
+    },
+    "pearl_shell_picking": {
+      "name": "真珠貝の採集", "rank": "D",
+      "client": "宝飾商",
+      "place": "ガリレオ連盟　港",
+      "detail": "貝殻や珊瑚にまじって、まれに真珠貝が打ち上がる。宝飾商が、真珠貝を 2 つ求めている。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "collect", "item": "pearl_shell", "count": 2, "label": "真珠貝を 2 つ集める"},
+      "reward": {"gold": 700, "items": {"potion": 1}}
     }
   }
 }
