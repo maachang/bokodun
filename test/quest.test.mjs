@@ -27,6 +27,7 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
         assert.ok(ranks.has(q.rank ?? 'G'), `${id}: ランク`);
         assert.ok(q.boards.some((b) => b !== '*' && Object.values(readJson(`public/data/maps/${b}.json`).legend).includes('quest_board')), `${id}: 実際の掲示板に出る`);
         if (q.objective.type === 'defeat') assert.ok(enemies[q.objective.enemy], `${id}: 倒す敵`);
+        if (q.objective.type === 'visit') assert.ok((readJson(`public/data/maps/${q.objective.map}.json`).npcs ?? []).some((n) => n.id === q.objective.npc), `${id}: 会う相手が、そのマップにいる`);
     }
     // 掲示板（quest_board）は、冒険者ギルドにある。掲示板の店の定義がある
     assert.equal(readJson('public/data/shops.json').quest_board.board, true);

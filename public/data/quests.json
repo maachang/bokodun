@@ -393,6 +393,33 @@
       "boards": ["guild_adv_k"],
       "objective": {"type": "defeat", "enemy": "giant_rat", "count": 5, "label": "大ねずみを 5 匹倒す"},
       "reward": {"gold": 70}
+    },
+    "inn_message": {
+      "name": "宿屋の主人への伝言", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "グリーン王国　城下町の宿屋",
+      "detail": "ギルドの受付が、宿屋の主人に伝えたいことがある。城下町の宿屋へ行き、主人に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "visit", "npc": "innkeeper", "map": "city_inn_d", "label": "宿屋の主人に会う"},
+      "reward": {"gold": 40}
+    },
+    "elder_greeting": {
+      "name": "長老へのあいさつ", "rank": "G",
+      "client": "ギルドの受付",
+      "place": "グリーン王国　城下町",
+      "detail": "新人の冒険者は、町の長老にあいさつをするのがならわしだ。城下町の通りにいる長老に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "visit", "npc": "elder_man", "map": "town_d", "label": "町の長老に会う"},
+      "reward": {"gold": 50}
+    },
+    "merchant_errand": {
+      "name": "若い商人への届け物", "rank": "F",
+      "client": "道具屋の店主",
+      "place": "グリーン王国　城下町",
+      "detail": "道具屋の店主が、取引先の若い商人に用事を頼みたい。城下町の通りにいる若い商人に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "visit", "npc": "junior_merchant_man", "map": "town_d", "label": "若い商人に会う"},
+      "reward": {"gold": 80, "items": {"potion": 1}}
     }
   }
 }
