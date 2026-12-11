@@ -97,6 +97,24 @@ test('採取ポイント: 外の世界のマップだけ。1 メッシュに 3�
     assert.deepEqual(pickGatherPoints({ id: 'town', layout: [[1]], legend: { 1: 'fern' }, floorLayer: ['f'] }), [], '世界のマップ以外には、出ない');
 });
 
+test('採取ポイント: マカヒキ島（K）は、和の薬草・古い苔が取れる。島の外では、出ない', async () => {
+    const { pickGatherPoints, K_ISLAND_MAPS } = await import(path.join(copyGameModules('dropk-'), 'game', 'gather.js'));
+    const dir = path.join(process.cwd(), 'public/data/maps'), mats = new Set(), outside = new Set();
+    for (const f of fs.readdirSync(dir).filter((x) => /^w_\d+_\d+\.json$/.test(x))) {
+        const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+        for (const p of pickGatherPoints(d)) (K_ISLAND_MAPS.includes(d.id) ? mats : outside).add(p.mat);
+    }
+    assert.ok(mats.has('wa_herb') && mats.has('old_moss'), `K 島の素材: ${[...mats]}`);
+    assert.ok(!outside.has('wa_herb') && !outside.has('old_moss'), '島の外には、出ない');
+});
+
+test('採取ポイント: 火山地帯（3-11・3-12）は、火山岩・硫黄・火炎石が取れる', async () => {
+    const { pickGatherPoints } = await import(path.join(copyGameModules('dropv-'), 'game', 'gather.js'));
+    const dir = path.join(process.cwd(), 'public/data/maps'), mats = new Set();
+    for (const f of ['w_02_10', 'w_02_11']) for (const p of pickGatherPoints(JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf-8')))) mats.add(p.mat);
+    assert.ok([...mats].some((m) => ['lava_rock', 'sulfur', 'flame_stone'].includes(m)), `火山の素材が出る: ${[...mats]}`);
+});
+
 test('イベントアイテム: 依頼中だけ、指定の敵が落とす。水色の目印で、消えない', async () => {
     const { dropMark, dropVisible } = await import(path.join(copyGameModules('drop-'), 'game', 'drops.js'));
     assert.deepEqual(dropMark('goblin_fang', true), { color: 0x67e8f9, beam: true });

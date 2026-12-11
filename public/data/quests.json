@@ -420,6 +420,24 @@
       "boards": ["guild_adv_d"],
       "objective": {"type": "visit", "npc": "junior_merchant_man", "map": "town_d", "label": "若い商人に会う"},
       "reward": {"gold": 80, "items": {"potion": 1}}
+    },
+    "wa_herb_picking": {
+      "name": "和の薬草集め", "rank": "G",
+      "client": "薬屋",
+      "place": "マカヒキ国　薬屋",
+      "detail": "島の薬屋が、煎じ薬に使う和の薬草を切らしている。和の薬草を 5 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "collect", "item": "wa_herb", "count": 5, "label": "和の薬草を 5 つ集める"},
+      "reward": {"gold": 160}
+    },
+    "old_moss_picking": {
+      "name": "古い苔の採集", "rank": "F",
+      "client": "古物商",
+      "place": "マカヒキ国　古物商",
+      "detail": "島の古い森に生える古い苔を、古物商が欲しがっている。古い苔を 3 つ集める。〔文章・数値は仮〕",
+      "boards": ["guild_adv_k"],
+      "objective": {"type": "collect", "item": "old_moss", "count": 3, "label": "古い苔を 3 つ集める"},
+      "reward": {"gold": 300}
     }
   }
 }

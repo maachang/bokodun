@@ -688,7 +688,7 @@ test('地下迷宮（dungeon）: 天井に届かない高さ・上り 1 段/下�
 });
 
 // 高低差のあるマスの物体: 床の高さまで持ち上がる種類だけを置く（宝箱が高台の床に埋まる・液体が地面の下に隠れて、ダメージだけ受ける、を防ぐ）
-test('高低差のあるマップ: 高いマスに置く物体は、持ち上げの対象（LIFT_TYPES・lift: true）。液体（溶岩・水・急流）は、高さ 0 のマスだけ', () => {
+test('高低差のあるマップ: 高いマスに置く物体は、持ち上げの対象（LIFT_TYPES・lift: true）。液体は、高さ 0 のマスか、lift: true の定義（溶岩）だけ', () => {
     const game = gameSource();
     const lift = new Set([...game.match(/const LIFT_TYPES = new Set\(\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(x => x[1]));
     assert.ok(lift.has('chest') && lift.has('portal'), '宝箱・ポータルも持ち上げる');
@@ -702,7 +702,7 @@ test('高低差のあるマップ: 高いマスに置く物体は、持ち上げ
             const d = name && objects[name];
             if (!d || m.enemies?.[ch] || levelOf(m.heights[r][c]) === 0) return;
             checked++;
-            assert.notEqual(d.type, 'liquid_tile', `${m.id} ${r},${c}: 液体（${name}）は、高さ 0 のマスだけ`);
+            if (d.type === 'liquid_tile') assert.ok(d.lift, `${m.id} ${r},${c}: 高いマスの液体（${name}）は、lift: true（床の高さまで持ち上げて描く）の定義だけ`);
             assert.ok(lift.has(d.type) || d.lift, `${m.id} ${r},${c}: ${name}（${d.type}）が、高いマスで持ち上がらない`);
         }));
     }

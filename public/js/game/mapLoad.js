@@ -113,6 +113,7 @@ export const mapLoadMethods = {
     },
 
     scanMapCells(rows, cols, mapData) {
+        this.liftedLiquidCells = new Set();
         const waterMap = Array.from({ length: rows }, () => Array(cols).fill(false));
         const holeFloorMap = Array.from({ length: rows }, () => Array(cols).fill(false));
         for (let r = 0; r < rows; r++) {
@@ -123,6 +124,7 @@ export const mapLoadMethods = {
                 if (objDef && (objDef.type === 'liquid_tile' || objDef.type === 'sea_tile' || objDef.waterBelow)) {   // waterBelow: 橋の下に水（床は敷かない）
                     waterMap[r][c] = true;
                 }
+                if (objDef?.type === 'liquid_tile' && objDef.lift && mapData.heights?.[r]?.[c] && parseInt(mapData.heights[r][c], 36) > 0) this.liftedLiquidCells.add(`${r},${c}`);   // 高いマスの溶岩（lift: true）: 液体の盆地は、床の高さまで持ち上がる。地形の上面は、描かない
                 if (objDef && objDef.type === 'crumbling_floor') {
                     holeFloorMap[r][c] = true; // Crumbling floor has a deep bottomless pit cavity instead of normal floor!
                 }

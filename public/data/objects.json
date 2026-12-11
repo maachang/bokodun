@@ -180,6 +180,7 @@
     "type": "liquid_tile",
     "texture": "lava",
     "solid": false,
+    "lift": true,
     "blocksProjectiles": false,
     "depth": 0.15,
     "slowdown": 0.7,

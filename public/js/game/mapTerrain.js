@@ -49,13 +49,16 @@ export const mapTerrainMethods = {
             for (let c = 0; c < cols; c++) {
                 const h = this.terrainLevelAtTile(r, c);
                 if (h <= 0) continue;
+                const lifted = this.liftedLiquidCells?.has(`${r},${c}`);   // 高いマスの溶岩: 上面は描かない（持ち上げた盆地と水面が、見える）。横の面（崖）は、これまでどおり
                 const wx = c * tileSize + tileSize / 2;
                 const wz = r * tileSize + tileSize / 2;
                 const ft = floorTypeAt(r, c);
-                const top = new THREE.Mesh(topGeo, matFor(topMats, h, 1.0, ft));
-                top.rotation.x = -Math.PI / 2;
-                top.position.set(wx, h * step, wz);
-                this.addStatic(top);
+                if (!lifted) {
+                    const top = new THREE.Mesh(topGeo, matFor(topMats, h, 1.0, ft));
+                    top.rotation.x = -Math.PI / 2;
+                    top.position.set(wx, h * step, wz);
+                    this.addStatic(top);
+                }
                 for (const [dx, dz, rotY] of dirs) {
                     const nh = this.terrainLevelAtTile(r + dz, c + dx);
                     const inMap = r + dz >= 0 && r + dz < rows && c + dx >= 0 && c + dx < cols;

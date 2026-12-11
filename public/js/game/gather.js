@@ -14,7 +14,11 @@ const GATHER_REACH = 1.8;   // E で取れる距離（物体の縁から。立�
 // 物体（objects.json の ID）× 床の文字（s 雪・u ツンドラ・r 岩・i 氷・g 草・f 森の床・d 砂・w 湿地・m 山）→ 取れる素材［素材 ID, 重み］
 //   2 つめ以降のルールは、同じ物体でも床が違えば別の素材。床を null にすると、どの床でも。〔仮〕
 const MEADOW = ['meadow_grass', 'weed_flower', 'roadside_flowers', 'bush_flower', 'path_flower', 'lavender_flower'];
+// マカヒキ島（K。3×3 メッシュ）。このマップの ID の草・木には、島だけの素材（和の薬草・古い苔）が取れる。共通のルールより先に当てる〔仮。2026-12-11〕
+export const K_ISLAND_MAPS = ['w_12_02', 'w_12_03', 'w_12_04', 'w_13_02', 'w_13_03', 'w_13_04', 'w_14_02', 'w_14_03', 'w_14_04'];
 export const GATHER_RULES = [
+    { maps: K_ISLAND_MAPS, objs: MEADOW, floors: 'g', mats: [['wa_herb', 3], ['antidote_grass', 1], ['wild_strawberry', 1]] },   // K 島の草原
+    { maps: K_ISLAND_MAPS, objs: [...MEADOW, 'fern', 'great_tree_a', 'great_tree_b'], floors: 'f', mats: [['old_moss', 2], ['wa_herb', 2], ['forest_mushroom', 2]] },   // K 島の森（遺跡の近く）
     { objs: MEADOW, floors: 'g', mats: [['antidote_grass', 3], ['wild_strawberry', 2], ['aroma_herb', 1]] },   // 草原
     { objs: MEADOW, floors: 'f', mats: [['forest_mushroom', 3], ['antidote_grass', 1]] },
     { objs: ['fern'], floors: 'f', mats: [['forest_mushroom', 3], ['jungle_moss', 2]] },   // 樹海
@@ -23,7 +27,8 @@ export const GATHER_RULES = [
     { objs: ['highland_weed', 'highland_grass'], floors: 'gu', mats: [['aroma_herb', 3], ['rock_salt', 2]] },
     { objs: ['highland_weed', 'highland_grass', 'snow_grass', 'snow_dry_grass'], floors: 'si', mats: [['snow_flower', 3], ['cold_mushroom', 2], ['ice_crystal', 1]] },   // 極寒・雪原
     { objs: ['snow_flower', 'snow_moss', 'snow_grass', 'snow_dry_grass'], floors: 'ur', mats: [['snow_flower', 3], ['cold_mushroom', 3]] },
-    { objs: ['cliff_rock_wall'], floors: null, mats: [['iron_ore', 3], ['copper_ore', 3], ['magic_crystal_raw', 1]] },   // 岩山
+    { objs: ['cliff_volcanic_wall'], floors: null, mats: [['lava_rock', 3], ['sulfur', 3], ['flame_stone', 1]] },   // 火山地帯（3-11・3-12。黒い火山岩の壁。火炎石は、まれ〔仮。2026-12-11〕）
+    { objs: ['cliff_rock_wall'], floors: null, mats: [['iron_ore', 3], ['copper_ore', 3], ['magic_crystal_raw', 1], ['mithril_ore_raw', 1]] },   // 岩山（ミスリルは、まれ〔仮〕）
     { objs: ['cactus', 'succulent'], floors: 'dm', mats: [['cactus_pulp', 1]] },   // 砂漠
     { objs: ['arid_grass', 'dead_tree'], floors: 'd', mats: [['desert_salt', 3], ['amber', 1]] },
     { objs: ['arid_grass'], floors: 'mrg', mats: [['rock_salt', 3], ['aroma_herb', 2]] },   // 乾燥地帯
@@ -47,7 +52,7 @@ export function pickGatherPoints(mapData) {
         const rules = name && byObj[name];
         if (!rules) continue;
         const fl = mapData.floorLayer[r]?.[c];
-        const rule = rules.find((x) => x.floors === null || x.floors.includes(fl));
+        const rule = rules.find((x) => (!x.maps || x.maps.includes(mapData.id)) && (x.floors === null || x.floors.includes(fl)));
         if (rule) cand.push({ r, c, rule });
     } });
     const rnd = rng(hash(mapData.id));

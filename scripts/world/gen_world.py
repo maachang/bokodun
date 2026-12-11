@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrain as T
+import world_volcano as volcano
 import town_d as TD
 import town_h as TH
 import town_e as TE
@@ -212,7 +213,7 @@ def main():
             floor_counts = {}
             for ch in 'gsfdrwuima': floor_counts[ch] = int(((fl == ord(ch)) & L).sum())
             base_ch = max(floor_counts, key=floor_counts.get)
-            env = dict(envs[SEA if sea_frac > 0.35 else dom])
+            env = dict(volcano.env(MAPS) if volcano.volcano_mesh(j, i) else envs[SEA if sea_frac > 0.35 else dom])   # 火山地帯（3-11・3-12）は、火山の環境
             env['floorType'] = FLOOR[base_ch]
             foot_frac = float((np.isin(bm, [SNOW, CONIFER]) & L & (el < 12)).sum()) / max(1, int(L.sum()))
             if dom in (SNOW, CONIFER) and foot_frac > 0.5:
@@ -238,7 +239,7 @@ def main():
             legend = island_legend(j, i, legend)
             mid = f'w_{j:02d}_{i:02d}'
             # 出現位置: 中央に近い、歩ける陸のマス
-            solid = set(SOLID_CH) | {O.water, O.sea}
+            solid = set(SOLID_CH) | {O.water, O.sea} | set(volcano.AVOID)
             cy, cx = MESH // 2, MESH // 2
             best = None
             for r in range(MESH):
@@ -253,7 +254,7 @@ def main():
                     spawn = {'x': site['x'] - 1 - i * MESH, 'z': site['y'] + TOWN_HH - 1 + 4 - j * MESH, 'angle': 0}
             m_under = t['bridge_under'].get((j, i))
             m = {
-                'id': mid, 'name': mesh_name(j, i, counts, sea_frac, any(ch in (O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart) for ch in used), is_swamp), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
+                'id': mid, 'name': f'火山地帯 ({j + 1}-{i + 1})' if volcano.volcano_mesh(j, i) else mesh_name(j, i, counts, sea_frac, any(ch in (O.mine_entrance, O.mine_entrance_e, O.mine_entrance_w, O.mine_entrance_n, O.mine_cart) for ch in used), is_swamp), 'type': 'open', 'tileSize': 4, 'wallHeight': 4,
                 'spawn': spawn, 'environment': env, 'legend': legend, 'enemies': {},
                 'heightStep': HEIGHT_STEP, 'sideShade': 1.0, 'heights': heights,
                 'floorLegend': {k: FLOOR[k] for k in sorted(set(''.join(floor_layer)))}, 'floorLayer': floor_layer,
