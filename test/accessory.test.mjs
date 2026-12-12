@@ -97,7 +97,7 @@ test('保存データの検証（validates/character.js）', async () => {
     assert.notEqual(check({ accessories: ['no_such'] }), true);
 });
 
-test('効果（能力値・最大MP・速さ・回復・状態異常の無効・呪文）', async (t) => {
+test('効果（能力値・最大MP・速さ・回復・状態異常の無効・呪文）', { timeout: 30000 }, async (t) => {
     const wear = async (id) => { const { g } = await engine(); g.giveAllAccessories(); return { g, base: await engine(), ok: g.equipAccessory(id) }; };
     await t.test('能力値 +1 は、計算に入り、基本値は変わらない', async () => {
         const { g } = await wear('garnet');
@@ -151,7 +151,7 @@ test('効果（能力値・最大MP・速さ・回復・状態異常の無効・
     });
 });
 
-test('ブルートパーズ（浮遊）: 床ダメージ・床の罠・バリア・落下・範囲攻撃を受けない', async (t) => {
+test('ブルートパーズ（浮遊）: 床ダメージ・床の罠・バリア・落下・範囲攻撃を受けない', { timeout: 30000 }, async (t) => {
     const setup = async (id) => {
         const { g } = await engine();
         g.giveAllAccessories();
