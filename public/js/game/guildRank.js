@@ -18,6 +18,14 @@ export const guildRankMethods = {
     },
     advRankId() { return this.guildRankId('adv'); },
 
+    // 依頼のランクに、今の冒険者ランクが届いているか（ユーザー決定 2026-12-13: 上のランクの依頼は、受けられない。全種類の依頼に、冒険者ランクで判定。草案）。{ ok, need（依頼のランクの名前）}
+    questRankCheck(def) {
+        const d = this.rankDefs(); if (!d) return { ok: true, need: '' };
+        const want = d.ranks.findIndex((r) => r.id === (def.rank ?? d.ranks[0].id));
+        const have = d.ranks.findIndex((r) => r.id === this.advRankId());
+        return { ok: want < 0 || have >= want, need: d.ranks[want]?.name ?? '' };
+    },
+
     // そのギルドの見るジョブのうち、いちばん高いレベル（冒険者: 戦闘職。商人: 商人系）
     guildHighestLevel(kind = 'adv') {
         const L = this.player?.jobs?.levels ?? {}, mj = this.rankDefs()?.merchantJobs ?? [];

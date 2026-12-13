@@ -35,9 +35,11 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
 });
 
 async function engine(defs = { ...quests, quests: { herb_gathering: quests.quests.herb_gathering } }) {   // 既定は、見本の「薬草集め」だけ（ほかの依頼を足しても、この仕組みのテストは変わらない）
-    const { questMethods } = await import(path.join(copyGameModules('quest-'), 'game', 'quest.js'));
+    const dir = copyGameModules('quest-');
+    const { questMethods } = await import(path.join(dir, 'game', 'quest.js'));
+    const { guildRankMethods } = await import(path.join(dir, 'game', 'guildRank.js'));   // 依頼のランク制限（questRankCheck）
     const inv = { herb: 0 };
-    const g = { ...questMethods, questDefs: defs, currentMapId: 'guild_adv', mapData: { name: '冒険者ギルド', tileSize: 4, layout: [], legend: {} }, gameMinutes: () => 1440 + 14 * 60 + 5,
+    const g = { ...guildRankMethods, ...questMethods, questDefs: defs, currentMapId: 'guild_adv', mapData: { name: '冒険者ギルド', tileSize: 4, layout: [], legend: {} }, gameMinutes: () => 1440 + 14 * 60 + 5,
         player: { gold: 10, x: 0, z: 0 }, items: { herb: { name: '薬草' }, potion: { name: 'ポーション' } }, closed: 0, changed: 0,
         itemCount: (id) => inv[id] ?? 0, addItem: (id, n = 1) => { inv[id] = (inv[id] ?? 0) + n; }, removeItem: (id, n = 1) => { inv[id] = Math.max(0, (inv[id] ?? 0) - n); },
         gainExp(e) { g.exp = (g.exp ?? 0) + e; }, closeShopMenu() { g.closed++; }, ui: { questChanged() { g.changed++; } }, inv };
@@ -93,10 +95,23 @@ test('掲示板: 近くにあるときだけ。一覧→内容→受ける。受
     const m = { screen: 'top', index: 0, note: '' };
     assert.match(g.questBoardInfo(m), /受ける依頼を選んで/);
     let ch = g.questBoardChoices(m);
-    assert.deepEqual(ch.map((c) => c.label), ['薬草集め（報酬 200G）', 'やめる']);
+    assert.deepEqual(ch.map((c) => c.label), ['[G] 薬草集め（報酬 200G）', 'やめる']);
     ch[0].act(); assert.equal(m.screen, 'detail'); assert.match(g.questBoardInfo(m), /薬草を 5 つ集める[\s\S]*200G/); assert.equal(g.questBoardTitle(m), '依頼の内容');
     ch = g.questBoardChoices(m); ch[0].act();
     assert.equal(m.screen, 'top'); assert.match(m.note, /受けました/); assert.equal(g.questView().id, 'herb_gathering');
     assert.deepEqual(g.questBoardChoices(m).map((c) => c.label), ['やめる'], '受けている間は、一覧に出ない');
     assert.match(g.questBoardInfo(m), /受けている依頼: 薬草集め/);
+});
+
+test('ランク制限（草案 2026-12-13）: 上のランクの依頼は受けられない。同じ・下のランクは受けられる。詳細に必要ランクが出る', async () => {
+    const g = await engine({ ...quests, quests: { herb_gathering: quests.quests.herb_gathering, ogre: { ...quests.quests.herb_gathering, name: '鬼退治', rank: 'C' } } });
+    assert.equal(g.advRankId(), 'G');
+    assert.equal(g.questRankCheck(g.questDef('herb_gathering')).ok, true, 'G の依頼は、G で受けられる');
+    const r = g.acceptQuest('ogre');
+    assert.equal(r.ok, false); assert.match(r.message, /Cランク以上でないと/); assert.equal(g.questView(), null, '受けていない');
+    const m = { screen: 'detail', qid: 'ogre', index: 0, note: '' };
+    assert.match(g.questBoardInfo(m), /必要ランク: Cランク（足りません）/);
+    g.advRank = 'C';
+    assert.equal(g.advRankId(), 'C');
+    assert.equal(g.acceptQuest('ogre').ok, true, 'C になれば受けられる');
 });

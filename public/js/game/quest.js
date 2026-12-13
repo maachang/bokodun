@@ -48,6 +48,8 @@ export const questMethods = {
         if (!def) return { ok: false, message: 'その依頼は、ありません。' };
         if (st.current) return { ok: false, message: 'すでに依頼を受けています。先に、達成の報告をしてください。' };
         if (st.done.includes(id)) return { ok: false, message: 'この依頼は、達成済みです。' };
+        const rk = this.questRankCheck(def);
+        if (!rk.ok) return { ok: false, message: `この依頼は、${rk.need}以上でないと、受けられません。` };   // 冒険者ランクが足りない（guildRank.js）
         st.current = { id, acceptedAt: Math.floor(this.gameMinutes?.() ?? 0), place: String(this.mapData?.name ?? def.place ?? '').slice(0, 100), progress: 0 };
         this.questChanged();
         return { ok: true, message: `依頼「${def.name}」を受けました。` };
@@ -149,7 +151,7 @@ export const questMethods = {
         const cur = this.questView();
         if (m.screen === 'detail') {
             const d = this.questDef(m.qid), r = d.reward ?? {};
-            return note(`${esc(d.name)}（依頼主: ${esc(d.client ?? '')}）\n${esc(d.detail ?? '')}\n目標: ${esc(d.objective.label ?? '')}\n報酬: ${r.gold ? `${r.gold}G` : ''}${Object.entries(r.items ?? {}).map(([i, n]) => `　${esc(this.items?.[i]?.name ?? i)} ${n} 個`).join('')}`);
+            return note(`${esc(d.name)}（依頼主: ${esc(d.client ?? '')}）\n${esc(d.detail ?? '')}\n目標: ${esc(d.objective.label ?? '')}\n必要ランク: ${esc(this.questRankCheck(d).need)}${this.questRankCheck(d).ok ? '' : '（足りません）'}\n報酬: ${r.gold ? `${r.gold}G` : ''}${Object.entries(r.items ?? {}).map(([i, n]) => `　${esc(this.items?.[i]?.name ?? i)} ${n} 個`).join('')}`);
         }
         if (cur) return note(`受けている依頼: ${esc(cur.name)}（${cur.progress}）\n先に、受付で達成の報告をしてください。`);
         return this.questAvailable(this.currentMapId).length ? note('受ける依頼を選んでください。（同時に受けられるのは 1 つだけ）') : note('いま、掲示されている依頼は、ありません。');
@@ -162,6 +164,6 @@ export const questMethods = {
                 { label: 'もどる', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }];
         }
         if (this.questState().current) return [back];
-        return [...this.questAvailable(this.currentMapId).map((id) => ({ label: `${this.questDef(id).name}（報酬 ${this.questDef(id).reward?.gold ?? 0}G）`, act: () => { m.screen = 'detail'; m.qid = id; m.index = 0; m.note = ''; } })), back];
+        return [...this.questAvailable(this.currentMapId).map((id) => ({ label: `[${this.questDef(id).rank ?? 'G'}] ${this.questDef(id).name}（報酬 ${this.questDef(id).reward?.gold ?? 0}G）`, act: () => { m.screen = 'detail'; m.qid = id; m.index = 0; m.note = ''; } })), back];
     }
 };
