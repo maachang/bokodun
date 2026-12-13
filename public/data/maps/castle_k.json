@@ -12,7 +12,6 @@
  "environment": {
   "floorType": "whiteSand",
   "hasCeiling": false,
-  "indoor": true,
   "footstep": "stone",
   "ceilingTexture": "brick",
   "ambientLight": 14471348,
@@ -21,7 +20,8 @@
   "fogNear": 22,
   "fogFar": 70,
   "visibility": 0.9,
-  "skyColor": 9418976
+  "skyColor": 9418976,
+  "indoor": true
  },
  "legend": {
   "_": "tatami",

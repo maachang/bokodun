@@ -42,7 +42,10 @@ def place(g):
     dsk = np.hypot((xs - (CX + 30)) / R_SKIRT_X, (ys - CY) / R_SKIRT_Y) + warp / 60   # 楕円（東へ偏らせる）
     crater = box & (d < R_CRATER)
     slope = box & (d < R_SLOPE) & ~crater
-    skirt = box & (dsk < 1.0) & ~crater & ~slope
+    # 裾野は、箱（2 メッシュ）の外へも、はみ出させる（箱で切ると、辺が直線になり、雪原から四角く浮く）。
+    # 楕円の縁へ向けて、箱の内も外も同じ式で、点々と薄れる（密度 = (1−dsk)×4〔仮〕。箱の内外で式を変えると、箱の辺が直線に見える）。
+    fade = np.clip((1.0 - dsk) * 4.0, 0, 1)
+    skirt = (dsk < 1.0) & (u3 < fade) & ~crater & ~slope
     keep = np.isin(obj, [O.empty, O.snow_grass, O.snow_dry_grass, O.snow_moss, O.snow_flower, O.conifer_tree_a, O.conifer_tree_b, O.conifer_forest_a, O.conifer_forest_b, O.bare_tree, O.highland_weed, O.highland_grass, O.meadow_grass, O.cliff_rock_wall])
     zone = free & (crater | slope | skirt)
     edge = (np.minimum(xs % MESH, MESH - 1 - xs % MESH) < 3) | (np.minimum(ys % MESH, MESH - 1 - ys % MESH) < 3)   # マップの継ぎ目の 3 マス以内: 溶岩・岩壁を置かない（継ぎ目の歩ける・歩けないと、液体の高さを、そろえるため）

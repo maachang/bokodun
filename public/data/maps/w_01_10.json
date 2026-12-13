@@ -107,6 +107,7 @@
   "yxxyyyxxyyyyyyxxyyzzzzzzzzzzzyxwwvuuttttuvvvvvwxyzyyxwwvvuuutttt"
  ],
  "floorLegend": {
+  "a": "ash",
   "i": "ice",
   "m": "redEarth",
   "r": "rock",
@@ -174,11 +175,11 @@
   "sssssssssssssssssssssssssssssssssrrsssssssssssssssssssiiiiiiiiir",
   "ssssssssssssssssssssssssiissssssssrssssssssssssssssssssiiiiiiiii",
   "ssssssssssssssssssssssssiisssssssssssssssssssssssssssssiiiiiiiii",
-  "rsssssssssssssssssssssssssssssssssssssssssssssssssssssssiiiiiiss",
-  "rrsssssssssssssssssssssssssssssssssssssssssssssssssssssssiisssss",
-  "rrssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
-  "rrssssssssssssssssssssssssssssssssssssssssssssrsssssssssssssssss",
-  "ssssssssrrsssssssssssssssssrrrrsssssssssssssssrrrsssssssssssssss"
+  "rsssssssssssssssssssssssssssasssssssssssssssssssssssssssiiiiiiss",
+  "rrssssssssssssssssssssssssssssssssssssssssassssssssssssssiisssss",
+  "rrssssssssssssssssssssssssaassssassassssssssssssssssssassasssass",
+  "rrsssssssssssssssssssssssasasssssassssssssssasasssssssassassaass",
+  "ssssssssrrsssssssssssssssasarrrassasssssaaasssrrrssasasasssssasa"
  ],
  "layout": [
   [79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79],
@@ -242,8 +243,8 @@
   [48,48,48,48,48,48,48,48,48,48,48,48,48,2004,48,48,48,48,48,48,48,48,48,48,48,48,2003,2004,48,48,48,2003,48,2004,48,48,48,48,2004,48,48,48,48,48,48,48,48,48,2003,48,48,48,48,2004,48,2003,48,48,48,48,48,2004,48,48],
   [48,48,2004,2004,48,48,2004,48,48,48,48,48,48,48,2003,2000,48,48,48,48,48,48,2004,48,48,48,48,48,48,2000,48,48,48,48,48,48,48,2004,48,48,48,48,2003,120,48,120,48,48,48,121,48,48,48,48,2004,121,48,2004,48,48,2004,48,48,48],
   [48,2001,48,48,48,48,48,48,48,48,48,48,2004,2003,48,2003,48,48,2004,48,48,48,48,48,48,48,48,48,48,48,48,48,2004,48,48,2004,48,48,48,2004,48,48,48,48,48,2004,2004,2004,2004,48,48,2003,48,2003,48,48,48,48,48,48,48,48,48,48],
-  [48,48,48,48,48,48,48,48,48,48,2004,2004,48,2003,2004,48,2004,2000,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,2003,2003,2003,48,48,48,48,48,48,48,48,48,48,2000,48,2000,48,48,48,48,48,48,48,48,48,48,2003,48,48,48],
-  [48,2001,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,2001,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48],
+  [48,48,48,48,48,48,48,48,48,48,2004,2004,48,2003,2004,48,2004,2000,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,2003,48,2003,48,48,48,48,48,48,48,48,48,48,2000,48,2000,48,48,48,48,48,48,48,48,48,48,2003,48,48,48],
+  [48,2001,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48],
   [48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48]
  ],
  "bridgeUnder": 11,
