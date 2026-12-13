@@ -547,6 +547,78 @@
       "objective": {"type": "visit", "npc": "okappiki_k", "map": "town_k", "label": "岡っ引きに会う"},
       "reward": {"gold": 80, "items": {"potion": 1}}
     },
+    "far_visit_d_c": {
+      "name": "旅の商人への手紙", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "ミレニアム自由都市　街の通り",
+      "detail": "ミレニアム自由都市の街の通りにいる旅の商人に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "visit", "npc": "traveler_merchant", "map": "town_c", "label": "砂漠の都の旅の商人に会う"},
+      "reward": {"gold": 350}
+    },
+    "far_visit_d_a": {
+      "name": "雪の街の老婆への届け物", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "キュラビッド帝国　街の通り",
+      "detail": "キュラビッド帝国の街の通りにいる雪の街の老婆に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_d"],
+      "objective": {"type": "visit", "npc": "snow_old_woman", "map": "town_a", "label": "雪の街の老婆に会う"},
+      "reward": {"gold": 400}
+    },
+    "far_visit_a_e": {
+      "name": "港町の商人への手紙", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "ガリレオ連盟　街の通り",
+      "detail": "ガリレオ連盟の街の通りにいる旅の商人に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_a"],
+      "objective": {"type": "visit", "npc": "traveler_merchant", "map": "town_e", "label": "港町の旅の商人に会う"},
+      "reward": {"gold": 380}
+    },
+    "far_visit_b_g": {
+      "name": "エルフの青年への伝言", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "デイラミ精霊国　街の通り",
+      "detail": "デイラミ精霊国の街の通りにいるエルフの青年に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_b"],
+      "objective": {"type": "visit", "npc": "elf_man_b", "map": "town_g", "label": "エルフの青年に会う"},
+      "reward": {"gold": 380}
+    },
+    "far_visit_c_f": {
+      "name": "ドワーフの鍛冶屋への伝言", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "ライアン獣王国　街の通り",
+      "detail": "ライアン獣王国の街の通りにいるドワーフの鍛冶屋に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_c"],
+      "objective": {"type": "visit", "npc": "dwarf_smith", "map": "town_f", "label": "ドワーフの鍛冶屋に会う"},
+      "reward": {"gold": 400}
+    },
+    "far_visit_e_k": {
+      "name": "浪人への手紙", "rank": "D",
+      "client": "ギルドの受付",
+      "place": "マカヒキ国　街の通り",
+      "detail": "マカヒキ国の街の通りにいる浪人に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_e"],
+      "objective": {"type": "visit", "npc": "ronin_k", "map": "town_k", "label": "浪人に会う"},
+      "reward": {"gold": 600, "items": {"high_potion": 1}}
+    },
+    "far_visit_g_j": {
+      "name": "魔法の研究者への届け物", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "カラー魔導国　街の通り",
+      "detail": "カラー魔導国の街の通りにいる魔法の研究者に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_g"],
+      "objective": {"type": "visit", "npc": "mage_researcher_woman", "map": "town_j", "label": "魔法の研究者に会う"},
+      "reward": {"gold": 420}
+    },
+    "far_visit_h_i": {
+      "name": "公国の旅の商人への手紙", "rank": "E",
+      "client": "ギルドの受付",
+      "place": "カナロア公国　街の通り",
+      "detail": "カナロア公国の街の通りにいる旅の商人に、ギルドからの手紙を渡す（会うだけでよい）。遠い国までの道のりが、仕事のうち。会ったら、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": ["guild_adv_h"],
+      "objective": {"type": "visit", "npc": "traveler_merchant", "map": "town_i", "label": "公国の旅の商人に会う"},
+      "reward": {"gold": 380}
+    },
     "bamboo_picking": {
       "name": "竹の調達", "rank": "F",
       "client": "竹細工の職人",
