@@ -70,12 +70,12 @@ def place(g):
     pool = free & (d < R_CRATER * 0.5 + (T.fbm(314, (8, 3, 1)) - 0.5) * 6)
     obj[pool & ~edge] = O.lava
     nz = T.fbm(315, (44, 14, 4)); stream = free & (slope | (skirt & (dsk < 0.75))) & (np.abs(nz - 0.5) < 0.017) & (d > R_CRATER * 0.5)   # 流れ: 2 マス前後・裾野の外側には出さない〔仮〕
-    obj[stream & ~edge] = O.lava
+    obj[stream & box & ~edge] = O.lava   # 溶岩・岩壁は、箱（3-11・3-12）の中だけ。裾野の地面だけ、箱の外へはみ出す
     # 黒い火山岩の縁: 火口のふち（切れ目 3 か所＝出入り口）。斜面・裾野に、ところどころ岩肌
     ang = np.arctan2(ys - CY, xs - CX)
     gap = np.floor((ang + np.pi) / (np.pi / 6)).astype(int) % 4 == 0
     ring = free & (d > R_CRATER - 1.5) & (d < R_CRATER + 0.5) & ~gap
     obj[ring & ~edge & (u3 < 0.9)] = O.cliff_volcanic_wall
     rock = (slope | skirt) & free & (obj == O.empty) & (T.fbm(316, (10, 4, 2)) > 0.72) & (u2 < 0.5)
-    obj[rock & ~edge] = O.cliff_volcanic_wall
+    obj[rock & box & ~edge] = O.cliff_volcanic_wall
     # 溶岩に囲まれて、渡れない所をなくす: 溶岩は通れる（歩けるが、継続火炎ダメージ・足が遅くなる）ので、壁で塞がない
