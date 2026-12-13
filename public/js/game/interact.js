@@ -280,6 +280,9 @@ export const interactMethods = {
             choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
             (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
         this.shopMenuEl.querySelector(`[data-i="${m.index}"]`)?.scrollIntoView({ block: 'nearest' });
+        // 新しいメッセージ（受けられない理由など）が出たときだけ、最下部のメッセージまでスクロールして見せる（枠が小さく、隠れるため）
+        if (m.note && m.note !== m.noteShown) this.shopMenuEl.lastElementChild?.scrollIntoView({ block: 'nearest' });
+        m.noteShown = m.note;
         this.shopMenuEl.querySelectorAll('[data-i]').forEach(d => {
             d.onclick = () => { m.index = Number(d.dataset.i); this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); this.renderShopMenu(); };
         });
