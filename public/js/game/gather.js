@@ -6,6 +6,7 @@
 import * as THREE from '/js/three.module.js';
 
 export const GATHER_PER_MESH = [3, 6];   // 1 メッシュ（マップ）あたりの採取ポイントの数〔仮〕
+export const GATHER_PER_MESH_BY_MAP = { w_02_10: [8, 12], w_02_11: [8, 12] };   // 火山地帯（3-11・3-12）は、素材の依頼が多いので、多めにする〔草案・仮。2026-12-13〕
 export const GATHER_SPACING = 8;   // 採取ポイント同士の最小の間隔（マス）〔仮〕
 export const GATHER_RESPAWN = [2880, 4320];   // 復活までのゲーム内の分（2〜3 日）〔仮〕
 export const GATHER_COUNT = [1, 3];   // 1 回で取れる個数〔仮〕
@@ -27,7 +28,7 @@ export const GATHER_RULES = [
     { objs: ['highland_weed', 'highland_grass'], floors: 'gu', mats: [['aroma_herb', 3], ['rock_salt', 2]] },
     { objs: ['highland_weed', 'highland_grass', 'snow_grass', 'snow_dry_grass'], floors: 'si', mats: [['snow_flower', 3], ['cold_mushroom', 2], ['ice_crystal', 1]] },   // 極寒・雪原
     { objs: ['snow_flower', 'snow_moss', 'snow_grass', 'snow_dry_grass'], floors: 'ur', mats: [['snow_flower', 3], ['cold_mushroom', 3]] },
-    { objs: ['cliff_volcanic_wall'], floors: null, mats: [['lava_rock', 3], ['sulfur', 3], ['flame_stone', 1]] },   // 火山地帯（3-11・3-12。黒い火山岩の壁。火炎石は、まれ〔仮。2026-12-11〕）
+    { objs: ['cliff_volcanic_wall'], floors: null, pref: 4, mats: [['lava_rock', 3], ['sulfur', 3], ['flame_stone', 1]] },   // 火山地帯（3-11・3-12。黒い火山岩の壁。火炎石は、まれ〔仮。2026-12-11〕）
     { objs: ['cliff_rock_wall'], floors: null, mats: [['iron_ore', 3], ['copper_ore', 3], ['magic_crystal_raw', 1], ['mithril_ore_raw', 1]] },   // 岩山（ミスリルは、まれ〔仮〕）
     { objs: ['cactus', 'succulent'], floors: 'dm', mats: [['cactus_pulp', 1]] },   // 砂漠
     { objs: ['arid_grass', 'dead_tree'], floors: 'd', mats: [['desert_salt', 3], ['amber', 1]] },
@@ -60,10 +61,11 @@ export function pickGatherPoints(mapData) {
         if (rule) cand.push({ r, c, rule });
     } });
     const rnd = rng(hash(mapData.id));
-    const want = GATHER_PER_MESH[0] + Math.floor(rnd() * (GATHER_PER_MESH[1] - GATHER_PER_MESH[0] + 1));
+    const per = GATHER_PER_MESH_BY_MAP[mapData.id] ?? GATHER_PER_MESH;
+    const want = per[0] + Math.floor(rnd() * (per[1] - per[0] + 1));
     // 選ぶ順: 候補の多いルール（草原の草など）ばかりにならないよう、候補数の平方根で割り引く（岩・砂漠・湿地なども、出やすくする。数値は仮）
     const size = new Map(); for (const k of cand) size.set(k.rule, (size.get(k.rule) ?? 0) + 1);
-    for (const k of cand) k.key = -Math.log(1 - rnd()) * Math.sqrt(size.get(k.rule));
+    for (const k of cand) k.key = -Math.log(1 - rnd()) * Math.sqrt(size.get(k.rule)) / (k.rule.pref ?? 1);   // pref: 優先（火山の壁は、周りの草花より先に選ぶ〔仮〕）
     cand.sort((x, y) => x.key - y.key);
     const out = [];
     for (const k of cand) {

@@ -82,13 +82,14 @@ test('マップを替えても、落ちているドロップは消えない（�
 });
 
 test('採取ポイント: 外の世界のマップだけ。1 メッシュに 3〜6 か所・間隔 8 マス以上・毎回同じ。素材は、定義のあるもの', async () => {
-    const { pickGatherPoints, GATHER_RULES, GATHER_SPACING } = await import(path.join(copyGameModules('drop-'), 'game', 'gather.js'));
+    const { pickGatherPoints, GATHER_RULES, GATHER_SPACING, GATHER_PER_MESH_BY_MAP } = await import(path.join(copyGameModules('drop-'), 'game', 'gather.js'));
     for (const r of GATHER_RULES) for (const [id] of r.mats) assert.ok(mat.materials[id]?.price > 0, `${id}: 素材の定義`);
     const dir = path.join(process.cwd(), 'public/data/maps');
     let n = 0;
-    for (const f of fs.readdirSync(dir).filter((x) => /^w_\d+_\d+\.json$/.test(x)).filter((_, i) => i % 6 === 0)) {
+    for (const f of fs.readdirSync(dir).filter((x) => /^w_\d+_\d+\.json$/.test(x)).filter((x, i) => i % 6 === 0 || x.replace('.json', '') in GATHER_PER_MESH_BY_MAP)) {
         const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')), p = pickGatherPoints(d);
-        assert.ok(p.length >= 3 && p.length <= 6, `${f}: ${p.length} か所`);
+        const [lo, hi] = GATHER_PER_MESH_BY_MAP[f.replace('.json', '')] ?? [3, 6];   // 火山地帯だけ、多め
+        assert.ok(p.length >= lo && p.length <= hi, `${f}: ${p.length} か所`);
         assert.deepEqual(pickGatherPoints(d), p, `${f}: 毎回同じ`);
         for (const a of p) for (const b of p) if (a !== b) assert.ok(Math.hypot(a.r - b.r, a.c - b.c) >= GATHER_SPACING, `${f}: 間隔`);
         n++;
@@ -113,6 +114,18 @@ test('採取ポイント: 火山地帯（3-11・3-12）は、火山岩・硫黄�
     const dir = path.join(process.cwd(), 'public/data/maps'), mats = new Set();
     for (const f of ['w_02_10', 'w_02_11']) for (const p of pickGatherPoints(JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf-8')))) mats.add(p.mat);
     assert.ok([...mats].some((m) => ['lava_rock', 'sulfur', 'flame_stone'].includes(m)), `火山の素材が出る: ${[...mats]}`);
+});
+
+test('採取ポイント: 火山地帯は、ほかのマップより多く（8〜12 か所）、依頼の分（硫黄 5・火山岩 6）が余裕で取れる〔草案・仮〕', async () => {
+    const { pickGatherPoints, GATHER_PER_MESH } = await import(path.join(copyGameModules('dropv2-'), 'game', 'gather.js'));
+    const dir = path.join(process.cwd(), 'public/data/maps'), cnt = {};
+    for (const f of ['w_02_10', 'w_02_11']) {
+        const pts = pickGatherPoints(JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf-8')));
+        assert.ok(pts.length > GATHER_PER_MESH[1], `${f}: 通常の上限（${GATHER_PER_MESH[1]}）より多い: ${pts.length}`);
+        for (const p of pts) cnt[p.mat] = (cnt[p.mat] ?? 0) + 1;
+    }
+    console.log('火山の採取点', JSON.stringify(cnt));
+    assert.ok((cnt.sulfur ?? 0) >= 3 && (cnt.lava_rock ?? 0) >= 3, `硫黄・火山岩の点が、3 か所以上: ${JSON.stringify(cnt)}`);
 });
 
 test('採取ポイント: 浜辺の貝殻・珊瑚、K 島の竹が取れる。物体の画像と、半分埋める沈み量がある', async () => {
