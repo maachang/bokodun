@@ -266,7 +266,7 @@ def main():
             if signs: m['signs'] = signs   # 街道の道しるべ（マスごとの立て札の文章）
             tl, tn = town_outer_extras(t, j, i)
             rl, rn = RS.outer_extras(j, i)   # 道沿いの村・町・宿場の門
-            tl, tn = {**tl, **rl}, tn + rn
+            tl, tn = {**tl, **rl, **volcano.outer_links(j, i)}, tn + rn   # 火山の洞窟の入口（3-11）
             if tl: m['links'] = tl
             if tn: m['npcs'] = tn
             write_ids_map(m, os.path.join(MAPS, mid + '.json'))

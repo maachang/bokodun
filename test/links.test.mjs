@@ -2,9 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const projectRoot = process.cwd();
-const readJson = (f) => JSON.parse(fs.readFileSync(path.join(projectRoot, f), 'utf-8'));
+// 世界のマップ（w_*）は、物体 ID の数値の形式（layoutFormat 'ids'）。ゲームが使う 1 マス 1 文字の形にそろえてから調べる（public/js/mapFormat.js。外のマップの扉の戻る先も、調べられるように）
+const mapFormatTmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mapformat-links-')), 'mapFormat.mjs');
+fs.copyFileSync(path.join(projectRoot, 'public/js/mapFormat.js'), mapFormatTmp);
+const { normalizeMap } = await import(mapFormatTmp);
+const readJson = (f) => normalizeMap(JSON.parse(fs.readFileSync(path.join(projectRoot, f), 'utf-8')));
 const objects = readJson('public/data/objects.json');
 const npcs = readJson('public/data/npcs.json');
 const shops = readJson('public/data/shops.json');
@@ -113,4 +118,17 @@ test('階段: 上りと下りの定義（direction）と、段の見た目に使
         assert.ok(['up', 'down'].includes(def.direction), `${id}: direction`);
         assert.ok(def.texture, `${id}: texture`);
     }
+});
+
+test('火山の洞窟（草案 2026-12-14）: 3-11 の岩壁の扉から入れ、中の敵は定義があり、出口がある。出発点は通れるマス', () => {
+    const outer = maps.w_02_10, cave = maps.volcano_cave;
+    const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === 'volcano_cave') ?? [];
+    assert.ok(key, '3-11 に、洞窟への入口の links がある');
+    assert.equal(objects[outer.legend[outer.layout[Number(key.split(',')[1])][Number(key.split(',')[0])]]]?.type, 'door');
+    const enemies = readJson('public/data/enemies.json');
+    for (const [ch, id] of Object.entries(cave.enemies)) assert.ok((enemies.enemies ?? enemies)[id], `${ch}: 敵 ${id} の定義`);
+    assert.ok(Object.values(cave.legend).some((n) => objects[n]?.nextMap === '$back'), '出口の扉がある');
+    const sp = cave.spawn, sch = cave.layout[Math.floor(sp.z)][Math.floor(sp.x)];
+    assert.ok(sch === '0', '出発点は、床のマス');
+    assert.ok(link.back.z > 0, '戻る先がある');
 });

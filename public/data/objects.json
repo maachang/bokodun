@@ -51,6 +51,15 @@
     "lift": true,
     "description": "ピラミッドの頂上の入口の扉（高い所に立つので、高さだけ持ち上げる）"
   },
+  "volcano_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffDark",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "火山の洞窟の入口の扉（黒い火山岩の枠。斜面の高い所に立つので、高さだけ持ち上げる。行き先は map の links）"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
@@ -62,6 +71,18 @@
     "nextMap": "$back",
     "message": "外に出る",
     "description": "ピラミッドの内側の出口"
+  },
+  "volcano_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffDark",
+    "floorTexture": "cliffDark",
+    "ceilingTexture": "cliffDark",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "火山の洞窟の出口の扉。入ってきた場所（火山の岩壁の扉の前）へ戻る"
   },
   "tower_stone_gray": {
     "type": "floor_tile",

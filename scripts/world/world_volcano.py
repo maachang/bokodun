@@ -27,7 +27,11 @@ def env(maps_dir):
 
 
 # 出現位置に選ばない物体（溶岩は、通れるが、ダメージを受ける。黒い火山岩の壁は、通れない）
-AVOID = (O.lava, O.cliff_volcanic_wall)
+AVOID = (O.lava, O.cliff_volcanic_wall, O.add('volcano_cave_door'))
+
+# 火山の洞窟の入口（ユーザー決定 2026-12-14: 入口＋小さな洞窟 1 階。位置・形は草案・仮）。3-11（w_02_10）の火口の南の斜面に、黒い火山岩の壁の中の扉
+CAVE_MESH = (2, 10)
+CAVE_DOOR = (38, 59)   # 扉のマス（3-11 の中の、列・行）。火口の真南 25 マス（斜面の途中）。南（行 60）から入る
 
 
 def place(g):
@@ -78,4 +82,20 @@ def place(g):
     obj[ring & ~edge & (u3 < 0.9)] = O.cliff_volcanic_wall
     rock = (slope | skirt) & free & (obj == O.empty) & (T.fbm(316, (10, 4, 2)) > 0.72) & (u2 < 0.5)
     obj[rock & box & ~edge] = O.cliff_volcanic_wall
+    # 洞窟の入口: 扉の前（南）3 行の地面をならし、壁（2 行×5 列）の真ん中に扉を置く。溶岩・岩壁・植物は、先に消す
+    cj, ci = CAVE_MESH; dc, dr = CAVE_DOOR
+    gx0, gy0 = ci * MESH + dc, cj * MESH + dr
+    sl = (slice(gy0 - 1, gy0 + 3), slice(gx0 - 4, gx0 + 5))   # 行 dr-1〜dr+2・列 dc-4〜dc+4
+    h0 = elev[gy0 + 1, gx0]   # 扉の前の高さ（これに、まわりをそろえる）
+    obj[sl] = O.empty; elev[sl] = h0; floor[sl] = ord('r')
+    for dy in (-1, 0):
+        for dx in range(-2, 3): obj[gy0 + dy, gx0 + dx] = O.cliff_volcanic_wall
+    obj[gy0, gx0] = O.volcano_cave_door
     # 溶岩に囲まれて、渡れない所をなくす: 溶岩は通れる（歩けるが、継続火炎ダメージ・足が遅くなる）ので、壁で塞がない
+
+
+def outer_links(row, col):
+    """外のマップ (row, col) の、火山の洞窟の入口の links（扉のマス → volcano_cave。戻る先 back は、扉の前）"""
+    if (row, col) != CAVE_MESH: return {}
+    dc, dr = CAVE_DOOR
+    return {f'{dc},{dr}': {'nextMap': 'volcano_cave', 'message': '火山の洞窟に入る', 'back': {'x': dc, 'z': dr + 1, 'angle': 3.14159}}}
