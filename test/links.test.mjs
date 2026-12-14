@@ -156,3 +156,33 @@ test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンが�
     assert.ok(seen.has(`${at[0]},${at[1]}`), '出発点からボスのマスへ歩いて行ける');
     assert.ok(cave.wallHeight >= defs.red_dragon.scale[1] + 2, '天井が、ドラゴンの背より高い（低いと体が天井に隠れる）');
 });
+
+test('氷結の洞（草案 2026-12-15）: 5-17 の岩壁の扉から入れ、敵・ボスの定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井がボスの背より高い', () => {
+    const outer = maps.w_04_16, cave = maps.ice_cave;
+    const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === 'ice_cave') ?? [];
+    assert.ok(key, '5-17 に、洞窟への入口の links がある');
+    assert.equal(objects[outer.legend[outer.layout[Number(key.split(',')[1])][Number(key.split(',')[0])]]]?.type, 'door');
+    assert.ok(link.back.z > 0, '戻る先がある');
+    const enemies = readJson('public/data/enemies.json'), defs = enemies.enemies ?? enemies;
+    for (const [ch, id] of Object.entries(cave.enemies)) assert.ok(defs[id], `${ch}: 敵 ${id} の定義`);
+    assert.ok(Object.values(cave.legend).some((n) => objects[n]?.nextMap === '$back'), '出口の扉がある');
+    const L = cave.layout;
+    assert.equal(L[Math.floor(cave.spawn.z)][Math.floor(cave.spawn.x)], '0', '出発点は、床のマス');
+    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined || ch === 'C';
+    const seen = new Set(), q = [[Math.floor(cave.spawn.x), Math.floor(cave.spawn.z)]];
+    while (q.length) {
+        const [x, z] = q.pop(), k = `${x},${z}`;
+        if (seen.has(k) || !walk(L[z]?.[x])) continue;
+        seen.add(k);
+        q.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+    }
+    let bosses = 0, chests = 0;
+    L.forEach((row, z) => [...row].forEach((ch, x) => {
+        if (ch === 'C') { chests++; assert.ok(seen.has(`${x},${z}`), `宝箱 (${x},${z}) へ歩いて行ける`); }
+        if (defs[cave.enemies[ch]]?.boss) { bosses++; assert.ok(seen.has(`${x},${z}`), `ボス (${x},${z}) へ歩いて行ける`); }
+    }));
+    assert.equal(bosses, 2, 'ボスは、中ボス（オークキング）とホワイトドラゴンの 2 体');
+    assert.ok(chests >= 4, '宝箱がある');
+    const tallest = Math.max(...Object.values(cave.enemies).map((id) => defs[id].scale[1]));
+    assert.ok(cave.wallHeight >= tallest + 2, '天井が、いちばん背の高い敵より高い');
+});

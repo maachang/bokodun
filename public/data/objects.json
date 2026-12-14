@@ -60,6 +60,27 @@
     "lift": true,
     "description": "火山の洞窟の入口の扉（黒い火山岩の枠。斜面の高い所に立つので、高さだけ持ち上げる。行き先は map の links）"
   },
+  "ice_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "氷結の洞の入口の扉（灰色の岩の枠。高原の岩壁に立つ。行き先は map の links）"
+  },
+  "ice_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "floorTexture": "cliffGray",
+    "ceilingTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "氷結の洞の出口の扉。入ってきた場所（高原の岩壁の扉の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

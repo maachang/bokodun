@@ -390,7 +390,8 @@
   {
    "prefix": [
     "cave",
-    "volcano_cave"
+    "volcano_cave",
+    "ice_cave"
    ],
    "track": "cave"
   },

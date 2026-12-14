@@ -157,6 +157,7 @@
    "prefix": [
     "cave",
     "volcano_cave",
+    "ice_cave",
     "dungeon"
    ],
    "track": "cave"

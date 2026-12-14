@@ -6,6 +6,7 @@ import roadside
 import world_swamp as swamp
 import world_veg as veg
 import world_volcano as volcano
+import world_icecave as icecave
 import terrain as T
 import roads
 from terrain import W, H, GW, GH, MESH, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL, MINES, MINE_R
@@ -641,5 +642,6 @@ def build_tiles(t):
     _tiles_trails(g)
     _tiles_snowRegion(g)
     volcano.place(g)   # 火山地帯（3-11・3-12。world_volcano.py）
+    icecave.place(g)   # 氷結の洞の入口（5-17。world_icecave.py）
 
     return obj, floor, elev
