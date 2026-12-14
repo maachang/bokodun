@@ -5,7 +5,7 @@
   "scripts": {
     "start": "maachang",
     "build": "mcbuild",
-    "test": "node --test test/*.test.mjs"
+    "test": "bun test"
   },
   "devDependencies": {
     "acorn": "^8.19.0"
