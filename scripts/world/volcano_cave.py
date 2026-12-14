@@ -29,11 +29,13 @@ carve(2, 2, 9, 6)        # 西の部屋
 carve(16, 6, 17, 6)      # 溶岩の間から北のボス部屋への通路
 carve(12, 1, 21, 5)      # ボス部屋（レッドドラゴン）
 
-# 出口（南の壁の扉）・松明・宝箱・敵（s = サラマンダー・g = ストーンゴーレム）
+# 出口（南の壁の扉）・松明・宝箱・敵（s = サラマンダー〔ランク 5〕・g = アイアンゴーレム〔7。宝の守り〕・k = ケルベロス〔8。溶岩の間の番犬〕。
+# 台帳では SS ランクの場所なので、鍛えてから来る前提で強めに（草案・仮。2026-12-15 ユーザー「おまかせ」）
 g[27][18] = 'E'
 for x, y in ((12, 20), (24, 20), (12, 26), (24, 26)): g[y][x] = 'f'
 g[2][32] = 'C'; g[3][3] = 'C'
-for x, y in ((10, 8), (25, 12), (14, 12), (21, 8), (8, 11), (28, 9)): g[y][x] = 's'   # 入口の広間には置かない（入ってすぐ襲われない）
+for x, y in ((10, 8), (14, 12), (21, 8), (8, 11)): g[y][x] = 's'
+for x, y in ((25, 12), (28, 9)): g[y][x] = 'k'   # 入口の広間には置かない（入ってすぐ襲われない）
 for x, y in ((6, 4), (28, 3)): g[y][x] = 'g'
 g[3][16] = 'R'   # ボス: レッドドラゴン
 g[1][12] = 'C'; g[1][21] = 'C'   # ボス部屋の奥の宝箱 2 つ（仮）
@@ -47,7 +49,7 @@ m = {
                     'ambientLight': 0xa8643c, 'directionalLight': 0xffa060, 'fogColor': 0x3a1a0c, 'fogNear': 14, 'fogFar': 60,
                     'visibility': 0.7, 'skyColor': 0x2a1008},
     'legend': {'1': 'cliff_volcanic_wall', 'L': 'lava', 'E': 'volcano_cave_exit', 'f': 'cave_torch', 'C': 'treasure_chest'},
-    'enemies': {'s': 'salamander', 'g': 'stone_golem', 'R': 'red_dragon'},
+    'enemies': {'s': 'salamander', 'g': 'iron_golem', 'k': 'cerberus', 'R': 'red_dragon'},
     'layout': layout,
 }
 json.dump(m, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
