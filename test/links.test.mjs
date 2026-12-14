@@ -145,7 +145,7 @@ test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンが�
     assert.ok(at, 'ボスがマップ上に 1 体いる');
     assert.equal(L.join('').split(bossCh).length - 1, 1);
     // 出発点から、通れるマス（0・敵・宝箱以外の物体を除く）をたどって、ボスのマスへ行ける
-    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined;
+    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined || /trap|fire_jet/.test(cave.legend[ch] ?? '');   // 罠のマスも歩ける（踏むとダメージ）
     const seen = new Set(), q = [[Math.floor(cave.spawn.x), Math.floor(cave.spawn.z)]];
     while (q.length) {
         const [x, z] = q.pop(), k = `${x},${z}`;
