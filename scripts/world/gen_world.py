@@ -189,6 +189,39 @@ def island_legend(j, i, legend):
     return {k: {'paved_road': 'dirt_road', 'stone_bridge': 'plank_bridge'}.get(v, v) for k, v in legend.items()}
 
 
+def mesh_env(t, envs, j, i, ys, xs, L, bm, el, dom, sea_frac, base_ch):
+    """メッシュの環境（火山・裾野・湿地帯・熱帯・大森林の順に上書き）と、湿地帯かどうかを返す"""
+    env = dict(volcano.env(MAPS) if volcano.volcano_mesh(j, i) else envs[SEA if sea_frac > 0.35 else dom])   # 火山地帯（3-11・3-12）は、火山の環境
+    env['floorType'] = FLOOR[base_ch]
+    foot_frac = float((np.isin(bm, [SNOW, CONIFER]) & L & (el < 12)).sum()) / max(1, int(L.sum()))
+    if dom in (SNOW, CONIFER) and foot_frac > 0.5:
+        env = dict(envs[CONIFER]); env['floorType'] = FLOOR[base_ch]   # 裾野: ツンドラの環境
+    sw_all = t.get('swamp')
+    sw_frac = float((sw_all[ys, xs] & L).sum()) / max(1, int(L.sum())) if sw_all is not None else 0.0
+    is_swamp = sw_frac > 0.30
+    if is_swamp:
+        env = dict(envs[FOREST]); env['floorType'] = FLOOR['f']   # 大きな湿地帯: 瘴気の大湿原（field_swamp）の環境（霧・薄暗い空）
+    if dom == TROPICAL:
+        env.update(TROPICAL_ENV)
+    isf_frac = float((t['island_forest'][ys, xs] & L).sum()) / max(1, int(L.sum()))   # K の島の森が、マップの 2 割以上: 暗い森の環境（深い森）
+    if not sea_frac > 0.35 and (dom == FOREST or isf_frac > 0.2) and not is_swamp:
+        env.update(DARK_FOREST_ENV)   # 大森林: だいぶ薄暗い（大湿原より、少し暗い。近くは見え、遠くは霧に沈む）
+    return env, is_swamp
+
+
+def pick_spawn(L, o):
+    """出現位置: 中央に近い、歩ける陸のマス"""
+    solid = set(SOLID_CH) | {O.water, O.sea} | set(volcano.AVOID)
+    cy, cx = MESH // 2, MESH // 2
+    best = None
+    for r in range(MESH):
+        for c in range(MESH):
+            if not L[r, c] or int(o[r, c]) in solid or int(o[r, c]) in (O.water_shallow, O.water_shallow_glow, O.plank_bridge, O.poison_swamp): continue
+            d = (r - cy) ** 2 + (c - cx) ** 2
+            if best is None or d < best[0]: best = (d, r, c)
+    return {'x': best[2], 'z': best[1], 'angle': 0} if best else {'x': 32, 'z': 32, 'angle': 0}
+
+
 def main():
     t = T.build()
     obj, floor, elev = build_tiles(t)
@@ -213,21 +246,7 @@ def main():
             floor_counts = {}
             for ch in 'gsfdrwuima': floor_counts[ch] = int(((fl == ord(ch)) & L).sum())
             base_ch = max(floor_counts, key=floor_counts.get)
-            env = dict(volcano.env(MAPS) if volcano.volcano_mesh(j, i) else envs[SEA if sea_frac > 0.35 else dom])   # 火山地帯（3-11・3-12）は、火山の環境
-            env['floorType'] = FLOOR[base_ch]
-            foot_frac = float((np.isin(bm, [SNOW, CONIFER]) & L & (el < 12)).sum()) / max(1, int(L.sum()))
-            if dom in (SNOW, CONIFER) and foot_frac > 0.5:
-                env = dict(envs[CONIFER]); env['floorType'] = FLOOR[base_ch]   # 裾野: ツンドラの環境
-            sw_all = t.get('swamp')
-            sw_frac = float((sw_all[ys, xs] & L).sum()) / max(1, int(L.sum())) if sw_all is not None else 0.0
-            is_swamp = sw_frac > 0.30
-            if is_swamp:
-                env = dict(envs[FOREST]); env['floorType'] = FLOOR['f']   # 大きな湿地帯: 瘴気の大湿原（field_swamp）の環境（霧・薄暗い空）
-            if dom == TROPICAL:
-                env.update(TROPICAL_ENV)
-            isf_frac = float((t['island_forest'][ys, xs] & L).sum()) / max(1, int(L.sum()))   # K の島の森が、マップの 2 割以上: 暗い森の環境（深い森）
-            if not sea_frac > 0.35 and (dom == FOREST or isf_frac > 0.2) and not is_swamp:
-                env.update(DARK_FOREST_ENV)   # 大森林: だいぶ薄暗い（大湿原より、少し暗い。近くは見え、遠くは霧に沈む）
+            env, is_swamp = mesh_env(t, envs, j, i, ys, xs, L, bm, el, dom, sea_frac, base_ch)
             layout = [[int(v) for v in row] for row in o]   # 物体 ID（番号）の行の配列
             heights = [''.join(CH36[min(35, int(v))] for v in row) for row in el]
             floor_layer = [''.join(chr(v) for v in row) for row in fl]
@@ -238,16 +257,7 @@ def main():
                 if town_outer_id(site) == f'w_{j:02d}_{i:02d}': legend.update({OUTER_ELEMENT[k]: v for k, v in TL.LOOK.get(site['id'], {}).items() if OUTER_ELEMENT[k] in legend})   # 街の外観（国ごとの素材。town_look.py）
             legend = island_legend(j, i, legend)
             mid = f'w_{j:02d}_{i:02d}'
-            # 出現位置: 中央に近い、歩ける陸のマス
-            solid = set(SOLID_CH) | {O.water, O.sea} | set(volcano.AVOID)
-            cy, cx = MESH // 2, MESH // 2
-            best = None
-            for r in range(MESH):
-                for c in range(MESH):
-                    if not L[r, c] or int(o[r, c]) in solid or int(o[r, c]) in (O.water_shallow, O.water_shallow_glow, O.plank_bridge, O.poison_swamp): continue
-                    d = (r - cy) ** 2 + (c - cx) ** 2
-                    if best is None or d < best[0]: best = (d, r, c)
-            spawn = {'x': best[2], 'z': best[1], 'angle': 0} if best else {'x': 32, 'z': 32, 'angle': 0}
+            spawn = pick_spawn(L, o)
             # 最初の街（D・グリーン王国）がある外のマップは、出現位置を門の前（南へ 4 マス・北向き）にする
             for site in t['towns']:
                 if site['id'] == START_TOWN and town_outer_id(site) == f'w_{j:02d}_{i:02d}':
