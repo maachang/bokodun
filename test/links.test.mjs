@@ -132,3 +132,27 @@ test('火山の洞窟（草案 2026-12-14）: 3-11 の岩壁の扉から入れ�
     assert.ok(sch === '0', '出発点は、床のマス');
     assert.ok(link.back.z > 0, '戻る先がある');
 });
+
+test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンがボス部屋にいて、出発点から歩いて行け、天井がドラゴンの背より高い', () => {
+    const cave = maps.volcano_cave;
+    const enemies = readJson('public/data/enemies.json'), defs = enemies.enemies ?? enemies;
+    const bossCh = Object.entries(cave.enemies).find(([, id]) => defs[id]?.boss)?.[0];
+    assert.ok(bossCh, 'ボスの敵（boss: true）が置ける');
+    assert.equal(cave.enemies[bossCh], 'red_dragon');
+    const L = cave.layout;
+    let at = null;
+    L.forEach((row, z) => { const x = row.indexOf(bossCh); if (x >= 0) at = [x, z]; });
+    assert.ok(at, 'ボスがマップ上に 1 体いる');
+    assert.equal(L.join('').split(bossCh).length - 1, 1);
+    // 出発点から、通れるマス（0・敵・宝箱以外の物体を除く）をたどって、ボスのマスへ行ける
+    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined;
+    const seen = new Set(), q = [[Math.floor(cave.spawn.x), Math.floor(cave.spawn.z)]];
+    while (q.length) {
+        const [x, z] = q.pop(), k = `${x},${z}`;
+        if (seen.has(k) || !walk(L[z]?.[x])) continue;
+        seen.add(k);
+        q.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+    }
+    assert.ok(seen.has(`${at[0]},${at[1]}`), '出発点からボスのマスへ歩いて行ける');
+    assert.ok(cave.wallHeight >= defs.red_dragon.scale[1] + 2, '天井が、ドラゴンの背より高い（低いと体が天井に隠れる）');
+});
