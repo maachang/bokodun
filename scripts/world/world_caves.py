@@ -15,6 +15,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - desert_crypt: 砂漠の地下墓所（7-11＝w_06_10・C）。砂漠の平らな所（位置は草案・仮）。壁は砂岩の岩壁
 - sand_temple: 砂に埋もれた神殿（8-11＝w_07_10・C）。砂漠の平らな所（位置は草案・仮）
 - desert_bandit: 砂漠の盗賊団（9-11＝w_08_10・C）。砂漠の高所（高さ 11〜12）。壁は黄土色の土壁（位置は草案・仮）
+- scorpion_nest: 砂漠の蠍の巣（9-12＝w_08_11・B）。砂漠の平らな所（位置は草案・仮）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -39,6 +40,7 @@ CAVES = [
     dict(mesh=(6, 10), door=(28, 22), id='desert_crypt', name='砂漠の地下墓所', wall='cliff_sandstone_wall'),
     dict(mesh=(7, 10), door=(14, 35), id='sand_temple', name='砂に埋もれた神殿', wall='cliff_sandstone_wall'),
     dict(mesh=(8, 10), door=(47, 35), id='desert_bandit', name='砂漠の盗賊団', wall='ochre_wall'),
+    dict(mesh=(8, 11), door=(39, 11), id='scorpion_nest', name='砂漠の蠍の巣', wall='cliff_sandstone_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
