@@ -102,6 +102,27 @@
     "message": "外に出る",
     "description": "精霊の泉洞の出口の扉。入ってきた場所（森の岩壁の扉の前）へ戻る"
   },
+  "island_ruin_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "島の遺跡の入口の扉（灰色の岩の枠。K の島の草原の岩壁に立つ。行き先は map の links）"
+  },
+  "island_ruin_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "島の遺跡の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

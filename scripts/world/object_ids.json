@@ -130,5 +130,6 @@
  "clam_drift": 2010,
  "volcano_cave_door": 2011,
  "ice_cave_door": 2012,
- "spirit_cave_door": 2013
+ "spirit_cave_door": 2013,
+ "island_ruin_door": 2014
 }

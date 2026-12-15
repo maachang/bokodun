@@ -157,8 +157,8 @@ test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンが�
     assert.ok(cave.wallHeight >= defs.red_dragon.scale[1] + 2, '天井が、ドラゴンの背より高い（低いと体が天井に隠れる）');
 });
 
-// 外の岩壁の扉から入る洞窟（氷結の洞・精霊の泉洞。world_caves.py）。[洞窟 ID, 外のマップ ID, ボスの数, 宝箱の最小数]
-for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2, 4], ['spirit_cave', 'w_07_03', 0, 2]]) test(`洞窟 ${caveId}（草案 2026-12-15）: ${outerId} の岩壁の扉から入れ、敵の定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井が敵の背より高い`, () => {
+// 外の岩壁の扉から入る洞窟（氷結の洞・精霊の泉洞・島の遺跡。world_caves.py）。[洞窟 ID, 外のマップ ID, ボスの数, 宝箱の最小数]
+for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2, 4], ['spirit_cave', 'w_07_03', 0, 2], ['island_ruin', 'w_13_02', 1, 4]]) test(`洞窟 ${caveId}（草案 2026-12-15）: ${outerId} の岩壁の扉から入れ、敵の定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井が敵の背より高い`, () => {
     const outer = maps[outerId], cave = maps[caveId];
     const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === caveId) ?? [];
     assert.ok(key, '洞窟への入口の links がある');
