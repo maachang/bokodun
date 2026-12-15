@@ -4,7 +4,8 @@
 build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マップの links は outer_links が返す。
 - ice_cave: 氷結の洞（台帳 5-17＝w_04_16。ユーザー指示 2026-12-15「おまかせ」）。北の雪山の高原
 - spirit_cave: 精霊の泉洞（台帳 8-4＝w_07_03。ユーザー指示 2026-12-15「おまかせ」）。大森林（西）の南の森
-- island_ruin: 島の遺跡（K。台帳 14-3＝w_13_02。ユーザー指示 2026-12-15「おまかせ」）。K の島の南の草原"""
+- island_ruin: 島の遺跡（K。台帳 14-3＝w_13_02。ユーザー指示 2026-12-15「おまかせ」）。K の島の南の草原
+- sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）"""
 from terrain import MESH
 from world_objects import O
 
@@ -12,6 +13,7 @@ CAVES = [
     dict(mesh=(4, 16), door=(40, 22), id='ice_cave', name='氷結の洞'),
     dict(mesh=(7, 3), door=(26, 30), id='spirit_cave', name='精霊の泉洞'),
     dict(mesh=(13, 2), door=(28, 26), id='island_ruin', name='島の遺跡'),
+    dict(mesh=(12, 12), door=(50, 36), id='sea_cave', name='海食洞'),
 ]
 
 AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ばない物体（岩壁 cliff_rock_wall は、街・世界の既定の SOLID に入っている）

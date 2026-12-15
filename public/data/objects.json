@@ -123,6 +123,27 @@
     "message": "外に出る",
     "description": "島の遺跡の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
   },
+  "sea_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "海食洞の入口の扉（砂岩の枠。南国の高台の岩壁に立つ。行き先は map の links）"
+  },
+  "sea_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "floorTexture": "cliffSand",
+    "ceilingTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "海食洞の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

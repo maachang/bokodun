@@ -393,7 +393,8 @@
     "volcano_cave",
     "ice_cave",
     "spirit_cave",
-    "island_ruin"
+    "island_ruin",
+    "sea_cave"
    ],
    "track": "cave"
   },
