@@ -402,7 +402,8 @@
     "mine_cave",
     "bandit_fort",
     "graveyard",
-    "magic_ruin"
+    "magic_ruin",
+    "academy_cellar"
    ],
    "track": "cave"
   },

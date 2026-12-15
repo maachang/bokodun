@@ -28,7 +28,9 @@
   "101": "fern",
   "109": "meadow_grass",
   "117": "marsh_weed",
-  "122": "marsh_grass"
+  "122": "marsh_grass",
+  "2027": "mage_wall",
+  "2028": "academy_cellar_door"
  },
  "enemies": {},
  "heightStep": 0.5,
@@ -47,9 +49,9 @@
   "abbba998999999aabbbbaaaaabbbbbbbbbbbcddccbbbbbbbbbbccdcccbcdefgh",
   "abccba9999a999aabbbbaa9aaaabbbbbaaabcccccbbbbbbbbbbcccdcccdefghh",
   "bcddcbaaaaaaa9aabbbaa9999aaaabbaaaaabcccccbbcccbbbbcccddddefffgh",
-  "cdeedcbbbbbbaaaabbaa9999999aabbaa99abbccccccccccccccccdeeefffffg",
-  "deeeedcccccbbbaabbaa9999999aabbaa99aabbccccccccccbcccddeffggfffg",
-  "efeedddddddcccbbbbaa999999aabbbbaaaaabbbbccccbbbbbbccddefghggfgg",
+  "cdeedcbbbbbbaaaabbaa9999999aabbaa99abbcccbbbbbbbbbccccdeeefffffg",
+  "deeeedcccccbbbaabbaa9999999aabbaa99aabbccbbbbbbbbbcccddeffggfffg",
+  "efeedddddddcccbbbbaa999999aabbbbaaaaabbbbbbbbbbbbbbccddefghggfgg",
   "fedddccdddddddccbaaa99999aabbcccbaaaaaabbbbbbbbbbbbccddefggggggh",
   "eeddcccddeeeeedcbaaaaaaaaaabccdcbbaaaaabbbbbbbbbbbbccdeffggggggh",
   "eeedddddeeeffedcbaaaaaaaaabbccccbbbaaaabbccbbbbbbbbcdeefgghhhhhh",
@@ -100,7 +102,8 @@
   "efffffedcbbaa9998888999999aaabbbaaabccddddddddeeffggggggghhhhiih"
  ],
  "floorLegend": {
-  "f": "forest"
+  "f": "forest",
+  "r": "rock"
  },
  "floorLayer": [
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -116,10 +119,10 @@
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "fffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffffff",
+  "fffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffffff",
+  "fffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffffff",
+  "fffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -182,10 +185,10 @@
   [109,101,87,101,75,101,101,109,101,101,101,101,109,101,109,109,48,109,101,101,101,101,75,101,87,101,48,101,48,98,101,101,75,48,48,48,87,48,87,101,75,48,75,48,48,48,48,48,75,48,48,48,87,48,48,101,75,101,87,48,75,101,48,48],
   [109,101,101,101,101,101,101,101,48,48,98,101,101,101,101,48,101,101,101,101,101,101,101,101,101,101,101,109,101,101,101,109,101,109,48,48,48,101,48,101,48,48,48,101,48,48,48,48,48,48,48,48,101,101,48,48,48,101,48,48,48,48,48,48],
   [101,101,87,48,75,101,75,109,101,48,101,101,101,98,48,101,109,101,87,109,48,109,109,48,101,109,48,101,101,101,75,48,75,101,75,48,75,48,75,48,87,48,75,48,75,48,48,48,48,48,48,48,48,48,75,48,75,48,48,48,48,101,75,48],
-  [101,101,109,101,98,109,98,101,109,48,101,109,109,109,101,101,109,101,109,109,109,101,101,48,101,101,109,48,101,101,109,101,101,109,48,48,48,48,48,48,48,48,48,48,48,101,101,48,48,48,48,48,48,48,101,101,48,101,48,101,101,101,48,101],
-  [109,109,87,109,101,101,101,109,101,101,98,101,48,101,98,48,101,101,101,101,75,101,87,101,101,101,101,101,101,101,101,101,75,101,101,48,48,48,48,48,48,101,87,48,48,101,75,101,48,48,75,101,75,101,48,48,87,48,87,48,87,48,75,109],
-  [101,101,109,109,109,101,101,101,101,109,101,48,101,101,48,48,101,48,101,101,101,48,101,101,48,98,109,109,101,101,109,109,48,101,101,48,48,101,48,101,101,109,101,109,109,101,101,48,48,48,48,48,48,48,48,48,101,48,101,48,101,101,109,101],
-  [101,48,109,101,109,101,101,98,48,109,48,101,101,101,101,109,101,101,87,101,87,48,48,101,48,109,109,101,109,48,109,101,75,101,87,48,48,48,48,101,101,109,87,101,75,48,75,109,48,48,75,48,75,48,48,48,48,48,75,48,75,101,75,101],
+  [101,101,109,101,98,109,98,101,109,48,101,109,109,109,101,101,109,101,109,109,109,101,101,48,101,101,109,48,101,101,109,101,101,109,48,48,48,48,48,48,48,48,48,2027,2027,2027,2027,2027,48,48,48,48,48,48,101,101,48,101,48,101,101,101,48,101],
+  [109,109,87,109,101,101,101,109,101,101,98,101,48,101,98,48,101,101,101,101,75,101,87,101,101,101,101,101,101,101,101,101,75,101,101,48,48,48,48,48,48,48,48,2027,2027,2028,2027,2027,48,48,75,101,75,101,48,48,87,48,87,48,87,48,75,109],
+  [101,101,109,109,109,101,101,101,101,109,101,48,101,101,48,48,101,48,101,101,101,48,101,101,48,98,109,109,101,101,109,109,48,101,101,48,48,101,48,101,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,101,48,101,101,109,101],
+  [101,48,109,101,109,101,101,98,48,109,48,101,101,101,101,109,101,101,87,101,87,48,48,101,48,109,109,101,109,48,109,101,75,101,87,48,48,48,48,101,101,48,48,48,48,48,48,48,48,48,75,48,75,48,48,48,48,48,75,48,75,101,75,101],
   [101,101,109,109,109,101,98,101,101,98,101,101,109,101,109,101,101,101,109,109,101,48,109,109,101,101,109,109,48,101,109,101,109,101,48,101,48,48,48,101,101,101,101,101,101,101,101,48,109,101,101,101,48,48,48,101,48,48,101,48,101,101,101,101],
   [48,98,101,48,101,109,109,109,101,101,101,101,98,101,98,101,87,109,87,101,87,101,75,101,75,109,101,109,101,101,109,101,87,109,48,101,109,101,109,101,87,101,109,101,87,101,101,101,75,101,87,101,87,101,48,48,75,48,48,48,48,48,75,101],
   [48,101,101,101,101,101,48,101,48,98,101,98,101,109,109,101,48,101,109,109,101,109,101,48,109,101,101,101,48,101,109,101,101,109,109,48,101,48,48,101,109,109,101,101,101,101,101,109,101,109,101,101,48,48,48,101,48,48,48,48,101,109,109,48],
@@ -234,5 +237,16 @@
   [101,109,109,101,87,109,87,101,48,101,109,109,101,48,75,48,75,48,48,48,87,48,87,48,75,48,75,48,75,48,87,48,48,101,75,101,48,48,75,48,87,48,75,48,75,48,87,48,75,48,48,101,87,48,48,48,87,48,48,48,48,48,48,48],
   [101,101,101,101,101,101,48,48,109,101,101,101,109,48,48,101,48,48,48,101,48,48,101,48,48,101,48,48,48,48,48,48,48,48,101,101,48,48,48,48,48,48,48,48,48,101,48,101,101,48,48,48,101,101,48,48,48,48,48,48,48,48,48,48]
  ],
+ "links": {
+  "45,14": {
+   "nextMap": "academy_cellar",
+   "message": "魔導学院の地下に入る",
+   "back": {
+    "x": 45,
+    "z": 15,
+    "angle": 3.14159
+   }
+  }
+ },
  "layoutFormat": "ids"
 }

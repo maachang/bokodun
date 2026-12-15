@@ -312,6 +312,27 @@
     "message": "外に出る",
     "description": "魔導の古代遺跡の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "academy_cellar_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "魔導学院の地下の入口の扉（紫がかった灰色の石の枠。行き先は map の links）"
+  },
+  "academy_cellar_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "floorTexture": "mageStone",
+    "ceilingTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "魔導学院の地下の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

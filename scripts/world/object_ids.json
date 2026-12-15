@@ -144,5 +144,7 @@
  "mossy_stone_wall": 2024,
  "magic_ruin_door": 2025,
  "magic_ruin_exit": 2026,
- "mage_wall": 2027
+ "mage_wall": 2027,
+ "academy_cellar_door": 2028,
+ "academy_cellar_exit": 2029
 }

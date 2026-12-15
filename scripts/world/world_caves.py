@@ -8,6 +8,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）
 - mine_cave・bandit_fort・graveyard: 辺境の鉱山洞（11-4＝w_10_03・E）・辺境の盗賊砦（10-6＝w_09_05・E）・荒れ墓地（10-7＝w_09_06・E）。H・J の辺境（ユーザー指示 2026-12-15「おまかせ」）
 - magic_ruin: 魔導の古代遺跡（9-8＝w_08_07・E）。外のマップ全体が高地（高さ 9）。壁は魔導国の紫がかった石（mage_wall）
+- academy_cellar: 魔導学院の地下（7-8＝w_06_07・D）。大森林の南東の平らな所（位置は草案・仮）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -25,6 +26,7 @@ CAVES = [
     dict(mesh=(9, 5), door=(44, 33), id='bandit_fort', name='辺境の盗賊砦', wall='wooden_wall'),
     dict(mesh=(9, 6), door=(30, 35), id='graveyard', name='荒れ墓地', wall='mossy_stone_wall'),
     dict(mesh=(8, 7), door=(45, 20), id='magic_ruin', name='魔導の古代遺跡', wall='mage_wall'),
+    dict(mesh=(6, 7), door=(45, 14), id='academy_cellar', name='魔導学院の地下', wall='mage_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
