@@ -411,7 +411,8 @@
     "sand_temple",
     "desert_bandit",
     "scorpion_nest",
-    "holy_crypt"
+    "holy_crypt",
+    "cathedral_crypt"
    ],
    "track": "cave"
   },

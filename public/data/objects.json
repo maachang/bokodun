@@ -499,6 +499,27 @@
     "message": "外に出る",
     "description": "聖国の地下納骨堂の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "cathedral_crypt_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "大聖堂の地下の入口の扉（レンガの枠。行き先は map の links）"
+  },
+  "cathedral_crypt_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "floorTexture": "brick",
+    "ceilingTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "大聖堂の地下の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
