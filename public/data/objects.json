@@ -228,6 +228,69 @@
     "message": "外に出る",
     "description": "街道脇の山賊小屋の出口の扉。入ってきた場所（小屋の木の壁の前）へ戻る"
   },
+  "mine_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "rock",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "辺境の鉱山洞の入口の扉（岩の枠。岩壁に立つ。行き先は map の links）"
+  },
+  "mine_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "rock",
+    "floorTexture": "rock",
+    "ceilingTexture": "rock",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "辺境の鉱山洞の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
+  "bandit_fort_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "辺境の盗賊砦の入口の扉（木の壁。行き先は map の links）"
+  },
+  "bandit_fort_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "floorTexture": "woodWall",
+    "ceilingTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "辺境の盗賊砦の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
+  "graveyard_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "荒れ墓地の入口の扉（苔むした石の枠。行き先は map の links）"
+  },
+  "graveyard_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "荒れ墓地の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

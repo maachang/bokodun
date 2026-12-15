@@ -28,7 +28,9 @@
   "101": "fern",
   "109": "meadow_grass",
   "117": "marsh_weed",
-  "122": "marsh_grass"
+  "122": "marsh_grass",
+  "2020": "wooden_wall",
+  "2022": "bandit_fort_door"
  },
  "enemies": {},
  "heightStep": 0.5,
@@ -66,11 +68,11 @@
   "432100000123334566666789abcccbbbcccddddddeefghhggffghihgfeddeeed",
   "32100000012344567777789abcddccccddddeeeeeeffghhggffghhhgfeeeefed",
   "2100000012345567888889abcdddddddeeeeffffffgggggggfggggggffefffed",
-  "100000012345667899999abcdddeeeeeffffgggggghhgggggggffffffffggfed",
-  "0000000123456789aaaaabcdeeefffffgggghhhhhhhhhggggggffeeffggggfed",
-  "000000123456789abbbbbcdefffggggghhhhiihhgggghhgghhgffeeefggggfed",
-  "00000123456789abcccccdeeeeeffgghggghiihhggggggggghhgffefffgfffed",
-  "0111123456789abcdddddddddddefgggfffghhhhhggfffffgghhggffffffeeed",
+  "100000012345667899999abcdddeeeeeffffgggghhhhhhhhhggffffffffggfed",
+  "0000000123456789aaaaabcdeeefffffgggghhhhhhhhhhhhhggffeeffggggfed",
+  "000000123456789abbbbbcdefffggggghhhhiihhhhhhhhhhhhgffeeefggggfed",
+  "00000123456789abcccccdeeeeeffgghggghiihhhhhhhhhhhhhgffefffgfffed",
+  "0111123456789abcdddddddddddefgggfffghhhhhgggffffgghhggffffffeeed",
   "122223456789abcdeeeedccccccdefffeeefghhhhggfeeeefgghhggfffeedddd",
   "23333456789abcdeffedccbbbccdeeeedddefgggggffeddeefggghgffeeedddd",
   "2344456789abcdefgfedccbbccccddddddddeffffffeddddeeffgggfffeedddd",
@@ -101,7 +103,8 @@
  ],
  "floorLegend": {
   "f": "forest",
-  "g": "grass"
+  "g": "grass",
+  "r": "rock"
  },
  "floorLayer": [
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -136,10 +139,10 @@
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg",
-  "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffg",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggg",
-  "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggg",
+  "ffffffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffffgg",
+  "ffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffffffg",
+  "ffffffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffgggg",
+  "ffffffffffffffffffffffffffffffffffffffffrrrrrrrrrffffffffffggggg",
   "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggg",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggg",
   "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggg",
@@ -202,10 +205,10 @@
   [101,101,101,109,81,81,81,81,81,101,48,101,101,109,48,101,101,101,48,109,101,101,48,48,101,101,101,101,48,101,109,101,101,48,48,48,101,48,48,48,101,48,48,48,48,48,48,48,101,101,48,48,48,48,48,109,48,48,48,48,48,48,48,48],
   [101,101,101,81,81,81,81,81,81,101,117,101,75,101,87,101,109,101,98,101,101,48,48,101,75,101,75,109,101,48,75,109,75,48,75,48,48,48,48,48,75,101,87,48,87,48,48,48,75,48,75,48,75,48,48,48,48,48,48,109,48,48,48,48],
   [101,101,81,81,81,81,81,81,101,101,101,101,122,122,109,101,101,101,109,101,101,101,109,101,101,101,101,101,101,101,101,109,101,101,48,48,48,48,101,48,48,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,109],
-  [101,81,81,81,81,81,81,101,109,101,101,109,87,101,101,101,109,101,98,101,109,101,109,101,101,101,109,48,87,101,87,101,75,101,87,48,48,48,75,48,87,48,48,48,48,48,48,48,48,48,75,48,48,109,48,48,109,48,109,48,109,48,48,48],
-  [81,81,81,81,81,81,81,48,98,109,117,101,101,101,48,101,101,101,101,109,101,109,101,98,48,109,101,109,98,101,109,101,101,101,48,48,48,101,48,101,101,101,48,48,48,48,101,48,48,48,48,48,48,48,48,109,48,48,48,48,109,48,48,48],
-  [81,81,81,81,81,81,109,101,101,109,101,109,109,109,101,48,101,101,101,101,101,48,101,101,101,101,109,109,109,101,101,48,75,109,87,101,75,101,75,48,48,48,48,48,75,48,87,48,87,109,48,48,48,48,109,48,48,48,48,48,48,98,109,109],
-  [81,81,81,81,81,117,101,101,101,101,101,109,109,101,109,101,101,109,109,101,101,101,101,101,98,101,101,48,101,101,109,101,109,101,101,101,48,48,48,48,48,48,48,48,48,48,48,109,48,101,48,101,48,48,109,48,109,48,48,48,109,48,109,48],
+  [101,81,81,81,81,81,81,101,109,101,101,109,87,101,101,101,109,101,98,101,109,101,109,101,101,101,109,48,87,101,87,101,75,101,87,48,48,48,75,48,48,48,2020,2020,2020,2020,2020,48,48,48,75,48,48,109,48,48,109,48,109,48,109,48,48,48],
+  [81,81,81,81,81,81,81,48,98,109,117,101,101,101,48,101,101,101,101,109,101,109,101,98,48,109,101,109,98,101,109,101,101,101,48,48,48,101,48,101,48,48,2020,2020,2022,2020,2020,48,48,48,48,48,48,48,48,109,48,48,48,48,109,48,48,48],
+  [81,81,81,81,81,81,109,101,101,109,101,109,109,109,101,48,101,101,101,101,101,48,101,101,101,101,109,109,109,101,101,48,75,109,87,101,75,101,75,48,48,48,48,48,48,48,48,48,48,109,48,48,48,48,109,48,48,48,48,48,48,98,109,109],
+  [81,81,81,81,81,117,101,101,101,101,101,109,109,101,109,101,101,109,109,101,101,101,101,101,98,101,101,48,101,101,109,101,109,101,101,101,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,101,48,48,109,48,109,48,48,48,109,48,109,48],
   [81,109,101,101,48,48,101,98,101,101,109,109,101,101,87,109,101,101,87,101,101,101,101,109,101,109,109,101,48,48,101,109,109,101,87,48,75,48,48,48,48,48,75,48,48,101,48,48,75,109,48,48,48,48,48,109,48,48,48,109,109,109,48,98],
   [109,101,48,101,101,109,101,101,109,101,101,101,101,101,101,101,109,101,101,101,109,48,101,109,48,109,109,109,109,109,101,101,101,101,101,48,48,101,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,109,109,48],
   [48,101,75,109,109,101,101,109,101,101,101,98,48,48,75,101,75,101,48,101,101,48,109,109,48,109,109,101,101,101,87,109,48,101,75,48,75,48,75,48,48,48,87,101,75,48,75,48,48,48,48,48,109,48,48,48,48,48,48,48,48,109,48,109],
@@ -235,5 +238,16 @@
   [48,48,48,48,87,48,87,48,48,48,75,48,48,48,75,101,75,48,87,48,87,48,48,48,75,48,75,48,87,101,87,48,87,48,75,48,87,48,48,48,87,48,48,48,75,48,48,48,75,48,87,48,75,48,48,101,75,101,75,48,87,48,48,48],
   [48,48,48,48,48,101,48,48,101,48,101,48,48,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,101,101,48,48,48,48,48,48,48,48,48,48,101,48,101,48,101,48,48,48,48,48,48,101,48,48,48,101,48,48,101,48,101,48,48]
  ],
+ "links": {
+  "44,33": {
+   "nextMap": "bandit_fort",
+   "message": "辺境の盗賊砦に入る",
+   "back": {
+    "x": 44,
+    "z": 34,
+    "angle": 3.14159
+   }
+  }
+ },
  "layoutFormat": "ids"
 }

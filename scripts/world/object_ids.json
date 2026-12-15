@@ -137,5 +137,9 @@
  "waterside_cave_door": 2017,
  "old_well_door": 2018,
  "bandit_hut_door": 2019,
- "wooden_wall": 2020
+ "wooden_wall": 2020,
+ "mine_cave_door": 2021,
+ "bandit_fort_door": 2022,
+ "graveyard_door": 2023,
+ "mossy_stone_wall": 2024
 }

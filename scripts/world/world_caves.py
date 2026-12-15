@@ -6,6 +6,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - spirit_cave: 精霊の泉洞（台帳 8-4＝w_07_03。ユーザー指示 2026-12-15「おまかせ」）。大森林（西）の南の森
 - island_ruin: 島の遺跡（K。台帳 14-3＝w_13_02。ユーザー指示 2026-12-15「おまかせ」）。K の島の南の草原
 - sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）
+- mine_cave・bandit_fort・graveyard: 辺境の鉱山洞（11-4＝w_10_03・E）・辺境の盗賊砦（10-6＝w_09_05・E）・荒れ墓地（10-7＝w_09_06・E）。H・J の辺境（ユーザー指示 2026-12-15「おまかせ」）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -19,10 +20,29 @@ CAVES = [
     dict(mesh=(10, 9), door=(23, 31), id='first_cave', name='始まりの洞窟'),
     dict(mesh=(11, 7), door=(23, 47), id='waterside_cave', name='水辺の洞窟'),
     dict(mesh=(10, 7), door=(22, 19), id='old_well', name='古井戸の迷宮'),
+    dict(mesh=(10, 3), door=(28, 28), id='mine_cave', name='辺境の鉱山洞'),
+    dict(mesh=(9, 5), door=(44, 33), id='bandit_fort', name='辺境の盗賊砦', wall='wooden_wall'),
+    dict(mesh=(9, 6), door=(30, 35), id='graveyard', name='荒れ墓地', wall='mossy_stone_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
 AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ばない物体（岩壁 cliff_rock_wall は、街・世界の既定の SOLID に入っている）
+
+
+def _smooth(elev, y0, y1, x0, x1, core):
+    """ならした扉の前（core）はそのまま、まわり（窓 y0〜y1・x0〜x1）の高さを、隣のマスと 1 以下の差になるまで、ゆるやかにつなぐ（崖ができて、世界を歩ける検査が落ちないように）。すでに 1 以下の所は変えない"""
+    cy0, cy1, cx0, cx1 = core
+    for _ in range(300):
+        changed = False
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if cy0 <= y < cy1 and cx0 <= x < cx1: continue
+                nb = [int(elev[yy, xx]) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))]
+                lo, hi = max(nb) - 1, min(nb) + 1
+                v = int(elev[y, x])
+                nv = min(max(v, lo), hi) if lo <= hi else (lo + hi) // 2
+                if nv != v: elev[y, x] = nv; changed = True
+        if not changed: break
 
 
 def place(g):
@@ -36,6 +56,7 @@ def place(g):
         sl = (slice(gy0 - 1, gy0 + 3), slice(gx0 - 4, gx0 + 5))   # 行 dr-1〜dr+2・列 dc-4〜dc+4
         h0 = elev[gy0 + 1, gx0]   # 扉の前の高さ（これに、まわりをそろえる）
         obj[sl] = O.empty; elev[sl] = h0; floor[sl] = ord('r')
+        _smooth(elev, gy0 - 14, gy0 + 16, gx0 - 18, gx0 + 19, (gy0 - 1, gy0 + 3, gx0 - 4, gx0 + 5))
         for dy in (-1, 0):
             for dx in range(-2, 3): obj[gy0 + dy, gx0 + dx] = O.ids[c.get('wall', 'cliff_rock_wall')]
         obj[gy0, gx0] = O.ids[c['id'] + '_door']

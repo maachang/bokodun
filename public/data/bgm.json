@@ -398,7 +398,10 @@
     "first_cave",
     "waterside_cave",
     "old_well",
-    "bandit_hut"
+    "bandit_hut",
+    "mine_cave",
+    "bandit_fort",
+    "graveyard"
    ],
    "track": "cave"
   },
