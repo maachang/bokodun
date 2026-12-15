@@ -207,6 +207,27 @@
     "message": "外に出る",
     "description": "古井戸の迷宮の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
   },
+  "bandit_hut_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "街道脇の山賊小屋の入口の扉（木の壁。行き先は map の links）"
+  },
+  "bandit_hut_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "floorTexture": "woodWall",
+    "ceilingTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "街道脇の山賊小屋の出口の扉。入ってきた場所（小屋の木の壁の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

@@ -164,6 +164,7 @@
     "first_cave",
     "waterside_cave",
     "old_well",
+    "bandit_hut",
     "dungeon"
    ],
    "track": "cave"

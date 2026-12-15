@@ -6,6 +6,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - spirit_cave: 精霊の泉洞（台帳 8-4＝w_07_03。ユーザー指示 2026-12-15「おまかせ」）。大森林（西）の南の森
 - island_ruin: 島の遺跡（K。台帳 14-3＝w_13_02。ユーザー指示 2026-12-15「おまかせ」）。K の島の南の草原
 - sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）
+- bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
 from world_objects import O
@@ -18,6 +19,7 @@ CAVES = [
     dict(mesh=(10, 9), door=(23, 31), id='first_cave', name='始まりの洞窟'),
     dict(mesh=(11, 7), door=(23, 47), id='waterside_cave', name='水辺の洞窟'),
     dict(mesh=(10, 7), door=(22, 19), id='old_well', name='古井戸の迷宮'),
+    dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
 AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ばない物体（岩壁 cliff_rock_wall は、街・世界の既定の SOLID に入っている）
@@ -26,6 +28,7 @@ AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ば
 def place(g):
     """各洞窟の、扉の前の地面をならし、灰色の岩壁（2 行×5 列）の中央に、扉を置く"""
     O.add('cliff_rock_wall')
+    for c in CAVES: O.add(c.get('wall', 'cliff_rock_wall'))
     obj, elev, floor = g.obj, g.elev, g.floor
     for c in CAVES:
         cj, ci = c['mesh']; dc, dr = c['door']
@@ -34,7 +37,7 @@ def place(g):
         h0 = elev[gy0 + 1, gx0]   # 扉の前の高さ（これに、まわりをそろえる）
         obj[sl] = O.empty; elev[sl] = h0; floor[sl] = ord('r')
         for dy in (-1, 0):
-            for dx in range(-2, 3): obj[gy0 + dy, gx0 + dx] = O.cliff_rock_wall
+            for dx in range(-2, 3): obj[gy0 + dy, gx0 + dx] = O.ids[c.get('wall', 'cliff_rock_wall')]
         obj[gy0, gx0] = O.ids[c['id'] + '_door']
 
 

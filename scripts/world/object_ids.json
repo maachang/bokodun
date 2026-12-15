@@ -135,5 +135,7 @@
  "sea_cave_door": 2015,
  "first_cave_door": 2016,
  "waterside_cave_door": 2017,
- "old_well_door": 2018
+ "old_well_door": 2018,
+ "bandit_hut_door": 2019,
+ "wooden_wall": 2020
 }

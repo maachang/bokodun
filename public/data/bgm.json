@@ -397,7 +397,8 @@
     "sea_cave",
     "first_cave",
     "waterside_cave",
-    "old_well"
+    "old_well",
+    "bandit_hut"
    ],
    "track": "cave"
   },
