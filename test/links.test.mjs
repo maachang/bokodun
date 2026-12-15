@@ -157,10 +157,11 @@ test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンが�
     assert.ok(cave.wallHeight >= defs.red_dragon.scale[1] + 2, '天井が、ドラゴンの背より高い（低いと体が天井に隠れる）');
 });
 
-test('氷結の洞（草案 2026-12-15）: 5-17 の岩壁の扉から入れ、敵・ボスの定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井がボスの背より高い', () => {
-    const outer = maps.w_04_16, cave = maps.ice_cave;
-    const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === 'ice_cave') ?? [];
-    assert.ok(key, '5-17 に、洞窟への入口の links がある');
+// 外の岩壁の扉から入る洞窟（氷結の洞・精霊の泉洞。world_caves.py）。[洞窟 ID, 外のマップ ID, ボスの数, 宝箱の最小数]
+for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2, 4], ['spirit_cave', 'w_07_03', 0, 2]]) test(`洞窟 ${caveId}（草案 2026-12-15）: ${outerId} の岩壁の扉から入れ、敵の定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井が敵の背より高い`, () => {
+    const outer = maps[outerId], cave = maps[caveId];
+    const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === caveId) ?? [];
+    assert.ok(key, '洞窟への入口の links がある');
     assert.equal(objects[outer.legend[outer.layout[Number(key.split(',')[1])][Number(key.split(',')[0])]]]?.type, 'door');
     assert.ok(link.back.z > 0, '戻る先がある');
     const enemies = readJson('public/data/enemies.json'), defs = enemies.enemies ?? enemies;
@@ -181,8 +182,8 @@ test('氷結の洞（草案 2026-12-15）: 5-17 の岩壁の扉から入れ、�
         if (ch === 'C') { chests++; assert.ok(seen.has(`${x},${z}`), `宝箱 (${x},${z}) へ歩いて行ける`); }
         if (defs[cave.enemies[ch]]?.boss) { bosses++; assert.ok(seen.has(`${x},${z}`), `ボス (${x},${z}) へ歩いて行ける`); }
     }));
-    assert.equal(bosses, 2, 'ボスは、中ボス（オークキング）とホワイトドラゴンの 2 体');
-    assert.ok(chests >= 4, '宝箱がある');
+    assert.equal(bosses, bossCount, 'ボスの数');
+    assert.ok(chests >= minChests, '宝箱がある');
     const tallest = Math.max(...Object.values(cave.enemies).map((id) => defs[id].scale[1]));
     assert.ok(cave.wallHeight >= tallest + 2, '天井が、いちばん背の高い敵より高い');
 });

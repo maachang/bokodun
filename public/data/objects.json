@@ -81,6 +81,27 @@
     "message": "外に出る",
     "description": "氷結の洞の出口の扉。入ってきた場所（高原の岩壁の扉の前）へ戻る"
   },
+  "spirit_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "精霊の泉洞の入口の扉（苔むした石の枠。森の岩壁に立つ。行き先は map の links）"
+  },
+  "spirit_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "精霊の泉洞の出口の扉。入ってきた場所（森の岩壁の扉の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

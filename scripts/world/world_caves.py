@@ -1,0 +1,40 @@
+"""外のマップの洞窟の入口（岩壁の中の扉）。火山の洞窟は world_volcano.py（火口の斜面）。ここは、それ以外の洞窟。
+一覧 CAVES の 1 件が、1 つの洞窟: mesh＝(行, 列)・door＝扉のマス（そのメッシュの中の列・行。南から入る）・id＝洞窟のマップ ID（扉の物体は {id}_door）・name＝入口の案内の文。
+位置・形は草案（仮）。洞窟の中は、洞窟ごとの scripts/world/{id}.py が作る。
+build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マップの links は outer_links が返す。
+- ice_cave: 氷結の洞（台帳 5-17＝w_04_16。ユーザー指示 2026-12-15「おまかせ」）。北の雪山の高原
+- spirit_cave: 精霊の泉洞（台帳 8-4＝w_07_03。ユーザー指示 2026-12-15「おまかせ」）。大森林（西）の南の森"""
+from terrain import MESH
+from world_objects import O
+
+CAVES = [
+    dict(mesh=(4, 16), door=(40, 22), id='ice_cave', name='氷結の洞'),
+    dict(mesh=(7, 3), door=(26, 30), id='spirit_cave', name='精霊の泉洞'),
+]
+
+AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ばない物体（岩壁 cliff_rock_wall は、街・世界の既定の SOLID に入っている）
+
+
+def place(g):
+    """各洞窟の、扉の前の地面をならし、灰色の岩壁（2 行×5 列）の中央に、扉を置く"""
+    O.add('cliff_rock_wall')
+    obj, elev, floor = g.obj, g.elev, g.floor
+    for c in CAVES:
+        cj, ci = c['mesh']; dc, dr = c['door']
+        gx0, gy0 = ci * MESH + dc, cj * MESH + dr
+        sl = (slice(gy0 - 1, gy0 + 3), slice(gx0 - 4, gx0 + 5))   # 行 dr-1〜dr+2・列 dc-4〜dc+4
+        h0 = elev[gy0 + 1, gx0]   # 扉の前の高さ（これに、まわりをそろえる）
+        obj[sl] = O.empty; elev[sl] = h0; floor[sl] = ord('r')
+        for dy in (-1, 0):
+            for dx in range(-2, 3): obj[gy0 + dy, gx0 + dx] = O.cliff_rock_wall
+        obj[gy0, gx0] = O.ids[c['id'] + '_door']
+
+
+def outer_links(row, col):
+    """外のマップ (row, col) の、洞窟の入口の links（扉のマス → 洞窟。戻る先 back は、扉の前）"""
+    out = {}
+    for c in CAVES:
+        if c['mesh'] != (row, col): continue
+        dc, dr = c['door']
+        out[f'{dc},{dr}'] = {'nextMap': c['id'], 'message': f"{c['name']}に入る", 'back': {'x': dc, 'z': dr + 1, 'angle': 3.14159}}
+    return out

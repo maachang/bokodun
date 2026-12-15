@@ -158,6 +158,7 @@
     "cave",
     "volcano_cave",
     "ice_cave",
+    "spirit_cave",
     "dungeon"
    ],
    "track": "cave"
