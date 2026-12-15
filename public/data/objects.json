@@ -373,6 +373,27 @@
     "message": "外に出る",
     "description": "樹海の遺跡の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "spider_nest_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "大蜘蛛の森の入口の扉（苔むした石の枠。行き先は map の links）"
+  },
+  "spider_nest_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "rock",
+    "floorTexture": "rock",
+    "ceilingTexture": "rock",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "大蜘蛛の森の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

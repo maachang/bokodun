@@ -150,5 +150,7 @@
  "pirate_den_door": 2030,
  "pirate_den_exit": 2031,
  "forest_ruin_door": 2032,
- "forest_ruin_exit": 2033
+ "forest_ruin_exit": 2033,
+ "spider_nest_door": 2034,
+ "spider_nest_exit": 2035
 }
