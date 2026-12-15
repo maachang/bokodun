@@ -478,6 +478,27 @@
     "message": "外に出る",
     "description": "砂漠の蠍の巣の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "holy_crypt_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "聖国の地下納骨堂の入口の扉（レンガの枠。行き先は map の links）"
+  },
+  "holy_crypt_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "floorTexture": "brick",
+    "ceilingTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "聖国の地下納骨堂の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

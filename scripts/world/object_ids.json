@@ -162,5 +162,8 @@
  "desert_bandit_exit": 2042,
  "ochre_wall": 2043,
  "scorpion_nest_door": 2044,
- "scorpion_nest_exit": 2045
+ "scorpion_nest_exit": 2045,
+ "holy_crypt_door": 2046,
+ "holy_crypt_exit": 2047,
+ "temple_brick_wall": 2048
 }
