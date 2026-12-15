@@ -28,7 +28,9 @@
   "101": "fern",
   "108": "lavender_flower",
   "109": "meadow_grass",
-  "112": "path_flower"
+  "112": "path_flower",
+  "2024": "mossy_stone_wall",
+  "2032": "forest_ruin_door"
  },
  "enemies": {},
  "heightStep": 0.5,
@@ -77,10 +79,10 @@
   "ccccccccdddeeefffgffeddddddddddddddddeeeddeefghgfffffggghhhhhhhg",
   "dcccccccdeefffgggggfedccccccccddddddddddddefghhhgffffggggggggggf",
   "ddddcccdeefffggggggfedccccccccccccddddddddefghihgffffgggggggffff",
-  "eeddddddeeeffffggggfedddddccccccccccdddddeefghihgfffffffffffffff",
-  "feeeeeeeeeeeeeffgggfeeddddddcccccccccddddefghiihgfffffffeeeeffff",
-  "ffffffffeddddeefggggfeeeeeedcccccccccdddeefghiihgfffffeeeeeeeefg",
-  "gfffgggfeeddddefggggfeeeeeedcccccccccdddeefghhhhgfffeeeeeeeeeeef",
+  "eeddddddeeeffffggggfedddddccccccccccccdddeefghihgfffffffffffffff",
+  "feeeeeeeeeeeeeffgggfeeddddddccccccccccdddefghiihgfffffffeeeeffff",
+  "ffffffffeddddeefggggfeeeeeedccccccccccddeefghiihgfffffeeeeeeeefg",
+  "gfffgggfeeddddefggggfeeeeeedccccccccccddeefghhhhgfffeeeeeeeeeeef",
   "ggfggggffeedddeefgggfeeeedddccccccddddddeefgghhggfffeeeeeeedddee",
   "hggggggffeeddddefghgfeeddddcccccddddddddeeffggggggffeeeeeeeddddd",
   "hhggggggfffedddefghgffedddccccccddddddddeeffffggggffeeeeeeeddccc",
@@ -101,7 +103,8 @@
  ],
  "floorLegend": {
   "f": "forest",
-  "g": "grass"
+  "g": "grass",
+  "r": "rock"
  },
  "floorLayer": [
   "gfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -147,10 +150,10 @@
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "fffffffffffffffffffffffffffffrrrrrrrrrffffffffffffffffffffffffff",
+  "fffffffffffffffffffffffffffffrrrrrrrrrffffffffffffffffffffffffff",
+  "fffffffffffffffffffffffffffffrrrrrrrrrffffffffffffffffffffffffff",
+  "fffffffffffffffffffffffffffffrrrrrrrrrffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -213,10 +216,10 @@
   [48,48,48,48,75,101,48,48,87,48,87,48,48,48,75,48,48,48,75,48,87,48,87,101,48,48,75,48,75,48,101,101,75,101,87,48,87,48,75,101,48,48,87,48,48,48,75,101,48,48,48,48,48,48,48,48,48,48,48,48,75,101,75,48],
   [48,48,48,48,48,48,101,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,101,101,48,101,48,48,48,101,48,48,101,48,48,48,48,48,101,48,48,48,48,48,48,101,48,48,48,101,101,48,48,48,101,48,48,48,48,48,48,48,48,101],
   [48,48,75,48,87,48,75,101,75,48,87,48,48,101,75,48,48,101,87,48,48,48,48,48,48,48,75,48,48,48,87,48,48,48,75,48,75,101,75,48,48,48,75,48,87,48,75,101,48,48,75,101,75,48,75,48,48,48,48,101,75,48,87,101],
-  [48,101,48,48,101,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,48,101,48,101,101,48,48,48,48,101,48,101,48,48,101,48,48,48,48,48,101,101,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,101,48,101],
-  [48,101,48,101,75,101,75,48,48,48,75,48,87,48,75,101,75,48,75,48,87,48,48,48,87,48,75,48,48,48,75,48,87,48,87,48,87,48,48,48,87,48,75,48,48,101,75,48,75,101,48,48,75,48,75,48,48,48,48,101,48,48,48,48],
-  [48,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,101,48,101,48,48,48,48,48,48,48,48,48,101,48,101,48,48,101,101,48,101,48,48,48,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,48,101,48,101,48],
-  [48,48,87,48,48,48,87,48,48,48,75,101,87,101,48,48,87,101,75,48,48,101,87,48,87,48,75,48,75,48,87,48,75,48,75,48,48,48,87,101,48,48,48,48,48,48,87,101,48,101,75,48,75,48,75,48,87,101,48,101,75,101,87,48],
+  [48,101,48,48,101,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,48,101,48,101,101,48,48,48,2024,2024,2024,2024,2024,48,48,48,48,48,48,48,101,101,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,101,48,101],
+  [48,101,48,101,75,101,75,48,48,48,75,48,87,48,75,101,75,48,75,48,87,48,48,48,87,48,75,48,48,48,48,2024,2024,2032,2024,2024,48,48,48,48,87,48,75,48,48,101,75,48,75,101,48,48,75,48,75,48,48,48,48,101,48,48,48,48],
+  [48,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,101,48,101,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,48,101,48,48,48,48,48,48,48,48,48,48,101,48,101,48],
+  [48,48,87,48,48,48,87,48,48,48,75,101,87,101,48,48,87,101,75,48,48,101,87,48,87,48,75,48,75,48,48,48,48,48,48,48,48,48,87,101,48,48,48,48,48,48,87,101,48,101,75,48,75,48,75,48,87,101,48,101,75,101,87,48],
   [109,48,48,48,48,101,48,101,48,48,48,48,48,101,48,48,48,101,48,101,48,48,48,48,101,48,48,48,101,48,48,101,48,48,48,101,48,48,48,48,48,48,48,48,48,48,48,101,48,48,101,48,48,48,101,48,48,48,48,101,48,48,48,48],
   [101,48,75,48,48,101,87,48,48,48,75,101,48,48,48,48,75,101,48,48,48,48,75,101,48,101,75,101,75,48,48,48,101,48,48,48,48,48,48,101,87,48,48,101,87,48,87,48,87,48,48,48,87,48,48,48,75,48,75,48,75,101,87,48],
   [109,101,48,48,48,48,48,48,101,48,48,48,48,48,101,48,101,48,48,48,48,101,48,48,48,48,48,48,101,48,48,101,48,48,48,48,48,48,48,48,48,48,48,48,101,48,48,101,48,48,48,48,48,48,48,101,48,101,48,48,48,48,48,48],
@@ -235,5 +238,16 @@
   [101,101,101,48,109,109,109,48,48,101,48,109,87,101,87,101,48,48,48,48,75,48,48,48,87,101,87,48,48,48,87,48,87,48,48,48,75,48,48,48,87,101,87,48,87,48,75,48,87,48,87,101,75,48,48,48,75,48,48,48,75,48,87,101],
   [101,101,48,101,101,101,48,109,101,48,48,101,101,48,101,109,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,101,101,101,48,48,48,101,101,48,48,48,101,109,109,48,101,109,48,101,48,48,48,48,101,48]
  ],
+ "links": {
+  "33,44": {
+   "nextMap": "forest_ruin",
+   "message": "樹海の遺跡に入る",
+   "back": {
+    "x": 33,
+    "z": 45,
+    "angle": 3.14159
+   }
+  }
+ },
  "layoutFormat": "ids"
 }

@@ -352,6 +352,27 @@
     "message": "外に出る",
     "description": "海賊のねぐらの出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "forest_ruin_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "樹海の遺跡の入口の扉（苔むした石の枠。行き先は map の links）"
+  },
+  "forest_ruin_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "樹海の遺跡の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
