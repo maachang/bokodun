@@ -152,5 +152,8 @@
  "forest_ruin_door": 2032,
  "forest_ruin_exit": 2033,
  "spider_nest_door": 2034,
- "spider_nest_exit": 2035
+ "spider_nest_exit": 2035,
+ "desert_crypt_door": 2036,
+ "desert_crypt_exit": 2037,
+ "cliff_sandstone_wall": 2038
 }

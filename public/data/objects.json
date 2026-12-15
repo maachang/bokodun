@@ -394,6 +394,27 @@
     "message": "外に出る",
     "description": "大蜘蛛の森の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "desert_crypt_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "砂漠の地下墓所の入口の扉（砂岩の枠。行き先は map の links）"
+  },
+  "desert_crypt_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "floorTexture": "cliffSand",
+    "ceilingTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "砂漠の地下墓所の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

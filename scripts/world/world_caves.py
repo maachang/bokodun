@@ -12,6 +12,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - pirate_den: 海賊のねぐら（13-11＝w_12_10・D）。南国の平らな所（位置は草案・仮）。壁は木の壁
 - forest_ruin: 樹海の遺跡（7-5＝w_06_04・D）。樹海（西）の平らな所（位置は草案・仮）。壁は苔むした石
 - spider_nest: 大蜘蛛の森（9-5＝w_08_04・D）。大森林の高台（高さ 13〜14）。位置は草案・仮
+- desert_crypt: 砂漠の地下墓所（7-11＝w_06_10・C）。砂漠の平らな所（位置は草案・仮）。壁は砂岩の岩壁
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -33,6 +34,7 @@ CAVES = [
     dict(mesh=(12, 10), door=(44, 30), id='pirate_den', name='海賊のねぐら', wall='wooden_wall'),
     dict(mesh=(6, 4), door=(33, 44), id='forest_ruin', name='樹海の遺跡', wall='mossy_stone_wall'),
     dict(mesh=(8, 4), door=(38, 30), id='spider_nest', name='大蜘蛛の森', wall='mossy_stone_wall'),
+    dict(mesh=(6, 10), door=(28, 22), id='desert_crypt', name='砂漠の地下墓所', wall='cliff_sandstone_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
