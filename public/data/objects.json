@@ -144,6 +144,69 @@
     "message": "外に出る",
     "description": "海食洞の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
   },
+  "first_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "始まりの洞窟の入口の扉（灰色の岩の枠。草原の岩壁に立つ。行き先は map の links）"
+  },
+  "first_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "floorTexture": "cliffGray",
+    "ceilingTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "始まりの洞窟の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
+  },
+  "waterside_cave_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "水辺の洞窟の入口の扉（苔むした石の枠。草原の岩壁に立つ。行き先は map の links）"
+  },
+  "waterside_cave_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "水辺の洞窟の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
+  },
+  "old_well_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "古井戸の迷宮の入口の扉（レンガの枠。草原の岩壁に立つ。行き先は map の links）"
+  },
+  "old_well_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "brick",
+    "floorTexture": "brick",
+    "ceilingTexture": "brick",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "古井戸の迷宮の出口の扉。入ってきた場所（岩壁の扉の前）へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

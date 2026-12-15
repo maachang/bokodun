@@ -132,5 +132,8 @@
  "ice_cave_door": 2012,
  "spirit_cave_door": 2013,
  "island_ruin_door": 2014,
- "sea_cave_door": 2015
+ "sea_cave_door": 2015,
+ "first_cave_door": 2016,
+ "waterside_cave_door": 2017,
+ "old_well_door": 2018
 }

@@ -158,7 +158,7 @@ test('火山の洞窟のボス（草案 2026-12-14）: レッドドラゴンが�
 });
 
 // 外の岩壁の扉から入る洞窟（氷結の洞・精霊の泉洞・島の遺跡。world_caves.py）。[洞窟 ID, 外のマップ ID, ボスの数, 宝箱の最小数]
-for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2, 4], ['spirit_cave', 'w_07_03', 0, 2], ['island_ruin', 'w_13_02', 1, 4], ['sea_cave', 'w_12_12', 0, 2]]) test(`洞窟 ${caveId}（草案 2026-12-15）: ${outerId} の岩壁の扉から入れ、敵の定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井が敵の背より高い`, () => {
+for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2, 4], ['spirit_cave', 'w_07_03', 0, 2], ['island_ruin', 'w_13_02', 1, 4], ['sea_cave', 'w_12_12', 0, 2], ['first_cave', 'w_10_09', 0, 2], ['waterside_cave', 'w_11_07', 0, 2], ['old_well', 'w_10_07', 0, 3]]) test(`洞窟 ${caveId}（草案 2026-12-15）: ${outerId} の岩壁の扉から入れ、敵の定義があり、出口がある。出発点からボスと宝箱へ歩いて行け、天井が敵の背より高い`, () => {
     const outer = maps[outerId], cave = maps[caveId];
     const [key, link] = Object.entries(outer.links ?? {}).find(([, l]) => l.nextMap === caveId) ?? [];
     assert.ok(key, '洞窟への入口の links がある');
@@ -169,7 +169,7 @@ for (const [caveId, outerId, bossCount, minChests] of [['ice_cave', 'w_04_16', 2
     assert.ok(Object.values(cave.legend).some((n) => objects[n]?.nextMap === '$back'), '出口の扉がある');
     const L = cave.layout;
     assert.equal(L[Math.floor(cave.spawn.z)][Math.floor(cave.spawn.x)], '0', '出発点は、床のマス');
-    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined || ch === 'C';
+    const walk = (ch) => ch === '0' || cave.enemies[ch] !== undefined || ch === 'C' || ['water_shallow', 'cave_torch'].includes(cave.legend[ch]);
     const seen = new Set(), q = [[Math.floor(cave.spawn.x), Math.floor(cave.spawn.z)]];
     while (q.length) {
         const [x, z] = q.pop(), k = `${x},${z}`;

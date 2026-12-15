@@ -5,7 +5,8 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - ice_cave: 氷結の洞（台帳 5-17＝w_04_16。ユーザー指示 2026-12-15「おまかせ」）。北の雪山の高原
 - spirit_cave: 精霊の泉洞（台帳 8-4＝w_07_03。ユーザー指示 2026-12-15「おまかせ」）。大森林（西）の南の森
 - island_ruin: 島の遺跡（K。台帳 14-3＝w_13_02。ユーザー指示 2026-12-15「おまかせ」）。K の島の南の草原
-- sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）"""
+- sea_cave: 海食洞（台帳 13-13＝w_12_12。ユーザー指示 2026-12-15「おまかせ」）。南国の高台（この外のマップには海岸がなく、水辺に近い平らな所は 14 マス先まで。位置は草案・仮）
+- first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
 from world_objects import O
 
@@ -14,6 +15,9 @@ CAVES = [
     dict(mesh=(7, 3), door=(26, 30), id='spirit_cave', name='精霊の泉洞'),
     dict(mesh=(13, 2), door=(28, 26), id='island_ruin', name='島の遺跡'),
     dict(mesh=(12, 12), door=(50, 36), id='sea_cave', name='海食洞'),
+    dict(mesh=(10, 9), door=(23, 31), id='first_cave', name='始まりの洞窟'),
+    dict(mesh=(11, 7), door=(23, 47), id='waterside_cave', name='水辺の洞窟'),
+    dict(mesh=(10, 7), door=(22, 19), id='old_well', name='古井戸の迷宮'),
 ]
 
 AVOID = tuple(O.add(c['id'] + '_door') for c in CAVES)   # 出現位置に選ばない物体（岩壁 cliff_rock_wall は、街・世界の既定の SOLID に入っている）
