@@ -436,6 +436,27 @@
     "message": "外に出る",
     "description": "砂に埋もれた神殿の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "desert_bandit_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "砂漠の盗賊団のねぐらの入口の扉（砂岩の枠。行き先は map の links）"
+  },
+  "desert_bandit_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "floorTexture": "cliffSand",
+    "ceilingTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "砂漠の盗賊団のねぐらの出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

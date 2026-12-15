@@ -157,5 +157,8 @@
  "desert_crypt_exit": 2037,
  "cliff_sandstone_wall": 2038,
  "sand_temple_door": 2039,
- "sand_temple_exit": 2040
+ "sand_temple_exit": 2040,
+ "desert_bandit_door": 2041,
+ "desert_bandit_exit": 2042,
+ "ochre_wall": 2043
 }
