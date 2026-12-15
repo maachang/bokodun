@@ -155,5 +155,7 @@
  "spider_nest_exit": 2035,
  "desert_crypt_door": 2036,
  "desert_crypt_exit": 2037,
- "cliff_sandstone_wall": 2038
+ "cliff_sandstone_wall": 2038,
+ "sand_temple_door": 2039,
+ "sand_temple_exit": 2040
 }
