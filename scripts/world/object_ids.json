@@ -146,5 +146,7 @@
  "magic_ruin_exit": 2026,
  "mage_wall": 2027,
  "academy_cellar_door": 2028,
- "academy_cellar_exit": 2029
+ "academy_cellar_exit": 2029,
+ "pirate_den_door": 2030,
+ "pirate_den_exit": 2031
 }

@@ -333,6 +333,25 @@
     "message": "外に出る",
     "description": "魔導学院の地下の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "pirate_den_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "海賊のねぐらの入口の扉（木の枠。行き先は map の links）"
+  },
+  "pirate_den_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "海賊のねぐらの出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
