@@ -401,7 +401,8 @@
     "bandit_hut",
     "mine_cave",
     "bandit_fort",
-    "graveyard"
+    "graveyard",
+    "magic_ruin"
    ],
    "track": "cave"
   },

@@ -141,5 +141,8 @@
  "mine_cave_door": 2021,
  "bandit_fort_door": 2022,
  "graveyard_door": 2023,
- "mossy_stone_wall": 2024
+ "mossy_stone_wall": 2024,
+ "magic_ruin_door": 2025,
+ "magic_ruin_exit": 2026,
+ "mage_wall": 2027
 }
