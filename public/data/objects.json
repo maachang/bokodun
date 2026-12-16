@@ -520,6 +520,27 @@
     "message": "外に出る",
     "description": "大聖堂の地下の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "lake_ruin_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "湖底の遺跡の入口の扉（苔むした石の枠。行き先は map の links）"
+  },
+  "lake_ruin_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mossyStone",
+    "floorTexture": "mossyStone",
+    "ceilingTexture": "mossyStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "湖底の遺跡の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

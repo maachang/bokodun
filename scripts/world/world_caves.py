@@ -18,6 +18,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - scorpion_nest: 砂漠の蠍の巣（9-12＝w_08_11・B）。砂漠の平らな所（位置は草案・仮）
 - holy_crypt: 聖国の地下納骨堂（10-14＝w_09_13・C）。B 国の砂地の平らな所（位置は草案・仮）。壁はレンガ
 - cathedral_crypt: 大聖堂の地下（9-15＝w_08_14・B）。聖国の草地の平らな所（位置は草案・仮）。壁はレンガ（天井 7）
+- lake_ruin: 湖底の遺跡（7-17＝w_06_16・A）。湖の西の平らな所（位置は草案・仮）。壁は苔むした石（天井 10）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -45,6 +46,7 @@ CAVES = [
     dict(mesh=(8, 11), door=(39, 11), id='scorpion_nest', name='砂漠の蠍の巣', wall='cliff_sandstone_wall'),
     dict(mesh=(9, 13), door=(32, 22), id='holy_crypt', name='聖国の地下納骨堂', wall='temple_brick_wall'),
     dict(mesh=(8, 14), door=(26, 38), id='cathedral_crypt', name='大聖堂の地下', wall='temple_brick_wall'),
+    dict(mesh=(6, 16), door=(24, 35), id='lake_ruin', name='湖底の遺跡', wall='mossy_stone_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 

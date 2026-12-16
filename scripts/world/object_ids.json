@@ -167,5 +167,7 @@
  "holy_crypt_exit": 2047,
  "temple_brick_wall": 2048,
  "cathedral_crypt_door": 2049,
- "cathedral_crypt_exit": 2050
+ "cathedral_crypt_exit": 2050,
+ "lake_ruin_door": 2051,
+ "lake_ruin_exit": 2052
 }
