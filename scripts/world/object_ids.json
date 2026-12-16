@@ -169,5 +169,7 @@
  "cathedral_crypt_door": 2049,
  "cathedral_crypt_exit": 2050,
  "lake_ruin_door": 2051,
- "lake_ruin_exit": 2052
+ "lake_ruin_exit": 2052,
+ "beast_den_door": 2053,
+ "beast_den_exit": 2054
 }
