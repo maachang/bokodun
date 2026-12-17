@@ -171,5 +171,7 @@
  "lake_ruin_door": 2051,
  "lake_ruin_exit": 2052,
  "beast_den_door": 2053,
- "beast_den_exit": 2054
+ "beast_den_exit": 2054,
+ "wyvern_nest_door": 2055,
+ "wyvern_nest_exit": 2056
 }

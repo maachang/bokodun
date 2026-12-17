@@ -414,7 +414,8 @@
     "holy_crypt",
     "cathedral_crypt",
     "lake_ruin",
-    "beast_den"
+    "beast_den",
+    "wyvern_nest"
    ],
    "track": "cave"
   },

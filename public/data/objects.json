@@ -562,6 +562,27 @@
     "message": "外に出る",
     "description": "山の獣の巣の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "wyvern_nest_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "ワイバーンの巣の入口の扉（灰色の岩の枠。山の岩壁に立つ。行き先は map の links）"
+  },
+  "wyvern_nest_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffGray",
+    "floorTexture": "cliffGray",
+    "ceilingTexture": "cliffGray",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "ワイバーンの巣の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
