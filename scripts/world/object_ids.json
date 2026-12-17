@@ -173,5 +173,8 @@
  "beast_den_door": 2053,
  "beast_den_exit": 2054,
  "wyvern_nest_door": 2055,
- "wyvern_nest_exit": 2056
+ "wyvern_nest_exit": 2056,
+ "ghost_castle_door": 2057,
+ "ghost_castle_exit": 2058,
+ "lake_wall": 2059
 }

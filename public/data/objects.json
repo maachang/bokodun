@@ -583,6 +583,27 @@
     "message": "外に出る",
     "description": "ワイバーンの巣の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "ghost_castle_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "lakeStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "湖畔の幽霊城の入口の扉（青みのある石の枠。行き先は map の links）"
+  },
+  "ghost_castle_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "lakeStone",
+    "floorTexture": "lakeStone",
+    "ceilingTexture": "lakeStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "湖畔の幽霊城の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
