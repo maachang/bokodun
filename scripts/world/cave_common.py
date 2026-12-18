@@ -65,11 +65,12 @@ class Grid:
         return x, ey - 2
 
 
-def write_map(out_name, map_id, name, grid, spawn, env, legend, enemies, wall_height):
+def write_map(out_name, map_id, name, grid, spawn, env, legend, enemies, wall_height, npcs=None):
     m = {'id': map_id, 'name': name, 'type': 'indoor', 'tileSize': 4, 'wallHeight': wall_height,
          'spawn': {'x': spawn[0], 'z': spawn[1], 'angle': 0},
          'environment': {'hasCeiling': True, 'footstep': 'cave', 'visibility': 0.7, 'fogNear': 14, 'fogFar': 60, **env},
          'legend': legend, 'enemies': enemies, 'layout': [''.join(r) for r in grid.g]}
+    if npcs: m['npcs'] = npcs   # 住民（[{id, x, z}]。x・z はマス）。話せる敵（沼城のノーライフキング）など
     out = os.path.join(ROOT, 'public/data/maps', out_name)
     json.dump(m, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('書き出し:', out, f'{grid.W}x{grid.H}', '出発点', spawn)

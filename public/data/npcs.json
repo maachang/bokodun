@@ -3126,5 +3126,6 @@
       "王様は……まあ、見ればわかる。",
       "通ってよし。くれぐれも、失礼のないように。"
     ]
-  }
+  },
+  "no_life_king_npc": {"name": "ノーライフキング", "texture": "/images/enemies/undead/no_life_king.png", "height": 3.0, "aspect": 0.527, "radius": 0.7, "speed": 0, "wanderRadius": 0, "stay": true, "speechRadius": 6, "shopId": "parley_no_life_king", "lines": ["……ほう。生きた者が、この朽ちた城へ来るとは。", "死にたくなければ、奥へ来い。話くらいは、してやろう。"]}
 }

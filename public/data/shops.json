@@ -711,5 +711,27 @@
     "keeper": "adv_clerk_man",
     "board": true,
     "_comment": "冒険者ギルドの依頼の掲示板（Eキー。近くに quest_board があるとき）。依頼は quests.json（ユーザー指示 2026-11-30）"
+  },
+  "parley_no_life_king": {
+    "name": "ノーライフキング",
+    "keeper": "no_life_king_npc",
+    "parley": {
+      "title": "……ほう。生きた者が、この朽ちた城へ来るとは。",
+      "fightTitle": "本当に、戦いますか？（倒すまで、取引はできません）",
+      "talk": [
+        "私は、ずいぶん昔に、死ぬことをやめた。この城は、私の最後の住処だ。",
+        "恐れることはない。望まぬ者を、斬る趣味はない。",
+        "取引なら、応じよう。死者の倉には、生きた者が欲しがる品が眠っている。",
+        "力を試したいなら……いつでも、相手になろう。"
+      ],
+      "fight": { "enemy": "no_life_king", "line": "「……ならば、死者の国へ招こう」" }
+    },
+    "goods": [
+      { "itemId": "revive_potion", "name": "蘇生の薬", "price": 500 },
+      { "itemId": "mana_spring", "name": "魔力の霊水", "price": 250 },
+      { "itemId": "high_potion", "name": "ハイポーション", "price": 200 },
+      { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
+    ],
+    "_comment": "沼城のノーライフキング（話せるアンデッド。台帳 5 章。ユーザー回答 2026-12-18「話せる NPC として作る」）。話す・取引（戦わずに済むと買える特別な品）・戦う（NPC が敵に変わる）。セリフ・品揃え・値段は草案・仮"
   }
 }

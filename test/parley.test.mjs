@@ -1,0 +1,57 @@
+// 話せる相手のメニュー（js/game/parley.js）。沼城のノーライフキング（草案 2026-12-18）。
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parleyMethods } from '../public/js/game/parley.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rd = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf-8'));
+const shops = rd('public/data/shops.json'), npcs = rd('public/data/npcs.json'), enemies = rd('public/data/enemies.json');
+const defs = enemies.enemies ?? enemies;
+
+test('話せる相手のデータ: 店主の NPC・戦う相手の敵・セリフ・取引の品がそろい、沼城に置かれている', () => {
+    const shop = shops.parley_no_life_king;
+    assert.ok(shop.parley.talk.length >= 3 && shop.parley.title && shop.goods.length >= 1);
+    assert.equal(npcs[shop.keeper].shopId, 'parley_no_life_king', '店主の NPC が、このメニューを開く');
+    assert.ok(defs[shop.parley.fight.enemy]?.boss, '戦う相手は、ボスの敵データ');
+    assert.ok(shop.parley.fight.line);
+    const castle = rd('public/data/maps/swamp_castle.json');
+    assert.ok(castle.npcs.some(n => n.id === shop.keeper), '沼城にいる');
+    assert.ok(!Object.values(castle.enemies).some(id => defs[id]?.boss), '城の敵に、ボスはいない（ノーライフキングは、戦うを選んだときだけ敵になる）');
+});
+
+function make() {
+    const log = [];
+    const npc = { shopId: 'parley_no_life_king' };
+    const g = { ...parleyMethods, shops: { parley_no_life_king: shops.parley_no_life_king }, npcs: [npc], shopMenu: { shopId: 'parley_no_life_king', screen: 'top', index: 0, note: '' },
+        closeShopMenu() { log.push('close'); }, revealAmbusher(n) { log.push(['reveal', n.ambush.enemy]); } };
+    return { g, log, npc, m: g.shopMenu, shop: shops.parley_no_life_king };
+}
+
+test('話す: セリフが順に出て、最後まで行くと最初に戻る', () => {
+    const { g, m, shop } = make();
+    const talk = g.parleyChoices(m, shop).find(c => c.label === '話す');
+    const seen = [];
+    for (let i = 0; i < shop.parley.talk.length + 1; i++) { talk.act(); seen.push(m.note); }
+    assert.deepEqual(seen.slice(0, shop.parley.talk.length), shop.parley.talk);
+    assert.equal(seen.at(-1), shop.parley.talk[0]);
+});
+
+test('取引する: 販売一覧の画面へ。戦うは、確認の画面を挟み、「戦う」を選んだときだけ、NPC が敵になる', () => {
+    const { g, log, m, shop, npc } = make();
+    g.parleyChoices(m, shop).find(c => c.label === '取引する').act();
+    assert.equal(m.screen, 'buy');
+    m.screen = 'top';
+    g.parleyChoices(m, shop).find(c => c.label === '戦う').act();
+    assert.equal(m.screen, 'fight');
+    assert.deepEqual(log, [], 'まだ戦わない');
+    g.parleyChoices(m, shop).find(c => c.label === 'やめておく').act();
+    assert.equal(m.screen, 'top');
+    g.parleyChoices(m, shop).find(c => c.label === '戦う').act();
+    g.parleyChoices(m, shop).find(c => c.label === '戦う').act();
+    assert.deepEqual(log, ['close', ['reveal', 'no_life_king']]);
+    assert.equal(npc.ambush.enemy, 'no_life_king');
+    assert.equal(g.parleyTitle({ screen: 'top' }, shop), shop.parley.title);
+});

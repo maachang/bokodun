@@ -180,5 +180,7 @@
  "snow_tower_door": 2060,
  "snow_tower_exit": 2061,
  "dragon_valley_door": 2062,
- "dragon_valley_exit": 2063
+ "dragon_valley_exit": 2063,
+ "swamp_castle_door": 2064,
+ "swamp_castle_exit": 2065
 }
