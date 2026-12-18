@@ -604,6 +604,27 @@
     "message": "外に出る",
     "description": "湖畔の幽霊城の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "snow_tower_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "雪山の塔の入口の扉（紫がかった灰色の石の枠。行き先は map の links）"
+  },
+  "snow_tower_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "floorTexture": "mageStone",
+    "ceilingTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "雪山の塔の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

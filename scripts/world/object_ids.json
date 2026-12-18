@@ -176,5 +176,7 @@
  "wyvern_nest_exit": 2056,
  "ghost_castle_door": 2057,
  "ghost_castle_exit": 2058,
- "lake_wall": 2059
+ "lake_wall": 2059,
+ "snow_tower_door": 2060,
+ "snow_tower_exit": 2061
 }

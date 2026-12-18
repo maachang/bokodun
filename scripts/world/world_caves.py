@@ -22,6 +22,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - beast_den: 山の獣の巣（9-17＝w_08_16・A）。山の高台の平らな所（位置は草案・仮）。壁は灰色の岩壁（天井 6）
 - wyvern_nest: ワイバーンの巣（10-17＝w_09_16・A）。山の高台の平らな所（位置は草案・仮）。壁は灰色の岩壁（天井 9）
 - ghost_castle: 湖畔の幽霊城（6-16＝w_05_15・A）。湖の東の平らな所（位置は草案・仮）。壁は青みのある石（lake_wall。天井 6）
+- snow_tower: 雪山の塔（3-13＝w_02_12・SS）。雪山の東の高台の平らな所（位置は草案・仮）。壁は魔導国の紫がかった石（mage_wall。天井 7）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -53,6 +54,7 @@ CAVES = [
     dict(mesh=(8, 16), door=(20, 40), id='beast_den', name='山の獣の巣'),
     dict(mesh=(9, 16), door=(46, 40), id='wyvern_nest', name='ワイバーンの巣'),
     dict(mesh=(5, 15), door=(24, 33), id='ghost_castle', name='湖畔の幽霊城', wall='lake_wall'),
+    dict(mesh=(2, 12), door=(52, 33), id='snow_tower', name='雪山の塔', wall='mage_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]
 
