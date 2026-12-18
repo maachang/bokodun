@@ -178,5 +178,7 @@
  "ghost_castle_exit": 2058,
  "lake_wall": 2059,
  "snow_tower_door": 2060,
- "snow_tower_exit": 2061
+ "snow_tower_exit": 2061,
+ "dragon_valley_door": 2062,
+ "dragon_valley_exit": 2063
 }
