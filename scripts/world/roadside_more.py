@@ -22,6 +22,7 @@ NEW_SITES = [
     ('26', '港町', 'a', 'エネイブル港町', (125, 942), dict(road=True)),
     ('27', '町', 'i', 'ロックソング町', (357, 933), dict(road=True)),
     ('28', '村', 'k', 'カメハメハ村', (747, 168), dict()),
+    ('30', '宿場', 'h', '無法の宿場', (544, 160), dict(none=True)),   # 盗賊の町（台帳 4 章。H と J の境・衛兵なし・闇の店。位置・名前は草案・仮）
     ('29', '町', 'd', '小路町', (540, 610), dict(road=True)),   # 王都裏の小路町（台帳 4 章・歓楽街 3 のうち D の入門。位置・名前は草案・仮）
 ]
 
@@ -37,9 +38,10 @@ TOWN_PLAN = {
     '26': (('shop', 'inn', 'temple', 'house'), False), '27': (('inn', 'house', 'temple', 'shop'), True),
     '29': (('inn', 'house', 'temple', 'shop'), False),
 }
+SITE_SHOP = {'30': {'item_shop': 'dark_shop'}}   # 場所ごとの店の品（国の表 SHOP_ID より優先）。無法の宿場は闇の店
 WEAPON_SHOP_VILLAGES = {'16', '22', '28'}
 WEAPON_SHOP_TOWNS = {'15', '19', '24', '26'}
-HOUSE_PLAN = {'13': ('two', 'back'), '16': ('long', 'front'), '17': ('front', 'long'), '20': ('two', 'two'), '22': ('back', 'two'), '23': ('long', 'long'), '25': ('two', 'front'), '28': ('front', 'back')}
+HOUSE_PLAN = {'30': ('two', 'front'), '13': ('two', 'back'), '16': ('long', 'front'), '17': ('front', 'long'), '20': ('two', 'two'), '22': ('back', 'two'), '23': ('long', 'long'), '25': ('two', 'front'), '28': ('front', 'back')}
 # 川と広場: 港町は、真ん中を東西に流れる水路（h）。24 は川の上流（縦の川）
 TOWN_RIVER = {'14': 'v', '15': 'h', '18': 'h', '19': 'none', '21': 'h', '24': 'v', '26': 'h', '27': 'none', '29': 'none'}
 TOWN_PLAZA = {'14': 'well', '15': 'trees', '18': 'fountain', '19': 'trees', '21': 'well', '24': 'fountain', '26': 'well', '27': 'trees', '29': 'well'}

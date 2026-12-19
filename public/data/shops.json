@@ -814,6 +814,19 @@
     ],
     "_comment": "魔女の館の魔女（台帳 5 章の変人枠。正体は高齢の女性のノーライフキング。ユーザー指示 2026-12-19「魔女の館（私の案で仮に作る）」）。話す・薬を買う・戦う（NPC が女性のノーライフキングに変わる）。流れ・セリフ・品揃え・値段は草案・仮（素材で変わった薬・呪いの依頼は未実装）"
   },
+  "dark_shop": {
+    "name": "闇の店",
+    "keeper": "thief_npc",
+    "goods": [
+      { "itemId": "venom_cure", "name": "猛毒消し", "price": 150 },
+      { "itemId": "paralysis_cure", "name": "麻痺治し", "price": 100 },
+      { "itemId": "rest_incense", "name": "疲労回復の香", "price": 120 },
+      { "itemId": "stamina_elixir", "name": "元気の霊薬", "price": 220 },
+      { "itemId": "revive_potion", "name": "蘇生の薬", "price": 500 },
+      { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
+    ],
+    "_comment": "無法の宿場の闇の店（台帳 4 章の盗賊の町。ユーザー指示 2026-12-19「おまかせ」）。品揃えは草案・仮（今は既存の道具だけ。盗品の装備など、闇の品は未了）"
+  },
   "parley_hermit": {
     "name": "世捨て人の賢者",
     "keeper": "hermit_sage",

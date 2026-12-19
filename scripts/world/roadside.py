@@ -518,7 +518,7 @@ def build_inner(p, envs, snow_env):
     if (kind == '村' and p['id'] in RL.WEAPON_SHOP_VILLAGES) or (kind == '町' and p['id'] in RL.WEAPON_SHOP_TOWNS): legend['R'] = 'weapon_shop_sign'
     legend['G'] = 'village_entrance' if kind in ('村', '宿場') else plain_gate(LOOK.get(country, {}).get('7', 'district_gate'))   # 村は門なしの入口（最初の村と同じ）
     look = LOOK.get(country, {})
-    if kind == '宿場' and '8' in look and country != 'd':   # 家の見た目（村・宿場）
+    if kind == '宿場' and '8' in look and country != 'd' and look['8'] != 'plank_house':   # 家の見た目（村・宿場）。H の板張りの家は窓の部品がなく、酒場の扉に窓の建物が隣り合わなくなるので、村のサンプルの家のまま（無法の宿場 30）
         for ch in ('H', 'b'):
             if ch in legend: legend[ch] = look['8'] if ch == 'H' else legend[ch]
     if kind == '町' and '6' in look: legend['W'] = look['6']
@@ -530,6 +530,7 @@ def build_inner(p, envs, snow_env):
     for v in links.values():   # 国ごとの中の部屋（店・宿）
         v['nextMap'] = ROOMS.get(country, {}).get(v['nextMap'], v['nextMap'])
         if v['nextMap'] in ('shop', 'shop_a') and country in SHOP_ID: v['params'] = dict(v['params'], shopId=SHOP_ID[country].get(v['params']['shopId'], v['params']['shopId']))
+        if v['nextMap'] in ('shop', 'shop_a') and p['id'] in RM.SITE_SHOP: v['params'] = dict(v['params'], shopId=RM.SITE_SHOP[p['id']].get(v['params']['shopId'], v['params']['shopId']))   # 場所ごとの店（無法の宿場の闇の店）
     for x in gx: links[f'{x},{gy}'] = {'nextMap': p['mesh'], 'message': f"{p['name']}の外へ"}
     m = {'id': p['inner'], 'name': f"{p['name']}", 'type': 'open', 'tileSize': 4, 'wallHeight': 4, 'spawn': spawn,
          'environment': dict(snow_env, floorType='snow', fogNear=24, fogFar=72) if country == 'a' else sm['environment'],
