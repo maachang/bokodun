@@ -126,7 +126,7 @@
  ],
  "links": {
   "4,5": {
-   "nextMap": "town_pub_rs_33",
+   "nextMap": "city_inn_e_rs_33",
    "message": "パブに入る",
    "icon": "barIcon",
    "back": {

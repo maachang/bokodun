@@ -531,6 +531,7 @@ def build_inner(p, envs, snow_env):
     for n in npcs: n['id'] = NPC_SKIN.get(country, {}).get(n['id'], n['id'])
     for v in links.values():   # 国ごとの中の部屋（店・宿）
         v['nextMap'] = ROOMS.get(country, {}).get(v['nextMap'], v['nextMap'])
+        v['nextMap'] = RM.SITE_ROOMS.get(p['id'], {}).get(v['nextMap'], v['nextMap'])   # 場所ごとの中の部屋（歓楽街は、泊まれる宿屋）
         if v['nextMap'] in ('shop', 'shop_a') and country in SHOP_ID: v['params'] = dict(v['params'], shopId=SHOP_ID[country].get(v['params']['shopId'], v['params']['shopId']))
         if v['nextMap'] in ('shop', 'shop_a') and p['id'] in RM.SITE_SHOP: v['params'] = dict(v['params'], shopId=RM.SITE_SHOP[p['id']].get(v['params']['shopId'], v['params']['shopId']))   # 場所ごとの店（無法の宿場の闇の店）
     for x in gx: links[f'{x},{gy}'] = {'nextMap': p['mesh'], 'message': f"{p['name']}の外へ"}
