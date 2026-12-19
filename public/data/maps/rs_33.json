@@ -1,0 +1,217 @@
+{
+ "id": "rs_33",
+ "name": "港の夜町",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "spawn": {
+  "x": 13,
+  "z": 21,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": false,
+  "ambientLight": 16777215,
+  "directionalLight": 16773840,
+  "fogColor": 13165808,
+  "fogNear": 25,
+  "fogFar": 85,
+  "visibility": 1.0,
+  "skyColor": 8308976
+ },
+ "legend": {
+  "W": "ochre_wall",
+  "S": "shop_building",
+  "d": "shop_door",
+  "J": "temple_building",
+  "D": "temple_door",
+  "H": "brick_house",
+  "=": "paved_road",
+  "F": "plaza_fountain",
+  "T": "tree",
+  "f": "flower_bed",
+  "v": "flower_bed_blue",
+  "2": "portal",
+  "q": "item_shop_sign",
+  "c": "church_sign",
+  "p": "plaza_stone",
+  "a": "outhouse",
+  "w": "water",
+  "b": "wood_bridge",
+  "I": "inn_building",
+  "N": "inn_door",
+  "M": "pub_sign",
+  "Y": "well",
+  "5": "ship_small",
+  "6": "crate_out",
+  "7": "barrel_out",
+  "m": "mansion_door",
+  "G": "gate_white_plain"
+ },
+ "enemies": {},
+ "layout": [
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WTppppppppppppppppppppppppTW",
+  "WppppppppppppppppppppppppppW",
+  "WppIIIIpppppppppppppSSSSpppW",
+  "WppIIIIpppppppppppppSSSSpppW",
+  "WppINIIpppppppppppppSdSSpppW",
+  "Wppp=M==f========vv====qpppW",
+  "Wppp====================pppW",
+  "WpppppppppTp====pppppppppppW",
+  "Wppppppppppp====pp676pp7pppW",
+  "Ww5wwbb5w5wwbbbbwww5wbbww5wW",
+  "Wp7ppppp6ppp=Y==pppppppp76pW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pTpppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WppJJJJppppp====ppppHHHHpppW",
+  "WpaJJJJppppp====ppppHHHHappW",
+  "WppJDJJppppp====ppppHmHHpppW",
+  "Wpcppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WTpppppppppp====ppppppppppTW",
+  "WWWWWWWWWWWWWGGWWWWWWWWWWWWW"
+ ],
+ "npcs": [
+  {
+   "id": "merchant_man",
+   "x": 10,
+   "z": 12
+  },
+  {
+   "id": "merchant_woman",
+   "x": 17,
+   "z": 9
+  },
+  {
+   "id": "town_boy",
+   "x": 8,
+   "z": 18
+  },
+  {
+   "id": "town_old_woman",
+   "x": 22,
+   "z": 12
+  },
+  {
+   "id": "child_girl",
+   "x": 12,
+   "z": 15
+  },
+  {
+   "id": "cat_walk",
+   "x": 7,
+   "z": 8
+  },
+  {
+   "id": "cat_walk_tail",
+   "x": 20,
+   "z": 20
+  },
+  {
+   "id": "black_cat_walk",
+   "x": 11,
+   "z": 6
+  },
+  {
+   "id": "cat_sleep",
+   "x": 21,
+   "z": 7
+  }
+ ],
+ "links": {
+  "4,5": {
+   "nextMap": "town_pub_rs_33",
+   "message": "パブに入る",
+   "icon": "barIcon",
+   "back": {
+    "x": 4,
+    "z": 6,
+    "angle": 3.14159
+   }
+  },
+  "21,5": {
+   "nextMap": "shop_rs_33",
+   "params": {
+    "shopId": "item_shop"
+   },
+   "message": "道具屋に入る",
+   "back": {
+    "x": 21,
+    "z": 6,
+    "angle": 3.14159
+   },
+   "icon": "itemShopIcon"
+  },
+  "4,17": {
+   "nextMap": "temple_town_rs_33",
+   "message": "神殿に入る",
+   "back": {
+    "x": 4,
+    "z": 18,
+    "angle": 3.14159
+   },
+   "icon": "templeIcon"
+  },
+  "21,17": {
+   "nextMap": "mansion_baron_rs_33",
+   "message": "町長（男爵）の屋敷に入る",
+   "back": {
+    "x": 21,
+    "z": 18,
+    "angle": 3.14159
+   }
+  },
+  "13,23": {
+   "nextMap": "w_13_10",
+   "message": "港の夜町の外へ",
+   "spawn": {
+    "x": 50,
+    "z": 44,
+    "angle": 1.570795
+   }
+  },
+  "14,23": {
+   "nextMap": "w_13_10",
+   "message": "港の夜町の外へ",
+   "spawn": {
+    "x": 50,
+    "z": 45,
+    "angle": 1.570795
+   }
+  }
+ },
+ "heights": [
+  "0000000000000000000000000000",
+  "0111111111111111111111111110",
+  "0122222211122222222222222210",
+  "0121111211122222222211112210",
+  "0121111211122222222211112210",
+  "0121011211122222222110112210",
+  "0111001111122222221110101210",
+  "0122121211122222222121232210",
+  "0111112211122222222222222210",
+  "0111111111111111111111111110",
+  "0000000000000000000000000000",
+  "0111111111111111111111111110",
+  "0111111111122122222222222210",
+  "0111111111112222222222222210",
+  "0111111111112212222222222210",
+  "0111111111111111112211112210",
+  "0111111111111111111211112210",
+  "0111011111111111111111112210",
+  "0101011111111111111111111210",
+  "0111111111111111111111122210",
+  "0111111111111111111111222210",
+  "0111111111111111111111222210",
+  "0111111111111111111111111110",
+  "0000000000000110000000000000"
+ ],
+ "heightStep": 0.5,
+ "fallDamagePerLevel": 6,
+ "decorFloor": "cobblestone"
+}

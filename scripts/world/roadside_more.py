@@ -22,6 +22,7 @@ NEW_SITES = [
     ('26', '港町', 'a', 'エネイブル港町', (125, 942), dict(road=True)),
     ('27', '町', 'i', 'ロックソング町', (357, 933), dict(road=True)),
     ('28', '村', 'k', 'カメハメハ村', (747, 168), dict()),
+    ('33', '港町', 'e', '港の夜町', (868, 690), dict(none=True)),   # 港の夜町（台帳 4 章・歓楽街 3 のうち E の船乗りの酒場と賭場。港町の決まりで海に直結。位置・名前は草案・仮）
     ('32', '町', 'c', '不夜城', (415, 800), dict(none=True)),   # 砂漠の不夜城（台帳 4 章・歓楽街 3 のうち C の大きな賭場。位置・名前は草案・仮）
     ('31', '村', 'h', '盗賊王の隠れ里', (672, 928), dict(none=True)),   # 盗賊の町（台帳 4 章。山奥・Bランク前後・闇の店・衛兵なし。位置・名前は草案・仮）
     ('30', '宿場', 'h', '無法の宿場', (544, 160), dict(none=True)),   # 盗賊の町（台帳 4 章。H と J の境・衛兵なし・闇の店。位置・名前は草案・仮）
@@ -38,15 +39,15 @@ TOWN_PLAN = {
     '14': (('shop', 'house', 'temple', 'inn'), False), '15': (('house', 'inn', 'shop', 'temple'), True), '18': (('temple', 'house', 'inn', 'shop'), False),
     '19': (('house', 'temple', 'shop', 'inn'), True), '21': (('inn', 'temple', 'house', 'shop'), False), '24': (('temple', 'shop', 'inn', 'house'), True),
     '26': (('shop', 'inn', 'temple', 'house'), False), '27': (('inn', 'house', 'temple', 'shop'), True),
-    '29': (('inn', 'house', 'temple', 'shop'), False), '32': (('inn', 'shop', 'house', 'temple'), True),
+    '29': (('inn', 'house', 'temple', 'shop'), False), '32': (('inn', 'shop', 'house', 'temple'), True), '33': (('inn', 'shop', 'temple', 'house'), False),
 }
 SITE_SHOP = {'30': {'item_shop': 'dark_shop'}, '31': {'item_shop': 'dark_shop'}}   # 場所ごとの店の品（国の表 SHOP_ID より優先）。無法の宿場は闇の店
 WEAPON_SHOP_VILLAGES = {'16', '22', '28'}
 WEAPON_SHOP_TOWNS = {'15', '19', '24', '26'}
 HOUSE_PLAN = {'31': ('long', 'two'), '30': ('two', 'front'), '13': ('two', 'back'), '16': ('long', 'front'), '17': ('front', 'long'), '20': ('two', 'two'), '22': ('back', 'two'), '23': ('long', 'long'), '25': ('two', 'front'), '28': ('front', 'back')}
 # 川と広場: 港町は、真ん中を東西に流れる水路（h）。24 は川の上流（縦の川）
-TOWN_RIVER = {'14': 'v', '15': 'h', '18': 'h', '19': 'none', '21': 'h', '24': 'v', '26': 'h', '27': 'none', '29': 'none', '32': 'none'}
-TOWN_PLAZA = {'14': 'well', '15': 'trees', '18': 'fountain', '19': 'trees', '21': 'well', '24': 'fountain', '26': 'well', '27': 'trees', '29': 'well', '32': 'trees'}
+TOWN_RIVER = {'14': 'v', '15': 'h', '18': 'h', '19': 'none', '21': 'h', '24': 'v', '26': 'h', '27': 'none', '29': 'none', '32': 'none', '33': 'h'}
+TOWN_PLAZA = {'14': 'well', '15': 'trees', '18': 'fountain', '19': 'trees', '21': 'well', '24': 'fountain', '26': 'well', '27': 'trees', '29': 'well', '32': 'trees', '33': 'well'}
 VILLAGE_WATER = {'13': 'dry', '16': 'pond', '17': 'dry', '20': 'river', '22': 'dry', '23': 'river', '25': 'dry', '28': 'pond', '31': 'dry'}
 
 # 国ごとの中の部屋・店の品・門の衛兵・住民の見た目（roadside.py の表に足す）。書いていない国（D・H）は、サンプルのまま
@@ -74,6 +75,7 @@ PORT_DECOR = {
     '15': dict(ships=(2, 8, 17), crates=(('6', 7, 9), ('7', 8, 9), ('6', 9, 9), ('7', 9, 11), ('6', 10, 11), ('7', 3, 9), ('6', 18, 11))),
     '18': dict(ships=(3, 11, 17, 24), crates=(('6', 8, 9), ('7', 9, 9), ('6', 17, 9), ('7', 19, 9), ('6', 8, 11), ('7', 19, 11))),
     '21': dict(ships=(2, 7, 9, 19, 25), crates=(('6', 18, 9), ('7', 19, 9), ('6', 20, 9), ('7', 24, 11), ('6', 25, 11), ('7', 2, 11), ('6', 8, 11), ('7', 23, 9))),
+    '33': dict(ships=(2, 7, 9, 19, 25), crates=(('6', 18, 9), ('7', 19, 9), ('6', 20, 9), ('7', 24, 11), ('6', 25, 11), ('7', 2, 11), ('6', 8, 11), ('7', 23, 9))),   # 港の夜町: 21 番と同じ並び（左右反転なしの港町）
     '26': dict(ships=(9, 18), crates=(('6', 8, 9), ('7', 10, 9), ('6', 9, 11), ('7', 17, 9), ('6', 18, 11), ('7', 19, 11), ('6', 20, 9), ('7', 7, 11))),
 }
 

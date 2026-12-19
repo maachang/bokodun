@@ -497,6 +497,7 @@ test('窓の漏れ検査（建物のグループ）: 店・ギルド・神殿の
     // 結びつかなくてよい建物（理由）。窓は、ふつうの家の規則（街・町の夕方〜夜は灯り、深夜は消える）で動く
     const EXCEPT = {
         'w_12_09:mideast_shop': '町の外の、中東風の街並みの遠景（入口のない、広い建物の列）', 'w_12_11:mideast_shop': '同じ（遠景）',
+        'w_13_10:mideast_shop': '港の夜町（rs_33）の外観の街並み。入口は町の門で、営業時間のある扉ではない',
         'rs_06:temple_building': '道沿いの村の神殿。入口なしの、飾りの建物', 'rs_08:temple_building': '同じ', 'rs_19:temple_building': '同じ', 'rs_20:temple_building': '同じ', 'rs_21:temple_building': '同じ', 'rs_22:temple_building': '同じ',
         'town_k1:edo_shop': '渡し場の建物（営業時間なし）', 'town_e:shop_building': '渡し場の建物（営業時間なし）',
         'city_slum:shop_building': '盗賊ギルド（営業時間なし）'
