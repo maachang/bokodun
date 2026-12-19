@@ -619,6 +619,176 @@
       "objective": {"type": "visit", "npc": "traveler_merchant", "map": "town_i", "label": "公国の旅の商人に会う"},
       "reward": {"gold": 380}
     },
+    "odd_hermit": {
+      "name": "隠者の塔の賢者への伝言",
+      "rank": "D",
+      "client": "ギルドの受付",
+      "place": "隠者の塔",
+      "detail": "山奥の塔に、世を捨てた賢者が住んでいる。魔法に詳しいと聞く。塔の賢者に会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_f"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "hermit_sage",
+        "map": "hermit_tower",
+        "label": "隠者の塔の賢者に会う"
+      },
+      "reward": {
+        "gold": 900,
+        "items": {
+          "high_potion": 1
+        }
+      }
+    },
+    "odd_old_dragon": {
+      "name": "竜の老爺への挨拶",
+      "rank": "B",
+      "client": "ギルドの受付",
+      "place": "竜の老爺の洞",
+      "detail": "北の山の洞に、戦わない老いたドラゴンがいる。霊薬を分けてくれるという。洞の老ドラゴンに会って、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_a"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "old_dragon",
+        "map": "old_dragon_cave",
+        "label": "洞の老ドラゴンに会う"
+      },
+      "reward": {
+        "gold": 2500,
+        "items": {
+          "high_potion": 2
+        }
+      }
+    },
+    "odd_witch": {
+      "name": "森の魔女への届け物",
+      "rank": "D",
+      "client": "薬師",
+      "place": "魔女の館",
+      "detail": "大森林の奥に、薬と呪いに詳しい魔女が住む館がある。館の魔女に会って、ギルドの受付に報告する。戦う必要はない。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_g"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "forest_witch",
+        "map": "witch_house",
+        "label": "森の魔女に会う"
+      },
+      "reward": {
+        "gold": 1000,
+        "items": {
+          "high_potion": 1
+        }
+      }
+    },
+    "odd_phantom_market": {
+      "name": "幻の市の古老に会う",
+      "rank": "E",
+      "client": "旅の商人",
+      "place": "砂漠の幻の市",
+      "detail": "夜だけ砂漠に開く市がある。昼には扉が閉まっている。夜に行って、市の古老に会い、ギルドの受付に報告する。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_c"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "phantom_old_man",
+        "map": "phantom_market",
+        "label": "市の古老に会う"
+      },
+      "reward": {
+        "gold": 500,
+        "items": {
+          "potion": 1
+        }
+      }
+    },
+    "odd_swamp_castle": {
+      "name": "沼城の主に会う",
+      "rank": "C",
+      "client": "ギルドの受付",
+      "place": "沼城",
+      "detail": "沼にそびえる城に、人ならぬ主がいるという。城の主に会って、ギルドの受付に報告する。危険な場所なので、備えをして行くこと。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_c"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "no_life_king_npc",
+        "map": "swamp_castle",
+        "label": "沼城の主に会う"
+      },
+      "reward": {
+        "gold": 2200,
+        "items": {
+          "high_potion": 2
+        }
+      }
+    },
+    "night_dealer_d": {
+      "name": "小路町の賭場のディーラーに会う",
+      "rank": "E",
+      "client": "ギルドの受付",
+      "place": "王都裏の小路町",
+      "detail": "王都の裏手の小路町に、夜だけ開く小さな賭場がある。ディーラーに会って、ギルドの受付に報告する。賭けはしなくてよい。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_d"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "casino_dealer",
+        "map": "casino_small_rs_29",
+        "label": "賭場のディーラーに会う"
+      },
+      "reward": {
+        "gold": 400
+      }
+    },
+    "night_dealer_e": {
+      "name": "港の夜町の賭場のディーラーに会う",
+      "rank": "E",
+      "client": "ギルドの受付",
+      "place": "港の夜町",
+      "detail": "港の南の夜町に、船乗りが集まる賭場がある。ディーラーに会って、ギルドの受付に報告する。賭けはしなくてよい。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_e"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "casino_dealer",
+        "map": "casino_small_rs_33",
+        "label": "賭場のディーラーに会う"
+      },
+      "reward": {
+        "gold": 420
+      }
+    },
+    "night_dealer_c": {
+      "name": "不夜城の大きな賭場のディーラーに会う",
+      "rank": "D",
+      "client": "ギルドの受付",
+      "place": "砂漠の不夜城",
+      "detail": "砂漠の真ん中に、夜通し灯りの消えない町がある。大きな賭場のディーラーに会って、ギルドの受付に報告する。賭けはしなくてよい。〔文章・数値は仮〕",
+      "boards": [
+        "guild_adv_c"
+      ],
+      "objective": {
+        "type": "visit",
+        "npc": "casino_dealer",
+        "map": "casino_big_rs_32",
+        "label": "大きな賭場のディーラーに会う"
+      },
+      "reward": {
+        "gold": 800,
+        "items": {
+          "potion": 1
+        }
+      }
+    },
     "bamboo_picking": {
       "name": "竹の調達", "rank": "F",
       "client": "竹細工の職人",
