@@ -667,6 +667,27 @@
     "message": "外に出る",
     "description": "沼城の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "hermit_tower_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "隠者の塔の入口の扉（紫がかった灰色の石の枠。山奥に立つ。行き先は map の links）"
+  },
+  "hermit_tower_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "mageStone",
+    "floorTexture": "mageStone",
+    "ceilingTexture": "mageStone",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "隠者の塔の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

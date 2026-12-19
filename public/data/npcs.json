@@ -3127,5 +3127,6 @@
       "通ってよし。くれぐれも、失礼のないように。"
     ]
   },
-  "no_life_king_npc": {"name": "ノーライフキング", "texture": "/images/enemies/undead/no_life_king.png", "height": 3.0, "aspect": 0.527, "radius": 0.7, "speed": 0, "wanderRadius": 0, "stay": true, "speechRadius": 6, "shopId": "parley_no_life_king", "lines": ["……ほう。生きた者が、この朽ちた城へ来るとは。", "死にたくなければ、奥へ来い。話くらいは、してやろう。"]}
+  "no_life_king_npc": {"name": "ノーライフキング", "texture": "/images/enemies/undead/no_life_king.png", "height": 3.0, "aspect": 0.527, "radius": 0.7, "speed": 0, "wanderRadius": 0, "stay": true, "speechRadius": 6, "shopId": "parley_no_life_king", "lines": ["……ほう。生きた者が、この朽ちた城へ来るとは。", "死にたくなければ、奥へ来い。話くらいは、してやろう。"]},
+  "hermit_sage": {"name": "世捨て人の賢者", "texture": "/images/npcs/snow_old_man.png", "height": 2.0, "aspect": 0.434, "radius": 0.5, "speed": 0, "wanderRadius": 0, "stay": true, "speechRadius": 6, "shopId": "parley_hermit", "lines": ["……客人か。この山奥まで、よく登ってきたな。", "魔法を学びたいなら、声をかけなさい。"]}
 }

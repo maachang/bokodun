@@ -55,3 +55,23 @@ test('取引する: 販売一覧の画面へ。戦うは、確認の画面を挟
     assert.equal(npc.ambush.enemy, 'no_life_king');
     assert.equal(g.parleyTitle({ screen: 'top' }, shop), shop.parley.title);
 });
+
+test('隠者の賢者: 戦えない（戦うが出ない）。魔法を教わる＝魔法ギルドで売らない上級魔法を、買って覚える', () => {
+    const shop = shops.parley_hermit, magic = rd('public/data/magic.json').spells;
+    assert.equal(npcs[shop.keeper].shopId, 'parley_hermit');
+    assert.ok(!shop.parley.fight, '戦闘は、魔女とノーライフキングだけ（台帳 5 章）');
+    const guildIds = new Set(shops.magic_guild.goods.map(g => g.spellId));
+    for (const g of shop.goods) {
+        assert.ok(magic[g.spellId], `${g.spellId}: 魔法の定義`);
+        assert.equal(rd('public/data/items.json')[g.spellId]?.kind, 'spell', `${g.spellId}: 覚えられる魔法（道具の定義が spell。アンロック・トラップは未実装）`);
+        assert.ok(!guildIds.has(g.spellId), `${g.spellId}: 魔法ギルドでは売らない魔法`);
+        assert.equal(g.price, magic[g.spellId].price, `${g.spellId}: 価格`);
+        if (g.requires) assert.ok(shop.jobGroups[g.requires.group], `${g.spellId}: 条件の職業グループ`);
+    }
+    assert.ok(shop.goods.some(g => magic[g.spellId].tier === 'high'), '上級魔法を教える');
+    const castle = rd('public/data/maps/hermit_tower.json');
+    assert.ok(castle.npcs.some(n => n.id === shop.keeper) && Object.keys(castle.enemies).length === 0, '塔に賢者がいる。敵はいない');
+    const g = { ...parleyMethods, shops: { parley_hermit: shop } };
+    const labels = g.parleyChoices({ screen: 'top' }, shop).map(c => c.label);
+    assert.deepEqual(labels, ['話す', '魔法を教わる', 'やめる']);
+});

@@ -733,5 +733,87 @@
       { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
     ],
     "_comment": "沼城のノーライフキング（話せるアンデッド。台帳 5 章。ユーザー回答 2026-12-18「話せる NPC として作る」）。話す・取引（戦わずに済むと買える特別な品）・戦う（NPC が敵に変わる）。セリフ・品揃え・値段は草案・仮"
+  },
+  "parley_hermit": {
+    "name": "世捨て人の賢者",
+    "keeper": "hermit_sage",
+    "parley": {
+      "title": "……客人か。この山奥まで、よく登ってきたな。",
+      "tradeLabel": "魔法を教わる",
+      "talk": [
+        "わしは、人の世に疲れた、ただの年寄りじゃよ。",
+        "魔法は、力ではない。世界の理を、少し借りるだけのことじゃ。",
+        "学びたいなら、教えよう。ただし、ただではない。書物の手入れも、楽ではないのでな。",
+        "この塔の本は、好きに眺めていくがよい。"
+      ]
+    },
+    "goods": [
+      {
+        "spellId": "explosion",
+        "name": "ファイアーボム",
+        "price": 900,
+        "requires": {
+          "group": "highMage"
+        }
+      },
+      {
+        "spellId": "ice_storm",
+        "name": "アイスストーム",
+        "price": 1010,
+        "requires": {
+          "group": "highMage"
+        }
+      },
+      {
+        "spellId": "air_storm",
+        "name": "エアストーム",
+        "price": 900,
+        "requires": {
+          "group": "highMage"
+        }
+      },
+      {
+        "spellId": "earthquake",
+        "name": "アースクエイク",
+        "price": 1250,
+        "requires": {
+          "group": "highMage"
+        }
+      },
+      {
+        "spellId": "ice_javelin",
+        "name": "アイスジャベリン",
+        "price": 410
+      },
+      {
+        "spellId": "thunder_bolt",
+        "name": "サンダーボルト",
+        "price": 540
+      }
+    ],
+    "jobGroups": {
+      "mage": [
+        "sorcerer",
+        "priest",
+        "sage",
+        "wizard",
+        "bishop",
+        "spellsword",
+        "mystic",
+        "archsage"
+      ],
+      "highMage": [
+        "wizard",
+        "bishop",
+        "spellsword",
+        "mystic",
+        "archsage"
+      ]
+    },
+    "groupNames": {
+      "mage": "魔法使い系",
+      "highMage": "上位の魔法使い系"
+    },
+    "_comment": "隠者の塔の賢者（台帳 5 章の変人枠。ユーザー指示 2026-12-19「おまかせ」）。話す・魔法を教わる（魔法ギルドで売らない上級魔法の解放。購入の仕組みは魔法ギルドと同じ）。戦闘は選べない。セリフ・教える魔法・値段は草案・仮"
   }
 }

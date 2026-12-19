@@ -1,8 +1,8 @@
 // 話せる相手の、「話す・取引する・戦う」のメニュー（shops.json の parley）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
-//   使う相手: 沼城のノーライフキング（台帳 5 章。ユーザー回答 2026-12-18「話せる NPC として作る」。魔女・隠者にも、同じ形で使える）。
+//   使う相手: 沼城のノーライフキング（台帳 5 章。ユーザー回答 2026-12-18「話せる NPC として作る」）・隠者の塔の賢者（2026-12-19）。魔女にも、同じ形で使える。
 //   NPC（npcs.json）に shopId を付けると、E キーでこのメニューが開く（js/game/interact.js の openShopMenu）。
 //   話す: セリフ（parley.talk）を順に出す／取引する: 販売一覧（goods。戦わずに済むと買える特別な品。js/game/interact.js の 'buy' 画面）／
-//   戦う: 確認のあと、NPC が敵（parley.fight.enemy）に変わって襲いかかる（js/game/combat.js の revealAmbusher）。
+//   戦う: 確認のあと、NPC が敵（parley.fight.enemy）に変わって襲いかかる（js/game/combat.js の revealAmbusher）。parley.fight が無い相手（隠者の賢者）は、戦えない（『戦う』が出ない）。取引の呼び名は parley.tradeLabel。
 //   セリフ・品揃え・値段は草案（仮）。
 
 export const parleyMethods = {
@@ -14,10 +14,11 @@ export const parleyMethods = {
                 { label: 'やめておく', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }
             ];
         }
+        const fight = shop.parley.fight;   // 戦えない相手（隠者の賢者）は、fight を持たない
         return [
             { label: '話す', act: () => { const t = shop.parley.talk ?? []; m.talkIdx = ((m.talkIdx ?? -1) + 1) % Math.max(1, t.length); m.note = t[m.talkIdx] ?? ''; } },
-            { label: '取引する', act: () => { m.screen = 'buy'; m.page = 0; m.index = 0; m.note = ''; } },
-            { label: '戦う', act: () => { m.screen = 'fight'; m.index = 0; m.note = ''; } },
+            { label: shop.parley.tradeLabel ?? '取引する', act: () => { m.screen = 'buy'; m.page = 0; m.index = 0; m.note = ''; } },   // 呼び名は、相手ごと（隠者は『魔法を教わる』）
+            ...(fight ? [{ label: '戦う', act: () => { m.screen = 'fight'; m.index = 0; m.note = ''; } }] : []),
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },

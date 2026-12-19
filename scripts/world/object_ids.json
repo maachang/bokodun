@@ -182,5 +182,7 @@
  "dragon_valley_door": 2062,
  "dragon_valley_exit": 2063,
  "swamp_castle_door": 2064,
- "swamp_castle_exit": 2065
+ "swamp_castle_exit": 2065,
+ "hermit_tower_door": 2066,
+ "hermit_tower_exit": 2067
 }
