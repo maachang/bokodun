@@ -98,6 +98,19 @@
       "腰が痛くてねぇ……天気が崩れるかもしれないよ。"
     ]
   },
+  "casino_dealer": {
+    "name": "ディーラー",
+    "texture": "/images/npcs/merchant_man.png",
+    "height": 2.4,
+    "aspect": 0.479,
+    "radius": 0.6,
+    "speed": 0.3,
+    "wanderRadius": 0.3,
+    "lines": [
+      "いらっしゃい。……今夜は、まだ卓の支度の最中でね。",
+      "ここは賭場さ。遊べるようになったら、真っ先に声をかけるよ。"
+    ]
+  },
   "merchant_man": {
     "name": "商人",
     "sdId": 134,

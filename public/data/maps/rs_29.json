@@ -44,6 +44,7 @@
   "M": "pub_sign",
   "Y": "well",
   "m": "mansion_door",
+  "R": "bar_sign",
   "G": "gate_village_plain"
  },
  "enemies": {},
@@ -60,9 +61,9 @@
   "Wppppppppppp====pppppppppppW",
   "Wppppppppppp====pppppppppppW",
   "Wppppppppppp=Y==pppppppppppW",
-  "Wppppppppppp====pppppppppppW",
-  "Wppppppppppp====pTpppppppppW",
-  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====ppppSSSppppW",
+  "Wppppppppppp====pTppSdSppppW",
+  "Wppppppppppp====ppppRppppppW",
   "WppJJJJppppp====ppppSSSSpppW",
   "WpaJJJJppppp====ppppSSSSappW",
   "WppJDJJppppp====ppppSdSSpppW",
@@ -91,7 +92,7 @@
   },
   {
    "id": "town_old_woman",
-   "x": 22,
+   "x": 23,
    "z": 12
   },
   {
@@ -163,6 +164,16 @@
     "angle": 3.14159
    }
   },
+  "21,13": {
+   "nextMap": "casino_small_rs_29",
+   "message": "賭場に入る",
+   "icon": "barIcon",
+   "back": {
+    "x": 21,
+    "z": 14,
+    "angle": 3.14159
+   }
+  },
   "13,23": {
    "nextMap": "w_08_09",
    "message": "小路町の外へ",
@@ -195,9 +206,9 @@
   "0111111111122222222222222210",
   "0111111111122122222222222210",
   "0111111111121112222222222210",
-  "0111111111122122222222222210",
-  "0111111111112222222222222210",
-  "0111111111112212222222222210",
+  "0111111111122122222211122210",
+  "0111111111112222222210122210",
+  "0111111111112212222100112210",
   "0111111111111111112211112210",
   "0111111111111111111211112210",
   "0111011111111111111110112210",

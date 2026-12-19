@@ -164,6 +164,18 @@ def add_town_weapon_shop(lay, hts, links):
                                      'back': {'x': door[0], 'z': out, 'angle': 3.14159}}
 
 
+def add_town_casino(lay, hts, links, big):
+    """歓楽街の賭場（見た目だけ。中身は保留）。東の空き地に、小（3×2・x 20〜22・y 12〜13）か大（5×3・x 19〜23・y 11〜13）の建物。扉は下の行＝南向き。看板 R は扉の左外"""
+    x0, y0, rows = (19, 11, ['SSSSS', 'SSSSS', 'SSdSS']) if big else (20, 12, ['SSS', 'SdS'])
+    _put(lay, hts, x0, y0, rows)
+    door, out = (x0 + len(rows[0]) // 2, y0 + len(rows) - 1), y0 + len(rows)
+    for x in range(x0 - 1, x0 + len(rows[0]) + 1): _flat(hts, [x], out)
+    lay[out][door[0] - 1] = 'R'
+    hts[door[1]][door[0]] = hts[out][door[0]] = hts[out][door[0] - 1] = '0'
+    links[f'{door[0]},{door[1]}'] = {'nextMap': 'casino_big' if big else 'casino_small', 'message': '大きな賭場に入る' if big else '賭場に入る', 'icon': 'barIcon',
+                                     'back': {'x': door[0], 'z': out, 'angle': 3.14159}}
+
+
 _DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 

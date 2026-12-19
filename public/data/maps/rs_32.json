@@ -43,6 +43,7 @@
   "N": "inn_door",
   "M": "pub_sign",
   "m": "mansion_door",
+  "R": "bar_sign",
   "G": "gate_adobe_plain"
  },
  "enemies": {},
@@ -58,10 +59,10 @@
   "Wppppppppppp====pTpppppppppW",
   "Wppppppppppp====pppppppppppW",
   "Wppppppppppp====pppppppppppW",
-  "WpppppppppppvTTfpppppppppppW",
-  "Wppppppppppp====pppppppppppW",
-  "WpppppppppTp====pppppppppppW",
-  "Wppppppppppp====pppppppppppW",
+  "WpppSSSSSpppvTTfpppppppppppW",
+  "WpppSSSSSppp====pppppppppppW",
+  "WpppSSdSSpTp====pppppppppppW",
+  "WppppppRpppp====pppppppppppW",
   "WpppJJJJpppp====pppppHHHHppW",
   "WppaJJJJpppp====pppppHHHHapW",
   "WpppJJDJpppp====pppppHHmHppW",
@@ -90,7 +91,7 @@
   },
   {
    "id": "desert_old_woman",
-   "x": 5,
+   "x": 3,
    "z": 12
   },
   {
@@ -162,6 +163,16 @@
     "angle": 3.14159
    }
   },
+  "6,13": {
+   "nextMap": "casino_big_rs_32",
+   "message": "大きな賭場に入る",
+   "icon": "barIcon",
+   "back": {
+    "x": 6,
+    "z": 14,
+    "angle": 3.14159
+   }
+  },
   "13,23": {
    "nextMap": "w_06_12",
    "message": "不夜城の外へ",
@@ -193,10 +204,10 @@
   "0123322222222222211122111110",
   "0122222222222222211111111110",
   "0122222222222212211111111110",
-  "0122222222222111211111111110",
-  "0122222222222212211111111110",
-  "0122222222222222111111111110",
-  "0122222222222122111111111110",
+  "0122111112222111211111111110",
+  "0122111112222212211111111110",
+  "0122110112222222111111111110",
+  "0121110011222122111111111110",
   "0122111122111111111111111110",
   "0122111121111111111111111110",
   "0122110111111111111111111110",

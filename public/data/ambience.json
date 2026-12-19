@@ -1574,6 +1574,11 @@
    },
    "hours": [
     {
+     "match": "^casino_(small|big)_rs_[0-9]+\\|",
+     "open": 18,
+     "close": 6
+    },
+    {
      "match": "^shop_rs_(29|32|33)\\|",
      "open": 10,
      "close": 4

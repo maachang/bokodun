@@ -496,6 +496,7 @@ def build_inner(p, envs, snow_env):
             links[f'{mx},{my}'] = {'nextMap': 'mansion_baron', 'message': '町長（男爵）の屋敷に入る', 'back': {'x': mx, 'z': my + 1, 'angle': 3.14159}}
         if kind == '村' and p['id'] in RL.WEAPON_SHOP_VILLAGES: RL.add_weapon_shop(lay, hts, links)   # 村の武器屋（村によって、ある・ない）
         if kind == '町' and p['id'] in RL.WEAPON_SHOP_TOWNS: RL.add_town_weapon_shop(lay, hts, links)   # 町の武器屋（町によって、ある・ない）
+        if kind == '町' and p['id'] in RM.CASINO: RL.add_town_casino(lay, hts, links, RM.CASINO[p['id']] == 'big')   # 歓楽街の賭場（見た目だけ）
         if p.get('port'): RM.port_decor(lay, extra_legend, p['id'])   # 港町: 水路に船・岸に荷
         RL.nudge_npcs(lay, npcs)
         if plan[1]: RL.mirror(lay, hts, links, npcs, spawn)
@@ -515,6 +516,7 @@ def build_inner(p, envs, snow_env):
     layout = [''.join(r) for r in lay]
     legend = dict(sm['legend']); legend.update(extra_legend)
     if kind == '町': legend[MAYOR_DOOR_CH] = 'mansion_door'
+    if kind == '町' and p['id'] in RM.CASINO: legend['R'] = 'bar_sign'   # 賭場の看板（仮。専用の絵ができるまで、酒場の看板）
     if (kind == '村' and p['id'] in RL.WEAPON_SHOP_VILLAGES) or (kind == '町' and p['id'] in RL.WEAPON_SHOP_TOWNS): legend['R'] = 'weapon_shop_sign'
     legend['G'] = 'village_entrance' if kind in ('村', '宿場') else plain_gate(LOOK.get(country, {}).get('7', 'district_gate'))   # 村は門なしの入口（最初の村と同じ）
     look = LOOK.get(country, {})
