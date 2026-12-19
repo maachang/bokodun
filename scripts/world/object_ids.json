@@ -184,5 +184,7 @@
  "swamp_castle_door": 2064,
  "swamp_castle_exit": 2065,
  "hermit_tower_door": 2066,
- "hermit_tower_exit": 2067
+ "hermit_tower_exit": 2067,
+ "old_dragon_cave_door": 2068,
+ "old_dragon_cave_exit": 2069
 }

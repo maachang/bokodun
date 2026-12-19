@@ -75,3 +75,18 @@ test('隠者の賢者: 戦えない（戦うが出ない）。魔法を教わる
     const labels = g.parleyChoices({ screen: 'top' }, shop).map(c => c.label);
     assert.deepEqual(labels, ['話す', '魔法を教わる', 'やめる']);
 });
+
+test('竜の老爺: 話す・霊薬を分けてもらう・やめる（戦闘なし）', () => {
+    const shop = shops.parley_old_dragon, items = rd('public/data/items.json');
+    assert.equal(npcs[shop.keeper].shopId, 'parley_old_dragon');
+    assert.ok(!shop.parley.fight, '戦闘は、魔女とノーライフキングだけ（台帳 5 章）');
+    for (const g of shop.goods) {
+        assert.equal(items[g.itemId]?.name, g.name, `${g.itemId}: 名前`);
+        assert.equal(items[g.itemId]?.price, g.price, `${g.itemId}: 価格`);
+    }
+    const cave = rd('public/data/maps/old_dragon_cave.json');
+    assert.ok(cave.npcs.some(n => n.id === shop.keeper) && Object.keys(cave.enemies).length === 0, '洞に老ドラゴンがいる。敵はいない');
+    const g = { ...parleyMethods, shops: { parley_old_dragon: shop } };
+    const labels = g.parleyChoices({ screen: 'top' }, shop).map(c => c.label);
+    assert.deepEqual(labels, ['話す', '霊薬を分けてもらう', 'やめる']);
+});
