@@ -754,6 +754,43 @@
     ],
     "_comment": "竜の老爺の洞の老ドラゴン（台帳 5 章の変人枠。ユーザー指示 2026-12-19「おまかせ」）。話す・霊薬を分けてもらう。戦闘は選べない（戦わない老ドラゴン）。画像は仮（earth_dragon）。セリフ・品揃え・値段は草案・仮"
   },
+  "parley_phantom_a": {
+    "name": "幻の薬商人",
+    "keeper": "phantom_trader_a",
+    "parley": {
+      "title": "いらっしゃい。夜にしか開かない店だよ。",
+      "tradeLabel": "薬を買う",
+      "talk": [
+        "あたしたちは、砂漠を渡り歩く旅商人さ。月の晩だけ、この市を開くんだ。",
+        "昼間は、ただの砂の丘。探しても無駄だよ。",
+        "命を拾いたいなら、蘇生の薬を持っていきな。"
+      ]
+    },
+    "goods": [
+      { "itemId": "revive_potion", "name": "蘇生の薬", "price": 500 },
+      { "itemId": "stamina_elixir", "name": "元気の霊薬", "price": 220 },
+      { "itemId": "high_potion", "name": "ハイポーション", "price": 200 }
+    ],
+    "_comment": "砂漠の幻の市の薬商人（台帳 5 章の変人枠。ユーザー指示 2026-12-19「おまかせ」）。話す・薬を買う。セリフ・品揃え・値段は草案・仮"
+  },
+  "parley_phantom_b": {
+    "name": "幻の道具商",
+    "keeper": "phantom_trader_b",
+    "parley": {
+      "title": "旅の道具なら、ここだ。",
+      "tradeLabel": "道具を買う",
+      "talk": [
+        "砂漠では、水と明かりと帰り道。この 3 つがあれば、たいていは生きて帰れる。",
+        "ここの品は、街の店には並ばんものも混じっている……かもしれんな。"
+      ]
+    },
+    "goods": [
+      { "itemId": "mana_spring", "name": "魔力の霊水", "price": 250 },
+      { "itemId": "return_stone", "name": "帰還の石", "price": 150 },
+      { "itemId": "torch", "name": "たいまつ", "price": 40 }
+    ],
+    "_comment": "砂漠の幻の市の道具商（台帳 5 章の変人枠）。話す・道具を買う。セリフ・品揃え・値段は草案・仮"
+  },
   "parley_hermit": {
     "name": "世捨て人の賢者",
     "keeper": "hermit_sage",

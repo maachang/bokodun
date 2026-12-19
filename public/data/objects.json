@@ -709,6 +709,27 @@
     "message": "外に出る",
     "description": "竜の老爺の洞の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "phantom_market_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "砂漠の幻の市の入口の扉（砂岩の枠。夜だけ開く。行き先は map の links）"
+  },
+  "phantom_market_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffSand",
+    "floorTexture": "cliffSand",
+    "ceilingTexture": "cliffSand",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "砂漠の幻の市の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",

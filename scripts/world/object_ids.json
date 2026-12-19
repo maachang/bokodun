@@ -186,5 +186,7 @@
  "hermit_tower_door": 2066,
  "hermit_tower_exit": 2067,
  "old_dragon_cave_door": 2068,
- "old_dragon_cave_exit": 2069
+ "old_dragon_cave_exit": 2069,
+ "phantom_market_door": 2070,
+ "phantom_market_exit": 2071
 }

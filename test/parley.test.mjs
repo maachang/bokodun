@@ -90,3 +90,22 @@ test('竜の老爺: 話す・霊薬を分けてもらう・やめる（戦闘な
     const labels = g.parleyChoices({ screen: 'top' }, shop).map(c => c.label);
     assert.deepEqual(labels, ['話す', '霊薬を分けてもらう', 'やめる']);
 });
+
+test('砂漠の幻の市: 旅商人 2 人（話す・買う・やめる。戦闘なし）と、夜だけ開く扉（営業時間）', () => {
+    const cave = rd('public/data/maps/phantom_market.json'), items = rd('public/data/items.json');
+    assert.equal(Object.keys(cave.enemies).length, 0, '敵はいない');
+    for (const id of ['parley_phantom_a', 'parley_phantom_b']) {
+        const shop = shops[id];
+        assert.equal(npcs[shop.keeper].shopId, id);
+        assert.ok(!shop.parley.fight, '戦闘は、魔女とノーライフキングだけ（台帳 5 章）');
+        assert.ok(cave.npcs.some(n => n.id === shop.keeper), `${id}: 市に店主がいる`);
+        for (const g of shop.goods) {
+            assert.equal(items[g.itemId]?.name, g.name, `${g.itemId}: 名前`);
+            assert.equal(items[g.itemId]?.price, g.price, `${g.itemId}: 価格`);
+        }
+        const gm = { ...parleyMethods, shops: { [id]: shop } };
+        assert.deepEqual(gm.parleyChoices({ screen: 'top' }, shop).map(c => c.label).filter((l, i, a) => i !== 1 || a.length === 3), ['話す', shop.parley.tradeLabel, 'やめる']);
+    }
+    const hours = rd('public/data/ambience.json').weather.life.hours.find(h => new RegExp(h.match).test('phantom_market|'));
+    assert.deepEqual([hours.open, hours.close], [19, 5], '夜（19 時〜5 時）だけ開く');
+});

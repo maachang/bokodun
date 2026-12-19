@@ -188,6 +188,7 @@
     "swamp_castle",
     "hermit_tower",
     "old_dragon_cave",
+    "phantom_market",
     "dungeon"
    ],
    "track": "cave"
@@ -1566,6 +1567,11 @@
     "inn": {"dawn": 1, "day": 0, "evening": 1, "night": 1, "midnight": 1}
    },
    "hours": [
+    {
+     "match": "^phantom_market\\|",
+     "open": 19,
+     "close": 5
+    },
     {
      "match": "^(shop[a-z0-9_]*)\\|item_shop",
      "open": 8,
