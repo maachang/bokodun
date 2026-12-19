@@ -1,0 +1,213 @@
+{
+ "id": "rs_32",
+ "name": "不夜城",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "spawn": {
+  "x": 14,
+  "z": 21,
+  "angle": 0
+ },
+ "environment": {
+  "floorType": "stone",
+  "hasCeiling": false,
+  "ambientLight": 16773328,
+  "directionalLight": 16771248,
+  "fogColor": 15258784,
+  "fogNear": 12,
+  "fogFar": 38,
+  "visibility": 1.0,
+  "skyColor": 15258784
+ },
+ "legend": {
+  "W": "adobe_wall",
+  "S": "shop_building",
+  "d": "shop_door",
+  "J": "temple_building",
+  "D": "temple_door",
+  "H": "brick_house",
+  "=": "paved_road",
+  "F": "plaza_fountain",
+  "T": "tree",
+  "f": "flower_bed",
+  "v": "flower_bed_blue",
+  "2": "portal",
+  "q": "item_shop_sign",
+  "c": "church_sign",
+  "p": "plaza_stone",
+  "a": "outhouse",
+  "w": "water",
+  "b": "wood_bridge",
+  "I": "inn_building",
+  "N": "inn_door",
+  "M": "pub_sign",
+  "m": "mansion_door",
+  "G": "gate_adobe_plain"
+ },
+ "enemies": {},
+ "layout": [
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WTppppppppppppppppppppppppTW",
+  "WppppppppppppppppppppppppppW",
+  "WpppSSSSpppppppppppppIIIIppW",
+  "WpppSSSSpppppppppppppIIIIppW",
+  "WpppSSdSpppppppppppppIINIppW",
+  "Wpppq====vv========f==M=pppW",
+  "Wppp====================pppW",
+  "Wppppppppppp====pTpppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WpppppppppppvTTfpppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WpppppppppTp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WpppJJJJpppp====pppppHHHHppW",
+  "WppaJJJJpppp====pppppHHHHapW",
+  "WpppJJDJpppp====pppppHHmHppW",
+  "Wpppppppcppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "Wppppppppppp====pppppppppppW",
+  "WTpppppppppp====ppppppppppTW",
+  "WWWWWWWWWWWWWGGWWWWWWWWWWWWW"
+ ],
+ "npcs": [
+  {
+   "id": "desert_man",
+   "x": 17,
+   "z": 12
+  },
+  {
+   "id": "desert_woman",
+   "x": 10,
+   "z": 9
+  },
+  {
+   "id": "desert_boy",
+   "x": 19,
+   "z": 18
+  },
+  {
+   "id": "desert_old_woman",
+   "x": 5,
+   "z": 12
+  },
+  {
+   "id": "desert_girl",
+   "x": 15,
+   "z": 15
+  },
+  {
+   "id": "cat_walk",
+   "x": 20,
+   "z": 8
+  },
+  {
+   "id": "cat_walk_tail",
+   "x": 7,
+   "z": 20
+  },
+  {
+   "id": "black_cat_walk",
+   "x": 16,
+   "z": 6
+  },
+  {
+   "id": "cat_sleep",
+   "x": 6,
+   "z": 7
+  }
+ ],
+ "links": {
+  "23,5": {
+   "nextMap": "town_pub_rs_32",
+   "message": "パブに入る",
+   "icon": "barIcon",
+   "back": {
+    "x": 23,
+    "z": 6,
+    "angle": 3.14159
+   }
+  },
+  "6,5": {
+   "nextMap": "shop_rs_32",
+   "params": {
+    "shopId": "item_shop"
+   },
+   "message": "道具屋に入る",
+   "back": {
+    "x": 6,
+    "z": 6,
+    "angle": 3.14159
+   },
+   "icon": "itemShopIcon"
+  },
+  "6,17": {
+   "nextMap": "temple_town_rs_32",
+   "message": "神殿に入る",
+   "back": {
+    "x": 6,
+    "z": 18,
+    "angle": 3.14159
+   },
+   "icon": "templeIcon"
+  },
+  "23,17": {
+   "nextMap": "mansion_baron_rs_32",
+   "message": "町長（男爵）の屋敷に入る",
+   "back": {
+    "x": 23,
+    "z": 18,
+    "angle": 3.14159
+   }
+  },
+  "13,23": {
+   "nextMap": "w_06_12",
+   "message": "不夜城の外へ",
+   "spawn": {
+    "x": 31,
+    "z": 28,
+    "angle": 3.14159
+   }
+  },
+  "14,23": {
+   "nextMap": "w_06_12",
+   "message": "不夜城の外へ",
+   "spawn": {
+    "x": 32,
+    "z": 28,
+    "angle": 3.14159
+   }
+  }
+ },
+ "heights": [
+  "0000000000000000000000000000",
+  "0111111111111111111111111110",
+  "0122222222222222211122222210",
+  "0122111122222222211121111210",
+  "0122111122222222211121111210",
+  "0122110112222222211121101210",
+  "0121010111222222211111001110",
+  "0122321212222222211121212210",
+  "0123322222222222211122111110",
+  "0122222222222222211111111110",
+  "0122222222222212211111111110",
+  "0122222222222111211111111110",
+  "0122222222222212211111111110",
+  "0122222222222222111111111110",
+  "0122222222222122111111111110",
+  "0122111122111111111111111110",
+  "0122111121111111111111111110",
+  "0122110111111111111111111110",
+  "0121110101111111111111111110",
+  "0122211111111111111111111110",
+  "0122221111111111111111111110",
+  "0122221111111111111111111110",
+  "0111111111111111111111111110",
+  "0000000000000110000000000000"
+ ],
+ "heightStep": 0.5,
+ "fallDamagePerLevel": 6,
+ "decorFloor": "cobblestone"
+}
