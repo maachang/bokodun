@@ -29,6 +29,9 @@ export const lifeMethods = {
         return 'village';
     },
 
+    // 街の大きさごとの上書き（weather.life.sizeOverride。歓楽街 district は、夜も灯り・人が残る）。なければ base
+    lifeOv(key, base) { return this.lifeDef()?.sizeOverride?.[this.lifeSize()]?.[key] ?? base; },
+
     // マップを作る前に呼ぶ: 街（建物・屋台のあるマップ）か。窓・屋台・人の時間の変化は、街だけ
     lifeReset(mapData) {
         const names = Object.values(mapData?.legend ?? {});
@@ -301,10 +304,10 @@ export const lifeMethods = {
             this.lifeKeepNpcs(def, phase); return;
         }
         // 屋台の提灯: 夕方・夜は明るく、深夜は消す
-        const lamp = (def.stall.lamp[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
+        const lamp = (this.lifeOv('stallLamp', def.stall.lamp)[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
         for (const l of this.stallLamps ?? []) { l.visible = lamp > 0.01; l.material.opacity = lamp * 0.8; }
         // 街灯: 夕方〜夜は点き、深夜は少し弱く
-        const lg = (def.lamps?.glow?.[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
+        const lg = (this.lifeOv('lampGlow', def.lamps?.glow ?? {})[phase] ?? 0) * Math.min(1, (1 - dayK) * 2.5 + 0.35);
         for (const l of this.streetLamps ?? []) { l.halo.visible = l.pool.visible = lg > 0.01; l.hm.opacity = lg * 0.9; l.pm.opacity = lg * 0.55; l.lm.color.set(lg > 0.01 ? '#ffd890' : '#5a4a30'); }
         this.lifeKeepNpcs(def, phase);
     },
@@ -322,7 +325,7 @@ export const lifeMethods = {
             if (n.lifeAnimal && (hideAnimals || n.lifeCold) && !n.lifeTavernGuest) return false;   // 猫: 雨の日・寒い地域では、いない
             if (n.lifeExtra) return n.lifeExtra.idx < Math.round((tv[n.lifeExtra.group]?.[phase] ?? 0) * wk);
             if (n.lifeTavernGuest) return n.lifeRank < (tv.customers[phase] ?? 1);
-            return n.lifeGuard || n.lifeRank < (n.lifeStall ? def.stall.crowd : def.crowd)[phase] * wk;
+            return n.lifeGuard || n.lifeRank < (n.lifeStall ? this.lifeOv('stallCrowd', def.stall.crowd) : this.lifeOv('crowd', def.crowd))[phase] * wk;
         };
         for (const n of [...this.npcs]) if (n.lifeRank !== undefined && !keep(n)) { this.npcs.splice(this.npcs.indexOf(n), 1); this.scene.remove(n.sprite); this.npcsAway.push(n); }
         for (const n of [...this.npcsAway]) if (keep(n)) { this.npcsAway.splice(this.npcsAway.indexOf(n), 1); this.npcs.push(n); this.scene.add(n.sprite); }
