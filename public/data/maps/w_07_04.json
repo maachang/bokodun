@@ -29,7 +29,9 @@
   "109": "meadow_grass",
   "113": "water_shallow",
   "117": "marsh_weed",
-  "122": "marsh_grass"
+  "122": "marsh_grass",
+  "2020": "wooden_wall",
+  "2072": "witch_house_door"
  },
  "enemies": {},
  "heightStep": 0.5,
@@ -53,11 +55,11 @@
   "hhhgggghijjjiiijkkllllllkklkjihgfffeffffgggfffffffghiihhhgfedccd",
   "hhhgggghijjjjjjkkllllllkkkkjihggfffffffggggffeffgghijihggggfeddd",
   "hhhggggghiijjkkkllllllkkkkjihggffffffffggggffeefghijihgggggffeee",
-  "hhhhgggghhijjkklllllllkklkjihgfffffffffggggfeeefghijihhggggggfff",
-  "hhhhhggghhhijklllllllllllkjihgffffffffffgggfeeefghijiihhhggggggg",
-  "hhhhhhhhgghijklllkllllllkjiihggffeeeeffffffeeeefghiijjiihggghhhh",
-  "hhhiiiihggghijkkkkkllllkjihhhggfeeeeeefeeeeeeeefghiiiiiihhghhiii",
-  "hhhhiiihggghijkkkklllllkjihhgggfeeeeeffeeeeeeeefghhiiiijihhiiiii",
+  "hhhhgggghhijjkklllllllkklkjihgffffffffffffffeeefghijihhggggggfff",
+  "hhhhhggghhhijklllllllllllkjihgffffffeeeeeeeeeeefghijiihhhggggggg",
+  "hhhhhhhhgghijklllkllllllkjiihggffeeeeeeeeeeeeeefghiijjiihggghhhh",
+  "hhhiiiihggghijkkkkkllllkjihhhggfeeeeeeeeeeeeeeefghiiiiiihhghhiii",
+  "hhhhiiihggghijkkkklllllkjihhgggfeeeeeeeeeeeeeeefghhiiiijihhiiiii",
   "gghhhiihhgghijjkklllllkjihhggfffeeeeffffeeeeeeeffgghhiiiiiijiiih",
   "gggghhhhhhhhiijkllmlllkjihhgfeeeeffffffffeeeeefeeffghhiiiiiiiihh",
   "fffgghhhhhhhiiijklllllkjihgfeedeffgggggffeeefffeeeefgghihhhhihhh",
@@ -101,7 +103,8 @@
   "feeeeeffgggggffgghiiiiihggfffggghgggfedcba9887655432100000123456"
  ],
  "floorLegend": {
-  "f": "forest"
+  "f": "forest",
+  "r": "rock"
  },
  "floorLayer": [
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -123,10 +126,10 @@
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "ffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffffffffff",
+  "ffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffffffffff",
+  "ffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffffffffff",
+  "ffffffffffffffffffffffffffffffffffffrrrrrrrrrfffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -189,10 +192,10 @@
   [48,48,87,101,87,101,87,101,48,101,101,48,48,98,75,48,75,109,87,101,75,48,75,101,101,109,87,101,75,101,87,101,101,101,87,109,109,109,75,101,87,109,87,101,109,101,101,109,75,109,109,101,87,101,75,101,48,101,101,48,48,109,101,101],
   [48,48,48,109,101,101,109,101,101,101,101,101,101,101,101,109,101,48,101,101,109,101,101,48,109,109,109,109,109,101,101,101,109,48,101,109,101,109,109,101,101,109,101,101,48,109,48,109,109,109,101,48,101,101,109,101,101,109,109,109,101,101,101,48],
   [48,48,87,101,75,109,87,109,101,101,48,101,101,109,87,101,75,48,87,101,87,101,48,101,75,109,48,98,101,109,109,109,101,101,48,109,101,101,101,101,98,101,48,98,109,101,101,48,75,101,87,101,87,101,101,48,101,98,48,109,98,101,109,109],
-  [48,48,48,48,101,101,101,98,101,101,48,101,109,101,109,101,101,101,101,101,48,101,109,101,109,101,109,101,101,101,101,101,101,101,101,98,48,101,109,98,109,101,101,101,109,109,98,48,101,101,101,109,109,109,101,101,101,109,101,101,109,101,101,101],
-  [48,48,75,109,101,101,101,101,98,109,98,109,101,101,75,48,87,101,75,101,75,109,75,101,48,101,109,101,101,101,101,109,101,101,48,109,101,101,101,109,48,101,109,109,101,101,101,48,87,101,109,109,101,48,48,101,48,101,109,101,109,48,109,101],
-  [48,48,48,101,101,101,109,101,109,101,109,109,109,101,98,101,109,101,48,48,101,101,48,101,101,101,101,48,101,101,101,101,101,101,101,48,98,101,48,109,101,101,109,48,101,109,109,101,101,101,101,48,101,109,101,101,48,109,101,109,101,101,101,101],
-  [48,48,75,109,101,101,87,48,48,101,109,109,98,48,101,101,109,109,75,48,109,48,101,109,101,109,98,109,101,109,101,101,109,98,101,101,109,101,48,101,101,101,101,98,101,101,87,48,87,101,101,109,75,101,101,48,109,109,101,98,98,109,75,101],
+  [48,48,48,48,101,101,101,98,101,101,48,101,109,101,109,101,101,101,101,101,48,101,109,101,109,101,109,101,101,101,101,101,101,101,101,98,48,48,2020,2020,2020,2020,2020,48,48,109,98,48,101,101,101,109,109,109,101,101,101,109,101,101,109,101,101,101],
+  [48,48,75,109,101,101,101,101,98,109,98,109,101,101,75,48,87,101,75,101,75,109,75,101,48,101,109,101,101,101,101,109,101,101,48,109,48,48,2020,2020,2072,2020,2020,48,48,101,101,48,87,101,109,109,101,48,48,101,48,101,109,101,109,48,109,101],
+  [48,48,48,101,101,101,109,101,109,101,109,109,109,101,98,101,109,101,48,48,101,101,48,101,101,101,101,48,101,101,101,101,101,101,101,48,48,48,48,48,48,48,48,48,48,109,109,101,101,101,101,48,101,109,101,101,48,109,101,109,101,101,101,101],
+  [48,48,75,109,101,101,87,48,48,101,109,109,98,48,101,101,109,109,75,48,109,48,101,109,101,109,98,109,101,109,101,101,109,98,101,101,48,48,48,48,48,48,48,48,48,101,87,48,87,101,101,109,75,101,101,48,109,109,101,98,98,109,75,101],
   [48,48,101,101,101,101,101,101,48,101,98,101,109,101,48,98,109,109,48,101,101,48,101,101,101,101,48,48,101,48,101,101,101,109,101,48,109,101,101,101,101,48,101,109,101,109,101,101,48,101,101,101,109,109,101,101,101,101,101,101,48,48,101,109],
   [48,48,48,48,87,101,101,101,87,101,109,48,109,109,101,101,101,48,101,101,48,48,101,101,109,101,109,101,48,101,48,101,101,101,109,101,109,101,109,101,101,101,101,101,101,109,87,48,101,101,87,101,75,109,109,48,101,101,101,109,75,101,87,101],
   [101,101,48,101,101,109,101,109,101,101,101,101,101,101,101,101,101,101,101,101,101,48,101,98,48,101,109,48,109,101,48,101,48,48,48,48,48,101,109,101,98,48,109,101,101,101,109,109,101,48,48,48,109,101,109,101,101,101,101,109,48,101,101,48],
@@ -235,5 +238,16 @@
   [48,101,98,101,101,48,48,101,75,101,87,101,101,101,75,48,75,101,109,109,109,48,109,101,109,109,75,48,87,109,87,101,101,101,101,48,109,109,109,109,109,48,75,101,101,101,87,48,48,48,48,48,75,48,81,81,81,81,75,48,48,48,48,48],
   [101,101,101,109,101,109,101,101,101,101,101,109,109,101,101,48,101,101,101,109,109,101,48,101,101,101,101,101,101,109,109,101,101,48,101,101,101,101,101,101,101,101,109,101,109,101,48,48,48,101,48,101,48,81,81,81,81,113,48,48,48,48,117,122]
  ],
+ "links": {
+  "40,20": {
+   "nextMap": "witch_house",
+   "message": "魔女の館に入る",
+   "back": {
+    "x": 40,
+    "z": 21,
+    "angle": 3.14159
+   }
+  }
+ },
  "layoutFormat": "ids"
 }

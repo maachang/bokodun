@@ -109,3 +109,19 @@ test('砂漠の幻の市: 旅商人 2 人（話す・買う・やめる。戦闘
     const hours = rd('public/data/ambience.json').weather.life.hours.find(h => new RegExp(h.match).test('phantom_market|'));
     assert.deepEqual([hours.open, hours.close], [19, 5], '夜（19 時〜5 時）だけ開く');
 });
+
+test('魔女の館: 森の魔女は、話す・薬を買う・戦う（正体は女性のノーライフキング）', () => {
+    const shop = shops.parley_witch, defs = rd('public/data/enemies.json'), items = rd('public/data/items.json');
+    assert.equal(npcs[shop.keeper].shopId, 'parley_witch');
+    assert.equal(shop.parley.fight.enemy, 'no_life_king_f');
+    assert.ok(defs.no_life_king_f.boss && shop.parley.fight.line);
+    assert.equal(npcs[shop.keeper].texture, '/images/' + 'enemies/' + defs.no_life_king_f.imageFile, '魔女の絵＝正体の絵（sdServer 526）');
+    for (const g of shop.goods) {
+        assert.equal(items[g.itemId]?.name, g.name, `${g.itemId}: 名前`);
+        assert.equal(items[g.itemId]?.price, g.price, `${g.itemId}: 価格`);
+    }
+    const house = rd('public/data/maps/witch_house.json');
+    assert.ok(house.npcs.some(n => n.id === shop.keeper) && Object.keys(house.enemies).length === 0, '館に魔女がいる。ほかの敵はいない');
+    const gm = { ...parleyMethods, shops: { parley_witch: shop } };
+    assert.deepEqual(gm.parleyChoices({ screen: 'top' }, shop).map(c => c.label), ['話す', '薬を買う', '戦う', 'やめる']);
+});

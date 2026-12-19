@@ -28,6 +28,7 @@ build_tiles（world_tiles.py）が、火山のあとに place を呼ぶ。マッ
 - hermit_tower: 隠者の塔（11-14＝w_10_13・変人枠）。山奥の平らな所（位置は草案・仮）。壁は魔導国の紫がかった石（mage_wall。天井 6）。住人は賢者の NPC（敵なし）
 - old_dragon_cave: 竜の老爺の洞（3-15＝w_02_14・変人枠）。山の平らな所（街道の近く。位置は草案・仮）。壁は灰色の岩壁（天井 8）。住人は老ドラゴンの NPC（敵なし）
 - phantom_market: 砂漠の幻の市（8-10＝w_07_09・変人枠）。外のマップの西の平らな所（街道から 7 マス。位置は草案・仮）。壁は砂岩の岩壁（天井 6）。夜（19 時〜5 時）だけ扉が開く。住人は旅商人の NPC（敵なし）
+- witch_house: 魔女の館（8-5＝w_07_04・変人枠）。大森林の奥の、木の少ない平らな所（周りは木だらけ。位置は草案・仮）。壁は木の壁（天井 5）。住人は森の魔女の NPC（話す・薬・戦う。正体は女性のノーライフキング）
 - bandit_hut: 街道脇の山賊小屋（10-10＝w_09_09・F）。壁は木の壁（wall キー）
 - first_cave・waterside_cave・old_well: 始まりの洞窟（11-10＝w_10_09・G）・水辺の洞窟（12-8＝w_11_07・F）・古井戸の迷宮（11-8＝w_10_07・F）。スタートの街（11-9）の近く。台帳の D（ユーザー指示 2026-12-15「おまかせ」）"""
 from terrain import MESH
@@ -64,6 +65,7 @@ CAVES = [
     dict(mesh=(6, 14), door=(56, 17), id='swamp_castle', name='沼城', wall='mossy_stone_wall'),
     dict(mesh=(3, 16), door=(34, 43), id='dragon_valley', name='竜の谷'),
     dict(mesh=(2, 14), door=(13, 19), id='old_dragon_cave', name='竜の老爺の洞'),
+    dict(mesh=(7, 4), door=(40, 20), id='witch_house', name='魔女の館', wall='wooden_wall'),
     dict(mesh=(7, 9), door=(10, 21), id='phantom_market', name='砂漠の幻の市', wall='cliff_sandstone_wall'),
     dict(mesh=(9, 9), door=(25, 35), id='bandit_hut', name='山賊小屋', wall='wooden_wall'),   # 入口の壁の種類 wall（既定は灰色の岩壁）。街道の 2 マス脇
 ]

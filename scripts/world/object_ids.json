@@ -188,5 +188,7 @@
  "old_dragon_cave_door": 2068,
  "old_dragon_cave_exit": 2069,
  "phantom_market_door": 2070,
- "phantom_market_exit": 2071
+ "phantom_market_exit": 2071,
+ "witch_house_door": 2072,
+ "witch_house_exit": 2073
 }

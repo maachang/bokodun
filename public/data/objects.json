@@ -730,6 +730,27 @@
     "message": "外に出る",
     "description": "砂漠の幻の市の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "witch_house_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "魔女の館の入口の扉（木の枠。大森林の奥に立つ。行き先は map の links）"
+  },
+  "witch_house_exit": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "woodWall",
+    "floorTexture": "woodWall",
+    "ceilingTexture": "woodWall",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "nextMap": "$back",
+    "message": "外に出る",
+    "description": "魔女の館の出口の扉。入ってきた場所の扉の前へ戻る"
+  },
   "pyramid_exit": {
     "type": "door",
     "texture": "door",
