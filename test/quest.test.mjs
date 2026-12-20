@@ -88,6 +88,20 @@ test('依頼（倒す・会いに行く）: 受けたあとに倒した数・会
     assert.equal(g.reportQuest().ok, true);
 });
 
+test('報告先: reportAt のある依頼は、その町の掲示板でだけ報告できる（ギルドの受付では断る）。ない依頼は、受付だけ', async () => {
+    const g = await engine();
+    g.questDefs.quests.thief = { name: '盗賊の依頼', boards: ['rs_30'], reportAt: 'rs_30', reportLabel: '宿場の掲示板', objective: { type: 'collect', item: 'herb', count: 1, label: '薬草 1' }, reward: { gold: 7 } };
+    g.currentMapId = 'rs_30'; assert.equal(g.questReportHere(), false, '受けていなければ、出ない');
+    g.acceptQuest('thief'); g.inv.herb = 1;
+    assert.equal(g.questReportHere(), true);
+    const m = { screen: 'top', index: 0, note: '' };
+    assert.deepEqual(g.questBoardChoices(m).map((c) => c.label), ['依頼の達成を報告する', 'やめる']);
+    assert.equal(g.reportQuest().ok, false, '受付では、報告できない'); assert.match(g.reportQuest().message, /宿場の掲示板/);
+    g.currentMapId = 'rs_31'; assert.equal(g.questReportHere(), false, '別の町の掲示板では、出ない');
+    g.currentMapId = 'rs_30'; assert.equal(g.reportQuest('rs_30').ok, true); assert.equal(g.player.gold, 17);
+    g.acceptQuest('herb_gathering'); g.inv.herb = 5; assert.equal(g.reportQuest('rs_30').ok, false, 'reportAt のない依頼は、掲示板では報告できない');
+});
+
 test('掲示板: 近くにあるときだけ。一覧→内容→受ける。受けている間は、一覧に出ない', async () => {
     const g = await engine();
     g.mapData = { tileSize: 4, layout: ['....', '.Q..', '....'], legend: { Q: 'quest_board' } };

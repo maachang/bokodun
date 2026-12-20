@@ -99,10 +99,11 @@ export const questMethods = {
     },
 
     // ギルドの受付で、達成を報告する（集めた道具は、渡す。報酬を受け取る）
-    reportQuest() {
+    reportQuest(at = 'guild') {   // at: 報告する場所。ギルドの受付は 'guild'、掲示板はそのマップ ID。依頼の reportAt（省略は 'guild'）と同じ場所でだけ、報告できる（盗賊の町の依頼は、その町の掲示板。草案・仮）
         if (this.questCheckExpire()) return { ok: false, message: 'キャンセル期限を過ぎていたため、依頼は取り消されました。' };
         const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id);
         if (!def) return { ok: false, message: '受けている依頼は、ありません。' };
+        if ((def.reportAt ?? 'guild') !== at) return { ok: false, message: def.reportAt ? `この依頼は、${def.reportLabel ?? '依頼を受けた場所'}でしか、報告できません。` : 'この依頼は、ギルドの受付で報告します。' };
         const p = this.questProgress(def, cur);
         if (p.have < p.need) return { ok: false, message: `まだ達成していません。（${def.objective.label ?? ''}　${p.have} / ${p.need}）` };
         if (def.objective.type === 'collect') this.removeItem(def.objective.item, def.objective.count);
@@ -153,9 +154,12 @@ export const questMethods = {
             const d = this.questDef(m.qid), r = d.reward ?? {};
             return note(`${esc(d.name)}（依頼主: ${esc(d.client ?? '')}）\n${esc(d.detail ?? '')}\n目標: ${esc(d.objective.label ?? '')}\n必要ランク: ${esc(this.questRankCheck(d).need)}${this.questRankCheck(d).ok ? '' : '（足りません）'}\n報酬: ${r.gold ? `${r.gold}G` : ''}${Object.entries(r.items ?? {}).map(([i, n]) => `　${esc(this.items?.[i]?.name ?? i)} ${n} 個`).join('')}`);
         }
-        if (cur) return note(`受けている依頼: ${esc(cur.name)}（${cur.progress}）\n先に、受付で達成の報告をしてください。`);
+        if (cur) return note(`受けている依頼: ${esc(cur.name)}（${cur.progress}）\n${this.questReportHere() ? 'ここで、達成の報告ができます。' : '先に、達成の報告をしてください。'}`);
         return this.questAvailable(this.currentMapId).length ? note('受ける依頼を選んでください。（同時に受けられるのは 1 つだけ）') : note('いま、掲示されている依頼は、ありません。');
     },
+
+    // いま受けている依頼を、この掲示板（いるマップ）で報告できるか（依頼の reportAt）
+    questReportHere() { const c = this.questState().current, d = c && this.questDef(c.id); return !!d?.reportAt && d.reportAt === this.currentMapId; },
 
     questBoardChoices(m) {
         const back = { label: 'やめる', act: () => this.closeShopMenu() };
@@ -163,7 +167,7 @@ export const questMethods = {
             return [{ label: 'この依頼を受ける', act: () => { const r = this.acceptQuest(m.qid); m.note = r.message; if (r.ok) { m.screen = 'top'; m.index = 0; } } },
                 { label: 'もどる', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }];
         }
-        if (this.questState().current) return [back];
+        if (this.questState().current) return [...(this.questReportHere() ? [{ label: '依頼の達成を報告する', act: () => { m.note = this.reportQuest(this.currentMapId).message; } }] : []), back];
         return [...this.questAvailable(this.currentMapId).map((id) => ({ label: `[${this.questDef(id).rank ?? 'G'}] ${this.questDef(id).name}（報酬 ${this.questDef(id).reward?.gold ?? 0}G）`, act: () => { m.screen = 'detail'; m.qid = id; m.index = 0; m.note = ''; } })), back];
     }
 };
