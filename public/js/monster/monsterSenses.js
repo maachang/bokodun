@@ -24,6 +24,7 @@ export const monsterSenseMethods = {
             this.state = 'chase';
             return;
         }
+        if (player.buffs?.smoke?.t > 0) { this.state = 'unaware'; this.lostTimer = 0; return; }   // 煙玉: 敵は、こちらを見失う（攻撃を受けると、monsterStatus.js が、また追う）
         const range = this.senseRange * visibility;
         const keepRange = range * SENSE_DRAW_SCALE;
         const toPlayer = Math.atan2(dx, dz);

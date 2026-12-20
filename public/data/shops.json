@@ -824,6 +824,7 @@
       { "itemId": "stamina_elixir", "name": "元気の霊薬", "price": 220 },
       { "itemId": "revive_potion", "name": "蘇生の薬", "price": 500 },
       { "itemId": "return_stone", "name": "帰還の石", "price": 150 },
+      { "itemId": "smoke_bomb", "name": "煙玉", "price": 90 },
       { "equipId": "dagger", "kind": "weapon" },
       { "equipId": "cutlass", "kind": "weapon" },
       { "equipId": "tomahawk", "kind": "weapon" },

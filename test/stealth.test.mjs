@@ -53,6 +53,14 @@ test('隠密: 敵の索敵（距離・視野角・視線・地形係数・状態
         assert.equal(run(make(Monster, 'slime'), P(0, -1.5), 1.0, 3), 'chase');
     });
 
+    await t.test('煙玉の間は、近くでも気づかない・追っていても見失う。切れたらまた気づく', () => {
+        const m = make(Monster, 'slime');
+        assert.equal(run(m, P(0, 7), 1.0, 0.05), 'chase');
+        assert.equal(run(m, { ...P(0, 7), buffs: { smoke: { t: 5 } } }, 1.0, 0.05), 'unaware');
+        assert.equal(run(make(Monster, 'slime'), { ...P(0, 5), buffs: { smoke: { t: 5 } } }, 1.0, 1), 'unaware');
+        assert.equal(run(m, P(0, 7), 1.0, 0.05), 'chase');
+    });
+
     await t.test('壁越しには気づかない', () => {
         assert.equal(run(make(Monster, 'slime'), P(0, 6), 1.0, 3, wall), 'unaware');
     });
