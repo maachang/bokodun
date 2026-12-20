@@ -42,6 +42,7 @@ TOWN_PLAN = {
     '29': (('inn', 'house', 'temple', 'shop'), False), '32': (('inn', 'shop', 'house', 'temple'), True), '33': (('inn', 'shop', 'temple', 'house'), False),
 }
 SITE_SHOP = {'30': {'item_shop': 'dark_shop'}, '31': {'item_shop': 'dark_shop'}}   # 場所ごとの店の品（国の表 SHOP_ID より優先）。無法の宿場は闇の店
+THIEF_BOARD = {'30': (6, 9), '31': (10, 9)}   # 盗賊の町の依頼の掲示板の位置（x, z）。無法の宿場・盗賊王の隠れ里（草案・仮）
 SITE_ROOMS = {'29': {'town_pub': 'city_inn_d'}, '32': {'town_pub': 'city_inn_c'}, '33': {'town_pub': 'city_inn_e'}}   # 歓楽街のパブを、国の宿屋（泊まれる。2 階つき）に（草案・仮）
 CASINO = {'29': 'small', '32': 'big', '33': 'small'}   # 歓楽街の賭場（見た目だけ。casino_rooms.py。不夜城は大きな賭場）
 WEAPON_SHOP_VILLAGES = {'16', '22', '28'}

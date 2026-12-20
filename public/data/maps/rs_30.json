@@ -58,6 +58,7 @@
   "M": "pub_sign",
   "K": "inn_sign",
   "Z": "inn_guide_sign",
+  "q": "quest_board_out",
   "G": "village_entrance"
  },
  "enemies": {},
@@ -71,7 +72,7 @@
   "#00x0HbHHbH0X0HHH00#",
   "#0000bHHHHba00HdH00#",
   "#0000HbHHbH000K0M0a#",
-  "#000fv0CC0vf0000000#",
+  "#000fvqCC0vf0000000#",
   "#yx000NDD00000y0Tx0#",
   "#T00x00DDZYx00T00x0#",
   "#DDDDDDDDDDDDDDDDDD#",

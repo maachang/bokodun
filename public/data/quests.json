@@ -789,6 +789,91 @@
         }
       }
     },
+    "thief_30_rival": {
+      "name": "宿場の縄張り荒らし",
+      "rank": "E",
+      "client": "宿場の顔役",
+      "place": "無法の宿場",
+      "detail": "宿場の顔役が、縄張りを荒らす山賊の下っ端に困っている。山賊の下っ端を 5 人倒して、ギルドの受付に（こっそり）報告する。〔文章・数値は仮〕",
+      "boards": [
+        "rs_30"
+      ],
+      "objective": {
+        "type": "defeat",
+        "enemy": "bandit_grunt",
+        "count": 5,
+        "label": "山賊の下っ端を 5 人倒す"
+      },
+      "reward": {
+        "gold": 450,
+        "items": {
+          "potion": 1
+        }
+      }
+    },
+    "thief_30_salt": {
+      "name": "宿場の塩の仕入れ",
+      "rank": "E",
+      "client": "闇の店の店主",
+      "place": "無法の宿場",
+      "detail": "闇の店が、岩塩を仕入れたがっている。岩塩を 4 つ集めて、ギルドの受付に（こっそり）報告する。〔文章・数値は仮〕",
+      "boards": [
+        "rs_30"
+      ],
+      "objective": {
+        "type": "collect",
+        "item": "rock_salt",
+        "count": 4,
+        "label": "岩塩を 4 つ集める"
+      },
+      "reward": {
+        "gold": 300
+      }
+    },
+    "thief_31_dark_elf": {
+      "name": "隠れ里の邪魔者",
+      "rank": "C",
+      "client": "盗賊の頭目の使い",
+      "place": "盗賊王の隠れ里",
+      "detail": "山奥の隠れ里の近くに、ダークエルフが出る。3 体倒して、ギルドの受付に（こっそり）報告する。〔文章・数値は仮〕",
+      "boards": [
+        "rs_31"
+      ],
+      "objective": {
+        "type": "defeat",
+        "enemy": "dark_elf",
+        "count": 3,
+        "label": "ダークエルフを 3 体倒す"
+      },
+      "reward": {
+        "gold": 2000,
+        "items": {
+          "high_potion": 2
+        }
+      }
+    },
+    "thief_31_ore": {
+      "name": "隠れ里の鉄",
+      "rank": "B",
+      "client": "隠れ里の鍛冶屋",
+      "place": "盗賊王の隠れ里",
+      "detail": "隠れ里の鍛冶屋が、鉄鉱石を欲しがっている。鉄鉱石を 5 つ集めて、ギルドの受付に（こっそり）報告する。〔文章・数値は仮〕",
+      "boards": [
+        "rs_31"
+      ],
+      "objective": {
+        "type": "collect",
+        "item": "iron_ore",
+        "count": 5,
+        "label": "鉄鉱石を 5 つ集める"
+      },
+      "reward": {
+        "gold": 1500,
+        "items": {
+          "high_potion": 1
+        }
+      }
+    },
     "bamboo_picking": {
       "name": "竹の調達", "rank": "F",
       "client": "竹細工の職人",

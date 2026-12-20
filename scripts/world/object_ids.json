@@ -190,5 +190,6 @@
  "phantom_market_door": 2070,
  "phantom_market_exit": 2071,
  "witch_house_door": 2072,
- "witch_house_exit": 2073
+ "witch_house_exit": 2073,
+ "quest_board_out": 2074
 }

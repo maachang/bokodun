@@ -513,11 +513,14 @@ def build_inner(p, envs, snow_env):
         for k in [k for k, v in links.items() if v['nextMap'].startswith('temple')]:
             x, y = map(int, k.split(',')); lay[y][x] = 'J'; del links[k]
     for x in gx: lay[gy][x] = 'G'
+    if p['id'] in RM.THIEF_BOARD:   # 盗賊の町の依頼の掲示板（家の壁の南側に付ける。依頼は quests.json の boards に rs_番号）
+        bx, bz = RM.THIEF_BOARD[p['id']]; assert lay[bz][bx] in '0x', f'掲示板の場所 ({bx},{bz}) {lay[bz][bx]!r}'; lay[bz][bx] = 'q'
     layout = [''.join(r) for r in lay]
     legend = dict(sm['legend']); legend.update(extra_legend)
     if kind == '町': legend[MAYOR_DOOR_CH] = 'mansion_door'
     if kind == '町' and p['id'] in RM.CASINO: legend['R'] = 'bar_sign'   # 賭場の看板（仮。専用の絵ができるまで、酒場の看板）
     if (kind == '村' and p['id'] in RL.WEAPON_SHOP_VILLAGES) or (kind == '町' and p['id'] in RL.WEAPON_SHOP_TOWNS): legend['R'] = 'weapon_shop_sign'
+    if p['id'] in RM.THIEF_BOARD: legend['q'] = 'quest_board_out'
     legend['G'] = 'village_entrance' if kind in ('村', '宿場') else plain_gate(LOOK.get(country, {}).get('7', 'district_gate'))   # 村は門なしの入口（最初の村と同じ）
     look = LOOK.get(country, {})
     if kind == '宿場' and '8' in look and country != 'd' and look['8'] != 'plank_house':   # 家の見た目（村・宿場）。H の板張りの家は窓の部品がなく、酒場の扉に窓の建物が隣り合わなくなるので、村のサンプルの家のまま（無法の宿場 30）

@@ -21,11 +21,12 @@ test('依頼の定義: 掲示板に出すギルドがあり、目標・報酬が
         assert.ok(Number.isInteger(q.objective.count ?? 1) && (q.objective.count ?? 1) >= 1);
         for (const i of Object.keys(q.reward.items ?? {})) assert.ok((items.items ?? items)[i], `${id}: 報酬の道具 ${i}`);
     }
+    // 盗賊の町は屋外用の quest_board_out（quest_board で始まる名前）
     // 実際に遊べる所に出る: 掲示板のマップに quest_board があり、ランクが定義にあり、倒す敵・集める素材の入手先（敵の落とす・イベントドロップ・採取）がある
     const ranks = new Set(quests.guildRank.ranks.map((r) => r.id)), enemies = readJson('public/data/enemies.json');
     for (const [id, q] of Object.entries(quests.quests)) {
         assert.ok(ranks.has(q.rank ?? 'G'), `${id}: ランク`);
-        assert.ok(q.boards.some((b) => b !== '*' && Object.values(readJson(`public/data/maps/${b}.json`).legend).includes('quest_board')), `${id}: 実際の掲示板に出る`);
+        assert.ok(q.boards.some((b) => b !== '*' && Object.values(readJson(`public/data/maps/${b}.json`).legend).some((n) => n.startsWith('quest_board'))), `${id}: 実際の掲示板に出る`);
         if (q.objective.type === 'defeat') assert.ok(enemies[q.objective.enemy], `${id}: 倒す敵`);
         if (q.objective.type === 'visit') assert.ok((readJson(`public/data/maps/${q.objective.map}.json`).npcs ?? []).some((n) => n.id === q.objective.npc), `${id}: 会う相手が、そのマップにいる`);
     }
