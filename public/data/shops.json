@@ -823,9 +823,14 @@
       { "itemId": "rest_incense", "name": "疲労回復の香", "price": 120 },
       { "itemId": "stamina_elixir", "name": "元気の霊薬", "price": 220 },
       { "itemId": "revive_potion", "name": "蘇生の薬", "price": 500 },
-      { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
+      { "itemId": "return_stone", "name": "帰還の石", "price": 150 },
+      { "equipId": "dagger", "kind": "weapon" },
+      { "equipId": "cutlass", "kind": "weapon" },
+      { "equipId": "tomahawk", "kind": "weapon" },
+      { "equipId": "cloth_padded", "kind": "armor" },
+      { "equipId": "hood", "kind": "helm" }
     ],
-    "_comment": "無法の宿場の闇の店（台帳 4 章の盗賊の町。ユーザー指示 2026-12-19「おまかせ」）。品揃えは草案・仮（今は既存の道具だけ。盗品の装備など、闇の品は未了）"
+    "_comment": "無法の宿場・盗賊王の隠れ里の闇の店（台帳 4 章の盗賊の町。ユーザー指示 2026-12-19「おまかせ」）。品揃えは草案・仮。2026-12-20: 盗品の武器・防具（短剣・カトラス・トマホーク・クロースアーマー・フード）を足した。既存の装備だけで、新しい品・しくみは足していない"
   },
   "parley_hermit": {
     "name": "世捨て人の賢者",
