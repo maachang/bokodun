@@ -874,7 +874,11 @@
         }
       }
     },
-    "bamboo_picking": {
+    "odd_witch_herb": {"name": "魔女の薬草集め", "rank": "D", "client": "森の魔女", "place": "魔女の館", "detail": "森の魔女が、毒消しの薬に使う草を切らしている。解毒草を 5 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_g"], "objective": {"type": "collect", "item": "antidote_grass", "count": 5, "label": "解毒草を 5 つ集める"}, "reward": {"gold": 700, "items": {"potion": 1}}},
+  "odd_hermit_dust": {"name": "賢者の実験材料", "rank": "D", "client": "隠者の塔の賢者", "place": "隠者の塔", "detail": "塔の賢者が、魔法の実験に鬼火の粉を欲しがっている。鬼火の粉を 3 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_f"], "objective": {"type": "collect", "item": "wisp_dust", "count": 3, "label": "鬼火の粉を 3 つ集める"}, "reward": {"gold": 800, "items": {"high_potion": 1}}},
+  "odd_dragon_wyvern": {"name": "老ドラゴンの頼み", "rank": "B", "client": "竜の老爺", "place": "竜の老爺の洞", "detail": "洞の老ドラゴンは戦わないが、近くに巣くうワイバーンに悩まされている。ワイバーンを 2 体倒して、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_a"], "objective": {"type": "defeat", "enemy": "wyvern", "count": 2, "label": "ワイバーンを 2 体倒す"}, "reward": {"gold": 2800, "items": {"high_potion": 2}}},
+  "odd_market_diamond": {"name": "幻の市の買い付け", "rank": "C", "client": "幻の市の古老", "place": "砂漠の幻の市", "detail": "夜の市の古老が、ダイヤの欠片を買い付けたがっている。ダイヤの欠片を 2 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_c"], "objective": {"type": "collect", "item": "diamond_shard", "count": 2, "label": "ダイヤの欠片を 2 つ集める"}, "reward": {"gold": 1800, "items": {"high_potion": 1}}},
+  "bamboo_picking": {
       "name": "竹の調達", "rank": "F",
       "client": "竹細工の職人",
       "place": "マカヒキ国　竹細工の工房",
