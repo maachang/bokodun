@@ -497,6 +497,7 @@ def build_inner(p, envs, snow_env):
         if kind == '村' and p['id'] in RL.WEAPON_SHOP_VILLAGES: RL.add_weapon_shop(lay, hts, links)   # 村の武器屋（村によって、ある・ない）
         if kind == '町' and p['id'] in RL.WEAPON_SHOP_TOWNS: RL.add_town_weapon_shop(lay, hts, links)   # 町の武器屋（町によって、ある・ない）
         if kind == '町' and p['id'] in RM.CASINO: RL.add_town_casino(lay, hts, links, RM.CASINO[p['id']] == 'big')   # 歓楽街の賭場（見た目だけ）
+        if kind == '町' and p['id'] in RM.BAR: RL.add_town_bar(lay, hts, links, *RM.BAR[p['id']])   # 歓楽街の 2 軒目の酒場
         if p.get('port'): RM.port_decor(lay, extra_legend, p['id'])   # 港町: 水路に船・岸に荷
         RL.nudge_npcs(lay, npcs)
         if plan[1]: RL.mirror(lay, hts, links, npcs, spawn)
@@ -533,6 +534,7 @@ def build_inner(p, envs, snow_env):
         if legend.get('J') == 'temple_building': legend['J'] = 'mideast_temple'
     for n in npcs: n['id'] = NPC_SKIN.get(country, {}).get(n['id'], n['id'])
     for v in links.values():   # 国ごとの中の部屋（店・宿）
+        if v['nextMap'] == 'town_bar_marker': v['nextMap'] = 'town_pub'; continue   # 歓楽街の 2 軒目の酒場は、宿屋に置き換えず、町のパブ（泊まれない酒場）へ
         v['nextMap'] = ROOMS.get(country, {}).get(v['nextMap'], v['nextMap'])
         v['nextMap'] = RM.SITE_ROOMS.get(p['id'], {}).get(v['nextMap'], v['nextMap'])   # 場所ごとの中の部屋（歓楽街は、泊まれる宿屋）
         if v['nextMap'] in ('shop', 'shop_a') and country in SHOP_ID: v['params'] = dict(v['params'], shopId=SHOP_ID[country].get(v['params']['shopId'], v['params']['shopId']))

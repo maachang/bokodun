@@ -61,9 +61,9 @@
   "Wppppppppppp====pppppppppppW",
   "Wppppppppppp====pppppppppppW",
   "Wppppppppppp=Y==pppppppppppW",
-  "Wppppppppppp====ppppSSSppppW",
-  "Wppppppppppp====pTppSdSppppW",
-  "Wppppppppppp====ppppRppppppW",
+  "WppppHHHpppp====ppppSSSppppW",
+  "WppppHdHpppp====pTppSdSppppW",
+  "WppppMpppppp====ppppRppppppW",
   "WppJJJJppppp====ppppSSSSpppW",
   "WpaJJJJppppp====ppppSSSSappW",
   "WppJDJJppppp====ppppSdSSpppW",
@@ -174,6 +174,16 @@
     "angle": 3.14159
    }
   },
+  "6,13": {
+   "nextMap": "town_pub_rs_29",
+   "message": "酒場に入る",
+   "icon": "barIcon",
+   "back": {
+    "x": 6,
+    "z": 14,
+    "angle": 3.14159
+   }
+  },
   "13,23": {
    "nextMap": "w_08_09",
    "message": "小路町の外へ",
@@ -207,8 +217,8 @@
   "0111111111122122222222222210",
   "0111111111121112222222222210",
   "0111111111122122222211122210",
-  "0111111111112222222210122210",
-  "0111111111112212222100112210",
+  "0111110111112222222210122210",
+  "0111100111112212222100112210",
   "0111111111111111112211112210",
   "0111111111111111111211112210",
   "0111011111111111111110112210",

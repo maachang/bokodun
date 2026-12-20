@@ -45,6 +45,7 @@ SITE_SHOP = {'30': {'item_shop': 'dark_shop'}, '31': {'item_shop': 'dark_shop'}}
 THIEF_BOARD = {'30': (6, 9), '31': (10, 9)}   # 盗賊の町の依頼の掲示板の位置（x, z）。無法の宿場・盗賊王の隠れ里（草案・仮）
 SITE_ROOMS = {'29': {'town_pub': 'city_inn_d'}, '32': {'town_pub': 'city_inn_c'}, '33': {'town_pub': 'city_inn_e'}}   # 歓楽街のパブを、国の宿屋（泊まれる。2 階つき）に（草案・仮）
 CASINO = {'29': 'small', '32': 'big', '33': 'small'}   # 歓楽街の賭場（見た目だけ。casino_rooms.py。不夜城は大きな賭場）
+BAR = {'29': (5, 12), '32': (5, 12), '33': (5, 12)}   # 歓楽街の 2 軒目の酒場（宿とは別。泊まれない）の建物の左上 (x, y)（左右反転の前の座標。不夜城は反転するので、画面では東側）。中は、町のパブ town_pub の複製（草案・仮）
 WEAPON_SHOP_VILLAGES = {'16', '22', '28'}
 WEAPON_SHOP_TOWNS = {'15', '19', '24', '26'}
 HOUSE_PLAN = {'31': ('long', 'two'), '30': ('two', 'front'), '13': ('two', 'back'), '16': ('long', 'front'), '17': ('front', 'long'), '20': ('two', 'two'), '22': ('back', 'two'), '23': ('long', 'long'), '25': ('two', 'front'), '28': ('front', 'back')}

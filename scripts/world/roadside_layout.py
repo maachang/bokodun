@@ -176,6 +176,18 @@ def add_town_casino(lay, hts, links, big):
                                      'back': {'x': door[0], 'z': out, 'angle': 3.14159}}
 
 
+def add_town_bar(lay, hts, links, x0, y0):
+    """歓楽街の 2 軒目の酒場（宿とは別。泊まれない酒場）。3×2 の建物（x0, y0 が左上）。扉は下の行の中央＝南向き。看板 M（酒場の看板）は扉の左外。
+    つなぎ先は仮の名前 town_bar_marker（左右反転で扉が動くので、いま付ける。宿屋への置き換え SITE_ROOMS を受けないよう、あとで town_pub に直す）"""
+    rows = ['HHH', 'HdH']
+    _put(lay, hts, x0, y0, rows)
+    door, out = (x0 + 1, y0 + 1), y0 + 2
+    for x in range(x0 - 1, x0 + 4): _flat(hts, [x], out)
+    lay[out][door[0] - 1] = 'M'
+    hts[door[1]][door[0]] = hts[out][door[0]] = hts[out][door[0] - 1] = '0'
+    links[f'{door[0]},{door[1]}'] = {'nextMap': 'town_bar_marker', 'message': '酒場に入る', 'icon': 'barIcon', 'back': {'x': door[0], 'z': out, 'angle': 3.14159}}
+
+
 _DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
