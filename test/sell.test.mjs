@@ -88,3 +88,9 @@ test('「+」付きの武器: 売値は、買値の半額 ×（1 + 「+」の数
     assert.ok(r.ok); assert.equal(g.player.gold, gold + 450, '売ると +2 の値で増える');
     assert.equal('short_sword' in g.player.plus, false, '売ったら「+」も消える');
 });
+
+test('素材: price が売値そのもの（半額にしない）。道具は従来どおり買値の半額（2026-12-22）', async () => {
+    const g = await mk({ items: { herb: { price: 20 }, slime_jelly: { kind: 'material', name: 'スライムゼリー', price: 5 } } });
+    assert.equal(g.itemSellPrice('slime_jelly'), 5);
+    assert.equal(g.itemSellPrice('herb'), 10);
+});

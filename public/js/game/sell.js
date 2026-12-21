@@ -15,8 +15,9 @@ export const sellMethods = {
 
     // 道具 1 個の売値（買値がない道具は null＝売れない）
     itemSellPrice(id) {
-        const price = this.items[id]?.price;
-        return price > 0 ? (this.sellBonus?.(Math.floor(price * SELL_RATE)) ?? Math.floor(price * SELL_RATE)) : null;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
+        const it = this.items[id], price = it?.price;
+        const base = it?.kind === 'material' ? price : Math.floor(price * SELL_RATE);   // 素材の price は「売値」そのもの（docs/guild-economy-spec.md。半額にしない。2026-12-22）
+        return price > 0 ? (this.sellBonus?.(base) ?? base) : null;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
     },
 
     // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。「+」は武器だけ。草案・仮 2026-12-21）
