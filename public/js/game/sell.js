@@ -3,7 +3,7 @@
 // 仕様（ユーザー決定 2026-11-29）: 売値は、買値の半額（端数切り捨て。仮の数値）／売れる範囲は、店の種類ごと
 //   道具を売る店（goods に itemId がある: 道具屋・神殿）は、道具を買い取る。武器屋（goods に equipId がある）は、その店が扱う種類（武器・鎧・兜・盾）の武器・防具を買い取る。
 //   魔法ギルド・宿・渡し場・訓練所は、買い取らない。装備している防具・選んでいる武器は、売れない（外せば売れる）。
-// 売値が未決の素材・「+」付き武器の上乗せは、まだない（docs/pending/items-chest.md）。
+// 「+」付き武器の上乗せ: 売値 = 買値の半額 ×（1 + 「+」の数字）（草案・仮 2026-12-21）。素材の売値が未決の分は、docs/pending/items-chest.md。
 const SELL_RATE = 0.5;   // 売値 ÷ 買値（仮）
 
 export const sellMethods = {
@@ -17,6 +17,11 @@ export const sellMethods = {
     itemSellPrice(id) {
         const price = this.items[id]?.price;
         return price > 0 ? (this.sellBonus?.(Math.floor(price * SELL_RATE)) ?? Math.floor(price * SELL_RATE)) : null;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
+    },
+
+    // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。「+」は武器だけ。草案・仮 2026-12-21）
+    equipSellBase(id, weight) {
+        return Math.floor(this.equipPrice(id, weight) * SELL_RATE * (1 + (this.player.plus?.[id] ?? 0)));
     },
 
     // 持っている武器・防具が、いま装備中（選んでいる武器・着けている防具）か
@@ -38,7 +43,7 @@ export const sellMethods = {
         if (kinds.equip.size) {
             for (const [id, weight] of Object.entries(this.player.owned ?? {})) {
                 const e = this.equipDefOf(id);
-                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: e.def.name, weight, unit: this.sellBonus?.(Math.floor(this.equipPrice(id, weight) * SELL_RATE)) ?? Math.floor(this.equipPrice(id, weight) * SELL_RATE) });
+                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: e.def.name, weight, unit: this.sellBonus?.(this.equipSellBase(id, weight)) ?? this.equipSellBase(id, weight) });
             }
         }
         return out;
@@ -61,7 +66,7 @@ export const sellMethods = {
         const p = this.player, e = this.equipDefOf(id);
         if (!e || p.owned?.[id] === undefined) return { ok: false, message: '売れません' };
         if (this.isGearInUse(id)) return { ok: false, message: `${e.def.name}は、装備しているので売れません` };
-        const base = Math.floor(this.equipPrice(id, p.owned[id]) * SELL_RATE), price = this.sellBonus?.(base) ?? base;
+        const base = this.equipSellBase(id, p.owned[id]), price = this.sellBonus?.(base) ?? base;
         delete p.owned[id];
         if (p.plus) delete p.plus[id];
         p.stock = p.stock.map((s) => (s === id ? null : s));   // 武器の枠からも外す

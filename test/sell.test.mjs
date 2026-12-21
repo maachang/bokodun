@@ -76,3 +76,15 @@ test('階段（ポータルの link.type が stairs）: 上り・下りの足音
     mk({ type: 'gateway', nextMap: 'c' }).updatePortals(0.01);
     assert.deepEqual(calls, [['stairs', 'up'], ['stairs', 'down'], 'clear']);
 });
+
+test('「+」付きの武器: 売値は、買値の半額 ×（1 + 「+」の数字）。「+」なしは従来どおり（草案・仮 2026-12-21）', async () => {
+    const g = await mk();
+    assert.equal(g.equipSellBase('short_sword', 3), 150, '+0: 300 の半額');
+    g.player.plus = { short_sword: 2 };
+    assert.equal(g.equipSellBase('short_sword', 3), 450, '+2: 半額 150 × 3');
+    assert.equal(g.sellList(shops.weapon_shop).find((s) => s.id === 'short_sword').unit, 450, '一覧の売値にも反映');
+    g.player.stock = ['fists', null, null];
+    const gold = g.player.gold, r = g.sellEquipment('short_sword');
+    assert.ok(r.ok); assert.equal(g.player.gold, gold + 450, '売ると +2 の値で増える');
+    assert.equal('short_sword' in g.player.plus, false, '売ったら「+」も消える');
+});
