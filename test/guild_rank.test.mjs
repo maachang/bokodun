@@ -91,3 +91,12 @@ test('依頼の期限: 期限内・期限後・キャンセル期限超過。キ
     assert.equal(g.cancelQuest().ok, true);
     assert.ok(g.advContribution <= before);
 });
+
+test('依頼の貢献度に、今の冒険者ランクの倍率が掛かる（高ランクほど増える。草案・仮 2026-12-21）', async () => {
+    const g = await engine();
+    const def = { rank: 'G' };   // 依頼のランク G の基準値（5）
+    assert.equal(g.questContributionOf(def), 5, 'Gランクのときは ×1');
+    g.advRank = 'A'; g.guildRankId = () => 'A';
+    assert.equal(g.questContributionOf(def), 5 * questDefs.guildRank.rankMultiplier.A, 'Aランクのときは倍率が掛かる');
+    for (const r of questDefs.guildRank.ranks) assert.ok(questDefs.guildRank.rankMultiplier[r.id] >= 1, `${r.id}: 倍率は 1 以上`);
+});

@@ -34,10 +34,12 @@ export const guildRankMethods = {
     },
     advHighestLevel() { return this.guildHighestLevel('adv'); },
 
-    // 依頼 1 件の貢献度（依頼の contribution があればそれ。なければ、依頼のランクの値。省略は G）
+    // 依頼 1 件の貢献度（依頼の contribution があればそれ。なければ、依頼のランクの値。省略は G）に、今のランクの倍率を掛けたもの
     questContributionOf(def) {
         const d = this.rankDefs();
-        return def?.contribution ?? d?.questContribution?.[def?.rank ?? d.ranks[0].id] ?? 0;
+        const base = def?.contribution ?? d?.questContribution?.[def?.rank ?? d.ranks[0].id] ?? 0;
+        // 今の冒険者ランクに応じた倍率（高ランクほど依頼が少ないので、1 件あたりを増やす。quests.json の rankMultiplier）
+        return Math.round(base * (d?.rankMultiplier?.[this.guildRankId?.('adv')] ?? 1));
     },
 
     // 貢献度を増減する（0 未満にはしない）。今のランクの貢献度の条件を下回ったら、ランクも下げる。下がった先のランクの名前を返す（下がらなければ null）
