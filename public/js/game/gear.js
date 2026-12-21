@@ -129,9 +129,9 @@ export const gearMethods = {
 
     // 敵の攻撃 1 回の値（防御前）。敵の攻撃のダイス（enemies.json の stats.attack）を振って、ダメージ表に通す。なければ、攻撃力の固定値
     monsterAttackValue(monster) {
-        const a = monster.stats?.attack;
-        if (!a || !this.rules) return monster.attackPower;
-        return R.rollAttack(this.rules, { dice: a.dice }, a.weight, monster.stats.level, null).damage;
+        const a = monster.stats?.attack, k = monster.atkScale ?? 1;   // atkScale: 強い個体の攻撃の倍率（js/game/enemyVariant.js）
+        if (!a || !this.rules) return Math.round(monster.attackPower * k);
+        return Math.round(R.rollAttack(this.rules, { dice: a.dice }, a.weight, monster.stats.level, null).damage * k);
     },
 
     // 被弾の軽減（敵の攻撃・弾・ブレス。罠・落下には使わない）。攻撃 − 防御 − 生命力 ÷ 5 − 回避（最低 1）

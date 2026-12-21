@@ -31,7 +31,7 @@ export const dropMethods = {
         const D = this.materialDefs, d = D?.drops?.[m.type];
         if (!d) return null;
         const got = { materials: {}, gold: 0 }, pick = ([lo, hi]) => lo + Math.floor(rnd() * (hi - lo + 1));
-        if (d.gold) got.gold = pick(d.gold);
+        if (d.gold) got.gold = Math.round(pick(d.gold) * (m.goldScale ?? 1));   // レア個体はお金が増える（js/game/enemyVariant.js）
         else if (d.count) {
             got.materials[d.material] = pick(d.count);
             if (d.rare) got.materials[d.rare] = 1;

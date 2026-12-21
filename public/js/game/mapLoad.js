@@ -240,6 +240,7 @@ export const mapLoadMethods = {
                 if (enemyType && this.enemyDefinitions && this.enemyDefinitions[enemyType]) {
                     const enemyDef = this.enemyDefinitions[enemyType];
                     const m = new Monster(enemyType, wx, wz, this.textures, enemyDef);
+                    this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
                     m.floorY = this.heightLevelAtTile(r, c) * this.heightStep;
                     this.attachMonsterHooks(m);
                     m.sprite.position.y = m.floorY;
