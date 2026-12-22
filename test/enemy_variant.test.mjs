@@ -32,7 +32,7 @@ test('弱い個体: 経験値 ×0.7・HP ×0.8。名前・速さは変わらな�
     const { enemyVariantMethods } = await mod(), g = { ...enemyVariantMethods, rules: { combat } }, m = mkMonster();
     g.applyEnemyVariant(m, () => 0);
     assert.equal(m.variant, 'weak'); assert.equal(m.exp, 70); assert.equal(m.maxHp, 40); assert.equal(m.hp, 40);
-    assert.equal(m.name, 'スライム'); assert.equal(m.speed, 2);
+    assert.equal(m.name, 'スライム'); assert.equal(m.speed, 2); assert.notEqual(m.fleeing, true);
 });
 
 test('強い個体: 経験値 ×1.5・HP ×1.3・攻撃 ×1.2・名前に【強】', async () => {
@@ -44,7 +44,7 @@ test('強い個体: 経験値 ×1.5・HP ×1.3・攻撃 ×1.2・名前に【強�
 test('レア: 経験値 ×30・お金 ×3・速さ ×1.6・名前に【レア】', async () => {
     const { enemyVariantMethods } = await mod(), g = { ...enemyVariantMethods, rules: { combat } }, m = mkMonster();
     g.applyEnemyVariant(m, () => 0.275);
-    assert.equal(m.variant, 'rare'); assert.equal(m.exp, 3000); assert.equal(m.goldScale, 3); assert.equal(m.speed, 3.2); assert.equal(m.baseSpeed, 3.2); assert.equal(m.name, '【レア】スライム');
+    assert.equal(m.variant, 'rare'); assert.equal(m.exp, 3000); assert.equal(m.goldScale, 3); assert.equal(m.speed, 3.2); assert.equal(m.baseSpeed, 3.2); assert.equal(m.name, '【レア】スライム'); assert.equal(m.fleeing, true, 'レアは逃げ続ける');
 });
 
 test('普通・ボス: 何も変わらない（ボスは乱数がレアでも対象外）', async () => {

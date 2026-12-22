@@ -20,6 +20,7 @@ export const enemyVariantMethods = {
         if (v.hp) { m.maxHp = Math.max(1, Math.round(m.maxHp * v.hp)); m.hp = m.maxHp; }
         if (v.atk) m.atkScale = v.atk;
         if (v.gold) m.goldScale = v.gold;
+        if (v.flee) m.fleeing = true;   // プレイヤーから逃げ続ける（js/monster/monsterStages.js の逃走。盗んだ敵と同じ動き）
         if (v.speed) { m.speed *= v.speed; m.baseSpeed = m.speed; }
         if (v.tag) m.name = `${v.tag}${m.name}`;
         return v;
