@@ -181,7 +181,8 @@ export class Monster {
             // 状態異常の色: 燃焼=赤み / 鈍足=青み
             const burning = this.burnTimer > 0, slowed = this.slowTimer > 0;
             const en = this.enraged ? 0.7 : 1;   // 怒り: 赤みがかる
-            this.spriteMat.color.setRGB(slowed ? 0.6 : 1, (burning ? 0.6 : (slowed ? 0.85 : 1)) * en, (burning ? 0.5 : (slowed ? 1.2 : 1)) * en);
+            const tn = this.tint ?? [1, 1, 1];   // 個体差の色味（強い=赤み・レア=金色）
+            this.spriteMat.color.setRGB((slowed ? 0.6 : 1) * tn[0], (burning ? 0.6 : (slowed ? 0.85 : 1)) * en * tn[1], (burning ? 0.5 : (slowed ? 1.2 : 1)) * en * tn[2]);
             this.sprite.visible = true;
         }
 

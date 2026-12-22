@@ -22,7 +22,12 @@ export const enemyVariantMethods = {
         if (v.gold) m.goldScale = v.gold;
         if (v.flee) m.fleeing = true;   // プレイヤーから逃げ続ける（js/monster/monsterStages.js の逃走。盗んだ敵と同じ動き）
         if (v.speed) { m.speed *= v.speed; m.baseSpeed = m.speed; }
-        if (v.tag) m.name = `${v.tag}${m.name}`;
+        if (v.size) {   // 見た目: 絵を大きくする（baseScale も合わせる。ぷるぷる等の動きが元の大きさに戻さないため）
+        m.baseScaleX = (m.baseScaleX ?? 1) * v.size; m.baseScaleY = (m.baseScaleY ?? 1) * v.size;
+        m.sprite?.scale.set(m.baseScaleX, m.baseScaleY, 1);
+    }
+    if (v.tint) m.tint = v.tint;   // 見た目: 色味（Monster.update が毎フレームの色に掛ける）
+    if (v.tag) m.name = `${v.tag}${m.name}`;
         return v;
     }
 };
