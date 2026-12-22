@@ -38,7 +38,7 @@ test('弱い個体: 経験値 ×0.7・HP ×0.8。名前・速さは変わらな�
 test('強い個体: 経験値 ×1.5・HP ×1.3・攻撃 ×1.2・名前に【強】', async () => {
     const { enemyVariantMethods } = await mod(), g = { ...enemyVariantMethods, rules: { combat } }, m = mkMonster();
     g.applyEnemyVariant(m, () => 0.2);
-    assert.equal(m.variant, 'strong'); assert.equal(m.exp, 150); assert.equal(m.maxHp, 65); assert.equal(m.atkScale, 1.2); assert.equal(m.name, '【強】スライム'); assert.equal(m.baseScaleX, 1.2); assert.deepEqual(m.tint, [1.15, 0.75, 0.75]);
+    assert.equal(m.sparkle, undefined); assert.equal(m.variant, 'strong'); assert.equal(m.exp, 150); assert.equal(m.maxHp, 65); assert.equal(m.atkScale, 1.2); assert.equal(m.name, '【強】スライム'); assert.equal(m.baseScaleX, 1.2); assert.deepEqual(m.tint, [1.15, 0.75, 0.75]);
 });
 
 test('レア: 経験値 ×30・お金 ×3・速さ ×1.6・名前に【レア】', async () => {
