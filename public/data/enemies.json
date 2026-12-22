@@ -500,6 +500,7 @@
   },
   "acid_slime": {
     "id": "acid_slime",
+    "chestRank": "wood",
     "name": "アシッドスライム",
     "sdId": 95,
     "imageFile": "slime/acid_slime.png",
@@ -533,6 +534,7 @@
   },
   "quicksilver_slime": {
     "id": "quicksilver_slime",
+    "chestRank": "black",
     "name": "水銀スライム",
     "sdId": 99,
     "imageFile": "slime/quicksilver_slime.png",
@@ -566,6 +568,7 @@
   },
   "slime_emperor": {
     "id": "slime_emperor",
+    "chestRank": "iron",
     "name": "スライムエンペラー",
     "sdId": 100,
     "imageFile": "slime/slime_emperor.png",
@@ -601,6 +604,7 @@
   },
   "ant_pawn": {
     "id": "ant_pawn",
+    "chestRank": "wood",
     "name": "アントポーン",
     "sdId": 85,
     "imageFile": "insect/ant_pawn.png",
@@ -633,6 +637,7 @@
   },
   "ant_knight": {
     "id": "ant_knight",
+    "chestRank": "copper",
     "name": "アントナイト",
     "sdId": 86,
     "imageFile": "insect/ant_knight.png",
@@ -666,6 +671,7 @@
   },
   "ant_general": {
     "id": "ant_general",
+    "chestRank": "iron",
     "name": "アントジェネラル",
     "sdId": 87,
     "imageFile": "insect/ant_general.png",
@@ -699,6 +705,7 @@
   },
   "ant_queen": {
     "id": "ant_queen",
+    "chestRank": "silver",
     "name": "アント女王",
     "sdId": 88,
     "imageFile": "insect/ant_queen.png",
@@ -734,6 +741,7 @@
   },
   "assassin_centipede": {
     "id": "assassin_centipede",
+    "chestRank": "copper",
     "name": "アサシン・ムカデ",
     "sdId": 82,
     "imageFile": "insect/assassin_centipede.png",
@@ -767,6 +775,7 @@
   },
   "beetle_king": {
     "id": "beetle_king",
+    "chestRank": "iron",
     "name": "ビートルキング",
     "sdId": 104,
     "imageFile": "insect/beetle_king.png",
@@ -802,6 +811,7 @@
   },
   "killer_mantis": {
     "id": "killer_mantis",
+    "chestRank": "iron",
     "name": "キラーマンティス",
     "sdId": 89,
     "imageFile": "insect/killer_mantis.png",
@@ -835,6 +845,7 @@
   },
   "scorpion": {
     "id": "scorpion",
+    "chestRank": "copper",
     "name": "スコーピオン",
     "sdId": 68,
     "imageFile": "insect/scorpion.png",
@@ -868,6 +879,7 @@
   },
   "cobra": {
     "id": "cobra",
+    "chestRank": "copper",
     "name": "コブラ",
     "sdId": 63,
     "imageFile": "reptile/cobra.png",
@@ -900,6 +912,7 @@
   },
   "snapping_turtle": {
     "id": "snapping_turtle",
+    "chestRank": "copper",
     "name": "巨大カミツキガメ",
     "sdId": 167,
     "imageFile": "reptile/snapping_turtle.png",
@@ -933,6 +946,7 @@
   },
   "venom_snake": {
     "id": "venom_snake",
+    "chestRank": "iron",
     "name": "巨大毒蛇",
     "sdId": 168,
     "imageFile": "reptile/venom_snake.png",
@@ -966,6 +980,7 @@
   },
   "giant_rat": {
     "id": "giant_rat",
+    "chestRank": "wood",
     "name": "大ねずみ",
     "sdId": 59,
     "imageFile": "beast/giant_rat.png",
@@ -1004,6 +1019,7 @@
   },
   "sand_rat": {
     "id": "sand_rat",
+    "chestRank": "wood",
     "name": "スナネズミ",
     "sdId": 69,
     "imageFile": "beast/sand_rat.png",
@@ -1037,6 +1053,7 @@
   },
   "giant_bat": {
     "id": "giant_bat",
+    "chestRank": "wood",
     "name": "大コウモリ",
     "sdId": 35,
     "imageFile": "beast/giant_bat.png",
@@ -1070,6 +1087,7 @@
   },
   "mandrill": {
     "id": "mandrill",
+    "chestRank": "copper",
     "name": "マントヒヒ",
     "sdId": 115,
     "imageFile": "beast/mandrill.png",
@@ -1103,6 +1121,7 @@
   },
   "great_wolf": {
     "id": "great_wolf",
+    "chestRank": "copper",
     "name": "大狼",
     "sdId": 102,
     "imageFile": "beast/great_wolf.png",
@@ -1136,6 +1155,7 @@
   },
   "fenrir": {
     "id": "fenrir",
+    "chestRank": "gold",
     "name": "フェンリル",
     "sdId": 101,
     "imageFile": "beast/fenrir.png",
@@ -1172,6 +1192,7 @@
   },
   "snow_leopard": {
     "id": "snow_leopard",
+    "chestRank": "iron",
     "name": "ユキヒョウ",
     "sdId": 103,
     "imageFile": "beast/snow_leopard.png",
@@ -1248,6 +1269,7 @@
   },
   "cockatrice": {
     "id": "cockatrice",
+    "chestRank": "iron",
     "name": "コカトリス",
     "sdId": 78,
     "imageFile": "beast/cockatrice.png",
@@ -1281,6 +1303,7 @@
   },
   "chimera": {
     "id": "chimera",
+    "chestRank": "silver",
     "name": "キマイラ",
     "sdId": 36,
     "imageFile": "beast/chimera.png",
@@ -1316,6 +1339,7 @@
   },
   "manticore": {
     "id": "manticore",
+    "chestRank": "silver",
     "name": "マンティコア",
     "sdId": 105,
     "imageFile": "beast/manticore.png",
@@ -1349,6 +1373,7 @@
   },
   "goblin_scout": {
     "id": "goblin_scout",
+    "chestRank": "wood",
     "name": "ゴブリン（小）",
     "sdId": 32,
     "imageFile": "demihuman/goblin_scout.png",
@@ -1382,6 +1407,7 @@
   },
   "goblin_soldier": {
     "id": "goblin_soldier",
+    "chestRank": "wood",
     "name": "ゴブリンソルジャー",
     "sdId": 26,
     "imageFile": "demihuman/goblin_soldier.png",
@@ -1414,6 +1440,7 @@
   },
   "goblin_king": {
     "id": "goblin_king",
+    "chestRank": "iron",
     "name": "ゴブリンキング",
     "sdId": 38,
     "imageFile": "demihuman/goblin_king.png",
@@ -1449,6 +1476,7 @@
   },
   "goblin_emperor": {
     "id": "goblin_emperor",
+    "chestRank": "silver",
     "name": "ゴブリンエンペラー",
     "sdId": 73,
     "imageFile": "demihuman/goblin_emperor.png",
@@ -1485,6 +1513,7 @@
   },
   "hobgoblin_male": {
     "id": "hobgoblin_male",
+    "chestRank": "copper",
     "name": "ホブゴブリン（雄）",
     "sdId": 15,
     "imageFile": "demihuman/hobgoblin_male.png",
@@ -1518,6 +1547,7 @@
   },
   "hobgoblin_female": {
     "id": "hobgoblin_female",
+    "chestRank": "copper",
     "name": "ホブゴブリン（雌）",
     "sdId": 3,
     "imageFile": "demihuman/hobgoblin_female.png",
@@ -1551,6 +1581,7 @@
   },
   "orc_warrior": {
     "id": "orc_warrior",
+    "chestRank": "copper",
     "name": "オークの戦士",
     "sdId": 6,
     "imageFile": "demihuman/orc_warrior.png",
@@ -1583,6 +1614,7 @@
   },
   "orc_general": {
     "id": "orc_general",
+    "chestRank": "iron",
     "name": "オークジェネラル",
     "sdId": 31,
     "imageFile": "demihuman/orc_general.png",
@@ -1616,6 +1648,7 @@
   },
   "orc_king": {
     "id": "orc_king",
+    "chestRank": "silver",
     "name": "オークキング",
     "sdId": 8,
     "imageFile": "demihuman/orc_king.png",
@@ -1651,6 +1684,7 @@
   },
   "ogre": {
     "id": "ogre",
+    "chestRank": "iron",
     "name": "オーガ",
     "sdId": 58,
     "imageFile": "demihuman/ogre.png",
@@ -1684,6 +1718,7 @@
   },
   "cyclops": {
     "id": "cyclops",
+    "chestRank": "silver",
     "name": "サイクロプス",
     "sdId": 65,
     "imageFile": "demihuman/cyclops.png",
@@ -1719,6 +1754,7 @@
   },
   "lizardman": {
     "id": "lizardman",
+    "chestRank": "copper",
     "name": "リザードマン",
     "sdId": 70,
     "imageFile": "demihuman/lizardman.png",
@@ -1752,6 +1788,7 @@
   },
   "naga_male": {
     "id": "naga_male",
+    "chestRank": "iron",
     "name": "ナーガ（雄）",
     "sdId": 93,
     "imageFile": "demihuman/naga_male.png",
@@ -1785,6 +1822,7 @@
   },
   "naga_female": {
     "id": "naga_female",
+    "chestRank": "iron",
     "name": "ナーガ（雌）",
     "sdId": 92,
     "imageFile": "demihuman/naga_female.png",
@@ -1818,6 +1856,7 @@
   },
   "dark_elf": {
     "id": "dark_elf",
+    "chestRank": "iron",
     "name": "ダークエルフ",
     "sdId": 20,
     "imageFile": "demihuman/dark_elf.png",
@@ -1851,6 +1890,7 @@
   },
   "dog_warrior_male": {
     "id": "dog_warrior_male",
+    "chestRank": "copper",
     "name": "犬獣人の戦士（雄）",
     "sdId": 11,
     "imageFile": "demihuman/dog_warrior_male.png",
@@ -1884,6 +1924,7 @@
   },
   "dog_warrior_female": {
     "id": "dog_warrior_female",
+    "chestRank": "copper",
     "name": "犬獣人の戦士（雌）",
     "sdId": 5,
     "imageFile": "demihuman/dog_warrior_female.png",
@@ -1917,6 +1958,7 @@
   },
   "swordsman": {
     "id": "swordsman",
+    "chestRank": "copper",
     "name": "ソードマン",
     "sdId": 66,
     "imageFile": "human/swordsman.png",
@@ -1947,6 +1989,7 @@
   },
   "thief": {
     "id": "thief",
+    "chestRank": "copper",
     "name": "シーフ",
     "sdId": 75,
     "imageFile": "human/thief.png",
@@ -1980,6 +2023,7 @@
   },
   "assassin": {
     "id": "assassin",
+    "chestRank": "iron",
     "name": "アサシン",
     "sdId": 76,
     "imageFile": "human/assassin.png",
@@ -2013,6 +2057,7 @@
   },
   "mage": {
     "id": "mage",
+    "chestRank": "copper",
     "name": "メイジ",
     "sdId": 118,
     "imageFile": "human/mage.png",
@@ -2045,6 +2090,7 @@
   },
   "magician": {
     "id": "magician",
+    "chestRank": "wood",
     "name": "マジシャン",
     "sdId": 119,
     "imageFile": "human/magician.png",
@@ -2077,6 +2123,7 @@
   },
   "wizard": {
     "id": "wizard",
+    "chestRank": "silver",
     "name": "ウィザード",
     "sdId": 120,
     "imageFile": "human/wizard.png",
@@ -2110,6 +2157,7 @@
   },
   "archmage": {
     "id": "archmage",
+    "chestRank": "gold",
     "name": "アークメイジ",
     "sdId": 48,
     "imageFile": "human/archmage.png",
@@ -2146,6 +2194,7 @@
   },
   "mohawk_thug": {
     "id": "mohawk_thug",
+    "chestRank": "wood",
     "name": "モヒカンのならず者",
     "sdId": 12,
     "imageFile": "human/mohawk_thug.png",
@@ -2176,6 +2225,7 @@
   },
   "bandit_grunt": {
     "id": "bandit_grunt",
+    "chestRank": "wood",
     "name": "山賊の下っ端",
     "sdId": 163,
     "imageFile": "human/bandit_grunt.png",
@@ -2209,6 +2259,7 @@
   },
   "bandit_leader": {
     "id": "bandit_leader",
+    "chestRank": "iron",
     "name": "山賊のリーダー",
     "sdId": 164,
     "imageFile": "human/bandit_leader.png",
@@ -2244,6 +2295,7 @@
   },
   "bandit_boss": {
     "id": "bandit_boss",
+    "chestRank": "silver",
     "name": "山賊のボス",
     "sdId": 165,
     "imageFile": "human/bandit_boss.png",
@@ -2280,6 +2332,7 @@
   },
   "fallen_priest": {
     "id": "fallen_priest",
+    "chestRank": "copper",
     "name": "堕落した男のプリースト",
     "sdId": 161,
     "imageFile": "human/fallen_priest.png",
@@ -2313,6 +2366,7 @@
   },
   "fallen_priestess": {
     "id": "fallen_priestess",
+    "chestRank": "copper",
     "name": "堕落した女のプリースト",
     "sdId": 162,
     "imageFile": "human/fallen_priestess.png",
@@ -2346,6 +2400,7 @@
   },
   "guard_light_spear": {
     "id": "guard_light_spear",
+    "chestRank": "copper",
     "name": "軽装衛兵（槍）",
     "sdId": 2,
     "imageFile": "human/guard_light_spear.png",
@@ -2378,6 +2433,7 @@
   },
   "guard_heavy_spear": {
     "id": "guard_heavy_spear",
+    "chestRank": "iron",
     "name": "重装衛兵（槍・兜なし）",
     "sdId": 9,
     "imageFile": "human/guard_heavy_spear.png",
@@ -2411,6 +2467,7 @@
   },
   "guard_elite": {
     "id": "guard_elite",
+    "chestRank": "silver",
     "name": "重装衛兵（フルフェイス）",
     "sdId": 16,
     "imageFile": "human/guard_elite.png",
@@ -2443,6 +2500,7 @@
   },
   "zombie": {
     "id": "zombie",
+    "chestRank": "wood",
     "name": "ゾンビ",
     "sdId": 64,
     "imageFile": "undead/zombie.png",
@@ -2476,6 +2534,7 @@
   },
   "ghost": {
     "id": "ghost",
+    "chestRank": "copper",
     "name": "ゴースト",
     "sdId": 71,
     "imageFile": "undead/ghost.png",
@@ -2509,6 +2568,7 @@
   },
   "ghoul": {
     "id": "ghoul",
+    "chestRank": "copper",
     "name": "グール",
     "sdId": 49,
     "imageFile": "undead/ghoul.png",
@@ -2542,6 +2602,7 @@
   },
   "banshee": {
     "id": "banshee",
+    "chestRank": "iron",
     "name": "バンシー",
     "sdId": 74,
     "imageFile": "undead/banshee.png",
@@ -2575,6 +2636,7 @@
   },
   "lich": {
     "id": "lich",
+    "chestRank": "silver",
     "name": "リッチ",
     "sdId": 72,
     "imageFile": "undead/lich.png",
@@ -2611,6 +2673,7 @@
   },
   "vampire": {
     "id": "vampire",
+    "chestRank": "iron",
     "name": "ヴァンパイア",
     "sdId": 56,
     "imageFile": "undead/vampire.png",
@@ -2644,6 +2707,7 @@
   },
   "vampire_lord": {
     "id": "vampire_lord",
+    "chestRank": "silver",
     "name": "ヴァンパイアロード",
     "sdId": 57,
     "imageFile": "undead/vampire_lord.png",
@@ -2680,6 +2744,7 @@
   },
   "no_life_king": {
     "id": "no_life_king",
+    "chestRank": "gold",
     "name": "ノーライフキング",
     "sdId": 40,
     "imageFile": "undead/no_life_king.png",
@@ -2716,6 +2781,7 @@
   },
   "no_life_king_f": {
     "id": "no_life_king_f",
+    "chestRank": "gold",
     "name": "ノーライフキング（女性）",
     "note": "大森林の魔女の正体（高齢の女性のノーライフキング）。能力値は通常のノーライフキングと同じ（ユーザー指示 2026-12-05）。画像は sdServer の ID 526（大森林の魔女。ユーザー指示 2026-12-05「女のノーライフキング＝大森林の魔女＝526」）。置き場所・出し方は未決",
     "sdId": 526,
@@ -2753,6 +2819,7 @@
   },
   "wyvern": {
     "id": "wyvern",
+    "chestRank": "silver",
     "name": "ワイバーン",
     "sdId": 67,
     "imageFile": "dragon/wyvern.png",
@@ -2786,6 +2853,7 @@
   },
   "red_dragon": {
     "id": "red_dragon",
+    "chestRank": "gold",
     "name": "レッドドラゴン",
     "sdId": 13,
     "imageFile": "dragon/red_dragon.png",
@@ -2822,6 +2890,7 @@
   },
   "green_dragon": {
     "id": "green_dragon",
+    "chestRank": "gold",
     "name": "グリーンドラゴン",
     "sdId": 110,
     "imageFile": "dragon/green_dragon.png",
@@ -2857,6 +2926,7 @@
   },
   "white_dragon": {
     "id": "white_dragon",
+    "chestRank": "gold",
     "name": "ホワイトドラゴン",
     "sdId": 107,
     "imageFile": "dragon/white_dragon.png",
@@ -2892,6 +2962,7 @@
   },
   "golden_dragon": {
     "id": "golden_dragon",
+    "chestRank": "gold",
     "name": "ゴールデンドラゴン",
     "sdId": 108,
     "imageFile": "dragon/golden_dragon.png",
@@ -2928,6 +2999,7 @@
   },
   "dark_dragon": {
     "id": "dark_dragon",
+    "chestRank": "gold",
     "name": "ダークドラゴン",
     "sdId": 106,
     "imageFile": "dragon/dark_dragon.png",
@@ -2964,6 +3036,7 @@
   },
   "earth_dragon": {
     "id": "earth_dragon",
+    "chestRank": "gold",
     "name": "アースドラゴン",
     "sdId": 111,
     "imageFile": "dragon/earth_dragon.png",
@@ -2999,6 +3072,7 @@
   },
   "dragon_emperor": {
     "id": "dragon_emperor",
+    "chestRank": "gold",
     "name": "ドラゴンエンペラー",
     "sdId": 109,
     "imageFile": "dragon/dragon_emperor.png",
@@ -3035,6 +3109,7 @@
   },
   "wood_golem": {
     "id": "wood_golem",
+    "chestRank": "copper",
     "name": "ウッドゴーレム",
     "sdId": 51,
     "imageFile": "golem/wood_golem.png",
@@ -3067,6 +3142,7 @@
   },
   "stone_golem": {
     "id": "stone_golem",
+    "chestRank": "iron",
     "name": "ストーンゴーレム",
     "sdId": 53,
     "imageFile": "golem/stone_golem.png",
@@ -3100,6 +3176,7 @@
   },
   "iron_golem": {
     "id": "iron_golem",
+    "chestRank": "silver",
     "name": "アイアンゴーレム",
     "sdId": 52,
     "imageFile": "golem/iron_golem.png",
@@ -3133,6 +3210,7 @@
   },
   "mithril_golem": {
     "id": "mithril_golem",
+    "chestRank": "gold",
     "name": "ミスリルゴーレム",
     "sdId": 55,
     "imageFile": "golem/mithril_golem.png",
@@ -3168,6 +3246,7 @@
   },
   "diamond_golem": {
     "id": "diamond_golem",
+    "chestRank": "gold",
     "name": "ダイヤモンドゴーレム",
     "sdId": 98,
     "imageFile": "golem/diamond_golem.png",
@@ -3204,6 +3283,7 @@
   },
   "gargoyle": {
     "id": "gargoyle",
+    "chestRank": "iron",
     "name": "ガーゴイル",
     "sdId": 45,
     "imageFile": "golem/gargoyle.png",
@@ -3263,6 +3343,7 @@
   },
   "will_o_wisp": {
     "id": "will_o_wisp",
+    "chestRank": "wood",
     "name": "ウィルオーウィスプ",
     "sdId": 61,
     "imageFile": "fairy/will_o_wisp.png",
@@ -3296,6 +3377,7 @@
   },
   "sylph": {
     "id": "sylph",
+    "chestRank": "copper",
     "name": "シルフ",
     "sdId": 94,
     "imageFile": "fairy/sylph.png",
@@ -3329,6 +3411,7 @@
   },
   "undine": {
     "id": "undine",
+    "chestRank": "iron",
     "name": "ウンディーネ",
     "sdId": 123,
     "imageFile": "fairy/undine.png",
@@ -3362,6 +3445,7 @@
   },
   "salamander": {
     "id": "salamander",
+    "chestRank": "iron",
     "name": "サラマンダー",
     "sdId": 122,
     "imageFile": "fairy/salamander.png",
@@ -3395,6 +3479,7 @@
   },
   "gnome": {
     "id": "gnome",
+    "chestRank": "copper",
     "name": "ノーム",
     "sdId": 124,
     "imageFile": "fairy/gnome.png",
@@ -3428,6 +3513,7 @@
   },
   "jack_o_lantern": {
     "id": "jack_o_lantern",
+    "chestRank": "silver",
     "name": "ジャック・オ・ランターン",
     "sdId": 125,
     "imageFile": "fairy/jack_o_lantern.png",
@@ -3461,6 +3547,7 @@
   },
   "dullahan": {
     "id": "dullahan",
+    "chestRank": "silver",
     "name": "デュラハン",
     "sdId": 126,
     "imageFile": "fairy/dullahan.png",
@@ -3497,6 +3584,7 @@
   },
   "lesser_demon": {
     "id": "lesser_demon",
+    "chestRank": "iron",
     "name": "レッサーデーモン",
     "sdId": 34,
     "imageFile": "demon/lesser_demon.png",
@@ -3530,6 +3618,7 @@
   },
   "arch_demon": {
     "id": "arch_demon",
+    "chestRank": "silver",
     "name": "アークデーモン",
     "sdId": 39,
     "imageFile": "demon/arch_demon.png",
@@ -3563,6 +3652,7 @@
   },
   "arch_devil": {
     "id": "arch_devil",
+    "chestRank": "gold",
     "name": "アーチデビル",
     "sdId": 46,
     "imageFile": "demon/arch_devil.png",
@@ -3598,6 +3688,7 @@
   },
   "demon_lord": {
     "id": "demon_lord",
+    "chestRank": "gold",
     "name": "デーモンロード",
     "sdId": 47,
     "imageFile": "demon/demon_lord.png",
@@ -3634,6 +3725,7 @@
   },
   "giant_boar": {
     "id": "giant_boar",
+    "chestRank": "copper",
     "name": "大イノシシ",
     "sdId": 180,
     "imageFile": "beast/giant_boar.png",
@@ -3667,6 +3759,7 @@
   },
   "brown_bear": {
     "id": "brown_bear",
+    "chestRank": "copper",
     "name": "ヒグマ",
     "sdId": 183,
     "imageFile": "beast/brown_bear.png",
@@ -3699,6 +3792,7 @@
   },
   "grizzly": {
     "id": "grizzly",
+    "chestRank": "iron",
     "name": "グリズリー",
     "sdId": 184,
     "imageFile": "beast/grizzly.png",
@@ -3732,6 +3826,7 @@
   },
   "horn_rabbit": {
     "id": "horn_rabbit",
+    "chestRank": "wood",
     "name": "一角大兎",
     "sdId": 186,
     "imageFile": "beast/horn_rabbit.png",
@@ -3764,6 +3859,7 @@
   },
   "almiraj": {
     "id": "almiraj",
+    "chestRank": "copper",
     "name": "アルミラージ",
     "sdId": 187,
     "imageFile": "beast/almiraj.png",
@@ -3797,6 +3893,7 @@
   },
   "cerberus": {
     "id": "cerberus",
+    "chestRank": "silver",
     "name": "ケルベロス",
     "sdId": 192,
     "imageFile": "beast/cerberus.png",
@@ -3830,6 +3927,7 @@
   },
   "giant_hawk": {
     "id": "giant_hawk",
+    "chestRank": "iron",
     "name": "大鷹",
     "sdId": 195,
     "imageFile": "beast/giant_hawk.png",
@@ -3863,6 +3961,7 @@
   },
   "giant_hornet": {
     "id": "giant_hornet",
+    "chestRank": "copper",
     "name": "巨大スズメバチ",
     "sdId": 188,
     "imageFile": "insect/giant_hornet.png",
@@ -3896,6 +3995,7 @@
   },
   "dragonfly": {
     "id": "dragonfly",
+    "chestRank": "iron",
     "name": "ドラゴンフライ",
     "sdId": 190,
     "imageFile": "insect/dragonfly.png",
@@ -3929,6 +4029,7 @@
   },
   "armored_pillbug": {
     "id": "armored_pillbug",
+    "chestRank": "copper",
     "name": "アーマードダンゴムシ",
     "sdId": 203,
     "imageFile": "insect/armored_pillbug.png",
@@ -3962,6 +4063,7 @@
   },
   "horned_toad": {
     "id": "horned_toad",
+    "chestRank": "copper",
     "name": "ツノガエル",
     "sdId": 189,
     "imageFile": "reptile/horned_toad.png",
@@ -3994,6 +4096,7 @@
   },
   "lesser_vampire": {
     "id": "lesser_vampire",
+    "chestRank": "copper",
     "name": "レッサーヴァンパイア",
     "sdId": 181,
     "imageFile": "undead/lesser_vampire.png",
@@ -4026,6 +4129,7 @@
   },
   "phantom": {
     "id": "phantom",
+    "chestRank": "iron",
     "name": "ファントム",
     "sdId": 182,
     "imageFile": "undead/phantom.png",
@@ -4060,6 +4164,7 @@
   },
   "ogre_general": {
     "id": "ogre_general",
+    "chestRank": "silver",
     "name": "オーガジェネラル",
     "sdId": 178,
     "imageFile": "demihuman/ogre_general.png",
@@ -4093,6 +4198,7 @@
   },
   "ogre_king": {
     "id": "ogre_king",
+    "chestRank": "silver",
     "name": "オーガキング",
     "sdId": 179,
     "imageFile": "demihuman/ogre_king.png",
@@ -4128,6 +4234,7 @@
   },
   "serial_killer": {
     "id": "serial_killer",
+    "chestRank": "iron",
     "name": "殺人鬼",
     "sdId": 198,
     "imageFile": "human/serial_killer.png",
@@ -4160,6 +4267,7 @@
   },
   "berserker": {
     "id": "berserker",
+    "chestRank": "silver",
     "name": "バーサーカー",
     "sdId": 199,
     "imageFile": "human/berserker.png",
@@ -4193,6 +4301,7 @@
   },
   "balor": {
     "id": "balor",
+    "chestRank": "iron",
     "name": "バロール",
     "sdId": 191,
     "imageFile": "demon/balor.png",
@@ -4226,6 +4335,7 @@
   },
   "kraken": {
     "id": "kraken",
+    "chestRank": "silver",
     "name": "クラーゲン",
     "sdId": 197,
     "imageFile": "demon/kraken.png",
@@ -4258,6 +4368,7 @@
   },
   "hydra": {
     "id": "hydra",
+    "chestRank": "silver",
     "name": "ヒドラ",
     "sdId": 193,
     "imageFile": "dragon/hydra.png",
@@ -4291,6 +4402,7 @@
   },
   "king_hydra": {
     "id": "king_hydra",
+    "chestRank": "gold",
     "name": "キングヒドラ",
     "sdId": 194,
     "imageFile": "dragon/king_hydra.png",
@@ -4327,6 +4439,7 @@
   },
   "water_dragon": {
     "id": "water_dragon",
+    "chestRank": "silver",
     "name": "水龍",
     "sdId": 196,
     "imageFile": "dragon/water_dragon.png",
@@ -4359,6 +4472,7 @@
   },
   "unicorn": {
     "id": "unicorn",
+    "chestRank": "silver",
     "name": "ユニコーン",
     "sdId": 185,
     "imageFile": "fairy/unicorn.png",
@@ -4391,6 +4505,7 @@
   },
   "pegasus": {
     "id": "pegasus",
+    "chestRank": "silver",
     "name": "ペガサス",
     "sdId": 204,
     "imageFile": "fairy/pegasus.png",
@@ -4424,6 +4539,7 @@
   },
   "fat_sparrow": {
     "id": "fat_sparrow",
+    "chestRank": "wood",
     "name": "ファット・スパロウ",
     "sdId": 216,
     "imageFile": "beast/fat_sparrow.png",
@@ -4454,6 +4570,7 @@
   },
   "pirate_grunt_a": {
     "id": "pirate_grunt_a",
+    "chestRank": "wood",
     "name": "海賊の部下（カットラス）",
     "sdId": 527,
     "imageFile": "human/pirate_a.png",
@@ -4484,6 +4601,7 @@
   },
   "pirate_grunt_b": {
     "id": "pirate_grunt_b",
+    "chestRank": "wood",
     "name": "海賊の部下（ダガー）",
     "sdId": 528,
     "imageFile": "human/pirate_b.png",
@@ -4514,6 +4632,7 @@
   },
   "pirate_captain": {
     "id": "pirate_captain",
+    "chestRank": "iron",
     "name": "海賊船長",
     "sdId": 529,
     "imageFile": "human/pirate_captain.png",
