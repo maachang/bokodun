@@ -9,6 +9,7 @@ export const guildMethods = {
     // ギルドの受付のメニュー（shops.json の guild: true）。m: this.shopMenu
     guildChoices(m) {
         if (['store', 'storeQty', 'take', 'takeQty'].includes(m.screen)) return this.guildStorageChoices(m);   // 預かり（js/game/guildStorage.js）
+        if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, this.shops?.[m.shopId]);   // 素材を売る（js/game/sell.js）
         this.questCheckExpire?.();   // キャンセル期限を過ぎた依頼は、ここでも取り消す
         return [
             { label: 'セーブする', act: async () => {
@@ -23,17 +24,20 @@ export const guildMethods = {
             ...(this.questState().current ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
             { label: '預ける', act: () => { m.screen = 'store'; m.index = 0; m.note = ''; } },
             { label: '引き出す', act: () => { m.screen = 'take'; m.index = 0; m.note = ''; } },
+            { label: '素材を売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },
 
     // 商人ギルドの受付のメニュー（shops.json の merchantGuild: true）。ランク・依頼の報告・キャンセル
     merchantGuildChoices(m) {
+        if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, this.shops?.[m.shopId]);
         this.questCheckExpire?.();
         return [
             { label: this.questState().current ? '依頼の達成を報告する' : '依頼の達成を報告する（受けている依頼はありません）', act: () => { m.note = this.reportQuest().message; } },
             { label: this.rankMenuLabel('merchant'), act: () => { const v = this.guildRankView('merchant'); m.note = v?.ok ? this.promoteGuild('merchant').message : this.rankNote('merchant'); } },
             ...(this.questState().current ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
+            { label: '素材を売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },

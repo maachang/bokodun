@@ -94,3 +94,18 @@ test('素材: price が売値そのもの（半額にしない）。道具は従
     assert.equal(g.itemSellPrice('slime_jelly'), 5);
     assert.equal(g.itemSellPrice('herb'), 10);
 });
+
+test('素材の買取: ギルドは素材だけ。ランクの上乗せは、得意な素材だけ（道具屋は上乗せなし）', async () => {
+    const g = await mk({
+        items: { herb: { price: 20 }, wolf_fang: { kind: 'material', name: '狼の牙', price: 100 }, iron_ore: { kind: 'material', name: '鉄鉱石', price: 100 } },
+        guildPerk: (k) => (k === 'adv' ? 10 : 20)
+    });
+    g.player.inventory = { herb: 1, wolf_fang: 1, iron_ore: 1 };
+    const units = (shop) => Object.fromEntries(g.sellList(shop).map((s) => [s.id, s.unit]));
+    assert.deepEqual(units(shops.adventurer_guild), { wolf_fang: 110, iron_ore: 100 });
+    assert.deepEqual(units(shops.merchant_guild), { wolf_fang: 100, iron_ore: 120 });
+    assert.equal(units(shops.item_shop).wolf_fang, 100);
+    assert.equal(units(shops.item_shop).iron_ore, 100);
+    g.sellItem('iron_ore', 1, shops.merchant_guild);
+    assert.equal(g.player.gold, 220);
+});

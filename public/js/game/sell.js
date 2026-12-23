@@ -2,22 +2,38 @@
 // 店のメニューの「売る」→ 持ち物の一覧 → 選ぶ（道具は個数を聞く・武器と防具は 1 つ）→ 売る。
 // 仕様（ユーザー決定 2026-11-29）: 売値は、買値の半額（端数切り捨て。仮の数値）／売れる範囲は、店の種類ごと
 //   道具を売る店（goods に itemId がある: 道具屋・神殿）は、道具を買い取る。武器屋（goods に equipId がある）は、その店が扱う種類（武器・鎧・兜・盾）の武器・防具を買い取る。
+//   冒険者ギルド・商人ギルドは、素材だけを買い取る（ユーザー決定 2026-12-21）。ランクの上乗せは、得意な素材だけ（冒険者: 魔物の素材・冒険者ランク／商人: 鉱石・薬草・加工素材・商人ランク）。道具屋は、素材に上乗せしない。
 //   魔法ギルド・宿・渡し場・訓練所は、買い取らない。装備している防具・選んでいる武器は、売れない（外せば売れる）。
 // 「+」付き武器の上乗せ: 売値 = 買値の半額 ×（1 + 「+」の数字）（草案・仮 2026-12-21）。素材の売値が未決の分は、docs/pending/items-chest.md。
+import { GATHER_RULES } from '/js/game/gather.js';
+
 const SELL_RATE = 0.5;   // 売値 ÷ 買値（仮）
+// 商人ギルドが得意な素材: 採取で取れるもの（鉱石・薬草・加工素材）と、敵も落とす鉱物・木材（分け方は草案・仮）。ほかの素材は、冒険者ギルドが得意
+const MERCHANT_MATERIALS = new Set([...GATHER_RULES.flatMap((r) => r.mats.map(([id]) => id)), 'iron_lump', 'mithril_ore', 'mithril_ore_rare', 'diamond_shard', 'diamond_shard_rare', 'wood_chip']);
+export const materialGuild = (id) => (MERCHANT_MATERIALS.has(id) ? 'merchant' : 'adv');
 
 export const sellMethods = {
     // この店が買い取る種類 { item: 道具か, equip: 武器・防具の種類（weapon・armor・helm・shield）の集合 }
     sellKinds(shop) {
+        if (shop?.guild || shop?.merchantGuild) return { item: true, materialsOnly: true, equip: new Set() };
         const goods = shop?.goods ?? [];
         return { item: goods.some((g) => g.itemId), equip: new Set(goods.filter((g) => g.equipId).map((g) => g.kind)) };
     },
 
     // 道具 1 個の売値（買値がない道具は null＝売れない）
-    itemSellPrice(id) {
+    itemSellPrice(id, shop = null) {
         const it = this.items[id], price = it?.price;
         const base = it?.kind === 'material' ? price : Math.floor(price * SELL_RATE);   // 素材の price は「売値」そのもの（docs/guild-economy-spec.md。半額にしない。2026-12-22）
-        return price > 0 ? (this.sellBonus?.(base) ?? base) : null;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
+        if (!(price > 0)) return null;
+        if (it.kind === 'material') return this.materialSellPrice(id, base, shop);
+        return this.sellBonus?.(base) ?? base;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
+    },
+
+    // 素材の売値: そのギルドが得意な素材だけ、そのギルドのランクの割合を上乗せ
+    materialSellPrice(id, base, shop) {
+        const here = shop?.merchantGuild ? 'merchant' : shop?.guild ? 'adv' : null;
+        if (here !== materialGuild(id)) return base;
+        return Math.floor(base * (1 + (this.guildPerk?.(here) ?? 0) / 100));
     },
 
     // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。「+」は武器だけ。草案・仮 2026-12-21）
@@ -37,7 +53,8 @@ export const sellMethods = {
         const kinds = this.sellKinds(shop), out = [];
         if (kinds.item) {
             for (const [id, count] of Object.entries(this.player.inventory)) {
-                const unit = this.itemSellPrice(id);
+                if (kinds.materialsOnly && this.items[id]?.kind !== 'material') continue;
+                const unit = this.itemSellPrice(id, shop);
                 if (unit !== null && count > 0) out.push({ type: 'item', id, name: this.items[id].name, count, unit });
             }
         }
@@ -51,8 +68,8 @@ export const sellMethods = {
     },
 
     // 道具を n 個売る。{ ok, message }
-    sellItem(id, n) {
-        const unit = this.itemSellPrice(id), have = this.itemCount(id);
+    sellItem(id, n, shop = null) {
+        const unit = this.itemSellPrice(id, shop), have = this.itemCount(id);
         if (unit === null || have <= 0) return { ok: false, message: '売れません' };
         n = Math.max(1, Math.min(n, have));
         this.removeItem(id, n);
@@ -82,10 +99,10 @@ export const sellMethods = {
     sellChoices(m, shop) {
         const back = (screen, index = 0) => () => { m.screen = screen; m.index = index; m.note = ''; };
         if (m.screen === 'sellQty') {   // 道具の個数を選ぶ（←→ で増減。決定で売る）
-            const have = this.itemCount(m.sellId), unit = this.itemSellPrice(m.sellId);
+            const have = this.itemCount(m.sellId), unit = this.itemSellPrice(m.sellId, shop);
             if (have <= 0) { m.screen = 'sell'; m.index = 0; return this.sellChoices(m, shop); }
             m.qty = Math.max(1, Math.min(m.qty ?? 1, have));
-            return [{ label: `${m.qty} 個売る　${unit * m.qty}G`, act: () => { const msg = this.sellItem(m.sellId, m.qty).message; m.qty = 1; if (this.itemCount(m.sellId) <= 0) back('sell')(); m.note = msg; } },   // 売り切ったら一覧に戻る（メッセージは残す）
+            return [{ label: `${m.qty} 個売る　${unit * m.qty}G`, act: () => { const msg = this.sellItem(m.sellId, m.qty, shop).message; m.qty = 1; if (this.itemCount(m.sellId) <= 0) back('sell')(); m.note = msg; } },   // 売り切ったら一覧に戻る（メッセージは残す）
                 { label: 'やめる', act: back('sell') }];
         }
         const kinds = this.sellKinds(shop);
@@ -102,6 +119,6 @@ export const sellMethods = {
         const note = (t) => `<div style="margin:6px 0;color:#94a3b8">${t}</div>`;
         if (!kinds.item && !kinds.equip.size) return note('この店は、買い取りをしていません');
         if (m.screen === 'sellQty') return note(`${this.items[m.sellId]?.name ?? ''}を、いくつ売りますか？（←→ で個数）　所持金 ${this.player.gold ?? 0}G`);
-        return this.sellList(shop).length ? note(`買い取り（買値の半額）　所持金 ${this.player.gold ?? 0}G`) : note('売れる持ち物が、ありません');
+        return this.sellList(shop).length ? note(`${kinds.materialsOnly ? '素材の買い取り（得意な素材は、ランクの分だけ高い）' : '買い取り（買値の半額）'}　所持金 ${this.player.gold ?? 0}G`) : note('売れる持ち物が、ありません');
     }
 };

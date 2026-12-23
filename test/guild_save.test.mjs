@@ -38,10 +38,10 @@ test('ギルドでセーブ: 今いるギルドを、最後にセーブしたギ
     g.currentMapId = 'guild_adv_k'; g.saveCharacter = async () => ({ ok: false, message: 'だめ' });
     assert.equal((await g.saveAtGuild()).ok, false);
     assert.equal(g.guildLastId, 'guild_adv_f', '失敗したときは、前のギルドのまま');
-    // メニュー: セーブする・預かり（準備中）・やめる。セーブ中の二重の押下は、無視する
+    // メニュー: セーブする・預かり・素材を売る・やめる。セーブ中の二重の押下は、無視する
     const m = { note: '' };
     const ch = g.guildChoices(m);
-    assert.deepEqual(ch.map((c) => c.label.replace('（準備中）', '').replace(/（受けている依頼はありません）/, '').replace(/^冒険者ランク.*/, 'ランク')), ['セーブする', '依頼の達成を報告する', 'ランク', '預ける', '引き出す', 'やめる']);
+    assert.deepEqual(ch.map((c) => c.label.replace('（準備中）', '').replace(/（受けている依頼はありません）/, '').replace(/^冒険者ランク.*/, 'ランク')), ['セーブする', '依頼の達成を報告する', 'ランク', '預ける', '引き出す', '素材を売る', 'やめる']);
     g.saveCharacter = async () => { g.saves = (g.saves ?? 0) + 1; return { ok: true }; };
     g.currentMapId = 'guild_adv'; const p1 = ch[0].act(); const p2 = ch[0].act(); await Promise.all([p1, p2]);
     assert.equal(g.saves, 1, '二重に押しても、セーブは 1 回');
