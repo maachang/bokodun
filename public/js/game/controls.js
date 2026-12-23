@@ -139,6 +139,7 @@ export const controlsMethods = {
     initPointer() {
         this.canvas.addEventListener('click', (e) => {
             this.sound.init();
+            if (this.shopMenu) return;   // 宝箱の装置の画面（時間が進む）の間も、クリックで魔法を撃たない
             // マウスモードOFFのときは、クリックでは何もしない（魔法は Space / F）
             if (!this.mouseMode) return;
             if (!this.isPointerLocked) {

@@ -150,12 +150,17 @@ test('定義ファイル（items.json / weaponClasses.json / player.json）', as
                 assert.ok(weaponClasses[it.weaponClass], `${id}: 未定義の weaponClass ${it.weaponClass}`);
                 assert.ok(it.dice.n >= 1 && it.dice.m >= 2 && Number.isInteger(it.dice.k) && it.weightRange[0] >= 1 && it.weightRange[1] <= 50 && it.weightRange[0] <= it.weightRange[1], `${id}: ダイス・重さ`);
             } else {
-                assert.ok(['fireball', 'strike', 'burst', 'spread', 'heal', 'support'].includes(it.type), `${id}: type`);
+                assert.ok(['fireball', 'strike', 'burst', 'spread', 'heal', 'support', 'utility'].includes(it.type), `${id}: type`);
                 if (it.type === 'heal' || it.type === 'support') {   // 自分に使う魔法: 弾の項目は要らない。粒の色と、magic.json の種類がある
                     assert.match(it.color, /^#[0-9a-f]{6}$/i, `${id}: color`);
                     assert.equal(it.magicKind, it.type, `${id}: magic.json の kind と同じ`);
                     if (it.type === 'support') assert.ok(it.effect.type && it.effect.duration > 0 && (it.effect.type === 'fly' || (it.effect.type === 'light' && it.effect.restore > 0) || it.effect.rate > 0), `${id}: effect（倍率は、フライ・ライトだけ持たない。ライトは戻す割合 restore）`);
                     else assert.ok((it.dice || it.target === 'status') && (it.target === undefined || ['stamina', 'status'].includes(it.target)), `${id}: 回復のダイス（キュアーポイズンは、状態を治すのでダイスなし）`);
+                    continue;
+                }
+                if (it.type === 'utility') {   // 宝箱の画面から使う魔法（アンロック・トラップ。js/game/chestLock.js）: ダイスも弾もない
+                    assert.match(it.color, /^#[0-9a-f]{6}$/i, `${id}: color`);
+                    assert.ok(it.magicKind === 'utility' && it.weight >= 1 && it.costType && it.price > 0, `${id}: 重さ・消費・価格`);
                     continue;
                 }
                 assert.ok(it.cooldown > 0 && it.weight >= 1 && it.weight <= 50 && (it.dice?.n >= 1 || it.type === 'support') && it.costType, `${id}: 呪文の項目（重さ・ダイスは magic.json）`);

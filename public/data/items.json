@@ -703,6 +703,8 @@
     "popupColor": "#fff1b8"
   },
   "light": { "id": "light", "element": "none", "name": "ライト", "kind": "spell", "type": "support", "cooldown": 0.9, "sound": "enchant", "color": "#fde68a", "style": "refresh", "speed": 1, "scale": 1 },
+  "unlock": { "id": "unlock", "element": "none", "name": "アンロック", "kind": "spell", "type": "utility", "cooldown": 0.9, "sound": "unlock", "color": "#facc15", "style": "unlock", "speed": 1, "scale": 1 },
+  "trap": { "id": "trap", "element": "none", "name": "トラップ", "kind": "spell", "type": "utility", "cooldown": 0.9, "sound": "trap", "color": "#94a3b8", "style": "trap", "speed": 1, "scale": 1 },
   "smoke_bomb": { "id": "smoke_bomb", "name": "煙玉", "kind": "consumable", "effect": { "type": "smoke", "duration": 12 }, "price": 90 },
   "torch": { "id": "torch", "name": "たいまつ", "kind": "consumable", "effect": { "type": "light", "duration": 90, "restore": 0.9, "minFar": 32 }, "price": 40 }
 }

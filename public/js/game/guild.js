@@ -60,6 +60,7 @@ export const guildMethods = {
         if (p.dying) return;
         if (this.tryAutoRevive?.(cause)) return;   // 蘇生の薬の自動使用が ON なら、死なずに復帰する（js/game/autoUse.js）
         p.dying = true; p.hp = 0; p.status = {};
+        if (this.shopMenu?.live) this.closeShopMenu();   // 宝箱の装置の画面（時間が進む）を開いたまま倒れたとき
         this.sound?.playPlayerDeath?.();
         if (this.ui?.die) { this.ui.die(`冒険者は ${cause}`); return; }
         this.addPopup?.(`GAME OVER! ${cause}`, '#ef4444');   // 画面（ui）がないとき（テストなど）は、表示だけ

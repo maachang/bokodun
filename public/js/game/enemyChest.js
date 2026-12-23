@@ -1,7 +1,7 @@
 // 敵が落とす宝箱。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   落とす確率: public/data/combat.json の enemyChest（草案・仮 2026-12-23）。箱のランク: enemies.json の chestRank。
 //   中身: docs/chest-spec.md 6-2 の表。素材は、地面に画像で落ちる（js/game/dropItems.js）。道具・装備・アクセサリ・お金は、すぐ持ち物に入る。
-//   未実装: セキュリティ装置（鍵・罠）・素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
+//   鍵・罠などの装置は js/game/chestLock.js。未実装: 素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
 import { tilesNature } from '/js/game/tilesNature.js';
 import { dropVisible, DROP_LIFE } from '/js/game/drops.js';
 
@@ -69,7 +69,8 @@ export const enemyChestMethods = {
         const ch = this.chests[this.chests.length - 1];
         ch.floorY = this.getFloorHeight(x, z, this.player.heightLevel);
         ch.group.position.y = ch.floorY;
-        Object.assign(ch, { enemyDrop: true, rank, age, isDestroyed: true, inspectTried: true });   // isDestroyed: リポップしない。inspectTried: ミミックにはならないので、調べない
+        Object.assign(ch, { enemyDrop: true, rank, age, isDestroyed: true });   // isDestroyed: リポップしない。ミミックにはならないが、装置（鍵・罠。js/game/chestLock.js）は付く
+        return ch;
     },
 
     // 毎フレーム: 開けていない箱は素材と同じ寿命（3 分・最後は点滅）。開けた箱は、少しして消える
@@ -94,7 +95,7 @@ export const enemyChestMethods = {
     // マップを出るとき・入るとき（素材のドロップと同じ。離れている間も、時間は進む）
     stashEnemyChests(mapId) {
         const L = (this.chests ?? []).filter((c) => c.enemyDrop && !c.isOpen);
-        if (L.length) (this.chestStore ??= {})[mapId] = [...(this.chestStore?.[mapId] ?? []), ...L.map(({ rank, x, z, age }) => ({ rank, x, z, age, at: Date.now() }))];
+        if (L.length) (this.chestStore ??= {})[mapId] = [...(this.chestStore?.[mapId] ?? []), ...L.map(({ rank, x, z, age, devices, inspected, inspectTried }) => ({ rank, x, z, age, at: Date.now(), keep: { devices, inspected, inspectTried } }))];
     },
 
     restoreEnemyChests(mapId) {
@@ -103,7 +104,7 @@ export const enemyChestMethods = {
         delete this.chestStore[mapId];
         for (const c of L) {
             const age = c.age + (Date.now() - c.at) / 1000;
-            if (age < DROP_LIFE) this.spawnEnemyChest(c.rank, c.x, c.z, age);
+            if (age < DROP_LIFE) Object.assign(this.spawnEnemyChest(c.rank, c.x, c.z, age) ?? {}, c.keep);   // 装置と、調べた結果は、そのまま（出入りで決め直さない）
         }
     },
 

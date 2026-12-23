@@ -443,6 +443,7 @@ export const combatMethods = {
 
     playerTakeDamage(amount, knockDir, knockScale = 1.0, source = null) {
         if (this.player.isInvincible) return;
+        if (source) this.interruptChestMenu?.();   // 宝箱の装置を外している手が止まる（js/game/chestLock.js）
         if (source) amount = this.reduceByDefense(amount);   // 敵の攻撃は、防具・生命力・回避で軽減する（罠・落下は、そのまま）
         if (source) this.onPlayerHitBy(source, amount);   // 状態異常・生命力吸収
         if (this.player.climb) { this.player.climb = null; this.addPopup('手が離れた！', '#fbbf24'); }   // 登っている間に攻撃を受けたら、中断して、下に落ちる（目線の高さは、なめらかに下がる。落下のダメージはなし）

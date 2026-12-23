@@ -1,7 +1,6 @@
 // 装備・武器スロット・魔法スロットの選択と HUD（効果のテストボタンを含む）。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は game.js の GameEngine のメソッド。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
 import { effectPower } from '/js/game/constants.js';
-import { PENDING_SPELL_FX } from '/js/selfBuffEffect.js';
 
 export const equipmentMethods = {
     // ---- ストック（9 枠）: 武器・杖・魔法・弓を、好きに入れる。切り替えは数字キー 1〜9 かクリック ----
@@ -36,9 +35,9 @@ export const equipmentMethods = {
         return this.weaponClasses[item.weaponClass]?.attack === 'shoot';
     },
 
-    // ストックに入れられるのは、武器・杖・ロッド・弓と、呪文（消耗品・鍵は入れられない）
+    // ストックに入れられるのは、武器・杖・ロッド・弓と、呪文（消耗品・鍵と、宝箱の画面から使う魔法〔アンロック・トラップ〕は入れられない）
     isStockable(item) {
-        return !!item && (item.kind === 'spell' || item.kind === 'weapon');
+        return !!item && ((item.kind === 'spell' && item.type !== 'utility') || item.kind === 'weapon');
     },
 
     // 枠の選択（数字キー 1〜9 / クリック）: 近接武器は突進用、杖・ロッドは補正（もう一度選ぶと外れる）、呪文・弓は魔法として選ぶ。空きは何も変わらない
@@ -139,13 +138,11 @@ export const equipmentMethods = {
 
     // 魔法の演出のテスト（MP・クールダウンを使わず、ダメージも与えない。弾は、威力 0 で飛ぶ）
     testSpellEffect(id) {
-        const fx = PENDING_SPELL_FX[id];   // 未実装（効果が未決）の魔法は、見た目だけ
-        if (fx) { this.spellEffects.selfCast(fx.style, this.player.x, this.player.z, fx); this.sound.playSelfSpell?.(fx.sound); return true; }
         const it = this.items[id];
         if (!it || it.kind !== 'spell') return false;
         if (it.type === 'strike') this.castStrike(it, 0, true);
         else if (it.type === 'burst') this.castBurst(it, 0, true);
-        else if (it.type === 'heal' || it.type === 'support') { this.spellEffects.selfCast(it.style, this.player.x, this.player.z, { color: it.color, scale: it.scale ?? 1, speed: it.speed ?? 1 }); this.sound.playSelfSpell?.(it.sound); }
+        else if (['heal', 'support', 'utility'].includes(it.type)) { this.spellEffects.selfCast(it.style, this.player.x, this.player.z, { color: it.color, scale: it.scale ?? 1, speed: it.speed ?? 1 }); this.sound.playSelfSpell?.(it.sound); }
         else if (it.type === 'fireball' || it.type === 'spread') this.shootProjectiles(it, 0);
         else return false;
         return true;
@@ -155,13 +152,11 @@ export const equipmentMethods = {
         const el = jhtml.$('effectTestHud');
         if (!el) return;
         const classes = Object.entries(this.weaponClasses).filter(([, c]) => c.attack === 'melee');
-        const spells = Object.values(this.items).filter((i) => i.kind === 'spell' && ['fireball', 'spread', 'strike', 'burst', 'heal', 'support'].includes(i.type));
+        const spells = Object.values(this.items).filter((i) => i.kind === 'spell' && ['fireball', 'spread', 'strike', 'burst', 'heal', 'support', 'utility'].includes(i.type));
         el.innerHTML = jhtml.html`<select id="effectTestStrength"><option value="normal">通常</option><option value="crit">会心</option><option value="kill">会心＋撃破</option></select>`
             + classes.map(([id, c]) => jhtml.html`<button class="test-btn" data-class="${id}">${c.name}</button>`).join('')
             + '<div style="margin-top:4px;width:100%"></div>'
-            + spells.map((s) => jhtml.html`<button class="test-btn" data-spell="${s.id}">${s.name}</button>`).join('')
-            + '<div style="margin-top:4px;width:100%"></div>'
-            + Object.entries(PENDING_SPELL_FX).map(([id, f]) => jhtml.html`<button class="test-btn" data-spell="${id}">${f.name}（未実装）</button>`).join('');
+            + spells.map((s) => jhtml.html`<button class="test-btn" data-spell="${s.id}">${s.name}</button>`).join('');
     },
 
     // エフェクトテストの操作（コンストラクタから一度だけ呼ぶ）

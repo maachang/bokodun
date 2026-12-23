@@ -104,6 +104,7 @@ export const characterMethods = {
     // 回復魔法が、使う意味のない状態（満タン）なら、その理由。使えるなら null
     selfSpellUseless(spell) {
         const p = this.player;
+        if (spell.type === 'utility') return '宝箱の前で、Eキーの画面から使います';   // アンロック・トラップ（js/game/chestLock.js）
         if (spell.type !== 'heal') return null;
         if (spell.target === 'status') return (p.status?.poison?.t > 0 || p.status?.venom?.t > 0) ? null : '毒にかかっていません';   // キュアーポイズン
         if (spell.target === 'stamina') return (p.stamina >= p.maxStamina && !p.staminaExhausted) ? 'スタミナは満タンです' : null;

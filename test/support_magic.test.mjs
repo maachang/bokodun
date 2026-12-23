@@ -34,7 +34,10 @@ async function engine() {
 test('魔法が、ゲームで使える（usable）', async () => {
     const { g } = await engine();
     for (const id of ['cure', 'recovery', 'cure_poison', 'enchant', 'protection', 'speedy', 'fly']) assert.equal(g.items[id]?.kind, 'spell', `${id} が使える`);
-    for (const id of ['unlock', 'trap']) assert.equal(g.items[id], undefined, `${id} は、宝箱の装置が未実装なので使えない`);
+    for (const id of ['unlock', 'trap']) {
+        assert.equal(g.items[id]?.kind, 'spell', `${id} が使える`);
+        assert.equal(g.isStockable(g.items[id]), false, `${id} は、宝箱の画面から使うので、ストックには入れない`);
+    }
 });
 
 test('キュアー・リカバリー: HP を回復する', async () => {

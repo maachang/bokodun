@@ -100,7 +100,7 @@ export const interactMethods = {
                 const dist = Math.hypot(this.player.x - ch.x, this.player.z - ch.z);
                 if (dist <= ch.radius + 1.2 && this.sameFloorAs(ch.floorY)) {
                     if (this.inspectChestFirst(ch)) return true;   // スカウト系: 開ける前に、1 回だけ調べる（次に押すと開ける）
-                    this.openChest(ch);
+                    this.tryOpenChest(ch);   // 装置（鍵・罠）があれば、選ぶ画面を出す（js/game/chestLock.js）
                     return true;
                 }
             }
@@ -119,7 +119,7 @@ export const interactMethods = {
         chest.inspectTried = true;
         if (r.kind === 'know') {
             chest.inspected = true;
-            this.addPopup(chest.isMimic ? '調べた：ミミックだ！ 内容がわかった' : '調べた：ただの宝箱だ。安全だ', chest.isMimic ? '#facc15' : '#4ade80');
+            this.addPopup(chest.isMimic ? '調べた：ミミックだ！ 内容がわかった' : this.chestInspectText(chest), chest.isMimic ? '#facc15' : '#4ade80');
             return true;
         }
         if (r.kind === 'fail' && chest.isMimic) {   // 失敗＝罠の発動
@@ -127,7 +127,8 @@ export const interactMethods = {
             this.openChest(chest);
             return true;
         }
-        this.addPopup('よく分からなかった…', '#94a3b8');   // わからなかった（ミミックでない宝箱の失敗も、同じ表示。まだ罠の仕組みがないため）
+        if (r.kind === 'fail' && this.chestInspectFail(chest)) return true;   // ミミックでない箱の失敗: 罠などの装置が作動する（なければ、下の表示）
+        this.addPopup('よく分からなかった…', '#94a3b8');
         return true;
     },
 
@@ -137,6 +138,7 @@ export const interactMethods = {
         chest.isOpen = true;
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
+        if (chest.lost) { this.sound.playChestOpen(); this.addPopup('中身は、壊れてしまった…', '#94a3b8'); return; }   // 装置が作動して、中身がなくなった（js/game/chestLock.js）
         if (chest.enemyDrop) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱（js/game/enemyChest.js）
 
         if (chest.isMimic) {
@@ -210,8 +212,9 @@ export const interactMethods = {
     },
 
     // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るは js/game/inventory.js・gear.js・sell.js
-    openShopMenu(shopId) {
-        this.shopMenu = { shopId, screen: 'top', index: 0, note: this.shops?.[shopId]?.guild ? (this.offerForcedQuest?.() ?? '') : '' };   // 冒険者ギルドの受付: 強制依頼が来ることがある
+    //   extra: 追加の状態。live: true なら、開いている間も時間が進む（宝箱の装置の画面。js/game/chestLock.js）
+    openShopMenu(shopId, extra = {}) {
+        this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: this.shops?.[shopId]?.guild ? (this.offerForcedQuest?.() ?? '') : '' };   // 冒険者ギルドの受付: 強制依頼が来ることがある
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
         // 店のメニューは、ゲーム画面の一番下の、会話の枠（#talk）に出す（js/playUi.js と同じ場所）
         this.shopMenuEl = document.getElementById('talk');
@@ -231,6 +234,7 @@ export const interactMethods = {
     // 画面ごとの選択肢（label, 選んだときの動き）
     shopMenuChoices() {
         const m = this.shopMenu, shop = this.shops?.[m.shopId] ?? {};
+        if (m.chest) return this.chestChoices(m);   // 宝箱の装置（js/game/chestLock.js）
         if (shop.training) return this.trainingChoices(m);   // 職業訓練所（js/game/training.js）
         if (shop.board) return this.questBoardChoices(m);   // 依頼の掲示板（js/game/quest.js）
         if (shop.parley && (m.screen === 'top' || m.screen === 'fight')) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
@@ -277,10 +281,10 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
-        const body = shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
+        const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
         this.shopMenuEl.innerHTML = `<div class="who" style="flex:none">${esc(title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>${body}` +
             choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
             (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
@@ -295,6 +299,7 @@ export const interactMethods = {
 
     shopMenuKey(e) {
         const m = this.shopMenu, n = this.shopMenuChoices().length;
+        if (m.live && e.repeat && ['Enter', 'KeyE', 'Space'].includes(e.code)) { e.preventDefault(); return; }   // E の押しっぱなしで、鍵や MP を使わない
         if (e.code === 'ArrowUp' || e.code === 'KeyW') { m.index = (m.index + n - 1) % n; this.sound?.playUiMove?.(); }
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { m.index = (m.index + 1) % n; this.sound?.playUiMove?.(); }
         else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'weight') {   // 重さを 1 ずつ変える

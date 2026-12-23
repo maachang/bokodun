@@ -95,7 +95,7 @@ function initWindow(S) {
     const { E, game } = S;
     S.markMenu = (id) => document.querySelectorAll('.mi').forEach(el => el.classList.toggle('on', el.dataset.id === id));
     S.setPaused = () => {
-        S.paused = E.win.style.display === 'block' || E.talk.style.display === 'flex' || E.death.style.display === 'flex';
+        S.paused = E.win.style.display === 'block' || (E.talk.style.display === 'flex' && !game.shopMenu?.live) || E.death.style.display === 'flex';
         E.pauseBadge.style.display = S.paused ? 'block' : 'none';
         game.uiPaused = S.paused;
     };

@@ -46,7 +46,9 @@ export const dropMethods = {
         if (got.gold) this.player.gold = (this.player.gold ?? 0) + got.gold;   // お金は画像がないので、すぐ入る
         const gear = d.gold ? this.rollHumanGear(m, rnd) : null;
         if (gear) got.gear = gear.id;
-        const text = [got.gold && `${got.gold}G`, gear?.text].filter(Boolean).join('・');
+        const key = d.gold && !m.noChest && rnd() < (this.rules?.combat?.humanKey?.chance ?? 0) && this.addItem?.('key', 1);   // 人間系は、まれに鍵を落とす（宝箱の鍵。js/game/chestLock.js）
+        if (key) got.key = 1;
+        const text = [got.gold && `${got.gold}G`, gear?.text, key && '鍵'].filter(Boolean).join('・');
         if (text) this.addPopup?.(`入手: ${text}`, '#fde68a');   // 文字は同じ位置に出るので、1 行にまとめる
         if (!got.gold && !got.gear && !Object.keys(got.materials).length) return null;
         return got;

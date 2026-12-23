@@ -162,6 +162,16 @@
         "price": 150
       },
       {
+        "spellId": "unlock",
+        "name": "アンロック",
+        "price": 240
+      },
+      {
+        "spellId": "trap",
+        "name": "トラップ",
+        "price": 350
+      },
+      {
         "spellId": "enchant",
         "name": "エンチャント",
         "price": 540,
