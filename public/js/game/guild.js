@@ -21,7 +21,7 @@ export const guildMethods = {
             } },
             { label: this.questState().current ? '依頼の達成を報告する' : '依頼の達成を報告する（受けている依頼はありません）', act: () => { m.note = this.reportQuest().message; } },
             { label: this.rankMenuLabel(), act: () => { const v = this.advRankView(); m.note = v?.ok ? this.promoteAdv().message : this.rankNote(); } },
-            ...(this.questState().current ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
+            ...(this.questState().current && !this.isForcedQuest?.(this.questState().current.id) ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
             { label: '預ける', act: () => { m.screen = 'store'; m.index = 0; m.note = ''; } },
             { label: '引き出す', act: () => { m.screen = 'take'; m.index = 0; m.note = ''; } },
             { label: '素材を売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
@@ -36,7 +36,7 @@ export const guildMethods = {
         return [
             { label: this.questState().current ? '依頼の達成を報告する' : '依頼の達成を報告する（受けている依頼はありません）', act: () => { m.note = this.reportQuest().message; } },
             { label: this.rankMenuLabel('merchant'), act: () => { const v = this.guildRankView('merchant'); m.note = v?.ok ? this.promoteGuild('merchant').message : this.rankNote('merchant'); } },
-            ...(this.questState().current ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
+            ...(this.questState().current && !this.isForcedQuest?.(this.questState().current.id) ? [{ label: '依頼をキャンセルする', act: () => { m.note = this.cancelQuest().message; } }] : []),
             { label: '素材を売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];

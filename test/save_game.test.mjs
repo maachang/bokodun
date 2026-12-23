@@ -121,6 +121,18 @@ test('依頼の保存: 受けている依頼・達成済みを保存し、読み
     assert.deepEqual(g5.questState().current, { id: 'herb_gathering', acceptedAt: 0, place: '', progress: 0 }, '形の合わない値は、初期値に');
 });
 
+test('強制依頼の保存: 依頼主に会ったか（met）と、次に来る時刻（forcedNext）を保存し、読み込みで戻す。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
+    const validate = require(validatePath), schema = require('../validates/character.js');
+    const g = await engine(); g.questDefs = D('quests.json');
+    g.quest = { current: { id: 'forced_dullahan', acceptedAt: 10, place: 'ギルド', progress: 0, met: true }, done: [], forcedNext: 9000 };
+    const data = g.buildSaveData(), check = (quest) => validate.check({ name: 'テスト', status: 'confirmed', rev: 1, data: { ...data, quest } }, schema);
+    assert.deepEqual(check(data.quest).errors ?? [], []);
+    const g2 = await engine(); g2.questDefs = D('quests.json'); g2.applySaveData(data);
+    assert.deepEqual(g2.questState(), g.quest);
+    assert.equal(check({ ...data.quest, forcedNext: -1 }).valid, false);
+    assert.equal(check({ ...data.quest, current: { ...data.quest.current, met: 'yes' } }).valid, false);
+});
+
 test('預かりの保存: 預けた道具・武器・防具（重さと +値）を保存し、読み込みで戻す。範囲外・定義にないものは捨てる。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
     const validate = require(validatePath);
     const g = await engine();

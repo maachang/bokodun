@@ -105,7 +105,7 @@ export const guildStorageMethods = {
         if (m.screen === 'take') return note(`取り出すとき、1 個（1 つ）につき ${GUILD_FEE}G　所持金 ${this.player.gold ?? 0}G`);
         if (m.screen === 'takeQty') return note(`${this.items[m.qid]?.name ?? ''}を、いくつ取り出しますか？（←→ で個数）　手数料 1 個 ${GUILD_FEE}G　所持金 ${this.player.gold ?? 0}G`);
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellInfo(m, this.shops?.[m.shopId]);
-        return '';
+        return this.forcedInfo?.() ?? '';   // 受けている強制依頼の案内（js/game/forcedQuest.js）
     },
 
     // 「預ける」「引き出す」の画面（一覧 store・take／個数 storeQty・takeQty）の選択肢

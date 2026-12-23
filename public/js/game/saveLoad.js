@@ -48,7 +48,7 @@ export const saveLoadMethods = {
             magics: [...p.magics],
             autoUse: { ...(p.autoUse ?? {}) },   // 道具の自動使用の ON/OFF（js/game/autoUse.js）
             world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) },   // ゲーム内の分（js/game/clock.js）
-            quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done] },   // 依頼（js/game/quest.js）
+            quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done], ...(this.questState().forcedNext ? { forcedNext: this.questState().forcedNext } : {}) },   // 依頼（js/game/quest.js）
             guild: { lastId: this.guildLastId ?? null, contribution: this.advContribution ?? 0, rank: this.advRankId?.() ?? 'G', merchantContribution: this.merchContribution ?? 0, merchantRank: this.guildRankId?.('merchant') ?? 'G', storage: { ...this.guildBox().items }, gear: Object.fromEntries(Object.entries(this.guildBox().gear).map(([id, g]) => [id, { ...g }])) }   // 最後にセーブしたギルドと、預かり（js/game/guild.js・guildStorage.js）   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
         };
     },
@@ -71,7 +71,8 @@ export const saveLoadMethods = {
         if (isInt(data.world?.gameTime, 0, Number.MAX_SAFE_INTEGER)) { this.gameTime = data.world.gameTime; this.weather = null; }   // 時刻を戻し、天気は決め直す
         if (data.quest) {   // 依頼: 定義にない ID・形の合わない値は、捨てる（保存後に、依頼の定義が変わっても、落ちない）
             const q = data.quest, c = q.current;
-            this.quest = { current: c && this.questDef(c.id) ? { id: c.id, acceptedAt: isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER) ? c.acceptedAt : 0, place: typeof c.place === 'string' ? c.place : '', progress: isInt(c.progress, 0, 99999) ? c.progress : 0 } : null,
+            this.quest = { current: c && this.questDef(c.id) ? { id: c.id, acceptedAt: isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER) ? c.acceptedAt : 0, place: typeof c.place === 'string' ? c.place : '', progress: isInt(c.progress, 0, 99999) ? c.progress : 0, ...(c.met === true ? { met: true } : {}) } : null,
+                ...(isInt(q.forcedNext, 1, Number.MAX_SAFE_INTEGER) ? { forcedNext: q.forcedNext } : {}),   // 次の強制依頼が来る時刻（js/game/forcedQuest.js）
                 done: Array.isArray(q.done) ? q.done.filter((x) => typeof x === 'string' && this.questDef(x)) : [] };
             this.questChanged?.();
         }

@@ -8,11 +8,12 @@ const BOARD_RANGE = 1;   // 掲示板に話しかけられる距離（自分の�
 
 export const questMethods = {
     questState() { return (this.quest ??= { current: null, done: [] }); },
-    questDef(id) { return this.questDefs?.quests?.[id] ?? null; },
+    questDef(id) { return this.questDefs?.quests?.[id] ?? this.questDefs?.forcedQuests?.[id] ?? null; },   // forcedQuests: 強制依頼（js/game/forcedQuest.js）
 
     // 受けている依頼の進み具合 { have, need }（have は need までに丸める）
     questProgress(def, cur) {
         const o = def.objective;
+        if (this.questNeedsMeet?.(def, cur)) return { have: 0, need: o.count ?? 1 };   // 強制依頼: 依頼主の話を聞くまでは、進まない
         const have = o.type === 'collect' ? this.itemCount(o.item) : (cur?.progress ?? 0);
         return { have: Math.min(have, o.count ?? 1), need: o.count ?? 1 };
     },
@@ -23,7 +24,8 @@ export const questMethods = {
         if (!def) return null;
         const p = this.questProgress(def, cur);
         const min = cur.acceptedAt ?? 0, day = Math.floor(min / 1440) + 1, hh = String(Math.floor((min % 1440) / 60)).padStart(2, '0'), mm = String(Math.floor(min % 60)).padStart(2, '0');
-        return { id: cur.id, name: def.name, at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: `${p.have} / ${p.need}`, deadline: this.deadlineText?.(cur, def) ?? '', label: def.objective.label ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
+        const meet = !!this.questNeedsMeet?.(def, cur), forced = !!this.isForcedQuest?.(cur.id);
+        return { id: cur.id, name: def.name, forced, color: forced ? this.questDefs.forced.color : '', at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: meet ? '話を聞く前' : `${p.have} / ${p.need}`, deadline: this.deadlineText?.(cur, def) ?? '', label: (meet ? def.meet.label : def.objective.label) ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
     },
 
     // 期限の表示（ゲーム内の日。なければ空）
@@ -72,6 +74,12 @@ export const questMethods = {
     questCheckExpire() {
         const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id), t = this.questTiming(cur, def);
         if (!t || t.now <= t.hard) return false;
+        if (this.isForcedQuest?.(cur.id)) {   // 強制依頼の失敗: ランクが 2 つ下がる
+            const to = this.failForcedQuest();
+            st.current = null; this.questChanged();
+            this.addPopup?.(`強制依頼「${def.name}」に失敗しました。冒険者ランクが ${to} に下がりました`, '#ef4444');
+            return true;
+        }
         const pt = Math.round(this.questContributionOf(def) * (this.rankDefs?.().deadline?.expired ?? 2));
         this.addGuildContribution(this.questGuildKind(def), -pt);
         st.current = null; this.questChanged();
@@ -91,6 +99,7 @@ export const questMethods = {
         const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id);
         if (!def) return { ok: false, message: '受けている依頼は、ありません。' };
         if (this.questCheckExpire()) return { ok: true, message: '期限を過ぎていたため、依頼は取り消されました。' };
+        if (this.isForcedQuest?.(cur.id)) return { ok: false, message: '強制依頼は、キャンセルできません。' };
         const t = this.questTiming(cur, def), D = this.rankDefs?.()?.deadline ?? {};
         const late = !!t && t.now > t.soft, pt = Math.round(this.questContributionOf(def) * (late ? (D.late ?? 1) : (D.inTime ?? 0.25)));
         this.addGuildContribution(this.questGuildKind(def), -pt);
@@ -104,15 +113,18 @@ export const questMethods = {
         const st = this.questState(), cur = st.current, def = cur && this.questDef(cur.id);
         if (!def) return { ok: false, message: '受けている依頼は、ありません。' };
         if ((def.reportAt ?? 'guild') !== at) return { ok: false, message: def.reportAt ? `この依頼は、${def.reportLabel ?? '依頼を受けた場所'}でしか、報告できません。` : 'この依頼は、ギルドの受付で報告します。' };
+        if (this.questNeedsMeet?.(def, cur)) return { ok: false, message: `まだ、依頼主の話を聞いていません。（${def.meet.label}）` };
         const p = this.questProgress(def, cur);
         if (p.have < p.need) return { ok: false, message: `まだ達成していません。（${def.objective.label ?? ''}　${p.have} / ${p.need}）` };
         if (def.objective.type === 'collect') this.removeItem(def.objective.item, def.objective.count);
         const r = def.reward ?? {}, got = [];
         if (r.gold) { this.player.gold = (this.player.gold ?? 0) + r.gold; got.push(`${r.gold}G`); }
         for (const [item, n] of Object.entries(r.items ?? {})) { this.addItem(item, n); got.push(`${this.items?.[item]?.name ?? item} ${n} 個`); }
+        const gear = this.forcedRewardGear?.(def); if (gear) got.push(gear);
         const t = this.questTiming(cur, def), late = !!t && t.now > t.soft;   // 期限を過ぎてからの達成は、貢献度が半分（キャンセル期限までなら、達成できる）
         const pt = Math.round((this.questContributionOf?.(def) ?? 0) * (late ? (this.rankDefs?.()?.deadline?.lateReward ?? 0.5) : 1));   // 貢献度（js/game/guildRank.js）
         if (pt) this.addGuildContribution?.(this.questGuildKind(def), pt);
+        if (this.isForcedQuest?.(cur.id)) this.forcedRest();   // 次の強制依頼まで、間を空ける
         st.done.push(cur.id); st.current = null;
         this.questChanged();
         return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}` };
@@ -123,12 +135,14 @@ export const questMethods = {
         this.gainExp(m.exp);
         this.rollEnemyDrop?.(m);   // 素材・お金のドロップ（js/game/drops.js）
         this.rollEnemyChest?.(m);   // 宝箱（js/game/enemyChest.js）
-        const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
+        const cur = this.questState().current, def = cur && this.questDef(cur.id), o = def?.objective;
+        if (this.questNeedsMeet?.(def, cur)) return;
         if (o?.type === 'defeat' && o.enemy === m.type && (cur.progress ?? 0) < o.count) { cur.progress = (cur.progress ?? 0) + 1; this.questChanged(); }
     },
 
     // 住民の話しかけられる距離に入った（visit の依頼）。interact.js の nearbyNpcSpeech から呼ぶ
     questOnMeet(npc) {
+        this.forcedOnMeet?.(npc);   // 強制依頼の依頼主（js/game/forcedQuest.js）
         const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
         if (o?.type !== 'visit' || (cur.progress ?? 0) >= 1 || o.npc !== npc.type || (o.map && o.map !== this.currentMapId)) return;
         cur.progress = 1; this.questChanged();

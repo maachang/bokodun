@@ -218,15 +218,17 @@ const sections = {
     },
     quest(v) {
         if (!isObj(v)) return 'quest: オブジェクトで指定してください';
-        const e = only(v, ['current', 'done'], 'quest'); if (e) return e;
+        const e = only(v, ['current', 'done', 'forcedNext'], 'quest'); if (e) return e;
         const c = v.current;
         if (c !== null && c !== undefined) {   // 受注中は、同時に 1 つだけ
-            if (!isObj(c) || only(c, ['id', 'acceptedAt', 'place', 'progress'], 'quest.current')) return 'quest.current: 形式が不正です';
+            if (!isObj(c) || only(c, ['id', 'acceptedAt', 'place', 'progress', 'met'], 'quest.current')) return 'quest.current: 形式が不正です';
             if (typeof c.id !== 'string' || !KEY_PATTERN.test(c.id)) return 'quest.current.id: ID が不正です';
             if (!isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER)) return 'quest.current.acceptedAt: 日時が不正です';
             if (c.place !== undefined && (typeof c.place !== 'string' || c.place.length > 100)) return 'quest.current.place: 場所が不正です';
+            if (c.met !== undefined && typeof c.met !== 'boolean') return 'quest.current.met: 真偽値で指定してください';   // 強制依頼の依頼主の話を聞いたか
             if (c.progress !== undefined && !isInt(c.progress, 0, 99999)) return 'quest.current.progress: 進み具合が不正です';
         }
+        if (v.forcedNext !== undefined && !isInt(v.forcedNext, 0, Number.MAX_SAFE_INTEGER)) return 'quest.forcedNext: 時刻が不正です';
         if (v.done !== undefined && (!Array.isArray(v.done) || v.done.length > MAX_ENTRIES || !v.done.every(x => typeof x === 'string' && KEY_PATTERN.test(x)))) return 'quest.done: 達成済みの ID が不正です';
         return null;
     },

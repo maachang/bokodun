@@ -133,17 +133,18 @@ function initWindow(S) {
     const renderQuest = () => {
         const q = S.game?.questView?.(), el = E.eventText;
         if (!el) return;
-        el.innerHTML = q ? html`${q.name} <small style="color:${q.complete ? '#86efac' : '#9ca3af'}">（${q.progress}${q.complete ? '　達成。受付へ' : ''}）</small>` : html`<span style="color:#9ca3af">なし</span>`;
+        el.style.color = q?.forced ? q.color : '';   // 強制依頼は、通常と区別できる色
+        el.innerHTML = q ? html`${q.forced ? '【強制】' : ''}${q.name} <small style="color:${q.complete ? '#86efac' : '#9ca3af'}">（${q.progress}${q.complete ? '　達成。受付へ' : ''}）</small>` : html`<span style="color:#9ca3af">なし</span>`;
     };
     S.questChanged = renderQuest;
     on(E['panel-event'], 'click', () => {
         const q = S.game?.questView?.();
         S.setBack(null);
-        S.setBody(q ? html`<h3>受注イベント：${q.name}</h3>
+        S.setBody(q ? html`<h3>${q.forced ? '強制依頼' : '受注イベント'}：${q.name}</h3>
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた日時</span><span>${q.at}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた場所</span><span>${q.place}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">目標</span><span>${q.label}</span></div>
-            ${q.deadline ? html`<div class="cols" style="--c:7em 1fr"><span class="title">期限</span><span>${q.deadline}</span></div>` : ''}
+            ${q.deadline ? raw(html`<div class="cols" style="--c:7em 1fr"><span class="title">期限</span><span>${q.deadline}</span></div>`) : ''}
             <div class="cols" style="--c:7em 1fr"><span class="title">進み具合</span><span>${q.progress}${q.complete ? '（達成。ギルドの受付に報告）' : ''}</span></div>
             <div class="title" style="margin-top:8px">詳細内容</div><p>${q.detail}</p>` : html`<h3>受注イベント</h3><p>いま、受けている依頼は、ありません。冒険者ギルドの掲示板で、受けられます。</p>`);
         S.openWindow(null);
