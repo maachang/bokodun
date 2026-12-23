@@ -1,7 +1,7 @@
 // 敵のドロップ（素材・お金）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   定義: public/data/materials.json（scripts/gen_materials.py が出力。数値・名前は草案・仮。2026-12-06）。
 //   通常の敵: 敵のランクごとの確率で素材 1 個。ボス: 必ず素材 2〜3 個＋極上素材 1 個。人間系の敵: 素材の代わりにお金。
-//   宝箱（良い素材・武器など）と、人間系の武器・防具のドロップは、未実装。
+//   宝箱（良い素材・武器など）は js/game/enemyChest.js。人間系の武器・防具のドロップは、未実装。
 // 落ちたドロップの、目印・寿命（ユーザー決定 2026-12-07。数値は草案・仮。docs/drop-list.md 7 章）
 export const DROP_LIFE = 180;   // 落ちてから消えるまでの秒数（3 分）
 export const DROP_BLINK = 10;   // 消える前に点滅する秒数

@@ -1,0 +1,166 @@
+// 敵が落とす宝箱。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+//   落とす確率: public/data/combat.json の enemyChest（草案・仮 2026-12-23）。箱のランク: enemies.json の chestRank。
+//   中身: docs/chest-spec.md 6-2 の表。素材は、地面に画像で落ちる（js/game/dropItems.js）。道具・装備・アクセサリ・お金は、すぐ持ち物に入る。
+//   未実装: セキュリティ装置（鍵・罠）・素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
+import { tilesNature } from '/js/game/tilesNature.js';
+import { dropVisible, DROP_LIFE } from '/js/game/drops.js';
+
+// 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）
+export const CHEST_LOOT = {
+    wood:    { gold: [20, 60],       rolls: [1, 1], mix: [70, 25, 5],  grade: [100, 0, 0, 0, 0],   ranks: [1, 2] },
+    copper:  { gold: [50, 150],      rolls: [1, 2], mix: [60, 25, 10], grade: [100, 0, 0, 0, 0],   ranks: [2, 4] },
+    iron:    { gold: [120, 400],     rolls: [2, 2], mix: [50, 20, 20], grade: [95, 5, 0, 0, 0],    ranks: [3, 5] },
+    silver:  { gold: [300, 1000],    rolls: [2, 3], mix: [45, 15, 25], grade: [70, 25, 5, 0, 0],   ranks: [4, 6] },
+    gold:    { gold: [800, 3000],    rolls: [3, 3], mix: [40, 10, 30], grade: [40, 40, 18, 2, 0],  ranks: [5, 7] },
+    black:   { gold: [2000, 8000],   rolls: [3, 4], mix: [35, 5, 35],  grade: [0, 35, 40, 23, 2],  ranks: [6, 8] },
+    rainbow: { gold: [5000, 20000],  rolls: [4, 4], mix: [30, 0, 40],  grade: [0, 10, 35, 45, 10], ranks: [7, 10] }
+};
+// 箱のランクごとの消耗品（表には「ランクが高いほど、よいもの」とだけある。品の並びは草案・仮）
+export const CHEST_ITEMS = {
+    wood:    ['herb', 'torch', 'antidote'],
+    copper:  ['potion', 'mana_drop', 'stamina_herb', 'key', 'torch'],
+    iron:    ['potion', 'mana_water', 'stamina_potion', 'venom_cure', 'paralysis_cure'],
+    silver:  ['high_potion', 'mana_water', 'stamina_potion', 'return_stone'],
+    gold:    ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion'],
+    black:   ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense'],
+    rainbow: ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense']
+};
+const GRADES = ['', 'A', 'S', 'SS', 'SSS'];
+const OPENED_LIFE = 3;   // 開けた箱が消えるまでの秒数（仮）
+
+const between = ([lo, hi], rnd) => lo + Math.floor(rnd() * (hi - lo + 1));
+const pickOne = (list, rnd) => list[Math.floor(rnd() * list.length)];
+function pickWeighted(weights, rnd) {
+    let r = rnd() * weights.reduce((s, w) => s + w, 0);
+    for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return i; r -= weights[i]; }
+    return weights.length - 1;
+}
+
+// 敵 m が宝箱を落とす確率（ボス・強い・レア・それ以外）。召喚された手下・ミミックは落とさない
+export function chestChance(table, m) {
+    if (!table || m.noChest || m.type === 'mimic') return 0;
+    return m.isBoss ? table.boss : (table[m.variant] ?? table.normal);
+}
+
+export const enemyChestMethods = {
+    // 倒した敵 m が、確率で宝箱を落とす。落としたら true
+    rollEnemyChest(m, rnd = Math.random) {
+        const rank = this.enemyDefinitions?.[m.type]?.chestRank;
+        if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m))) return false;
+        const { x, z } = this.enemyChestSpot(m);
+        this.spawnEnemyChest(rank, x, z, 0);
+        this.addPopup?.('宝箱が落ちた！', '#facc15');
+        return true;
+    },
+
+    // 素材の画像が隠れないように、倒れた場所の少し奥（プレイヤーから見て向こう側）に置く。壁などに重なるなら、倒れた場所
+    enemyChestSpot(m) {
+        const dx = m.x - this.player.x, dz = m.z - this.player.z, d = Math.hypot(dx, dz) || 1;
+        const x = m.x + (dx / d) * 1.2, z = m.z + (dz / d) * 1.2;
+        const hit = this.colliders.some((c) => !c.disabled && x > c.minX - 0.5 && x < c.maxX + 0.5 && z > c.minZ - 0.5 && z < c.maxZ + 0.5);
+        return hit ? { x: m.x, z: m.z } : { x, z };
+    },
+
+    spawnEnemyChest(rank, x, z, age) {
+        const def = this.objectDefinitions?.[`treasure_chest_${rank}`];
+        if (!def) return;
+        const ts = this.currentTileSize || 4;
+        tilesNature.chestImage.call(this, { c: Math.floor(x / ts), r: Math.floor(z / ts), wx: x, wz: z, objDef: { ...def, solid: false } });
+        const ch = this.chests[this.chests.length - 1];
+        ch.floorY = this.getFloorHeight(x, z, this.player.heightLevel);
+        ch.group.position.y = ch.floorY;
+        Object.assign(ch, { enemyDrop: true, rank, age, isDestroyed: true, inspectTried: true });   // isDestroyed: リポップしない。inspectTried: ミミックにはならないので、調べない
+    },
+
+    // 毎フレーム: 開けていない箱は素材と同じ寿命（3 分・最後は点滅）。開けた箱は、少しして消える
+    updateEnemyChests(dt) {
+        for (let i = (this.chests?.length ?? 0) - 1; i >= 0; i--) {
+            const ch = this.chests[i];
+            if (!ch.enemyDrop) continue;
+            ch.age += dt;
+            if (ch.isOpen) { ch.openedTime = (ch.openedTime ?? 0) + dt; if (ch.openedTime >= OPENED_LIFE) this.removeEnemyChest(i); continue; }
+            const vis = dropVisible(ch.age);
+            if (vis === null) this.removeEnemyChest(i); else ch.group.visible = vis;
+        }
+    },
+
+    removeEnemyChest(i) {
+        const ch = this.chests[i];
+        this.scene.remove(ch.group);
+        ch.group.traverse((o) => { o.material?.dispose?.(); o.geometry?.dispose?.(); });
+        this.chests.splice(i, 1);
+    },
+
+    // マップを出るとき・入るとき（素材のドロップと同じ。離れている間も、時間は進む）
+    stashEnemyChests(mapId) {
+        const L = (this.chests ?? []).filter((c) => c.enemyDrop && !c.isOpen);
+        if (L.length) (this.chestStore ??= {})[mapId] = [...(this.chestStore?.[mapId] ?? []), ...L.map(({ rank, x, z, age }) => ({ rank, x, z, age, at: Date.now() }))];
+    },
+
+    restoreEnemyChests(mapId) {
+        const L = this.chestStore?.[mapId];
+        if (!L) return;
+        delete this.chestStore[mapId];
+        for (const c of L) {
+            const age = c.age + (Date.now() - c.at) / 1000;
+            if (age < DROP_LIFE) this.spawnEnemyChest(c.rank, c.x, c.z, age);
+        }
+    },
+
+    // 箱のランクの素材（その範囲のランクの敵が落とす素材）
+    chestMaterials(rank) {
+        const [lo, hi] = CHEST_LOOT[rank].ranks, min = {};
+        for (const [enemy, d] of Object.entries(this.materialDefs?.drops ?? {})) {
+            const r = this.enemyDefinitions?.[enemy]?.rank;
+            if (!r) continue;
+            for (const id of [d.material, d.rare, ...(d.extra ?? []).map((x) => x.id)]) if (id) min[id] = Math.min(min[id] ?? r, r);
+        }
+        return Object.keys(min).filter((id) => min[id] >= lo && min[id] <= hi);
+    },
+
+    openEnemyChest(chest, rnd = Math.random) {
+        const loot = CHEST_LOOT[chest.rank], gold = between(loot.gold, rnd), got = [`${gold}G`];
+        this.sound.playChestOpen();
+        this.sound.playItemGet();
+        this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);
+        this.player.gold = (this.player.gold ?? 0) + gold;
+        for (let n = between(loot.rolls, rnd); n > 0; n--) {
+            const kind = pickWeighted(loot.mix, rnd);
+            if (kind === 0) {   // 素材: 箱の前（プレイヤー側との間）に、画像で落ちる
+                const id = pickOne(this.chestMaterials(chest.rank), rnd);
+                if (id) this.spawnDrop(id, 1, { x: chest.x, z: chest.z });
+            } else if (kind === 1) got.push(this.giveChestItem(pickOne(CHEST_ITEMS[chest.rank], rnd)));
+            else got.push(this.giveChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
+        }
+        this.addPopup(`宝箱発見！ ${got.join('・')}`, '#facc15');
+        this.updateUI?.();
+    },
+
+    giveChestItem(id) {
+        const name = this.items?.[id]?.name ?? id;
+        return this.addItem(id, 1) ? name : `${name}（持ちきれない）`;
+    },
+
+    // 装備・アクセサリ 1 つ。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）。持っていれば、お金にする
+    giveChestGear(grade, rnd) {
+        const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B')).map((a) => a.id);
+        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))];
+        const id = pickOne([...gear, ...accs], rnd);
+        if (!id) return '';
+        if (this.accessoryDef(id)) {
+            const name = this.accessoryDef(id).name;
+            if (this.player.accessories?.includes(id)) return this.chestSpare(name, 500);
+            (this.player.accessories ??= []).push(id);
+            return name;
+        }
+        const name = this.equipDefOf(id).def.name, weight = this.defaultBuyWeight(id);
+        if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, weight));
+        this.player.owned[id] = weight;
+        return `${name}（重さ ${weight}）`;
+    },
+
+    chestSpare(name, gold) {
+        this.player.gold += gold;
+        return `${name}は持っているので ${gold}G`;
+    }
+};

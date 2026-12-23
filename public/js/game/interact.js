@@ -135,6 +135,7 @@ export const interactMethods = {
         chest.isOpen = true;
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
+        if (chest.enemyDrop) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱（js/game/enemyChest.js）
 
         if (chest.isMimic) {
             // MIMIC TRAP!

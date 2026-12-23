@@ -122,6 +122,7 @@ export const questMethods = {
     onEnemyDefeated(m) {
         this.gainExp(m.exp);
         this.rollEnemyDrop?.(m);   // 素材・お金のドロップ（js/game/drops.js）
+        this.rollEnemyChest?.(m);   // 宝箱（js/game/enemyChest.js）
         const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
         if (o?.type === 'defeat' && o.enemy === m.type && (cur.progress ?? 0) < o.count) { cur.progress = (cur.progress ?? 0) + 1; this.questChanged(); }
     },

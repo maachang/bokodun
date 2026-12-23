@@ -55,6 +55,7 @@ import { guildRankMethods } from '/js/game/guildRank.js';
 import { enemyVariantMethods } from '/js/game/enemyVariant.js';
 import { dropMethods } from '/js/game/drops.js';
 import { dropItemMethods } from '/js/game/dropItems.js';
+import { enemyChestMethods } from '/js/game/enemyChest.js';
 import { gatherMethods } from '/js/game/gather.js';
 import { autoUseMethods } from '/js/game/autoUse.js';
 import { guildStorageMethods } from '/js/game/guildStorage.js';
@@ -210,6 +211,7 @@ export class GameEngine {
         const { prevEnv, mapData } = loaded;
 
         this.stashDrops(fromMapId);   // 落ちているドロップは、マップごとに覚える（js/game/dropItems.js）
+        this.stashEnemyChests(fromMapId);   // 敵が落とした宝箱も、同じ（js/game/enemyChest.js）
         this.resetMapState();
 
         await this.resolveWeatherOuter(mapData);   // 街・町・村などの天気は、外のマップの延長（mapLoad.js）
@@ -250,6 +252,8 @@ export class GameEngine {
         this.placePlayer(opts, fromMapId, mapId, mapData, tileSize);
         this.spawnGatherPoints(mapData, tileSize);   // 採取ポイントの目印（js/game/gather.js）
         this.restoreDrops(mapId);   // このマップに覚えてあるドロップを置き直す
+        this.currentTileSize = tileSize;
+        this.restoreEnemyChests(mapId);
 
         // Check if player spawns inside a collider and push out safely
         for (const c of this.colliders) {
@@ -302,7 +306,7 @@ export class GameEngine {
         // Update Wall Dart Traps & Pressure Plates
         this.updateDartTraps(dt);
 
-        // Update Treasure Chests & Mimic Respawns
+        this.updateEnemyChests(dt);   // Update Treasure Chests & Mimic Respawns（敵が落とした宝箱の寿命も）
         const { nearChestInteractable } = this.updateChests(dt);
 
         // Update Periodic Flamethrower / Fire Jets
@@ -390,4 +394,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, enemyVariantMethods, dropMethods, dropItemMethods, gatherMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, enemyVariantMethods, dropMethods, dropItemMethods, enemyChestMethods, gatherMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

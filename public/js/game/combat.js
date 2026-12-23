@@ -283,6 +283,7 @@ export const combatMethods = {
             const x = owner.x + Math.cos(a) * r, z = owner.z + Math.sin(a) * r;
             if (this.isInsideWall(x, z) || this.monsterTerrainBlocked({ x: owner.x, z: owner.z }, x, z)) continue;
             const m = new Monster(type, x, z, this.textures, { ...def, id: type });
+            m.noChest = true;   // 召喚された手下は、宝箱を落とさない（稼ぎ続けられないように）
             m.floorY = this.getFloorHeight(x, z);
             m.sprite.position.set(x, m.floorY, z);
             m.minionOf = owner;
