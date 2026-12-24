@@ -158,5 +158,5 @@ def outer_extras(row, col):
     foes = [{'type': k, 'x': x % MESH, 'z': y % MESH, 'rank': r, **({'ambush': True} if hide else {})} for x, y, k, r, hide in FOES if at(x, y)]
     signs = {f'{x % MESH},{y % MESH}': s for (y, x), s in SIGNS.items() if at(x, y)}
     dx, dy = DOOR; c, r = dx % MESH, dy % MESH
-    links = {f'{c},{r}': {'nextMap': 'final_00', 'message': '最終ダンジョンに入る', 'back': {'x': c, 'z': r + 2, 'angle': 3.14159}}} if at(dx, dy) else {}
+    links = {f'{c},{r}': {'nextMap': 'final_00', 'message': '最終ダンジョンに入る', 'seal': True, 'back': {'x': c, 'z': r + 2, 'angle': 3.14159}}} if at(dx, dy) else {}
     return foes, links, signs

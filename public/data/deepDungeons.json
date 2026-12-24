@@ -1,5 +1,5 @@
 {
- "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合・power は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。fixed: 固定の階（scripts/world/final_dungeon.py で作る）と、転送の魔法陣で出る位置。bands の enemyRank: 敵の強さを、このランク（enemyRanks.json。9 = SS・10 = SSS）まで引き上げる（ボスでない SS・SSS の敵が、まだいないため）",
+ "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合・power は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。fixed: 固定の階（scripts/world/final_dungeon.py で作る）と、転送の魔法陣で出る位置。bands の enemyRank: 敵の強さを、このランク（enemyRanks.json。9 = SS・10 = SSS）まで引き上げる（ボスでない SS・SSS の敵が、まだいないため）。seal: 制覇の印が要る場所（ボスのいるダンジョン。js/game/conquest.js）",
  "final": {
   "name": "最終ダンジョン", "floors": 30,
   "fixed": {
@@ -7,6 +7,13 @@
    "10": { "map": "final_10", "label": "地下 10 階", "spawn": { "x": 10, "z": 7, "angle": 0 } },
    "20": { "map": "final_20", "label": "地下 20 階", "spawn": { "x": 11, "z": 7, "angle": 0 } },
    "30": { "map": "final_30", "label": "地下 30 階", "spawn": { "x": 14, "z": 7, "angle": 0 } }
+  },
+  "seal": {
+   "bandit_fort": "辺境の盗賊砦", "mine_cave": "辺境の鉱山洞", "spider_nest": "大蜘蛛の森", "magic_ruin": "魔導の古代遺跡",
+   "island_ruin": "島の遺跡", "desert_crypt": "砂漠の地下墓所", "sand_temple": "砂に埋もれた神殿", "desert_bandit": "砂漠の盗賊団",
+   "holy_crypt": "聖国の地下納骨堂", "scorpion_nest": "砂漠の蠍の巣", "cathedral_crypt": "大聖堂の地下", "lake_ruin": "湖底の遺跡",
+   "beast_den": "山の獣の巣", "wyvern_nest": "ワイバーンの巣", "ghost_castle": "湖畔の幽霊城", "ice_cave": "氷結の洞",
+   "volcano_cave": "火山の洞窟", "snow_tower": "雪山の塔", "dragon_valley": "竜の谷"
   },
   "power": {
    "7": { "level": 50, "hp": 72, "exp": 600 }, "8": { "level": 60, "hp": 81, "exp": 1200 },

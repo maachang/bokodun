@@ -75,10 +75,10 @@ export const deepDungeonMethods = {
     },
 
     // ---- 封印の扉（deep_boss_gate）: 階のボスを全部倒すまで、開かない ----
-    gateBarred(door) { return !!door.link?.bossGate && (this.monsters ?? []).some((m) => m.isBoss && m.active !== false && m.hp > 0); },
+    gateBarred(door) { return !!this.sealBarred?.(door) || !!door.link?.bossGate && (this.monsters ?? []).some((m) => m.isBoss && m.active !== false && m.hp > 0); },
     gateNotice() {
-        const near = (this.doors ?? []).some((d) => Math.hypot(this.player.x - d.x, this.player.z - d.z) <= 3.4 && this.gateBarred(d));
-        return near ? '扉は、封印されている。この階の主を倒すまで、開かない' : null;
+        const near = (this.doors ?? []).find((d) => Math.hypot(this.player.x - d.x, this.player.z - d.z) <= 3.4 && this.gateBarred(d));
+        return near?.link?.seal ? this.sealText() : near ? '扉は、封印されている。この階の主を倒すまで、開かない' : null;
     },
 
     // ---- 転送の魔法陣・癒やしの泉（マップの spots: { x, z, shopId, notice, floor }）----

@@ -269,6 +269,7 @@
   "32,29": {
    "nextMap": "final_00",
    "message": "最終ダンジョンに入る",
+   "seal": true,
    "back": {
     "x": 32,
     "z": 31,

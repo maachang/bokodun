@@ -1,0 +1,49 @@
+// 制覇の印と、最終ダンジョンの入口の封印（public/js/game/conquest.js。docs/places-ledger-spec.md 12 章）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copyGameModules } from './helpers/game.mjs';
+
+const D = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data', f), 'utf-8'));
+const { GameEngine } = await import(path.join(copyGameModules('conquest-'), 'game.js'));
+const defs = D('deepDungeons.json'), enemies = D('enemies.json'), SEAL = defs.final.seal;
+function engine(o = {}) {
+    const g = Object.create(GameEngine.prototype), log = [];
+    return Object.assign(g, { log, deepDefs: defs, quest: { current: null, done: [] }, monsters: [], doors: [], currentMapId: 'ice_cave', player: { x: 0, z: 0 }, conquestSay: (ms, s) => log.push(s), gainExp() {}, rollEnemyDrop() {}, rollEnemyChest() {} }, o);
+}
+const boss = (o) => ({ isBoss: true, active: true, hp: 0, ...o });
+
+test('印の要る場所は、最終ダンジョン以外の、ボスのいるダンジョン全部（19 か所）と同じ', () => {
+    const withBoss = fs.readdirSync('public/data/maps').filter((f) => !/^(w_|final_)/.test(f)).filter((f) => {
+        const m = D(`maps/${f}`);
+        return Object.entries(m.enemies ?? {}).some(([ch, id]) => enemies[id]?.boss && m.layout.some((r) => r.includes(ch)));
+    }).map((f) => f.replace('.json', ''));
+    assert.deepEqual(Object.keys(SEAL).sort(), withBoss.sort());
+    assert.equal(withBoss.length, 19);
+});
+
+test('ボスを全部倒すと、印が 1 つ付く。残っている間・ボス以外・対象外の場所・2 回目では付かない', () => {
+    const a = boss(), b = boss({ hp: 50 }), g = engine({ monsters: [a, b] });
+    g.onEnemyDefeated(a); assert.equal(g.conquestView().have, 0, 'もう 1 体いる');
+    b.hp = 0; g.onEnemyDefeated({ isBoss: false, hp: 0 }); assert.equal(g.conquestView().have, 0);
+    g.onEnemyDefeated(b); assert.deepEqual(g.quest.events, ['clear_ice_cave']); assert.equal(g.conquestView().have, 1);
+    assert.match(g.log.at(-1), /氷結の洞.*1 \/ 19/);
+    g.onEnemyDefeated(b); assert.equal(g.quest.events.length, 1);
+    const f = engine({ currentMapId: 'final_10' }); f.onEnemyDefeated(boss()); assert.equal(f.quest.events, undefined);
+});
+
+test('最終ダンジョンの扉: 印がそろうまで開かない。案内と受付に、数と残りの場所が出る。そろうと開く', () => {
+    const link = Object.values(D('maps/w_02_09.json').links).find((l) => l.nextMap === 'final_00');
+    assert.equal(link.seal, true);
+    const door = { x: 0, z: 0, link }, ids = Object.keys(SEAL), g = engine({ doors: [door], quest: { current: null, done: [], events: ['witch', ...ids.slice(1).map((i) => `clear_${i}`)] } });
+    assert.equal(g.gateBarred(door), true); assert.match(g.gateNotice(), /18 \/ 19/); assert.ok(g.conquestNote().includes(SEAL[ids[0]]));
+    g.currentMapId = ids[0]; g.onEnemyDefeated(boss());
+    assert.equal(g.gateBarred(door), false); assert.equal(g.gateNotice(), null); assert.match(g.log.at(-1), /封印が解けた/);
+    assert.equal(g.gateBarred({ link: { nextMap: 'cave' } }), false, 'ふつうの扉は、閉めない');
+});
+
+test('印は、保存データの決まり（ID の形・項目）に合う', async () => {
+    const src = fs.readFileSync('validates/character.js', 'utf-8'), pat = new RegExp(src.match(/KEY_PATTERN = \/(.+)\/;/)[1]);
+    for (const id of Object.keys(SEAL)) assert.match(`clear_${id}`, pat);
+});
