@@ -307,7 +307,7 @@ export const movementMethods = {
             this.addPopup(guarded ? 'ガード!' : label2, guarded || atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);
             this.notifyEnemyEngaged(monster);
 
-            if (isDead) { this.gainExp(monster.exp); this.conquestOnKill?.(monster); }   // 制覇の印（js/game/conquest.js）
+            if (isDead) this.onEnemyDefeated(monster);   // 経験値・ドロップ・宝箱・倒す依頼の数え・制覇の印（js/game/quest.js）
         } else {
             // Enemy hits player (player is standing still, stopped, or backing away)
             if (monster.isDashing) monster.dashHit = true;   // 突進が当たった（よけられていない）

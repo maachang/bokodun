@@ -130,7 +130,7 @@ export const questMethods = {
         return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}${def.doneNote ? `　${def.doneNote}` : ''}` };
     },
 
-    // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所の倒したときから呼ぶ）
+    // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所と、突進〔movement.js の resolveYsBump〕の、倒したときから呼ぶ）
     onEnemyDefeated(m) {
         this.gainExp(m.exp);
         this.rollEnemyDrop?.(m);   // 素材・お金のドロップ（js/game/drops.js）

@@ -130,3 +130,14 @@ test('ランク制限（草案 2026-12-13）: 上のランクの依頼は受け�
     assert.equal(g.advRankId(), 'C');
     assert.equal(g.acceptQuest('ogre').ok, true, 'C になれば受けられる');
 });
+
+test('倒したときの処理: 敵にダメージを与える所は、突進も含めて、すべて共通の処理（onEnemyDefeated）を呼ぶ。経験値だけを入れる所はない', () => {
+    // 突進だけが経験値しか入れず、ドロップ・宝箱・討伐依頼の数えが動かなかった（2026-12-25 に修正）
+    const read = (f) => fs.readFileSync(path.join(process.cwd(), 'public/js/game', f), 'utf-8');
+    for (const [f, n] of [['combat.js', 4], ['movement.js', 1]]) {
+        const src = read(f);
+        assert.equal(src.match(/\.takeDamage\(/g).length, n, `${f}: 敵にダメージを与える所の数`);
+        assert.equal(src.match(/if \(isDead\) this\.onEnemyDefeated\(/g).length, n, `${f}: 倒したときの処理の数`);
+        assert.ok(!/gainExp\((m|monster)\.exp\)/.test(src), `${f}: 経験値だけを入れている`);
+    }
+});
