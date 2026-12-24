@@ -133,6 +133,17 @@ test('強制依頼の保存: 依頼主に会ったか（met）と、次に来る
     assert.equal(check({ ...data.quest, current: { ...data.quest.current, met: 'yes' } }).valid, false);
 });
 
+test('見たイベントの保存（quest.events。魔女の正体など）: 保存し、読み込みで戻す。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
+    const validate = require(validatePath), schema = require('../validates/character.js');
+    const g = await engine(); g.questDefs = D('quests.json');
+    g.quest = { current: null, done: ['odd_witch'], events: ['witch_reveal'] };
+    const data = g.buildSaveData(), check = (quest) => validate.check({ name: 'テスト', status: 'confirmed', rev: 1, data: { ...data, quest } }, schema);
+    assert.deepEqual(check(data.quest).errors ?? [], []);
+    const g2 = await engine(); g2.questDefs = D('quests.json'); g2.applySaveData(data);
+    assert.deepEqual(g2.questState(), g.quest);
+    assert.equal(check({ ...data.quest, events: ['<x>'] }).valid, false);
+});
+
 test('預かりの保存: 預けた道具・武器・防具（重さと +値）を保存し、読み込みで戻す。範囲外・定義にないものは捨てる。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
     const validate = require(validatePath);
     const g = await engine();

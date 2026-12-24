@@ -39,10 +39,10 @@ export const questMethods = {
     // 画面（js/playUi.js）へ、依頼が変わったことを知らせる
     questChanged() { this.ui?.questChanged?.(); },
 
-    // この掲示板（ギルドのマップ ID）に出ている、受けられる依頼の ID（達成済みは出さない）
+    // この掲示板（ギルドのマップ ID）に出ている、受けられる依頼の ID（達成済みと、先に達成する依頼〔after〕が残っているものは出さない）
     questAvailable(boardMapId) {
         const done = this.questState().done;
-        return Object.entries(this.questDefs?.quests ?? {}).filter(([id, d]) => !done.includes(id) && (d.boards ?? []).some((b) => b === '*' || b === boardMapId)).map(([id]) => id);
+        return Object.entries(this.questDefs?.quests ?? {}).filter(([id, d]) => !done.includes(id) && (d.after ?? []).every((x) => done.includes(x)) && (d.boards ?? []).some((b) => b === '*' || b === boardMapId)).map(([id]) => id);
     },
 
     acceptQuest(id) {
@@ -127,7 +127,7 @@ export const questMethods = {
         if (this.isForcedQuest?.(cur.id)) this.forcedRest();   // 次の強制依頼まで、間を空ける
         st.done.push(cur.id); st.current = null;
         this.questChanged();
-        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}` };
+        return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}${def.doneNote ? `　${def.doneNote}` : ''}` };
     },
 
     // 敵を倒した（defeat の依頼の数える。経験値も、ここで入れる。combat.js の 4 か所の倒したときから呼ぶ）

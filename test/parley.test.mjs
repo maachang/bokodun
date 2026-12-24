@@ -122,6 +122,34 @@ test('魔女の館: 森の魔女は、話す・薬を買う・戦う（正体は
     }
     const house = rd('public/data/maps/witch_house.json');
     assert.ok(house.npcs.some(n => n.id === shop.keeper) && Object.keys(house.enemies).length === 0, '館に魔女がいる。ほかの敵はいない');
-    const gm = { ...parleyMethods, shops: { parley_witch: shop } };
-    assert.deepEqual(gm.parleyChoices({ screen: 'top' }, shop).map(c => c.label), ['話す', '薬を買う', '戦う', 'やめる']);
+    const gm = { ...parleyMethods, shops: { parley_witch: shop }, quest: { current: null, done: [] }, questState() { return this.quest; } };
+    assert.deepEqual(gm.parleyChoices({ screen: 'top' }, shop).map(c => c.label), ['話す', '薬を買う', 'やめる'], '正体を明かすまでは、戦えない');
+});
+
+test('魔女のイベント: 依頼 3 件のあとに話すと、正体を明かす。見逃すと品をもらえ、そのあとは戦える', () => {
+    const shop = shops.parley_witch, r = shop.parley.reveal, quests = rd('public/data/quests.json').quests, items = rd('public/data/items.json');
+    for (const id of r.needs) assert.ok(quests[id], id);
+    assert.equal(r.needs.length, 3);
+    for (const id of Object.keys(r.reward)) assert.ok(items[id], id);
+    const o = quests.odd_witch_delivery.objective;
+    assert.ok(rd(`public/data/maps/${o.map}.json`).npcs.some(n => n.id === o.npc), '届け先がいる');
+    const make = (done) => {
+        const g = { ...parleyMethods, shops: { parley_witch: shop }, currentMapId: 'witch_house', quest: { current: null, done }, got: {}, fought: 0, npcs: [{ shopId: 'parley_witch' }],
+            questState() { return this.quest; }, questDef: (id) => quests[id], addItem(id, n) { this.got[id] = n; return n; }, closeShopMenu() { this.shopMenu = null; }, revealAmbusher(n) { this.fought++; assert.equal(n.ambush.enemy, 'no_life_king_f'); } };
+        return g;
+    };
+    const npc = { type: 'forest_witch', shopId: 'parley_witch' };
+    const early = make(r.needs.slice(0, 2));
+    assert.equal(early.parleyStart('parley_witch'), null); assert.equal(early.storyBrief(npc), null);
+    const run = (g) => { const m = { shopId: 'parley_witch', ...g.parleyStart('parley_witch') }; for (let i = 1; i < r.lines.length; i++) { g.parleyChoices(m, shop)[0].act(); assert.equal(m.note, r.lines[i]); } return m; };
+    const g = make([...r.needs]);
+    assert.equal(g.storyBrief(npc), r.greet);
+    const m = run(g); assert.equal(g.revealSeen(shop), false, '選ぶまでは、見たことにならない');
+    g.parleyChoices(m, shop)[0].act();
+    assert.deepEqual(g.got, r.reward); assert.deepEqual(g.quest.events, ['witch_reveal']); assert.equal(g.parleyStart('parley_witch'), null, '2 回は起きない');
+    assert.deepEqual(g.parleyChoices(m, shop).map(c => c.label), ['話す', '薬を買う', '戦う', 'やめる']);
+    assert.equal(g.parleyTitle(m, shop), r.after.title); assert.equal(g.storyBrief(npc), r.after.greet);
+    const f = make([...r.needs]), fm = run(f);
+    f.parleyChoices(fm, shop)[1].act();
+    assert.equal(f.fought, 1); assert.deepEqual(f.got, {}); assert.deepEqual(f.quest.events, ['witch_reveal']);
 });

@@ -54,8 +54,8 @@ export const interactMethods = {
     nearbyNpcSpeech() {
         let found = null, foundNpc = null, foundHead = '';
         for (const n of this.npcs ?? []) {
-            const brief = this.forcedBrief?.(n);
-            if (brief) n.currentLine = brief;   // 強制依頼の依頼主は、依頼の話をする（js/game/forcedQuest.js）
+            const brief = this.forcedBrief?.(n) ?? this.storyBrief?.(n);
+            if (brief) n.currentLine = brief;   // 強制依頼の依頼主は、依頼の話をする（js/game/forcedQuest.js）。会いに行く相手・魔女のイベントは js/game/parley.js
             const s = n.speechFor(this.player);   // 離れた村人のセリフも、ここでリセットされる
             if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
@@ -214,7 +214,7 @@ export const interactMethods = {
     // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るは js/game/inventory.js・gear.js・sell.js
     //   extra: 追加の状態。live: true なら、開いている間も時間が進む（宝箱の装置の画面。js/game/chestLock.js）
     openShopMenu(shopId, extra = {}) {
-        this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: this.shops?.[shopId]?.guild ? (this.offerForcedQuest?.() ?? '') : '' };   // 冒険者ギルドの受付: 強制依頼が来ることがある
+        this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: this.shops?.[shopId]?.guild ? (this.offerForcedQuest?.() ?? '') : '', ...this.parleyStart?.(shopId) };   // 冒険者ギルドの受付: 強制依頼が来ることがある
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
         // 店のメニューは、ゲーム画面の一番下の、会話の枠（#talk）に出す（js/playUi.js と同じ場所）
         this.shopMenuEl = document.getElementById('talk');
@@ -237,7 +237,7 @@ export const interactMethods = {
         if (m.chest) return this.chestChoices(m);   // 宝箱の装置（js/game/chestLock.js）
         if (shop.training) return this.trainingChoices(m);   // 職業訓練所（js/game/training.js）
         if (shop.board) return this.questBoardChoices(m);   // 依頼の掲示板（js/game/quest.js）
-        if (shop.parley && (m.screen === 'top' || m.screen === 'fight')) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
+        if (shop.parley && ['top', 'fight', 'reveal'].includes(m.screen)) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
         if (shop.merchantGuild) return this.merchantGuildChoices(m);   // 商人ギルドの受付（js/game/guild.js）
         if (shop.guild) return this.guildChoices(m);   // 冒険者ギルドの受付（セーブ。js/game/guild.js）
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
