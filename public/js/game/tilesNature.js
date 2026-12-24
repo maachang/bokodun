@@ -311,6 +311,7 @@ export const tilesNature = {
             lootTable: objDef.lootTable || [{ type: 'gold', min: 30, max: 80, name: 'ゴールド' }],
             radius: objDef.radius || 1.4, rank: objDef.rank
         };
+        if (t.mapData?.chestLoot === 'rank') Object.assign(chestObj, { rankLoot: true, isDestroyed: true });   // 入るたびに作り直す階: 中身は箱のランクの表。リポップしない（isDestroyed）
         this.chests.push(chestObj);
         if (objDef.solid) {
             const rad = w * 0.5;   // 当たりは、画像の幅の半分（幅 1.4 のときの 0.7 と同じ割合）

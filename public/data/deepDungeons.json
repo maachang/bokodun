@@ -1,0 +1,15 @@
+{
+ "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。built: いま作ってある階まで（その階の奥は、封じられた扉）",
+ "final": {
+  "name": "最終ダンジョン", "floors": 30, "built": 9, "outside": "w_02_09",
+  "kinds": { "maze": 30, "trap": 30, "hall": 20, "dark": 20 },
+  "bands": [
+   { "to": 9,
+     "wide": ["hydra", "manticore", "iron_golem", "ogre_general"],
+     "slim": ["arch_demon", "cerberus", "arch_demon", "cerberus", "berserker", "wizard"],
+     "dark": ["arch_demon", "cerberus", "vampire", "assassin"],
+     "turret": ["gargoyle"],
+     "chests": { "silver": 60, "gold": 40 } }
+  ]
+ }
+}

@@ -5,6 +5,7 @@ import { fetchMap } from '/js/mapFormat.js';
 import { Monster } from '/js/entities.js';
 import { tileBuilders } from '/js/game/tiles.js';
 import { Npc, npcWanderRadius } from '/js/npc.js';
+import { isDeepMap } from '/js/game/deepDungeon.js';
 
 export const mapLoadMethods = {
     async loadMapData(opts, mapId) {
@@ -21,8 +22,8 @@ export const mapLoadMethods = {
         let mapData = this.mapCache[mapId];
         if (!mapData) {
             try {
-                mapData = await fetchMap(mapId);
-                this.mapCache[mapId] = mapData;
+                if (isDeepMap(mapId)) mapData = await this.makeDeepFloor(mapId, opts.params);   // 入るたびに作り直す階（js/game/deepDungeon.js）。覚えない
+                else this.mapCache[mapId] = mapData = await fetchMap(mapId);
             } catch (err) {
                 console.error(`Failed to load map data for ${mapId}:`, err);
                 return null;   // 読めなかった（呼び出し側が、読み込みを打ち切る）

@@ -4,6 +4,7 @@
 //   鍵・罠などの装置は js/game/chestLock.js。未実装: 素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
 import { tilesNature } from '/js/game/tilesNature.js';
 import { dropVisible, DROP_LIFE } from '/js/game/drops.js';
+import { isDeepMap } from '/js/game/deepDungeon.js';
 
 // 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）
 export const CHEST_LOOT = {
@@ -95,7 +96,7 @@ export const enemyChestMethods = {
     // マップを出るとき・入るとき（素材のドロップと同じ。離れている間も、時間は進む）
     stashEnemyChests(mapId) {
         const L = (this.chests ?? []).filter((c) => c.enemyDrop && !c.isOpen);
-        if (L.length) (this.chestStore ??= {})[mapId] = [...(this.chestStore?.[mapId] ?? []), ...L.map(({ rank, x, z, age, devices, inspected, inspectTried }) => ({ rank, x, z, age, at: Date.now(), keep: { devices, inspected, inspectTried } }))];
+        if (L.length && !isDeepMap(mapId)) (this.chestStore ??= {})[mapId] = [...(this.chestStore?.[mapId] ?? []), ...L.map(({ rank, x, z, age, devices, inspected, inspectTried }) => ({ rank, x, z, age, at: Date.now(), keep: { devices, inspected, inspectTried } }))];
     },
 
     restoreEnemyChests(mapId) {

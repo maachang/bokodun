@@ -139,7 +139,7 @@ export const interactMethods = {
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
         if (chest.lost) { this.sound.playChestOpen(); this.addPopup('中身は、壊れてしまった…', '#94a3b8'); return; }   // 装置が作動して、中身がなくなった（js/game/chestLock.js）
-        if (chest.enemyDrop) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱（js/game/enemyChest.js）
+        if (chest.enemyDrop || chest.rankLoot) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱と、作り直す階の宝箱（箱のランクの中身。js/game/enemyChest.js）
 
         if (chest.isMimic) {
             // MIMIC TRAP!

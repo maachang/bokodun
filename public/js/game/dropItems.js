@@ -4,6 +4,7 @@
 //   宝箱・イベント用のアイテムは未実装（宝箱は、開ける手間の仕様が未決）。
 import * as THREE from '/js/three.module.js';
 import { DROP_LIFE, dropMark, dropVisible } from '/js/game/drops.js';
+import { isDeepMap } from '/js/game/deepDungeon.js';
 
 const PICKUP_R = 0.9;   // 触れて取れる距離〔仮〕
 
@@ -95,7 +96,7 @@ export const dropItemMethods = {
     //   消えるまでの時間は、マップを離れている間も進む（3 分で消える。離れた時刻 at を覚えて、戻ったときに、離れていた分を足す）
     stashDrops(mapId) {
         const L = this.dropItems ?? [];
-        if (L.length) (this.dropStore ??= {})[mapId] = [...(this.dropStore?.[mapId] ?? []), ...L.map(({ id, n, x, z, age, ev }) => ({ id, n, x, z, age, ev, at: Date.now() }))];
+        if (L.length && !isDeepMap(mapId)) (this.dropStore ??= {})[mapId] = [...(this.dropStore?.[mapId] ?? []), ...L.map(({ id, n, x, z, age, ev }) => ({ id, n, x, z, age, ev, at: Date.now() }))];
         while (this.dropItems?.length) this.removeDrop(this.dropItems.length - 1);
     },
 
