@@ -33,7 +33,7 @@ test('点検は、通れない階を見つける', () => {
 
 test('型ごとの特徴: 罠の回廊は罠が多く、広間は広く、暗闇は暗い。迷路は通路ばかり', () => {
     const avg = (kind, fn) => floors.filter((m) => m.generated.kind === kind).reduce((s, m) => s + fn(m), 0) / N;
-    const traps = (m) => count(m, '^%!|+=*'), open = (m) => m.layout.join('').replaceAll('1', '').length;
+    const traps = (m) => count(m, '^%!|+=*OPNAJVK'), open = (m) => m.layout.join('').replaceAll('1', '').length;
     assert.ok(avg('trap', traps) > avg('maze', traps) * 2 && avg('trap', traps) > 30, `罠 ${avg('trap', traps)}`);
     assert.ok(avg('hall', open) > avg('trap', open) * 1.8, '広間がいちばん広い');
     for (const m of floors) assert.equal(!!m.environment.darkness, m.generated.kind === 'dark');

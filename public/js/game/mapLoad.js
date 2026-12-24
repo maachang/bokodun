@@ -31,6 +31,7 @@ export const mapLoadMethods = {
         }
         await this.loadDeepDefs().catch((e) => console.warn('深いダンジョンの表を読めません:', e?.message));
         mapData = this.deepTripMap(mapId, mapData);   // 深いダンジョン: 開けた宝箱は、一度出るまで戻らない（js/game/deepDungeon.js）
+        if (opts.params?.fell && mapData.fallSpot) opts.spawn = mapData.fallSpot;   // 落とし穴で落ちてきた: 階段の前ではなく、階の途中に出る
         this.mapData = mapData;
         return { prevEnv, mapData };
     },
@@ -54,6 +55,7 @@ export const mapLoadMethods = {
         this.torchGlows = [];   // 松明の光（光だまり・光の輪）。ゆらぎのアニメーション用
         this.fountains = [];
         this.chompers = [];
+        this.deepTraps = []; this.blown = null;   // 深いダンジョンの罠（js/game/deepTraps.js）
         this.popSpikes = [];
         this.crumblingFloors = [];
         this.dartTraps = [];

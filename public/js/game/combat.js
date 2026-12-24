@@ -488,12 +488,15 @@ export const combatMethods = {
         this.sound.playFloorCollapse();
         this.flashDamageScreen();
         this.particles.spawnBurst(this.player.x, 0.2, this.player.z, 0xdc2626, 24, 6.0);
-        this.addPopup(`針穴へ墜落！ -${dmg}`, '#ef4444');
+        const next = this.player.fallTrapRef?.nextMap;   // 深いダンジョンの落とし穴: 1 つ下の階へ落ちる（js/game/deepTraps.js）
+        this.addPopup(next ? `下の階へ落ちた！ -${dmg}` : `針穴へ墜落！ -${dmg}`, '#ef4444');
 
         if (this.player.hp <= 0) {
             this.playerDie('奈落の底で力尽きた…');   // 墓の画面 → 最後にセーブしたギルドで復活（js/game/guild.js。落下の状態も、復活で元に戻る）
             return;
         }
+
+        if (next) { this.enterMap(next, { params: { fell: true } }); return; }
 
         // Fade black screen momentarily while crawling back to safety edge
         this.flashScreen('rgba(0, 0, 0, 0.95)');

@@ -240,11 +240,11 @@ export const chestLockMethods = {
     },
 
     // 警報: 近くの敵が、こちらに気づいて追ってくる。気づいた数を返す（固定砲台・ボスは除く）
-    chestAlarm(chest) {
+    chestAlarm(chest, range = ALARM_RANGE) {
         this.sound.playMimicGrowl?.();   // 警報の専用の音は、まだない（仮）
         let n = 0;
         for (const e of this.monsters ?? []) {
-            if (!e.active || e.isBoss || e.profile?.turret || Math.hypot(e.x - chest.x, e.z - chest.z) > ALARM_RANGE) continue;
+            if (!e.active || e.isBoss || e.profile?.turret || Math.hypot(e.x - chest.x, e.z - chest.z) > range) continue;
             e.state = 'chase'; e.lostTimer = 0; e.provokedTimer = 8;   // 攻撃されたときと同じ（monsterStatus.js の takeDamage）
             n++;
         }

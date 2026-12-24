@@ -520,6 +520,48 @@
     "message": "外に出る",
     "description": "最終ダンジョンの入口の間の、外への扉。入ってきた場所へ戻る"
   },
+  "deep_trap_pit": {
+    "type": "deep_trap",
+    "trap": "pit",
+    "solid": false,
+    "description": "落とし穴。踏むと、必ず 1 階下へ落ちる（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_gas": {
+    "type": "deep_trap",
+    "trap": "gas",
+    "solid": false,
+    "description": "毒ガス。踏むと 1 回だけ噴き出す（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_needle": {
+    "type": "deep_trap",
+    "trap": "needle",
+    "solid": false,
+    "description": "麻痺のトゲ（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_alarm": {
+    "type": "deep_trap",
+    "trap": "alarm",
+    "solid": false,
+    "description": "警報。半径 12 マスの敵が追ってくる（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_warp": {
+    "type": "deep_trap",
+    "trap": "warp",
+    "solid": false,
+    "description": "転送の罠。同じ階の別の場所へ飛ばされる（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_blow": {
+    "type": "deep_trap",
+    "trap": "blow",
+    "solid": false,
+    "description": "吹き飛ばしの突風（5 秒周期）（最終ダンジョン。js/game/deepTraps.js）"
+  },
+  "deep_trap_rock": {
+    "type": "deep_trap",
+    "trap": "rock",
+    "solid": false,
+    "description": "落石。通路を 8 秒ふさぐ（最終ダンジョン。js/game/deepTraps.js）"
+  },
   "deep_boss_gate": {
     "type": "door",
     "texture": "door",

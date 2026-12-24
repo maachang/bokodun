@@ -78,6 +78,7 @@ export const stateInitMethods = {
         this.torchGlows = [];   // 松明の光（光だまり・光の輪）。ゆらぎのアニメーション用
         this.fountains = [];
         this.chompers = [];
+        this.deepTraps = []; this.blown = null;   // 深いダンジョンの罠（js/game/deepTraps.js）
         this.popSpikes = [];
         this.crumblingFloors = [];
         this.dartTraps = [];

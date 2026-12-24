@@ -9,18 +9,21 @@ export const TILES = {
     '1': 'brick_wall', '<': 'stairs_stone_up', '>': 'stairs_stone_down', T: 'cave_torch',
     W: 'treasure_chest_wood', U: 'treasure_chest_copper', I: 'treasure_chest_iron', S: 'treasure_chest_silver', G: 'treasure_chest_gold', B: 'treasure_chest_black', R: 'treasure_chest_rainbow',
     '^': 'spike_trap', '%': 'electric_barrier', '!': 'pop_crumbling_floor', '*': 'wall_dart_trap',            // HARD: 踏めば、ほぼ必ず受ける（崩れる床は、走れない人もいるので、こちらに入れる。矢は、すぐ横の壁から飛ぶ）
+    O: 'deep_trap_pit', P: 'deep_trap_gas', N: 'deep_trap_needle', A: 'deep_trap_alarm', J: 'deep_trap_warp',   // HARD: 踏むと作動する罠（js/game/deepTraps.js）
+    V: 'deep_trap_blow', K: 'deep_trap_rock',                                                                 // 吹き飛ばし（周期）・落石（通路を 8 秒ふさぐ）
     '|': 'pop_chomper', '+': 'fire_jet_trap', '=': 'rail_buzzsaw'                                              // 周期で動く。タイミングを見れば、無傷で通れる
 };
-export const HARD = new Set(['^', '%', '!', '*']);
+export const HARD = new Set(['^', '%', '!', '*', 'O', 'P', 'N', 'A', 'J']);
+const TIMED = '|+=VK';   // 待てば通れる罠
 const CHEST_CHAR = { wood: 'W', copper: 'U', iron: 'I', silver: 'S', gold: 'G', black: 'B', rainbow: 'R' };
 export const CHESTS = new Set(Object.values(CHEST_CHAR));
 
 // 型ごとの形と数（草案・仮）。size: 1 辺のマス。lane: 通路に置く（よけられる）罠と数。floor: 部屋の床に置く罠と数。foes: 敵の数。dark: 明かりなしの視界（1 マス = 4）
 export const KINDS = {
-    maze: { label: '迷路', size: 35, wall: 6, foes: 9, chests: [2, 3], lane: { set: [], n: 0 }, floor: { set: ['!', '*'], n: 12 }, torches: 14 },
-    trap: { label: '罠の回廊', size: 47, wall: 6, foes: 8, chests: [2, 3], lane: { set: ['|', '+', '='], n: 20 }, floor: { set: ['^', '%', '!', '*'], n: 30 }, torches: 16 },
-    hall: { label: '広間', size: 45, wall: 7, foes: 14, turrets: 4, chests: [1, 2], lane: { set: [], n: 0 }, floor: { set: [], n: 0 }, torches: 22 },
-    dark: { label: '暗闇', size: 46, wall: 6, foes: 10, chests: [2, 3], lane: { set: [], n: 0 }, floor: { set: ['^', '!', '*'], n: 20 }, torches: 0, dark: { near: 1, far: 14 } }
+    maze: { label: '迷路', size: 35, wall: 6, foes: 9, chests: [2, 3], lane: { set: ['K'], n: 6 }, floor: { set: ['O', 'J'], n: 12 }, torches: 14 },
+    trap: { label: '罠の回廊', size: 47, wall: 6, foes: 8, chests: [2, 3], lane: { set: ['|', '+', '=', '|', '+', '=', 'K'], n: 20 }, floor: { set: ['^', '%', '!', '*', 'O', 'P', 'N', 'A', 'J', 'V'], n: 32 }, torches: 16 },
+    hall: { label: '広間', size: 45, wall: 7, foes: 14, turrets: 4, chests: [1, 2], lane: { set: [], n: 0 }, floor: { set: ['A', 'V', 'V'], n: 16 }, torches: 22 },
+    dark: { label: '暗闇', size: 46, wall: 6, foes: 10, chests: [2, 3], lane: { set: [], n: 0 }, floor: { set: ['O', 'P', '^'], n: 20 }, torches: 0, dark: { near: 1, far: 14 } }
 };
 
 /** 種（seed）から、同じ並びの乱数を作る（同じ種なら、同じ階になる。調べ直し・テスト用） */
@@ -181,7 +184,7 @@ function placeChests(f, r, ends, count, table) {
 
 function placeTraps(f, r, ends, chests, K) {
     const free = (x, y) => at(f, x, y) === '0' && !near(ends.start, x, y, 2) && !near(ends.goal, x, y, 1);
-    const clear = (x, y) => DIRS.every(([dx, dy]) => !HARD.has(at(f, x + dx, y + dy)) && !'|+='.includes(at(f, x + dx, y + dy)));   // 罠は、続けて並べない（1 つごとに、待つ所がある）
+    const clear = (x, y) => DIRS.every(([dx, dy]) => !HARD.has(at(f, x + dx, y + dy)) && !TIMED.includes(at(f, x + dx, y + dy)));   // 罠は、続けて並べない（1 つごとに、待つ所がある）
     let n = 0;
     for (const [x, y] of shuffle(r, [...f.lanes])) {
         if (n >= K.lane.n) break;
@@ -229,7 +232,19 @@ function placeFoes(f, r, ends, K, kind, band) {
     };
     place(K.turrets ?? 0, 9, () => band.turret);
     place(K.foes, 4, (x, y) => (kind === 'dark' ? band.dark : open(x, y) ? [...band.wide, ...band.slim] : band.slim));
-    return Object.fromEntries(Object.entries(chars).map(([id, c]) => [c, id]));
+    return { enemies: Object.fromEntries(Object.entries(chars).map(([id, c]) => [c, id])), foes: put };
+}
+
+// 落とし穴で落ちてきたとき・転送の罠で出る所: 階段へ行ける、何もない床。敵・罠・両端から離す
+function pickSpots(f, r, ends, foes, n) {
+    const d = walkFrom(f.g, ends.start.fx, ends.start.fy), out = [];
+    const quiet = (x, y) => [-1, 0, 1].every((b) => [-1, 0, 1].every((a) => '01T'.includes(at(f, x + a, y + b)))) && !foes.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 5);
+    for (const [x, y] of shuffle(r, [...d.keys()].map((k) => k.split(',').map(Number)))) {
+        if (out.length >= n) break;
+        if (at(f, x, y) !== '0' || near(ends.start, x, y, 4) || near(ends.goal, x, y, 4) || !quiet(x, y) || out.some((s) => Math.abs(s.x - x) + Math.abs(s.z - y) < 5)) continue;
+        out.push({ x, z: y, angle: r() * Math.PI * 2 });
+    }
+    return out;
 }
 
 /** 作った階の点検。問題の一覧（空なら合格） */
@@ -258,7 +273,9 @@ function tryFloor(r, kind, o) {
     if (!chests.length) return null;
     placeTraps(f, r, ends, chests, K);
     placeTorches(f, r, ends, K);
-    const enemies = placeFoes(f, r, ends, K, kind, o.band), pos = (a) => ({ x: a.sx, z: a.sy, angle: a.angle });
+    const { enemies, foes } = placeFoes(f, r, ends, K, kind, o.band), spots = pickSpots(f, r, ends, foes, 6);
+    if (spots.length < 2) return null;
+    const pos = (a) => ({ x: a.sx, z: a.sy, angle: a.angle });
     const map = {
         id: o.id, name: o.name, type: 'indoor', tileSize: 4, wallHeight: K.wall, chestLoot: 'rank', spawn: pos(ends.start), enemies, legend: { ...TILES },
         environment: { hasCeiling: true, footstep: 'stone', floorType: 'stone', ceilingTexture: 'brick', ambientLight: 0x6a6478, directionalLight: 0xb0a8c8, fogColor: 0x0c0a12, skyColor: 0x0c0a12, visibility: 0.7,   // 背景は、霧と同じ色（遠くの開口部が、黒い四角に見えないように）
@@ -267,6 +284,7 @@ function tryFloor(r, kind, o) {
     };
     map.links = { [`${ends.start.x},${ends.start.y}`]: { nextMap: o.up }, [`${ends.goal.x},${ends.goal.y}`]: { nextMap: o.down } };
     map.spawnFrom = { [o.down]: pos(ends.goal) };   // 下の階から上ってきたら、下り階段の前に出る
+    Object.assign(map, { pitTo: o.down, fallSpot: spots[0], warpSpots: spots });
     return map;
 }
 
