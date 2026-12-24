@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrain as T
 import world_volcano as volcano
 import world_caves as caves
+import world_pass as final_pass
 import town_d as TD
 import town_h as TH
 import town_e as TE
@@ -212,7 +213,7 @@ def mesh_env(t, envs, j, i, ys, xs, L, bm, el, dom, sea_frac, base_ch):
 
 def pick_spawn(L, o):
     """出現位置: 中央に近い、歩ける陸のマス"""
-    solid = set(SOLID_CH) | {O.water, O.sea} | set(volcano.AVOID) | set(caves.AVOID)
+    solid = set(SOLID_CH) | {O.water, O.sea} | set(volcano.AVOID) | set(caves.AVOID) | {O.final_dungeon_door}
     cy, cx = MESH // 2, MESH // 2
     best = None
     for r in range(MESH):
@@ -274,10 +275,13 @@ def main():
             if m_under is not None: m['bridgeUnder'] = int(m_under)
             if is_swamp: m['plantTint'] = {'factor': 0.75, 'textures': ['fMarshGrass', 'fMarshWeed', 'fCattailCluster', 'fCattailSingle']}   # 湿地帯: 草・ガマ・雑草の色を暗く（75%。仮。ユーザー指示 2026-11-30）
             signs = {f'{x - i * MESH},{y - j * MESH}': msg for (y, x), msg in ROAD_SIGNS.items() if y // MESH == j and x // MESH == i}
+            foes, pass_links, pass_signs = final_pass.outer_extras(j, i)   # 最終ダンジョンへの山道（敵・入口・立て札）
+            signs.update(pass_signs)
+            if foes: m['foes'] = foes
             if signs: m['signs'] = signs   # 街道の道しるべ（マスごとの立て札の文章）
             tl, tn = town_outer_extras(t, j, i)
             rl, rn = RS.outer_extras(j, i)   # 道沿いの村・町・宿場の門
-            tl, tn = {**tl, **rl, **volcano.outer_links(j, i), **caves.outer_links(j, i)}, tn + rn   # 火山の洞窟の入口（3-11）・洞窟の入口（氷結の洞 5-17・精霊の泉洞 8-4）
+            tl, tn = {**tl, **rl, **volcano.outer_links(j, i), **caves.outer_links(j, i), **pass_links}, tn + rn   # 火山の洞窟の入口（3-11）・洞窟の入口（氷結の洞 5-17・精霊の泉洞 8-4）
             if tl: m['links'] = tl
             if tn: m['npcs'] = tn
             write_ids_map(m, os.path.join(MAPS, mid + '.json'))

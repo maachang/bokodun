@@ -7,6 +7,8 @@ import { tileBuilders } from '/js/game/tiles.js';
 import { Npc, npcWanderRadius } from '/js/npc.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
 
+const AMBUSH_REVEAL = 9;   // 山道の待ち伏せの敵が、姿を現す距離（仮。約 2 マス）
+
 export const mapLoadMethods = {
     async loadMapData(opts, mapId) {
         if (!this.objectDefinitions) {
@@ -243,15 +245,7 @@ export const mapLoadMethods = {
                 // 1. Check if char represents an enemy
                 const enemyType = mapData.enemies ? mapData.enemies[char] : null;
                 if (enemyType && this.enemyDefinitions && this.enemyDefinitions[enemyType]) {
-                    const enemyDef = this.enemyDefinitions[enemyType];
-                    const m = new Monster(enemyType, wx, wz, this.textures, enemyDef);
-                    this.applyDeepRank?.(m);   // 深い階の敵の引き上げ（js/game/deepDungeon.js）
-                    this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
-                    m.floorY = this.heightLevelAtTile(r, c) * this.heightStep;
-                    this.attachMonsterHooks(m);
-                    m.sprite.position.y = m.floorY;
-                    this.monsters.push(m);
-                    this.scene.add(m.sprite);
+                    this.placeEnemy(enemyType, r, c, tileSize);
                     if (!mapData.enemyFloor?.chars?.includes(char)) continue;
                     enemyTile = true;   // enemyFloor: { floor, chars }。chars の敵のマスにも、その床（ピラミッドの石の床など）を敷く
                 }
@@ -297,6 +291,22 @@ export const mapLoadMethods = {
         }
 
         unlift();   // 持ち上げ用に差し替えた scene.add を元に戻す
+        for (const f of mapData.foes ?? []) this.placeEnemy(f.type, f.z, f.x, tileSize, f);   // マスの文字を使わない敵（外のマップの山道。scripts/world/world_pass.py）
+    },
+
+    // 敵を 1 体、マス (r, c) に置く。foe: { rank: このランクの強さに引き上げる, ambush: 近づくまで姿を隠して待つ }
+    placeEnemy(type, r, c, tileSize, foe = {}) {
+        const def = this.enemyDefinitions?.[type];
+        if (!def) return;
+        const m = new Monster(type, c * tileSize + tileSize / 2, r * tileSize + tileSize / 2, this.textures, def);
+        this.applyDeepRank?.(m, foe.rank);   // 深い階の敵の引き上げ（js/game/deepDungeon.js）
+        this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
+        if (foe.ambush) { m.profile.ambushHide = { reveal: AMBUSH_REVEAL }; m.ambushHidden = m.cloaked = true; }   // 待ち伏せ（entities.js の不意打ち）
+        m.floorY = this.heightLevelAtTile(r, c) * this.heightStep;
+        this.attachMonsterHooks(m);
+        m.sprite.position.y = m.floorY;
+        this.monsters.push(m);
+        this.scene.add(m.sprite);
     },
 
     spawnNpcs(mapData, tileSize) {

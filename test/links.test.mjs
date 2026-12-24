@@ -56,7 +56,6 @@ test('建物の出入り: 建物の出口（building_exit）がある屋内マ�
             Object.values(map.links ?? {}).some(l => l.nextMap === '$back');
         if (!hasExit) continue;
         if (id === 'casino_small' || id === 'casino_big') continue;   // 賭場の複製の元（casino_rooms.py）。入口は、場所ごとの複製（casino_small_rs_NN）にある
-        if (id === 'final_00') continue;   // 最終ダンジョンの入口の間。外からの入口は、山道と一緒に作る（まだない）
         const entered = Object.values(maps).some(m => Object.values(m.links ?? {}).some(l => l.nextMap === id));
         assert.ok(entered, `${id}: 入口がない`);
     }

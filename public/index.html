@@ -700,8 +700,9 @@
                     <option value="">遺跡</option>
                     <option value="pyramid">ピラミッド</option>
                 </select>
-                <select class="sel-scene" title="最終ダンジョン（試作）" onchange="const [id, kind] = this.value.split(':'); if (id) window.game.loadMap(id, kind ? { params: { kind } } : {}); this.selectedIndex = 0; this.blur();">
+                <select class="sel-scene" title="最終ダンジョン（試作）" onchange="const [id, kind] = this.value.split(':'); if (id) window.game.loadMap(id, kind === 'pass' ? { spawn: { x: 34, z: 22, angle: Math.PI / 2 } } : kind ? { params: { kind } } : {}); this.selectedIndex = 0; this.blur();">
                     <option value="">最終ダンジョン（試作）</option>
+                    <option value="w_02_11:pass">山道の口から（外）</option>
                     <option value="final_00">入口の間から</option>
                     <option value="final_10">地下 10 階（竜）</option>
                     <option value="deep_final_11">地下 11 階から</option>

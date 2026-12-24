@@ -63,14 +63,14 @@ export const deepDungeonMethods = {
     },
 
     // ---- 深い階の敵は、階のランクの強さまで引き上げる（マップの enemyRank。ボスは、そのまま）----
-    applyDeepRank(m) {
-        const rank = this.mapData?.enemyRank, P = this.deepDefs?.[deepKeyOf(this.deepDefs, this.currentMapId)]?.power;
+    applyDeepRank(m, foeRank) {
+        const rank = foeRank ?? this.mapData?.enemyRank, P = this.deepDefs?.[foeRank ? 'final' : deepKeyOf(this.deepDefs, this.currentMapId)]?.power;   // foeRank: 最終ダンジョンへの山道の敵
         const to = P?.[rank], own = this.enemyDefinitions?.[m.type]?.rank, from = P?.[Math.max(own, Math.min(...Object.keys(P ?? {}).map(Number)))];
         if (!to || !from || m.isBoss || own >= rank || !m.stats) return false;
         m.maxHp = Math.round(m.maxHp * to.hp / from.hp); m.hp = m.maxHp;
         m.exp = Math.round(m.exp * to.exp / from.exp);
         m.stats = { ...m.stats, level: to.level };   // 攻撃の強さは、レベルで上がる（rules.js の levelBonus）
-        m.name = `${to.tag}${m.name}`;
+        if (!foeRank) m.name = `${to.tag}${m.name}`;
         return true;
     },
 

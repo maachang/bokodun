@@ -7,6 +7,7 @@ import world_swamp as swamp
 import world_veg as veg
 import world_volcano as volcano
 import world_caves as caves
+import world_pass as final_pass
 import terrain as T
 import roads
 from terrain import W, H, GW, GH, MESH, SEA, SNOW, CONIFER, FOREST, GRASS, DESERT, ROCK, TROPICAL, MINES, MINE_R
@@ -643,5 +644,6 @@ def build_tiles(t):
     _tiles_snowRegion(g)
     volcano.place(g)   # 火山地帯（3-11・3-12。world_volcano.py）
     caves.place(g)   # 洞窟の入口（氷結の洞 5-17・精霊の泉洞 8-4。world_caves.py）
+    final_pass.place(g)   # 最終ダンジョンへの山道と入口（3-14 → 3-10。world_pass.py）
 
     return obj, floor, elev

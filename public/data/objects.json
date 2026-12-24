@@ -675,6 +675,27 @@
     "message": "外に出る",
     "description": "湖畔の幽霊城の出口の扉。入ってきた場所の扉の前へ戻る"
   },
+  "final_dungeon_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffDark",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "lift": true,
+    "description": "最終ダンジョンの入口の扉（山道の奥。黒い岩の枠。行き先は map の links）"
+  },
+  "pass_signpost": {
+    "lift": true,
+    "groundShadow": true,
+    "type": "signpost",
+    "texture": "signpost",
+    "solid": true,
+    "blocksProjectiles": false,
+    "scale": [1.9, 2.0, 1.0],
+    "radius": 0.5,
+    "message": "山道",
+    "description": "最終ダンジョンへの山道の立て札（A の街の門の先・山道の口）。文章は、マップの signs"
+  },
   "snow_tower_door": {
     "type": "door",
     "texture": "door",
