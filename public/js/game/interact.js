@@ -86,6 +86,8 @@ export const interactMethods = {
         }
         // 0a. ギルドの依頼の掲示板（近くにあれば、依頼の一覧のメニューを開く。js/game/quest.js）
         if (this.nearQuestBoard()) { this.openShopMenu('quest_board'); return true; }
+        const spot = this.nearSpot?.();   // 転送の魔法陣・癒やしの泉（js/game/deepDungeon.js）
+        if (spot) { this.openShopMenu(spot.shopId); return true; }
         // 0b. 話しかけた住民が、襲撃者（ambush）だった: 正体を現して、襲いかかる
         for (const n of this.npcs ?? []) {
             if (n.ambush && Math.hypot(this.player.x - n.x, this.player.z - n.z) <= 3.0) {
@@ -136,6 +138,7 @@ export const interactMethods = {
     openChest(chest) {
         if (chest.isOpen) return;
         chest.isOpen = true;
+        this.deepChestOpened?.(chest);   // 深いダンジョン: 開けた数を覚える（js/game/deepDungeon.js）
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
         if (chest.lost) { this.sound.playChestOpen(); this.addPopup('中身は、壊れてしまった…', '#94a3b8'); return; }   // 装置が作動して、中身がなくなった（js/game/chestLock.js）
@@ -240,6 +243,7 @@ export const interactMethods = {
         if (shop.parley && ['top', 'fight', 'reveal'].includes(m.screen)) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
         if (shop.merchantGuild) return this.merchantGuildChoices(m);   // 商人ギルドの受付（js/game/guild.js）
         if (shop.guild) return this.guildChoices(m);   // 冒険者ギルドの受付（セーブ。js/game/guild.js）
+        if (shop.warp) return this.warpChoices(m);   // 転送の魔法陣（js/game/deepDungeon.js）
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
         if (m.screen === 'buy') {
             // 販売一覧は 1 画面に SHOP_PAGE_SIZE 件ずつ。多いときはページ送り（←→ か「次のページ」）
@@ -261,7 +265,7 @@ export const interactMethods = {
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, shop);   // 売る（js/game/sell.js）
         if (shop.inn) {   // 宿屋: 泊まる（HP・MP・スタミナの全回復。宿代は、場所で変わる）
             const price = this.innPrice(shop);
-            return [{ label: `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
+            return [{ label: shop.restLabel ?? `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
                 { label: 'やめる', act: () => this.closeShopMenu() }];
         }
         if (shop.routes) {   // 渡し場: 行き先と船賃の一覧（選ぶと、船賃を払って乗船）
@@ -281,7 +285,7 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`, weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
         const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';

@@ -1,7 +1,17 @@
 {
- "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。built: いま作ってある階まで（その階の奥は、封じられた扉）",
+ "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合・power は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。fixed: 固定の階（scripts/world/final_dungeon.py で作る）と、転送の魔法陣で出る位置。bands の enemyRank: 敵の強さを、このランク（enemyRanks.json。9 = SS・10 = SSS）まで引き上げる（ボスでない SS・SSS の敵が、まだいないため）",
  "final": {
-  "name": "最終ダンジョン", "floors": 30, "built": 9, "outside": "w_02_09",
+  "name": "最終ダンジョン", "floors": 30,
+  "fixed": {
+   "0": { "map": "final_00", "label": "入口の間", "spawn": { "x": 5, "z": 9, "angle": 3.14159 } },
+   "10": { "map": "final_10", "label": "地下 10 階", "spawn": { "x": 10, "z": 7, "angle": 0 } },
+   "20": { "map": "final_20", "label": "地下 20 階", "spawn": { "x": 11, "z": 7, "angle": 0 } },
+   "30": { "map": "final_30", "label": "地下 30 階", "spawn": { "x": 14, "z": 7, "angle": 0 } }
+  },
+  "power": {
+   "7": { "level": 50, "hp": 72, "exp": 600 }, "8": { "level": 60, "hp": 81, "exp": 1200 },
+   "9": { "level": 80, "hp": 97, "exp": 2400, "tag": "深層の" }, "10": { "level": 99, "hp": 112, "exp": 5000, "tag": "最深部の" }
+  },
   "kinds": { "maze": 30, "trap": 30, "hall": 20, "dark": 20 },
   "bands": [
    { "to": 9,
@@ -9,7 +19,19 @@
      "slim": ["arch_demon", "cerberus", "arch_demon", "cerberus", "berserker", "wizard"],
      "dark": ["arch_demon", "cerberus", "vampire", "assassin"],
      "turret": ["gargoyle"],
-     "chests": { "silver": 60, "gold": 40 } }
+     "chests": { "silver": 60, "gold": 40 } },
+   { "to": 19, "enemyRank": 9,
+     "wide": ["hydra", "manticore", "griffon", "iron_golem"],
+     "slim": ["arch_demon", "cerberus", "berserker", "wizard", "guard_elite"],
+     "dark": ["arch_demon", "cerberus", "wizard"],
+     "turret": ["gargoyle"],
+     "chests": { "silver": 30, "gold": 60, "black": 10 } },
+   { "to": 29, "enemyRank": 10,
+     "wide": ["hydra", "hydra", "manticore", "ogre_general"],
+     "slim": ["arch_demon", "arch_demon", "cerberus", "guard_elite"],
+     "dark": ["arch_demon", "cerberus"],
+     "turret": ["gargoyle"],
+     "chests": { "gold": 70, "black": 25, "rainbow": 5 } }
   ]
  }
 }

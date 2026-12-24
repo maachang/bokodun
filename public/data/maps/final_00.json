@@ -1,0 +1,75 @@
+{
+ "id": "final_00",
+ "name": "最終ダンジョン　入口の間",
+ "type": "indoor",
+ "tileSize": 4,
+ "wallHeight": 7,
+ "chestLoot": "rank",
+ "spawn": {
+  "x": 8,
+  "z": 11,
+  "angle": 0
+ },
+ "environment": {
+  "hasCeiling": true,
+  "footstep": "stone",
+  "floorType": "stone",
+  "ceilingTexture": "brick",
+  "ambientLight": 10130600,
+  "directionalLight": 11577544,
+  "fogColor": 789010,
+  "skyColor": 789010,
+  "visibility": 1.0,
+  "fogNear": 14,
+  "fogFar": 90
+ },
+ "legend": {
+  "1": "brick_wall",
+  ">": "stairs_stone_down",
+  "X": "deep_dungeon_exit",
+  "T": "cave_torch",
+  "M": "deep_warp_circle"
+ },
+ "enemies": {},
+ "nextMap": "w_02_09",
+ "links": {
+  "8,3": {
+   "nextMap": "deep_final_01"
+  }
+ },
+ "spawnFrom": {
+  "deep_final_01": {
+   "x": 8,
+   "z": 5,
+   "angle": 3.141592653589793
+  }
+ },
+ "spots": [
+  {
+   "x": 5,
+   "z": 8,
+   "shopId": "deep_warp",
+   "floor": 0,
+   "notice": "【Eキー】転送の魔法陣を使う"
+  }
+ ],
+ "layout": [
+  "11111111111111111",
+  "11111111111111111",
+  "11111111111111111",
+  "11111111>11111111",
+  "111T000000000T111",
+  "11100000000000111",
+  "11100000000000111",
+  "11100000000000111",
+  "11100M00000000111",
+  "11100000000000111",
+  "11100000000000111",
+  "11100000000000111",
+  "111T000000000T111",
+  "11111111X11111111",
+  "11111111111111111",
+  "11111111111111111",
+  "11111111111111111"
+ ]
+}

@@ -952,5 +952,21 @@
       "highMage": "上位の魔法使い系"
     },
     "_comment": "隠者の塔の賢者（台帳 5 章の変人枠。ユーザー指示 2026-12-19「おまかせ」）。話す・魔法を教わる（魔法ギルドで売らない上級魔法の解放。購入の仕組みは魔法ギルドと同じ）。戦闘は選べない。セリフ・教える魔法・値段は草案・仮"
+  },
+  "deep_warp": { "name": "転送の魔法陣", "title": "転送の魔法陣　どこへ飛びますか？", "warp": true, "spot": true },
+  "deep_rest": { "name": "癒やしの泉", "title": "癒やしの泉", "inn": true, "spot": true, "price": 0, "restLabel": "泉のそばで休む", "_comment": "最終ダンジョンの区切りの階の休める場所。無料（仮）。宿屋と同じ全回復" },
+  "deep_shop": {
+    "name": "行商人の店",
+    "keeper": "merchant_man",
+    "_comment": "最終ダンジョンの区切りの階の店（ユーザー決定 2026-12-20: たいまつを売る店を置く）。たいまつ以外の品は草案・仮。値段は items.json と同じ",
+    "goods": [
+      { "itemId": "torch", "name": "たいまつ", "price": 40 },
+      { "itemId": "high_potion", "name": "ハイポーション", "price": 200 },
+      { "itemId": "mana_water", "name": "魔力の水", "price": 75 },
+      { "itemId": "stamina_potion", "name": "活力の薬", "price": 75 },
+      { "itemId": "venom_cure", "name": "猛毒消し", "price": 150 },
+      { "itemId": "paralysis_cure", "name": "麻痺治し", "price": 100 },
+      { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
+    ]
   }
 }

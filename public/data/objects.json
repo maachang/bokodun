@@ -518,9 +518,9 @@
     "interactionDistance": 2.2,
     "nextMap": "$back",
     "message": "外に出る",
-    "description": "最終ダンジョンの地下 1 階の、外への扉。入ってきた場所へ戻る"
+    "description": "最終ダンジョンの入口の間の、外への扉。入ってきた場所へ戻る"
   },
-  "deep_dungeon_sealed": {
+  "deep_boss_gate": {
     "type": "door",
     "texture": "door",
     "frameTexture": "brick",
@@ -528,9 +528,14 @@
     "ceilingTexture": "brick",
     "solid": true,
     "interactionDistance": 2.2,
-    "nextMap": "$back",
-    "message": "この先は、まだ封じられている。外へ戻される…",
-    "description": "最終ダンジョンの、作ってある所のいちばん奥の扉（仮。区切りの階ができたら、階段に変える）。外へ戻る"
+    "bossGate": true,
+    "description": "最終ダンジョンの区切りの階の、封印の扉。階のボスを全部倒すと、開く（js/game/deepDungeon.js）"
+  },
+  "deep_warp_circle": {
+    "type": "floor_tile",
+    "texture": "magicCircle",
+    "solid": false,
+    "description": "転送の魔法陣（最終ダンジョンの区切りの階・入口の間。E キーで、一度着いた階へ飛べる。js/game/deepDungeon.js）"
   },
   "cathedral_crypt_exit": {
     "type": "door",

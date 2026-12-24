@@ -9,7 +9,7 @@ const D = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/dat
 const dir = copyGameModules('deep-');
 const { GameEngine } = await import(path.join(dir, 'game.js'));
 const F = await import(path.join(dir, 'game', 'floorGen.js'));
-const { deepFloorSpec, isDeepMap } = await import(path.join(dir, 'game', 'deepDungeon.js'));
+const { deepFloorSpec } = await import(path.join(dir, 'game', 'deepDungeon.js'));
 const defs = D('deepDungeons.json'), objects = D('objects.json'), enemies = D('enemies.json');
 const KIND = Object.keys(F.KINDS), N = 60;
 const floors = KIND.flatMap((kind) => Array.from({ length: N }, (_, i) => F.generateFloor(i * 7919 + 1, { ...deepFloorSpec(defs, 'deep_final_03'), kind })));
@@ -70,17 +70,6 @@ test('同じ種なら同じ階、違う種なら違う階。型の割合は、�
     const r = F.seeded(5), n = {};
     for (let i = 0; i < 4000; i++) { const k = F.pickWeight(r, defs.final.kinds); n[k] = (n[k] ?? 0) + 1; }
     for (const [k, w] of Object.entries(defs.final.kinds)) assert.ok(Math.abs(n[k] / 40 - w) < 4, `${k} ${n[k] / 40}`);
-});
-
-test('階のつながり: 1 階は外への扉、途中は上り下り、作ってあるいちばん奥は封じられた扉。ない階は作れない', () => {
-    const at = (n) => F.generateFloor(9, deepFloorSpec(defs, `deep_final_0${n}`)), next = (m) => Object.values(m.links).map((l) => l.nextMap);
-    assert.deepEqual(next(at(1)), ['deep_final_02']);
-    assert.equal(count(at(1), 'X'), 1);
-    assert.deepEqual(next(at(5)).sort(), ['deep_final_04', 'deep_final_06']);
-    assert.deepEqual(next(at(9)), ['deep_final_08']);
-    assert.equal(count(at(9), 'Z'), 1);
-    for (const id of ['deep_final_00', 'deep_final_10', 'deep_nothing_01', 'cave']) assert.equal(deepFloorSpec(defs, id), null, id);
-    assert.ok(isDeepMap('deep_final_01') && !isDeepMap('cave') && !isDeepMap(undefined));
 });
 
 test('ゲームへのつなぎ: 入るたびに作り直して覚えない。落ちた物も、前の形のまま残らない。宝箱は箱のランクの中身', async () => {

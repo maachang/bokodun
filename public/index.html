@@ -700,13 +700,18 @@
                     <option value="">遺跡</option>
                     <option value="pyramid">ピラミッド</option>
                 </select>
-                <select class="sel-scene" title="最終ダンジョン（試作。地下 1〜9 階）" onchange="const v = this.value; if (v) window.game.loadMap('deep_final_01', v === 'any' ? {} : { params: { kind: v } }); this.selectedIndex = 0; this.blur();">
+                <select class="sel-scene" title="最終ダンジョン（試作）" onchange="const [id, kind] = this.value.split(':'); if (id) window.game.loadMap(id, kind ? { params: { kind } } : {}); this.selectedIndex = 0; this.blur();">
                     <option value="">最終ダンジョン（試作）</option>
-                    <option value="any">地下 1 階から（型はおまかせ）</option>
-                    <option value="maze">1 階を迷路で</option>
-                    <option value="trap">1 階を罠の回廊で</option>
-                    <option value="hall">1 階を広間で</option>
-                    <option value="dark">1 階を暗闇で</option>
+                    <option value="final_00">入口の間から</option>
+                    <option value="final_10">地下 10 階（竜）</option>
+                    <option value="deep_final_11">地下 11 階から</option>
+                    <option value="final_20">地下 20 階（魔王軍の幹部）</option>
+                    <option value="deep_final_21">地下 21 階から</option>
+                    <option value="final_30">地下 30 階（3 ボス）</option>
+                    <option value="deep_final_01:maze">1 階を迷路で</option>
+                    <option value="deep_final_01:trap">1 階を罠の回廊で</option>
+                    <option value="deep_final_01:hall">1 階を広間で</option>
+                    <option value="deep_final_01:dark">1 階を暗闇で</option>
                 </select>
                 <button class="btn-workshop" onclick="openWorkshop(); this.blur();">🎨 AI工房 (sdServer)</button>
             </div>

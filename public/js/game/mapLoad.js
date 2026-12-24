@@ -29,6 +29,8 @@ export const mapLoadMethods = {
                 return null;   // 読めなかった（呼び出し側が、読み込みを打ち切る）
             }
         }
+        await this.loadDeepDefs().catch((e) => console.warn('深いダンジョンの表を読めません:', e?.message));
+        mapData = this.deepTripMap(mapId, mapData);   // 深いダンジョン: 開けた宝箱は、一度出るまで戻らない（js/game/deepDungeon.js）
         this.mapData = mapData;
         return { prevEnv, mapData };
     },
@@ -241,6 +243,7 @@ export const mapLoadMethods = {
                 if (enemyType && this.enemyDefinitions && this.enemyDefinitions[enemyType]) {
                     const enemyDef = this.enemyDefinitions[enemyType];
                     const m = new Monster(enemyType, wx, wz, this.textures, enemyDef);
+                    this.applyDeepRank?.(m);   // 深い階の敵の引き上げ（js/game/deepDungeon.js）
                     this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
                     m.floorY = this.heightLevelAtTile(r, c) * this.heightStep;
                     this.attachMonsterHooks(m);

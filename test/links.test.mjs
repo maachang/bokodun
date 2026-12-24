@@ -25,6 +25,7 @@ test('建物の出入り: links の座標は扉・門のマスで、行き先と
             const [c, r] = key.split(',').map(Number);
             const def = objects[map.legend[map.layout[r][c]]];
             assert.ok(def && ['door', 'gateway', 'portal', 'stairs'].includes(def.type), `${id} ${key}: 扉・門・ポータルのマスではない`);
+            if (link.nextMap.startsWith('deep_')) continue;   // 入るたびに作り直す階（JSON はない）。つながりは test/deep_fixed.test.mjs が確かめる
             assert.ok(link.nextMap === '$back' || maps[link.nextMap], `${id} ${key}: 行き先 ${link.nextMap} がない`);
             if (link.params?.shopId) assert.ok(shops[link.params.shopId], `${id} ${key}: 店の種類 ${link.params.shopId}`);
             if (def.type === 'stairs') continue;   // 階段は、下の専用テストで調べる（戻る先ではなく、行き先での出現位置 spawn を持つ）
@@ -55,6 +56,7 @@ test('建物の出入り: 建物の出口（building_exit）がある屋内マ�
             Object.values(map.links ?? {}).some(l => l.nextMap === '$back');
         if (!hasExit) continue;
         if (id === 'casino_small' || id === 'casino_big') continue;   // 賭場の複製の元（casino_rooms.py）。入口は、場所ごとの複製（casino_small_rs_NN）にある
+        if (id === 'final_00') continue;   // 最終ダンジョンの入口の間。外からの入口は、山道と一緒に作る（まだない）
         const entered = Object.values(maps).some(m => Object.values(m.links ?? {}).some(l => l.nextMap === id));
         assert.ok(entered, `${id}: 入口がない`);
     }
@@ -63,6 +65,7 @@ test('建物の出入り: 建物の出口（building_exit）がある屋内マ�
 test('店の種類: 店主の NPC が定義されている。汎用の店マップに店主の置き場がある', () => {
     for (const [id, shop] of Object.entries(shops)) {
         if (id.startsWith('_')) continue;
+        if (shop.spot) { assert.ok(shop.name && shop.title, id); continue; }   // 転送の魔法陣・泉（店主はいない）
         assert.ok(shop.name && npcs[shop.keeper], `${id}: 店名・店主`);
         // itemId を持つ品は、items.json の定義と名前・価格が同じ
         for (const g of shop.goods ?? []) {
@@ -94,6 +97,7 @@ test('階段: 全ての階段のマスに links があり、行き先の spawn �
             if (!def || def.type !== 'stairs') continue;
             count++;
             const link = map.links?.[`${c},${r}`];
+            if (link?.nextMap.startsWith('deep_')) continue;   // 作り直す階との行き来は test/deep_fixed.test.mjs
             assert.ok(link && maps[link.nextMap], `${id} ${c},${r}: 階段の行き先（links の nextMap）がない`);
             assert.ok(link.spawn, `${id} ${c},${r}: 行き先での出現位置（spawn）がない`);
             const dest = maps[link.nextMap], s = link.spawn;

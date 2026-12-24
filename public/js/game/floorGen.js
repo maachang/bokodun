@@ -6,7 +6,7 @@
 const DIRS = [[0, -1, 'n'], [1, 0, 'e'], [0, 1, 's'], [-1, 0, 'w']];
 // 置く物の文字 → 物体（objects.json）。敵の文字は、a から順に割り当てる
 export const TILES = {
-    '1': 'brick_wall', '<': 'stairs_stone_up', '>': 'stairs_stone_down', X: 'deep_dungeon_exit', Z: 'deep_dungeon_sealed', T: 'cave_torch',
+    '1': 'brick_wall', '<': 'stairs_stone_up', '>': 'stairs_stone_down', T: 'cave_torch',
     W: 'treasure_chest_wood', U: 'treasure_chest_copper', I: 'treasure_chest_iron', S: 'treasure_chest_silver', G: 'treasure_chest_gold', B: 'treasure_chest_black', R: 'treasure_chest_rainbow',
     '^': 'spike_trap', '%': 'electric_barrier', '!': 'pop_crumbling_floor', '*': 'wall_dart_trap',            // HARD: 踏めば、ほぼ必ず受ける（崩れる床は、走れない人もいるので、こちらに入れる。矢は、すぐ横の壁から飛ぶ）
     '|': 'pop_chomper', '+': 'fire_jet_trap', '=': 'rail_buzzsaw'                                              // 周期で動く。タイミングを見れば、無傷で通れる
@@ -135,7 +135,7 @@ export function walkFrom(layout, x, y, block = HARD) {
         const [cx, cy] = queue[i], d = dist.get(`${cx},${cy}`) + 1;
         for (const [dx, dy] of DIRS) {
             const nx = cx + dx, ny = cy + dy, ch = layout[ny]?.[nx], k = `${nx},${ny}`;
-            if (ch === undefined || ch === '1' || '<>XZ'.includes(ch) || block.has(ch) || dist.has(k)) continue;
+            if (ch === undefined || ch === '1' || '<>'.includes(ch) || block.has(ch) || dist.has(k)) continue;
             dist.set(k, d); queue.push([nx, ny]);
         }
     }
@@ -237,11 +237,11 @@ export function checkFloor(map) {
     const bad = [], L = map.layout, d = walkFrom(L, map.spawn.x, map.spawn.z);
     const beside = (x, y) => DIRS.some(([dx, dy]) => d.has(`${x + dx},${y + dy}`));
     L.forEach((row, y) => [...row].forEach((ch, x) => {
-        if ('<>XZ'.includes(ch) && !beside(x, y)) bad.push(`階段・扉へ行けない ${x},${y}`);
+        if ('<>'.includes(ch) && !beside(x, y)) bad.push(`階段・扉へ行けない ${x},${y}`);
         if (CHESTS.has(ch) && !d.has(`${x},${y}`)) bad.push(`宝箱へ行けない ${x},${y}`);
         if ((x === 0 || y === 0 || x === row.length - 1 || y === L.length - 1) && ch !== '1') bad.push(`外周に穴 ${x},${y}`);
     }));
-    if (L.join('').match(/[<X]/g)?.length !== 1 || L.join('').match(/[>Z]/g)?.length !== 1) bad.push('入口・出口の数');
+    if (L.join('').match(/</g)?.length !== 1 || L.join('').match(/>/g)?.length !== 1) bad.push('入口・出口の数');
     return bad;
 }
 
@@ -252,8 +252,8 @@ function tryFloor(r, kind, o) {
     else digRooms(f, r, kind === 'trap' ? { div: 3, min: 4, max: 6, loops: 1 } : { div: 4, min: 4, max: 7, loops: 3 });
     const ends = placeEnds(f, r);
     if (!ends) return null;
-    f.g[ends.start.y][ends.start.x] = o.up ? '<' : 'X';
-    f.g[ends.goal.y][ends.goal.x] = o.down ? '>' : 'Z';
+    f.g[ends.start.y][ends.start.x] = '<';
+    f.g[ends.goal.y][ends.goal.x] = '>';
     const chests = placeChests(f, r, ends, int(r, ...K.chests), o.band.chests);
     if (!chests.length) return null;
     placeTraps(f, r, ends, chests, K);
@@ -263,15 +263,14 @@ function tryFloor(r, kind, o) {
         id: o.id, name: o.name, type: 'indoor', tileSize: 4, wallHeight: K.wall, chestLoot: 'rank', spawn: pos(ends.start), enemies, legend: { ...TILES },
         environment: { hasCeiling: true, footstep: 'stone', floorType: 'stone', ceilingTexture: 'brick', ambientLight: 0x6a6478, directionalLight: 0xb0a8c8, fogColor: 0x0c0a12, skyColor: 0x0c0a12, visibility: 0.7,   // 背景は、霧と同じ色（遠くの開口部が、黒い四角に見えないように）
             fogNear: 8, fogFar: kind === 'hall' ? 110 : 36, ...(K.dark && { darkness: K.dark }) },
-        layout: f.g.map((row) => row.join('')), links: {}, generated: { kind }
+        layout: f.g.map((row) => row.join('')), ...(o.band.enemyRank && { enemyRank: o.band.enemyRank }), generated: { kind }
     };
-    if (o.up) map.links[`${ends.start.x},${ends.start.y}`] = { nextMap: o.up };
-    if (o.down) { map.links[`${ends.goal.x},${ends.goal.y}`] = { nextMap: o.down }; map.spawnFrom = { [o.down]: pos(ends.goal) }; }   // 下の階から上ってきたら、下り階段の前に出る
-    if (o.outside) map.nextMap = o.outside;   // 戻る先の記録がないとき（テスト用のメニューから入ったとき）の、出口の行き先
+    map.links = { [`${ends.start.x},${ends.start.y}`]: { nextMap: o.up }, [`${ends.goal.x},${ends.goal.y}`]: { nextMap: o.down } };
+    map.spawnFrom = { [o.down]: pos(ends.goal) };   // 下の階から上ってきたら、下り階段の前に出る
     return map;
 }
 
-/** 階を 1 つ作る。o: { id, name, kind?, kinds（型 → 割合）, band（敵・宝箱の表）, up, down（つながる階の ID。なければ、外への扉・封じられた扉）, outside }。同じ seed なら、同じ階 */
+/** 階を 1 つ作る。o: { id, name, kind?, kinds（型 → 割合）, band（敵・宝箱の表）, up, down（つながる階の ID） }。同じ seed なら、同じ階 */
 export function generateFloor(seed, o) {
     const r = seeded(seed), kind = KINDS[o.kind] ? o.kind : pickWeight(r, o.kinds);
     for (let i = 0; i < 50; i++) {

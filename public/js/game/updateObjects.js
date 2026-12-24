@@ -11,7 +11,9 @@ export const updateObjectMethods = {
                 // Open door when approaching within 2.4 units, close when far away (>3.2 units)
                 // 扉が自分の前側（向いている側）にあるときだけ開く。後ろ向きに近づいたり、後ろ移動（S / ↓）中は開かない
                 const inFront = (d.x - this.player.x) * -Math.sin(this.player.angle) + (d.z - this.player.z) * -Math.cos(this.player.angle) > 0;
-                if (distToPlayer < 2.4 && !d.isOpen && inFront && !this.keys.backward && d.link?.nextMap && this.shopClosed?.(d.link)) {   // 営業時間外の店: 扉は閉まったまま
+                if (!d.isOpen && this.gateBarred?.(d)) {   // 封印の扉: ボスを倒すまで、開かない（js/game/deepDungeon.js）
+                    // 閉まったまま。案内は、画面下の帯（updateGuidance の gateNotice）
+                } else if (distToPlayer < 2.4 && !d.isOpen && inFront && !this.keys.backward && d.link?.nextMap && this.shopClosed?.(d.link)) {   // 営業時間外の店: 扉は閉まったまま
                     // 閉まったまま。案内は、画面下の帯（updateGuidance の closedDoorNotice）に、近くにいる間、出し続ける
                 } else if (distToPlayer < 2.4 && !d.isOpen && inFront && !this.keys.backward) {
                     d.isOpen = true;
@@ -100,6 +102,10 @@ export const updateObjectMethods = {
             activeSignIcon = '💬';
         } else if ((activeSignMessage = this.closedDoorNotice?.() ?? null) !== null) {   // 営業時間外の店の扉の近く（js/game/life.js）
             activeSignIcon = '🚪';
+        } else if ((activeSignMessage = this.gateNotice?.() ?? null) !== null) {   // 封印の扉（js/game/deepDungeon.js）
+            activeSignIcon = '🔒';
+        } else if ((activeSignMessage = this.spotNotice?.() ?? null) !== null) {   // 転送の魔法陣・癒やしの泉
+            activeSignIcon = '✨';
         } else if (this.signposts && this.signposts.length > 0) {
             for (const s of this.signposts) {
                 const distToSign = Math.hypot(this.player.x - s.x, this.player.z - s.z);
