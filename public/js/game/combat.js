@@ -138,7 +138,7 @@ export const combatMethods = {
             return true;
         }
         const isDead = m.takeDamage(p.damage, { x: p.dirX, z: p.dirZ, magic: !isArrow });
-        this.addPopup(m.lastBlocked ? 'ガード!' : `${p.label || 'ファイア'}! -${p.damage}`, m.lastBlocked ? '#94a3b8' : '#f97316', m.x, m.z);
+        if (!this.wardFeedback?.(m, p.damage, !isArrow)) this.addPopup(m.lastBlocked ? 'ガード!' : `${p.label || 'ファイア'}! -${p.damage}`, m.lastBlocked ? '#94a3b8' : '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
@@ -217,7 +217,7 @@ export const combatMethods = {
             }
             const isDead = m.takeDamage(damage, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
+            if (!this.wardFeedback?.(m, damage, true)) this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
@@ -245,7 +245,7 @@ export const combatMethods = {
             }
             const isDead = m.takeDamage(damage, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
+            if (!this.wardFeedback?.(m, damage, true)) this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
@@ -313,8 +313,8 @@ export const combatMethods = {
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする
     applyPlayerStatus(type, opt = {}) {
-        const names = { poison: '毒', venom: '猛毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い' };
-        const colors = { poison: '#a3e635', venom: '#65a30d', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc' };
+        const names = { poison: '毒', venom: '猛毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い', armorDown: '防御低下' };
+        const colors = { poison: '#a3e635', venom: '#65a30d', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc', armorDown: '#f59e0b' };
         if (this.isStatusImmune(type === 'venom' ? 'poison' : type)) return false;   // アクセサリで無効（毒・麻痺。猛毒は、毒の無効が効く。accessory.js）
         this.player.status ??= {};
         const cur = this.player.status[type];

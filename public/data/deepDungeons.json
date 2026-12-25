@@ -15,6 +15,14 @@
    "beast_den": "山の獣の巣", "wyvern_nest": "ワイバーンの巣", "ghost_castle": "湖畔の幽霊城", "ice_cave": "氷結の洞",
    "volcano_cave": "火山の洞窟", "snow_tower": "雪山の塔", "dragon_valley": "竜の谷"
   },
+  "bosses": {
+    "_note": "主（ボス）の強化（js/game/deepBoss.js。草案・仮）。hp: HP の倍率。ward: バリア（js/monster/ward.js）。inflict: 当たると防御が下がる",
+    "hp": 3,
+    "skills": {
+      "diamond_golem": {"ward": {"warn": 1.5, "up": 5, "cool": 15, "absorb": 0.1, "reflect": 0.3, "color": "#7dd3fc"}, "inflict": [{"type": "armorDown", "chance": 0.35, "t": 8, "scale": 0.5}]},
+      "mithril_golem": {"ward": {"warn": 1.5, "up": 5, "cool": 15, "absorb": 0.1, "reflect": 0.3, "color": "#c4b5fd"}, "inflict": [{"type": "armorDown", "chance": 0.35, "t": 8, "scale": 0.5}]}
+    }
+  },
   "power": {
    "7": { "level": 50, "hp": 72, "exp": 600 }, "8": { "level": 60, "hp": 81, "exp": 1200 },
    "9": { "level": 80, "hp": 97, "exp": 2400, "tag": "深層の" }, "10": { "level": 99, "hp": 112, "exp": 5000, "tag": "最深部の" }

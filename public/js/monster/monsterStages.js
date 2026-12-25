@@ -164,7 +164,7 @@ export const monsterStageMethods = {
             }
         }
         if (pr) {
-            if (pr.regen && this.hp < this.maxHp && this.hitTimer <= 0) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.015 * dt);
+            if (pr.regen && this.hp < this.maxHp && this.hitTimer <= 0) this.hp = Math.min(this.maxHp, this.hp + (this.regenHp ?? this.maxHp) * 0.015 * dt);
             if (pr.enrage) {
                 const en = this.hp < this.maxHp * 0.5;
                 if (en !== this.enraged) { this.enraged = en; this.speed = this.baseSpeed * (en ? 1.35 : 1); }

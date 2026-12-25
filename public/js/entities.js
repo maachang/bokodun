@@ -5,6 +5,7 @@ import { monsterStageMethods } from '/js/monster/monsterStages.js';
 import { monsterInitMethods } from '/js/monster/monsterInit.js';
 import { monsterSenseMethods } from '/js/monster/monsterSenses.js';
 import { monsterStatusMethods } from '/js/monster/monsterStatus.js';
+import { wardMethods } from '/js/monster/ward.js';
 import { rareSparkleMethods } from '/js/monster/rareSparkle.js';
 
 import { ENEMY_ICON_MAP, SENSE_DEFAULT_RANGE, SENSE_DEFAULT_ANGLE, SENSE_NEAR_DIST, SENSE_DRAW_SCALE, STEALTH_DRAW_MULT, HIT_FLASH_TIME, HIT_WHITE_TIME, APPEAR_FADE_TIME, STEALTH_FADE_BAND, LOST_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION } from '/js/monster/constants.js';
@@ -164,6 +165,7 @@ export class Monster {
         if (!this.active) return;
 
         this.updateStatus(dt);
+        this.updateWard(dt);   // バリア（js/monster/ward.js）
         this.updateSparkle(dt);   // レアのきらめき（js/monster/rareSparkle.js）
 
         // Knockback decay
@@ -250,6 +252,6 @@ export class Monster {
 
 
 // 部品の Monster のメソッドを、組み込む
-Object.assign(Monster.prototype, monsterStageMethods, monsterInitMethods, monsterSenseMethods, monsterStatusMethods, rareSparkleMethods);
+Object.assign(Monster.prototype, monsterStageMethods, monsterInitMethods, monsterSenseMethods, monsterStatusMethods, rareSparkleMethods, wardMethods);
 
 export { Projectile } from '/js/projectile.js';   // 飛び道具は /js/projectile.js（従来どおり、entities.js からも読める）

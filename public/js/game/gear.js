@@ -145,6 +145,8 @@ export const gearMethods = {
         const def = parts.length ? R.rollDefense(d, parts, job) : { defense: 0, fumble: false };
         const guard = p.buffs?.defenseRate;   // プロテクション: 防御値が上がる
         if (guard?.t > 0) def.defense = Math.floor(def.defense * guard.rate);
+        const down = p.status?.armorDown;   // 防御低下（最終ダンジョンのゴーレム。js/game/deepBoss.js）
+        if (down?.t > 0) def.defense = Math.floor(def.defense * (down.scale ?? 0.5));
         const attack = def.fumble ? Math.floor(amount * d.combat.critDamageMultiplier) : amount;
         return R.damageTaken(d, attack, {
             defense: def.defense, vit: this.effAbilities().vit, dodge: R.dodgeValue(d, this.effAbilities().agi, p.level, job),

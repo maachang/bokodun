@@ -304,7 +304,7 @@ export const movementMethods = {
             const label = atk.kind === 'miss' ? 'ミス!' : atk.kind === 'fumble' ? `ファンブル -${pDmg}` : crit ? `クリティカル! -${pDmg}` : `ボコッ! -${pDmg}`;
             const label2 = bonus > 0 ? `${label}（追加 +${bonus}）` : label;
             const guarded = atk.kind !== 'miss' && monster.lastBlocked;
-            this.addPopup(guarded ? 'ガード!' : label2, guarded || atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);
+            if (atk.kind === 'miss' || !this.wardFeedback?.(monster, pDmg, false)) this.addPopup(guarded ? 'ガード!' : label2, guarded || atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);
             this.notifyEnemyEngaged(monster);
 
             if (isDead) this.onEnemyDefeated(monster);   // 経験値・ドロップ・宝箱・倒す依頼の数え・制覇の印（js/game/quest.js）

@@ -68,6 +68,7 @@ export const monsterStatusMethods = {
             const dot = (knockDir.x * Math.sin(this.facing) + knockDir.z * Math.cos(this.facing)) / len;
             if (dot < -Math.cos(gd.arc / 2 * Math.PI / 180)) { amount *= gd.reduction; this.lastBlocked = true; }
         }
+        amount = this.absorbByWard(amount);   // バリア（js/monster/ward.js）
         this.hp -= amount;
         this.hitTimer = HIT_FLASH_TIME;
         this.provokedTimer = 8;   // 攻撃されたら、縄張りの外へ逃げられても、しばらく追う
@@ -91,6 +92,7 @@ export const monsterStatusMethods = {
     updateDeath(dt) {
         if (this.slamMesh) this.clearSlam();
         if (this.sparks) this.clearSparkle();
+        this.clearWard();
         this.deathTimer += dt;
         const t = this.deathTimer;
         const mat = this.spriteMat;
