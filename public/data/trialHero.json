@@ -1,0 +1,16 @@
+{
+ "_note": "お試しの冒険者（開発用。左上の「現在位置」→「お試しの冒険者」。js/game/trialHero.js）。職業・能力値・装備・薬・魔法は、すべて草案・仮。能力値は人間の範囲（最大 25）で、合計は初期の冒険者と同じ 98。装備の重さは、筋力で持てる最大。セーブデータには残らない。",
+ "level": 80,
+ "gold": 10000,
+ "inventory": { "high_potion": 20, "stamina_elixir": 5, "venom_cure": 3, "paralysis_cure": 3, "revive_potion": 1, "return_stone": 1, "torch": 3, "key": 3 },
+ "jobs": {
+  "knight": { "abilities": { "dex": 14, "agi": 11, "str": 20, "vit": 18, "intel": 9, "mnd": 9, "end": 17 }, "equip": { "armor": "breastplate", "helm": "steel_helm", "shield": "kite_shield" }, "stock": ["morning_star", "long_sword"], "melee": "morning_star" },
+  "paladin": { "abilities": { "dex": 13, "agi": 10, "str": 18, "vit": 17, "intel": 9, "mnd": 17, "end": 14 }, "equip": { "armor": "studded_leather" }, "stock": ["war_hammer", "long_sword", "holy", "high_heal", "protection", "cure_poison"], "melee": "war_hammer", "magic": "high_heal", "inventory": { "mana_spring": 5 } },
+  "spellsword": { "abilities": { "dex": 12, "agi": 11, "str": 17, "vit": 15, "intel": 16, "mnd": 13, "end": 14 }, "equip": { "armor": "studded_leather" }, "stock": ["war_hammer", "long_sword", "thunder_bolt", "fire", "ice_javelin", "enchant"], "melee": "war_hammer", "magic": "thunder_bolt", "inventory": { "mana_spring": 10 } },
+  "assassin": { "abilities": { "dex": 20, "agi": 20, "str": 14, "vit": 14, "intel": 9, "mnd": 9, "end": 12 }, "equip": { "armor": "studded_leather" }, "stock": ["dagger", "short_sword", "short_bow"], "melee": "dagger", "magic": "short_bow" },
+  "ninja": { "abilities": { "dex": 18, "agi": 20, "str": 16, "vit": 14, "intel": 9, "mnd": 9, "end": 12 }, "equip": { "armor": "studded_leather" }, "stock": ["dagger", "long_sword", "short_bow"], "melee": "dagger", "magic": "short_bow" },
+  "wizard": { "abilities": { "dex": 10, "agi": 12, "str": 10, "vit": 14, "intel": 22, "mnd": 18, "end": 12 }, "equip": { "armor": "studded_leather" }, "stock": ["dagger", "magic_staff", "thunder_bolt", "fire", "ice_javelin", "flare", "meteor_strike", "air_cutter"], "melee": "dagger", "focus": "magic_staff", "magic": "thunder_bolt", "inventory": { "mana_spring": 20 } },
+  "bishop": { "abilities": { "dex": 10, "agi": 11, "str": 13, "vit": 15, "intel": 15, "mnd": 22, "end": 12 }, "equip": { "armor": "studded_leather" }, "stock": ["morning_star", "magic_staff", "holy", "turn_undead", "purification", "high_heal", "protection", "cure_poison"], "melee": "morning_star", "focus": "magic_staff", "magic": "holy", "inventory": { "mana_spring": 20 } },
+  "mystic": { "abilities": { "dex": 10, "agi": 12, "str": 10, "vit": 14, "intel": 20, "mnd": 20, "end": 12 }, "equip": { "armor": "studded_leather" }, "stock": ["dagger", "magic_staff", "thunder_bolt", "fire", "holy", "high_heal", "protection", "energy_veil"], "melee": "dagger", "focus": "magic_staff", "magic": "thunder_bolt", "inventory": { "mana_spring": 20 } }
+ }
+}

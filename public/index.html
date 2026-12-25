@@ -705,6 +705,11 @@
                     <option value="">遺跡</option>
                     <option value="pyramid">ピラミッド</option>
                 </select>
+                <select class="sel-scene" id="trialJob" autocomplete="off" title="お試しの冒険者（セーブデータには残りません）">
+                    <option value="">お試しの冒険者</option>
+                </select>
+                <button class="btn-workshop" id="trialEnd" style="display: none;">↩ 元の冒険者に戻す</button>
+                <span id="trialNote" style="font-size: 12px; color: #fbbf24;"></span>
                 <select class="sel-scene" title="最終ダンジョン（試作）" onchange="const [id, kind] = this.value.split(':'); if (id) window.game.loadMap(id, kind === 'pass' ? { spawn: { x: 34, z: 22, angle: Math.PI / 2 } } : kind ? { params: { kind } } : {}); this.selectedIndex = 0; this.blur();">
                     <option value="">最終ダンジョン（試作）</option>
                     <option value="w_02_11:pass">山道の口から（外）</option>

@@ -13,6 +13,7 @@ import { MENU, keymap, MSG_SIZES, prefs } from '/js/playUiData.js';
 import { GEAR_KINDS, GEAR_NAMES } from '/js/game/gear.js';
 import { iconTag } from '/js/game/itemDefs.js';
 import { initEnding } from '/js/endingUi.js';
+import { initTrial } from '/js/trialUi.js';
 import { TalkTyper } from '/js/talkType.js';
 
 // 本体は、ここから先
@@ -30,6 +31,7 @@ export function initPlayUi(game) {
     initBodies(S);
     initTalk(S);
     initEnding(S);
+    initTrial(S);
     initKeys(S);
     initTimeAndFit(S);
     game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die, ending: S.ending, closeWin: () => S.closeWin(), questChanged: () => S.questChanged?.() };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
@@ -128,6 +130,7 @@ function initWindow(S) {
         S.setBack(null);
         S.setBody('<h3>開発用（マップ切り替え・AI工房・エフェクトテストなど）</h3>');
         E.winBody.appendChild(E['region-debug']);
+        S.openTrial();
         S.openWindow(null);
     };
     on(E['panel-location'], 'click', S.openDebug);

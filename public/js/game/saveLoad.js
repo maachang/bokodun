@@ -3,6 +3,8 @@
 //   データの形は、保存データの仕様（docs/character-spec.md 9-3。検証は validates/character.js）。位置は保存しない（再開はギルド）。
 //   まだ保存しない項目: 宝箱・ボス・ゲーム内時間・クエスト・ギルドの預かり・プレイ時間（つながっていない仕組み）。
 // 保存の場所は、冒険者ギルド（セーブ）。起動時に、保存済みなら読み込む（なければ player.json の初期値のまま）。
+import { TRIAL_SAVE_MESSAGE } from '/js/game/trialHero.js';
+
 const STOCK_SIZE = 9;
 const DEFAULT_NAME = '冒険者';   // 名前は、作成の画面（create.html）で決める。保存データに名前がないときの、念のための既定値
 
@@ -150,6 +152,7 @@ export const saveLoadMethods = {
 
     // セーブ（冒険者ギルド）。戻り値: { ok: true } / { ok: false, message }
     async saveCharacter() {
+        if (this.trial) return { ok: false, message: TRIAL_SAVE_MESSAGE };   // お試しの冒険者（js/game/trialHero.js）は、保存しない
         const body = { name: this.characterName || DEFAULT_NAME, status: 'confirmed', rev: this.saveRev ?? 1, data: this.buildSaveData() };
         try {
             const res = await this.postAuthed('/api/character', body);
