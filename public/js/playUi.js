@@ -12,6 +12,7 @@ const { $, refs, on, html, show, hide, raw } = jhtml;
 import { MENU, keymap, MSG_SIZES, prefs } from '/js/playUiData.js';
 import { GEAR_KINDS, GEAR_NAMES } from '/js/game/gear.js';
 import { iconTag } from '/js/game/itemDefs.js';
+import { initEnding } from '/js/endingUi.js';
 import { TalkTyper } from '/js/talkType.js';
 
 // 本体は、ここから先
@@ -28,9 +29,10 @@ export function initPlayUi(game) {
     initWindow(S);
     initBodies(S);
     initTalk(S);
+    initEnding(S);
     initKeys(S);
     initTimeAndFit(S);
-    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die, closeWin: () => S.closeWin(), questChanged: () => S.questChanged?.() };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
+    game.ui = { setPaused: S.setPaused, setBosses: S.setBosses, die: S.die, ending: S.ending, closeWin: () => S.closeWin(), questChanged: () => S.questChanged?.() };   // 店のメニュー（interact.js）が、開閉のときに呼ぶ。ボスの HP バー（game/bossBar.js）が、setBosses を呼ぶ
     S.renderSlots(); S.renderMenu(); S.showTime(); S.fit();
     // 動きの確認は、ブラウザのコンソールから（例: mock.die()、mock.bossHit()、mock.talk('村人', '…')、mock.guild()）
     window.mock = { die: () => S.game.playerDie(), guild: S.guild, talk: S.talk, openDebug: S.openDebug, bossHit: S.bossHit, bossEnd: S.bossEnd };
@@ -77,7 +79,7 @@ function initStock(S) {
     S.renderJob = () => {
         const j = game.player?.jobs;
         if (!j || !game.rules) return;
-        E.charName.textContent = game.characterName || '';
+        E.charName.textContent = `${game.isHero?.() ? '英雄 ' : ''}${game.characterName || ''}`;   // 英雄: エンディングを見たあとの称号
         E.jobMain.textContent = game.jobName(j.primary);
         E.levelText.textContent = game.player.level;   // 一時停止中（訓練所のメニューなど）も、変更を映す
         E.expText.textContent = j.expStock;
@@ -95,8 +97,8 @@ function initWindow(S) {
     const { E, game } = S;
     S.markMenu = (id) => document.querySelectorAll('.mi').forEach(el => el.classList.toggle('on', el.dataset.id === id));
     S.setPaused = () => {
-        S.paused = E.win.style.display === 'block' || (E.talk.style.display === 'flex' && !game.shopMenu?.live) || E.death.style.display === 'flex';
-        E.pauseBadge.style.display = S.paused ? 'block' : 'none';
+        S.paused = E.win.style.display === 'block' || (E.talk.style.display === 'flex' && !game.shopMenu?.live) || E.death.style.display === 'flex' || !!S.endingOpen?.();
+        E.pauseBadge.style.display = S.paused && !S.endingOpen?.() ? 'block' : 'none';
         game.uiPaused = S.paused;
     };
     // デバッグ用のパネル（region-debug）は、ダイアログの中身を作り直すとき、壊れないよう、先にパネル置き場へ戻す
@@ -347,6 +349,7 @@ function initTalk(S) {
 function initKeys(S) {
     const { E } = S;
     on(document, 'keydown', e => {
+        if (S.endingOpen()) { e.preventDefault(); if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) S.endingNext(); return; }   // エンディング（js/endingUi.js）
         if (S.keyCapture) {
             if (e.key.length === 1 && !/^[1-9]$/.test(e.key) && e.key !== ' ') { const k = e.key.toLowerCase(); Object.keys(keymap).forEach(id => { if (keymap[id] === k && id !== S.keyCapture) keymap[id] = keymap[S.keyCapture]; }); keymap[S.keyCapture] = k; S.renderMenu(); }
             S.keyCapture = null; e.preventDefault(); return S.openWin('setting');

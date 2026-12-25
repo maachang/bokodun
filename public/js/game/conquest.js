@@ -14,10 +14,11 @@ export const conquestMethods = {
 
     // 敵を倒したときに呼ぶ。その場所のボスが残っていなければ、制覇の印を付ける。付けたら true
     conquestOnKill(m) {
-        const name = this.deepDefs?.final?.seal?.[this.currentMapId], st = this.questState(), mark = markOf(this.currentMapId);
+        const F = this.deepDefs?.final, last = !!F && this.currentMapId === F.fixed[F.floors].map, name = last ? F.name : F?.seal?.[this.currentMapId], st = this.questState(), mark = markOf(this.currentMapId);
         if (!name || !m.isBoss || (st.events ?? []).includes(mark)) return false;
         if ((this.monsters ?? []).some((o) => o !== m && o.isBoss && o.active !== false && o.hp > 0)) return false;
         st.events = [...(st.events ?? []), mark];
+        if (last) return true;   // 最下層: このあと、エンディング（js/game/ending.js の updateEnding）
         const v = this.conquestView();
         this.conquestSay(1500, `「${name}」を制覇！　制覇の印 ${v.have} / ${v.need}`, '#fbbf24');
         if (!v.left.length) this.conquestSay(4000, 'すべての印がそろった。北の雪山の奥で、封印が解けた', '#a78bfa');
