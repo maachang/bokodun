@@ -60,6 +60,7 @@ export const monsterStatusMethods = {
     // knockScale: ノックバックの強さの倍率（既定 1.0。大剣・メイスなどが大きくする）
     takeDamage(amount, knockDir, knockScale = 1.0) {
         amount = amount * (this.damageTakenScale ?? 1);
+        const raw = amount;   // 盾で減る前の 1 発（硬質の判定に使う）
         // 盾持ち: 正面からの近接・矢は、防ぐ（ダメージが減る）。魔法（knockDir.magic）は防げない
         this.lastBlocked = false;
         const gd = this.profile?.guard;
@@ -68,6 +69,9 @@ export const monsterStatusMethods = {
             const dot = (knockDir.x * Math.sin(this.facing) + knockDir.z * Math.cos(this.facing)) / len;
             if (dot < -Math.cos(gd.arc / 2 * Math.PI / 180)) { amount *= gd.reduction; this.lastBlocked = true; }
         }
+        // 硬質: 弱い 1 発は通らず、1 になる（燃焼＝knockDir なし は、対象外。js/game/enemyDefense.js）
+        this.lastHard = !!knockDir && raw > 1 && raw < (this.hardLimit ?? 0);
+        if (this.lastHard) amount = 1;
         amount = this.absorbByWard(amount);   // バリア（js/monster/ward.js）
         this.hp -= amount;
         this.hitTimer = HIT_FLASH_TIME;

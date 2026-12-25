@@ -1,6 +1,6 @@
 // バリア（結界）: 光って知らせる → 張る（受けたダメージを吸い取る） → 切れる・破られる → しばらくして、また張る。Monster のメソッド（this は Monster。public/js/entities.js が組み込む）
-//   this.ward（定義）がある敵だけ（最終ダンジョンのゴーレム 2 体。public/data/deepDungeons.json の bosses.skills。js/game/deepBoss.js が付ける）。
-//   ward: { warn 予兆の秒・up 張っている秒・cool 張り直すまでの秒・absorb 吸い取る量（最大 HP に対する割合）・reflect 魔法を跳ね返す割合・color }
+//   this.ward（定義）がある敵だけ。最終ダンジョンのゴーレム 2 体は public/data/deepDungeons.json の bosses.skills（js/game/deepBoss.js が付ける）、ほかの敵は combat.json の enemyDefense.barrier（js/game/enemyDefense.js が付ける）。
+//   ward: { warn 予兆の秒・up 張っている秒・cool 張り直すまでの秒・absorb 吸い取る量（最大 HP に対する割合）・reflect 魔法を跳ね返す割合・color・first 最初に張るまでの秒・once 1 回きり }。up がなければ、破られるまで切れない
 import * as THREE from '/js/three.module.js';
 
 let texture = null;
@@ -17,14 +17,14 @@ function wardTexture() {
 export const wardMethods = {
     updateWard(dt) {
         const W = this.ward;
-        if (!W || !this.active) return;
+        if (!W || !this.active || this.wardState === 'done') return;
         this.wardState ??= 'cool';
-        this.wardTimer ??= W.cool * (0.4 + Math.random() * 0.3);   // 最初は、戦い始めて少したってから（2 体が、同時に張らないようにずらす）
+        this.wardTimer ??= W.first ?? W.cool * (0.4 + Math.random() * 0.3);   // 最初は、戦い始めて少したってから（2 体が、同時に張らないようにずらす）
         if (this.wardState === 'cool' && this.state !== 'chase') return;   // 気付かれていない間は、進まない
         this.wardTimer -= dt;
         if (this.wardTimer <= 0) {
             if (this.wardState === 'cool') this.setWard('warn', W.warn);
-            else if (this.wardState === 'warn') { this.wardLeft = this.maxHp * W.absorb; this.setWard('up', W.up); }
+            else if (this.wardState === 'warn') { this.wardLeft = Math.round(this.maxHp * W.absorb); this.setWard('up', W.up ?? Infinity); }
             else this.setWard('cool', W.cool);
         }
         if (this.wardMesh) {
@@ -37,7 +37,7 @@ export const wardMethods = {
 
     setWard(state, sec) {
         this.wardState = state; this.wardTimer = sec;
-        if (state === 'cool') this.clearWard();
+        if (state === 'cool' || state === 'done') this.clearWard();
         else if (!this.wardMesh) {
             this.wardMesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: wardTexture(), color: this.ward.color ?? '#7dd3fc', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
             this.wardMesh.position.set(0, 0.5, 0); this.wardMesh.renderOrder = 2;
@@ -53,7 +53,7 @@ export const wardMethods = {
         this.wardLeft -= amount;
         if (this.wardLeft > 0) return 0;
         const over = -this.wardLeft;
-        this.setWard('cool', this.ward.cool);
+        if (this.ward.once) this.setWard('done', 0); else this.setWard('cool', this.ward.cool);   // once: 1 回きり（通常の敵）
         return over;
     },
 

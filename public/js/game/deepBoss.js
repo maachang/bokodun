@@ -18,19 +18,14 @@ export const deepBossMethods = {
 
     wardNotice(m, state) {
         if (state === 'warn') { this.sound?.playSelfSpell?.('veil'); this.addPopup?.(`${m.name}が、バリアを張ろうとしている！`, '#7dd3fc', m.x, m.z); }
-        else if (state === 'cool' && m.lastWarded && m.wardLeft <= 0) this.addPopup?.('バリアを破った！', '#fde68a', m.x, m.z);
+        else if (state !== 'up' && m.lastWarded && m.wardLeft <= 0) this.addPopup?.('バリアを破った！', '#fde68a', m.x, m.z);
     },
 
     // 攻撃がバリアに吸われたときの表示と、魔法の反射。吸われていたら true（呼んだ側は、ふつうのダメージの表示を出さない）
     wardFeedback(m, damage, magic) {
         if (!m.lastWarded) return false;
-        this.addPopup('バリア!', '#7dd3fc', m.x, m.z);
-        const back = magic ? Math.floor(damage * (m.ward?.reflect ?? 0)) : 0;
-        if (back > 0 && !this.player.isInvincible) {
-            const dx = this.player.x - m.x, dz = this.player.z - m.z, d = Math.hypot(dx, dz) || 1;
-            this.addPopup(`魔法が跳ね返された！ -${back}`, '#ef4444');
-            this.playerTakeDamage(back, { x: dx / d, y: 0, z: dz / d }, 0.4);   // 防具では減らない（source を渡さない）
-        }
+        if (m.wardState === 'up') this.addPopup('バリア!', '#7dd3fc', m.x, m.z);   // 破った一撃は、「バリアを破った！」だけを出す
+        if (magic) this.reflectMagic(Math.floor(damage * (m.ward?.reflect ?? m.reflectRate ?? 0)), m);   // js/game/enemyDefense.js
         return true;
     }
 };

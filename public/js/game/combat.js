@@ -138,7 +138,7 @@ export const combatMethods = {
             return true;
         }
         const isDead = m.takeDamage(p.damage, { x: p.dirX, z: p.dirZ, magic: !isArrow });
-        if (!this.wardFeedback?.(m, p.damage, !isArrow)) this.addPopup(m.lastBlocked ? 'ガード!' : `${p.label || 'ファイア'}! -${p.damage}`, m.lastBlocked ? '#94a3b8' : '#f97316', m.x, m.z);
+        if (!this.defenseFeedback?.(m, p.damage, !isArrow)) this.addPopup(m.lastBlocked ? 'ガード!' : `${p.label || 'ファイア'}! -${p.damage}`, m.lastBlocked ? '#94a3b8' : '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
@@ -217,7 +217,7 @@ export const combatMethods = {
             }
             const isDead = m.takeDamage(damage, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.wardFeedback?.(m, damage, true)) this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
+            if (!this.defenseFeedback?.(m, damage, true)) this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
@@ -245,7 +245,7 @@ export const combatMethods = {
             }
             const isDead = m.takeDamage(damage, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.wardFeedback?.(m, damage, true)) this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
+            if (!this.defenseFeedback?.(m, damage, true)) this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
@@ -266,6 +266,7 @@ export const combatMethods = {
 
     // 敵に、ゲーム側の処理（地形・召喚・範囲攻撃）をつなぐ
     attachMonsterHooks(m) {
+        this.applyEnemyDefense?.(m);   // 硬質・結界・反射（js/game/enemyDefense.js）
         m.terrainBlock = (mm, x, z) => this.monsterTerrainBlocked(mm, x, z);   // 地上の敵は、崖・毒沼へ進まない
         m.summonHook = (owner, type, max) => this.summonMinion(owner, type, max);
         m.slamHook = (owner, pos, radius, mult) => this.slamAttack(owner, pos, radius, mult);
