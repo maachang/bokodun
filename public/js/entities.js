@@ -169,11 +169,7 @@ export class Monster {
         this.updateSparkle(dt);   // レアのきらめき（js/monster/rareSparkle.js）
 
         // Knockback decay
-        if (this.knockback.lengthSq() > 0.001) {
-            this.x += this.knockback.x * dt;
-            this.z += this.knockback.z * dt;
-            this.knockback.multiplyScalar(Math.max(0, 1 - dt * 10));
-        }
+        this.applyKnockback(dt, colliders);   // 壁では止まる（js/monster/monsterStatus.js）
 
         // Hit flash: blink red and visible
         if (this.hitTimer > 0) {

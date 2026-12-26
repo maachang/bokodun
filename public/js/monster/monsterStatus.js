@@ -57,6 +57,20 @@ export const monsterStatusMethods = {
         this.stunTimer = Math.max(this.stunTimer, seconds);
     },
 
+    // ノックバックで動かす。壁には入らない: 横（x）・縦（z）を別々に調べ、壁へ向かう分だけ止める（壁に沿って滑る）。
+    //   すでに壁に重なっているときは、その壁の中心から離れる向きだけ動ける（奥へは押し込まない）
+    applyKnockback(dt, colliders = []) {
+        const k = this.knockback, r = this.radius;
+        if (k.lengthSq() <= 0.001) return;
+        const over = (c, x, z) => !c.disabled && x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r;
+        const blocked = (x, z) => colliders.some((c) => over(c, x, z) && !(over(c, this.x, this.z) &&
+            (x - this.x) * (this.x - (c.minX + c.maxX) / 2) + (z - this.z) * (this.z - (c.minZ + c.maxZ) / 2) > 0));
+        const nx = this.x + k.x * dt, nz = this.z + k.z * dt;
+        if (!blocked(nx, this.z)) this.x = nx;
+        if (!blocked(this.x, nz)) this.z = nz;
+        k.multiplyScalar(Math.max(0, 1 - dt * 10));
+    },
+
     // knockScale: ノックバックの強さの倍率（既定 1.0。大剣・メイスなどが大きくする）
     takeDamage(amount, knockDir, knockScale = 1.0) {
         amount = amount * (this.damageTakenScale ?? 1);
