@@ -8,7 +8,7 @@
 export const forcedQuestMethods = {
     isForcedQuest(id) { return !!this.questDefs?.forcedQuests?.[id]; },
 
-    // 依頼主に、まだ会っていないか（強制依頼だけ。会うまでは、目標が進まない）
+    // 依頼主に、まだ会っていないか（強制依頼と、断れる直接依頼だけ。会うまでは、目標が進まない）
     questNeedsMeet(def, cur) { return !!def?.meet && !cur?.met; },
 
     // いま来る強制依頼の ID（なければ null）。今のランク以下のうち、ランクの高いものから
@@ -41,7 +41,7 @@ export const forcedQuestMethods = {
         const cur = this.questState().current;
         if (!cur || cur.met || !this.forcedBrief(npc)) return;
         cur.met = true;
-        this.addPopup?.('依頼主の話を聞いた', this.questDefs.forced.color);
+        this.addPopup?.('依頼主の話を聞いた', (this.isForcedQuest(cur.id) ? this.questDefs.forced : this.questDefs.direct).color);
         this.questChanged();
     },
 

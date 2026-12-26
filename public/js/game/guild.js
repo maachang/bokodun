@@ -10,6 +10,7 @@ export const guildMethods = {
     guildChoices(m) {
         if (['store', 'storeQty', 'take', 'takeQty'].includes(m.screen)) return this.guildStorageChoices(m);   // 預かり（js/game/guildStorage.js）
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, this.shops?.[m.shopId]);   // 素材を売る（js/game/sell.js）
+        if (m.screen === 'direct') return this.directChoices(m);   // 名指しの依頼が来た（js/game/directQuest.js）
         this.questCheckExpire?.();   // キャンセル期限を過ぎた依頼は、ここでも取り消す
         return [
             { label: 'セーブする', act: async () => {

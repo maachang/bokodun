@@ -50,7 +50,7 @@ export const saveLoadMethods = {
             magics: [...p.magics],
             autoUse: { ...(p.autoUse ?? {}) },   // 道具の自動使用の ON/OFF（js/game/autoUse.js）
             world: { gameTime: Math.floor(this.gameMinutes?.() ?? 0) },   // ゲーム内の分（js/game/clock.js）
-            quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done], ...(this.questState().forcedNext ? { forcedNext: this.questState().forcedNext } : {}), ...(this.questState().events?.length ? { events: [...this.questState().events] } : {}) },   // 依頼（js/game/quest.js）
+            quest: { current: this.questState().current ? { ...this.questState().current } : null, done: [...this.questState().done], ...(this.questState().forcedNext ? { forcedNext: this.questState().forcedNext } : {}), ...(this.questState().directNext ? { directNext: this.questState().directNext } : {}), ...(this.questState().directLast ? { directLast: this.questState().directLast } : {}), ...(this.questState().events?.length ? { events: [...this.questState().events] } : {}) },   // 依頼（js/game/quest.js）
             guild: { lastId: this.guildLastId ?? null, contribution: this.advContribution ?? 0, rank: this.advRankId?.() ?? 'G', merchantContribution: this.merchContribution ?? 0, merchantRank: this.guildRankId?.('merchant') ?? 'G', storage: { ...this.guildBox().items }, gear: Object.fromEntries(Object.entries(this.guildBox().gear).map(([id, g]) => [id, { ...g }])) }   // 最後にセーブしたギルドと、預かり（js/game/guild.js・guildStorage.js）   // 最後にセーブしたギルドのマップ ID（死んだときの復活先。js/game/guild.js）
         };
     },
@@ -75,6 +75,8 @@ export const saveLoadMethods = {
             const q = data.quest, c = q.current;
             this.quest = { current: c && this.questDef(c.id) ? { id: c.id, acceptedAt: isInt(c.acceptedAt, 0, Number.MAX_SAFE_INTEGER) ? c.acceptedAt : 0, place: typeof c.place === 'string' ? c.place : '', progress: isInt(c.progress, 0, 99999) ? c.progress : 0, ...(c.met === true ? { met: true } : {}) } : null,
                 ...(isInt(q.forcedNext, 1, Number.MAX_SAFE_INTEGER) ? { forcedNext: q.forcedNext } : {}),   // 次の強制依頼が来る時刻（js/game/forcedQuest.js）
+                ...(isInt(q.directNext, 1, Number.MAX_SAFE_INTEGER) ? { directNext: q.directNext } : {}),   // 次の直接依頼が来る時刻と、最後に断った依頼（js/game/directQuest.js）
+                ...(typeof q.directLast === 'string' && this.isDirectQuest?.(q.directLast) ? { directLast: q.directLast } : {}),
                 ...(Array.isArray(q.events) ? { events: q.events.filter((x) => typeof x === 'string') } : {}),   // 見たイベント（js/game/parley.js）
                 done: Array.isArray(q.done) ? q.done.filter((x) => typeof x === 'string' && this.questDef(x)) : [] };
             this.questChanged?.();

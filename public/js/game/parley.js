@@ -75,7 +75,7 @@ export const parleyMethods = {
     // 住民の、いつもと違う最初のセリフ（なければ null）: 会いに行く依頼の相手（objective.talk）・イベントを待つ魔女・正体を明かしたあとの魔女
     storyBrief(npc) {
         const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
-        if (o?.type === 'visit' && o.talk && o.npc === npc.type && o.map === this.currentMapId) return o.talk;
+        if (o?.type === 'visit' && o.talk && !this.questNeedsMeet?.(this.questDef(cur.id), cur) && o.npc === npc.type && o.map === this.currentMapId) return o.talk;
         const shop = npc.shopId && this.shops?.[npc.shopId];
         if (!shop?.parley?.reveal) return null;
         return this.revealSeen(shop) ? shop.parley.reveal.after.greet : this.revealReady(shop) ? shop.parley.reveal.greet : null;

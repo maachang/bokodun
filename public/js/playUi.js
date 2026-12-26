@@ -138,14 +138,14 @@ function initWindow(S) {
     const renderQuest = () => {
         const q = S.game?.questView?.(), el = E.eventText;
         if (!el) return;
-        el.style.color = q?.forced ? q.color : '';   // 強制依頼は、通常と区別できる色
-        el.innerHTML = q ? html`${q.forced ? '【強制】' : ''}${q.name} <small style="color:${q.complete ? '#86efac' : '#9ca3af'}">（${q.progress}${q.complete ? '　達成。受付へ' : ''}）</small>` : html`<span style="color:#9ca3af">なし</span>`;
+        el.style.color = q?.color ?? '';   // 強制依頼・直接依頼は、通常と区別できる色
+        el.innerHTML = q ? html`${q.forced ? '【強制】' : q.direct ? '【直接】' : ''}${q.name} <small style="color:${q.complete ? '#86efac' : '#9ca3af'}">（${q.progress}${q.complete ? '　達成。受付へ' : ''}）</small>` : html`<span style="color:#9ca3af">なし</span>`;
     };
     S.questChanged = renderQuest;
     on(E['panel-event'], 'click', () => {
         const q = S.game?.questView?.();
         S.setBack(null);
-        S.setBody(q ? html`<h3>${q.forced ? '強制依頼' : '受注イベント'}：${q.name}</h3>
+        S.setBody(q ? html`<h3>${q.forced ? '強制依頼' : q.direct ? '直接依頼' : '受注イベント'}：${q.name}</h3>
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた日時</span><span>${q.at}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">受けた場所</span><span>${q.place}</span></div>
             <div class="cols" style="--c:7em 1fr"><span class="title">目標</span><span>${q.label}</span></div>

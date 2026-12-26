@@ -95,7 +95,7 @@ export const guildStorageMethods = {
     guildQtyStep(m, d) { m.qty = Math.max(1, Math.min(this.guildQtyMax(m), (m.qty ?? 1) + d)); m.note = ''; },
 
     guildTitle(m) {
-        return { top: this.heroGreet?.('guild') ?? '冒険者ギルド　いらっしゃいませ', store: '預ける（持ち物）', storeQty: '預ける（個数）', take: '引き出す（預かり）', takeQty: '引き出す（個数）', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen];
+        return { top: this.heroGreet?.('guild') ?? '冒険者ギルド　いらっしゃいませ', store: '預ける（持ち物）', storeQty: '預ける（個数）', take: '引き出す（預かり）', takeQty: '引き出す（個数）', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] ?? this.directOfferTitle(m);   // screen: 'direct'（js/game/directQuest.js）
     },
 
     guildInfo(m) {
@@ -105,7 +105,8 @@ export const guildStorageMethods = {
         if (m.screen === 'take') return note(`取り出すとき、1 個（1 つ）につき ${GUILD_FEE}G　所持金 ${this.player.gold ?? 0}G`);
         if (m.screen === 'takeQty') return note(`${this.items[m.qid]?.name ?? ''}を、いくつ取り出しますか？（←→ で個数）　手数料 1 個 ${GUILD_FEE}G　所持金 ${this.player.gold ?? 0}G`);
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellInfo(m, this.shops?.[m.shopId]);
-        return this.forcedInfo?.() ?? '';   // 受けている強制依頼の案内（js/game/forcedQuest.js）
+        if (m.screen === 'direct') return this.directOfferInfo(m);
+        return this.forcedInfo?.() || this.directInfo?.() || '';   // 受けている強制依頼・直接依頼の案内（js/game/forcedQuest.js・directQuest.js）
     },
 
     // 「預ける」「引き出す」の画面（一覧 store・take／個数 storeQty・takeQty）の選択肢

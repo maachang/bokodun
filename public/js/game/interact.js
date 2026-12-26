@@ -217,7 +217,7 @@ export const interactMethods = {
     // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るは js/game/inventory.js・gear.js・sell.js
     //   extra: 追加の状態。live: true なら、開いている間も時間が進む（宝箱の装置の画面。js/game/chestLock.js）
     openShopMenu(shopId, extra = {}) {
-        this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: this.shops?.[shopId]?.guild ? (this.offerForcedQuest?.() ?? '') : '', ...this.parleyStart?.(shopId) };   // 冒険者ギルドの受付: 強制依頼が来ることがある
+        this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: '', ...this.guildVisit?.(shopId), ...this.parleyStart?.(shopId) };   // 冒険者ギルドの受付: 強制依頼・直接依頼が来ることがある（js/game/directQuest.js）
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
         // 店のメニューは、ゲーム画面の一番下の、会話の枠（#talk）に出す（js/playUi.js と同じ場所）
         this.shopMenuEl = document.getElementById('talk');

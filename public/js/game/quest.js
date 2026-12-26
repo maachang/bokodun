@@ -8,7 +8,7 @@ const BOARD_RANGE = 1;   // 掲示板に話しかけられる距離（自分の�
 
 export const questMethods = {
     questState() { return (this.quest ??= { current: null, done: [] }); },
-    questDef(id) { return this.questDefs?.quests?.[id] ?? this.questDefs?.forcedQuests?.[id] ?? null; },   // forcedQuests: 強制依頼（js/game/forcedQuest.js）
+    questDef(id) { return this.questDefs?.quests?.[id] ?? this.questDefs?.forcedQuests?.[id] ?? this.questDefs?.directQuests?.[id] ?? null; },   // forcedQuests: 強制依頼（js/game/forcedQuest.js）・directQuests: 断れる直接依頼（directQuest.js）
 
     // 受けている依頼の進み具合 { have, need }（have は need までに丸める）
     questProgress(def, cur) {
@@ -24,8 +24,8 @@ export const questMethods = {
         if (!def) return null;
         const p = this.questProgress(def, cur);
         const min = cur.acceptedAt ?? 0, day = Math.floor(min / 1440) + 1, hh = String(Math.floor((min % 1440) / 60)).padStart(2, '0'), mm = String(Math.floor(min % 60)).padStart(2, '0');
-        const meet = !!this.questNeedsMeet?.(def, cur), forced = !!this.isForcedQuest?.(cur.id);
-        return { id: cur.id, name: def.name, forced, color: forced ? this.questDefs.forced.color : '', at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: meet ? '話を聞く前' : `${p.have} / ${p.need}`, deadline: this.deadlineText?.(cur, def) ?? '', label: (meet ? def.meet.label : def.objective.label) ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
+        const meet = !!this.questNeedsMeet?.(def, cur), forced = !!this.isForcedQuest?.(cur.id), direct = !!this.isDirectQuest?.(cur.id);
+        return { id: cur.id, name: def.name, forced, direct, color: forced ? this.questDefs.forced.color : direct ? this.questDefs.direct.color : '', at: `ゲーム内 ${day} 日目 ${hh}:${mm}`, place: cur.place || def.place || '', progress: meet ? '話を聞く前' : `${p.have} / ${p.need}`, deadline: this.deadlineText?.(cur, def) ?? '', label: (meet ? def.meet.label : def.objective.label) ?? '', detail: def.detail ?? '', complete: p.have >= p.need };
     },
 
     // 期限の表示（ゲーム内の日。なければ空）
@@ -80,6 +80,7 @@ export const questMethods = {
             this.addPopup?.(`強制依頼「${def.name}」に失敗しました。冒険者ランクが ${to} に下がりました`, '#ef4444');
             return true;
         }
+        if (this.isDirectQuest?.(cur.id)) this.directRest();   // 次の直接依頼まで、間を空ける
         const pt = Math.round(this.questContributionOf(def) * (this.rankDefs?.().deadline?.expired ?? 2));
         this.addGuildContribution(this.questGuildKind(def), -pt);
         st.current = null; this.questChanged();
@@ -103,6 +104,7 @@ export const questMethods = {
         const t = this.questTiming(cur, def), D = this.rankDefs?.()?.deadline ?? {};
         const late = !!t && t.now > t.soft, pt = Math.round(this.questContributionOf(def) * (late ? (D.late ?? 1) : (D.inTime ?? 0.25)));
         this.addGuildContribution(this.questGuildKind(def), -pt);
+        if (this.isDirectQuest?.(cur.id)) this.directRest(cur.id);
         st.current = null; this.questChanged();
         return { ok: true, message: `依頼「${def.name}」をキャンセルしました。${pt ? `貢献度 −${pt}` : ''}` };
     },
@@ -125,6 +127,7 @@ export const questMethods = {
         const pt = Math.round((this.questContributionOf?.(def) ?? 0) * (late ? (this.rankDefs?.()?.deadline?.lateReward ?? 0.5) : 1));   // 貢献度（js/game/guildRank.js）
         if (pt) this.addGuildContribution?.(this.questGuildKind(def), pt);
         if (this.isForcedQuest?.(cur.id)) this.forcedRest();   // 次の強制依頼まで、間を空ける
+        if (this.isDirectQuest?.(cur.id)) this.directRest();
         st.done.push(cur.id); st.current = null;
         this.questChanged();
         return { ok: true, message: `依頼「${def.name}」を達成しました。${got.length ? `報酬: ${got.join('・')}` : ''}${pt ? `　貢献度 +${pt}${late ? '（期限後のため半分）' : ''}` : ''}${def.doneNote ? `　${def.doneNote}` : ''}` };
@@ -145,6 +148,7 @@ export const questMethods = {
     questOnMeet(npc) {
         this.forcedOnMeet?.(npc);   // 強制依頼の依頼主（js/game/forcedQuest.js）
         const cur = this.questState().current, o = cur && this.questDef(cur.id)?.objective;
+        if (this.questNeedsMeet?.(cur && this.questDef(cur.id), cur)) return;   // 直接依頼の使者: 依頼主の話を聞く前に、届け先へ行っても、進まない
         if (o?.type !== 'visit' || (cur.progress ?? 0) >= 1 || o.npc !== npc.type || (o.map && o.map !== this.currentMapId)) return;
         cur.progress = 1; this.questChanged();
     },
