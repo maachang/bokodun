@@ -1031,7 +1031,7 @@ test('端の向こうの景色: 隣のマップ（斜めの角を含む 8 方向
     assert.ok(game.includes("if (def.type === 'bridge_deck') {") && game.includes('waterMats.plank'), '隣のマップの川の木の橋は、水の上に、板を描く（浅瀬に見えない）');
     assert.ok(game.includes('reversed'), '境の段差は、崖の面で埋める（隙間から空が見えない）');
     assert.ok(!game.includes('buildNeighborTerrain'), 'なめらかな面（古い方式）は、使わない');
-    assert.ok(game.includes('for (const [mat, g] of groups)'), '地形の板は、材質ごとに 1 つのメッシュにまとめる（1 マスごとにメッシュを作らない。切り替えが止まる）');
+    assert.ok(game.includes('for (const g of groups.values())'), '地形の板は、材質（地面は画像）ごとに 1 つのメッシュにまとめる（1 マスごとにメッシュを作らない。切り替えが止まる）');
     // 端の高さが 3 段以上の境は、たくさんある（この描画が効く）
     let high = 0;
     for (const id of world.grid.flat().filter(Boolean)) {

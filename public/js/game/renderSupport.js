@@ -2,6 +2,7 @@
 // 元は game.js の GameEngine のメソッド。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { TREE_SHADOW_OPACITY, CULL_CHUNK } from '/js/game/constants.js';
+import { hasGroundTint, pushTint, bakedGroundMaterial } from '/js/game/groundTint.js';
 
 export const renderSupportMethods = {
     // シーンの子をすべて取り除き、照明とカメラだけを入れ直す。
@@ -271,12 +272,13 @@ export const renderSupportMethods = {
         for (const mesh of meshes) {
             const m = mesh.material;
             if (!m || Array.isArray(m) || (m.transparent && !(m.alphaTest > 0))) continue;   // 半透明は、描画の順番が崩れるので、まとめない（切り抜き: alphaTest つきは、まとめてよい）
-            const key = [m.type, m.map?.uuid, m.color?.getHex(), m.emissive?.getHex?.(), m.side, m.opacity, m.alphaTest, m.depthWrite, m.wireframe].join('|');
+            const key = [m.type, m.map?.uuid, hasGroundTint(m) ? 'tint' : m.color?.getHex(),   // 地面の明るさは、頂点の色に移してまとめる（js/game/groundTint.js）
+                m.emissive?.getHex?.(), m.side, m.opacity, m.alphaTest, m.depthWrite, m.wireframe].join('|');
             if (!buckets.has(key)) buckets.set(key, { material: m, items: [] });
             buckets.get(key).items.push(mesh);
         }
         for (const { material, items } of buckets.values()) {
-            const pos = [], nor = [], uv = [];
+            const pos = [], nor = [], uv = [], col = [], tinted = hasGroundTint(material);
             for (const mesh of items) {
                 mesh.updateWorldMatrix(true, false);
                 let g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
@@ -284,6 +286,7 @@ export const renderSupportMethods = {
                 pos.push(g.attributes.position.array);
                 nor.push(g.attributes.normal.array);
                 uv.push(g.attributes.uv.array);
+                if (tinted) pushTint(col, mesh.material, g.attributes.position.count);
                 g.dispose();
             }
             const cat = (arrs) => { const out = new Float32Array(arrs.reduce((n, a) => n + a.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } return out; };
@@ -291,7 +294,8 @@ export const renderSupportMethods = {
             geo.setAttribute('position', new THREE.BufferAttribute(cat(pos), 3));
             geo.setAttribute('normal', new THREE.BufferAttribute(cat(nor), 3));
             geo.setAttribute('uv', new THREE.BufferAttribute(cat(uv), 2));
-            const merged = new THREE.Mesh(geo, material);
+            if (tinted) geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            const merged = new THREE.Mesh(geo, tinted ? bakedGroundMaterial(material) : material);
             this.scene.add(merged);
             for (const mesh of items) mesh.removeFromParent();
         }

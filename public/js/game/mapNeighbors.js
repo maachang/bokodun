@@ -2,6 +2,7 @@
 // 元は game/mapScenery.js（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { fetchMap } from '/js/mapFormat.js';
+import { markGroundTint, hasGroundTint, pushTint, bakedGroundMaterial } from '/js/game/groundTint.js';
 import { plantMaterial, PLANT_SINK } from '/js/game/tilesNature.js';
 import { NEIGHBOR_TERRAIN_RANGE, NEIGHBOR_OBJECT_RANGE, NEIGHBOR_PLANT_RANGE } from '/js/game/constants.js';
 
@@ -42,7 +43,7 @@ export const mapNeighborMethods = {
         for (const row of this.heightMap || []) for (const v of row) if (v > maxLv) maxLv = v;
         const [tintLo, tintHi] = mapData.heightTint ?? [0.82, 1.0];
         const tintOf = (lv) => tintLo + (tintHi - tintLo) * Math.min(1, lv / maxLv);
-        const cliffMat = new THREE.MeshLambertMaterial({ map: this.textures[mapData.cliffTexture] || this.textures.cliffGray });
+        const cliffMat = markGroundTint(new THREE.MeshLambertMaterial({ map: this.textures[mapData.cliffTexture] || this.textures.cliffGray }));
         const topMats = new Map(), sideMats = new Map();
         const matFor = (cache, lv, k, ft) => {
             const key = `${ft}|${lv}`;
@@ -61,8 +62,10 @@ export const mapNeighborMethods = {
         const visBrickMat = new THREE.MeshLambertMaterial({ map: this.textures.brick }), visWallGeos = new Map();   // 見た目の共通部品の、共有の材質・形
         const groups = new Map();
         const quad = (mat, TL, TR, BL, BR, n) => {
-            let g = groups.get(mat);
-            if (!g) { g = { pos: [], nor: [], uv: [], idx: [] }; groups.set(mat, g); }
+            const tinted = hasGroundTint(mat), key = tinted ? mat.map : mat;   // 明るさだけが違う地面は、画像ごとに 1 つにためる（明るさは頂点の色。js/game/groundTint.js）
+            let g = groups.get(key);
+            if (!g) { g = { mat: tinted ? bakedGroundMaterial(mat) : mat, pos: [], nor: [], uv: [], idx: [], col: tinted ? [] : null }; groups.set(key, g); }
+            if (tinted) pushTint(g.col, mat, 4);
             const o = g.pos.length / 3;
             for (const P of [TL, TR, BL, BR]) { g.pos.push(P[0], P[1], P[2]); g.nor.push(n[0], n[1], n[2]); }
             g.uv.push(0, 1, 1, 1, 0, 0, 1, 0);
@@ -246,11 +249,13 @@ export const mapNeighborMethods = {
 
     flushNeighborGroups(n) {
         const { waterMats, glowMats, groups } = n;
-        for (const [mat, g] of groups) {
+        for (const g of groups.values()) {
+            const mat = g.mat;
             const geo = new THREE.BufferGeometry();
             geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
             geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.nor, 3));
             geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2));
+            if (g.col) geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
             geo.setIndex(g.idx);
             const mesh = new THREE.Mesh(geo, mat);
             mesh.matrixAutoUpdate = false;

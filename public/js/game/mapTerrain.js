@@ -3,6 +3,7 @@
 import * as THREE from '/js/three.module.js';
 import { worldNeighbor } from '/js/world.js';
 import { fetchMap } from '/js/mapFormat.js';
+import { markGroundTint } from '/js/game/groundTint.js';
 
 export const mapTerrainMethods = {
     // 石畳の道（paved_road・paved_road_snow）・土の道（dirt_road）のマスなら、段差 1 の側面に貼る画像の鍵 'road:<画像>'。そうでなければ null（地面の模様のまま）
@@ -17,7 +18,7 @@ export const mapTerrainMethods = {
     //   段差 1 は、地面と同じ模様の側面（歩いて上れる）。段差 2 以上は、崖（岩肌。mapData.cliffTexture、省略は cliffGray）
     buildHeightTerrain(mapData, rows, cols, tileSize, floorMats, floorMatOf, floorTypeAt) {
         const step = this.heightStep;
-        const cliffMat = new THREE.MeshLambertMaterial({ map: this.textures[mapData.cliffTexture] || this.textures.cliffGray });
+        const cliffMat = markGroundTint(new THREE.MeshLambertMaterial({ map: this.textures[mapData.cliffTexture] || this.textures.cliffGray }));
         // 高さごとに、地面の明るさを変える（低い所は少し暗く、高い所は明るく）。起伏が、見て分かるようにする
         //   mapData.heightTint: [最も低い所, 最も高い所] の明るさ（省略は [0.82, 1.0]）。洞窟など、段の高さを強調したいマップは、幅を広げる。
         //   heightTint があるマップは、崖の面も、上の段の高さに応じた明るさにする（段ごとの崖が、見分けやすい）
