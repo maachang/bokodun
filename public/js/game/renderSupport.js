@@ -2,6 +2,7 @@
 // 元は game.js の GameEngine のメソッド。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { TREE_SHADOW_OPACITY, CULL_CHUNK } from '/js/game/constants.js';
+import { SpriteBatch } from '/js/game/spriteBatch.js';
 import { hasGroundTint, pushTint, bakedGroundMaterial } from '/js/game/groundTint.js';
 
 export const renderSupportMethods = {
@@ -210,6 +211,10 @@ export const renderSupportMethods = {
         }
         this.cullChunks = [...chunks.values()];
         this._cullDirty = true;
+        // 板は、シーンから外して、まとめて描く（js/game/spriteBatch.js）。まとめられない板だけが、区画の Group に残る
+        this.spriteBatch?.dispose();
+        this.spriteBatch = new SpriteBatch(this.scene, this.cullChunks);
+        this.scene.onBeforeRender = (renderer, scene, camera) => this.spriteBatch.update(camera);
     },
 
     // 区画ごとに、遠い区画は隠し、近い区画は見せる。境の区画だけ、1 枚ずつ距離を測る。近い木は、材質を切り替える（ヒステリシスつき）。プレイヤーが 1 以上動いたとき・霧が変わったときだけ
