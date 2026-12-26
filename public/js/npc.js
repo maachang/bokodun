@@ -109,12 +109,16 @@ export class Npc {
     }
 
     // プレイヤーが近いときのセリフ（遠いときは null）。近づいた瞬間に 1 つ選び、離れるまで同じセリフを返す
-    speechFor(player) {
+    // extra: ふだんのセリフの代わりに、rate の割合で話すセリフ（{ lines, rate }。英雄になったあと。js/game/heroTalk.js）。なければ null
+    speechFor(player, extra = null) {
         if (this.lines.length === 0 || Math.hypot(player.x - this.x, player.z - this.z) >= this.speechRadius) {
             this.currentLine = null;
             return null;
         }
-        if (this.currentLine === null) this.currentLine = this.lines[Math.floor(Math.random() * this.lines.length)];
+        if (this.currentLine === null) {
+            const lines = extra && Math.random() < extra.rate ? extra.lines : this.lines;
+            this.currentLine = lines[Math.floor(Math.random() * lines.length)];
+        }
         return `${this.name}「${this.currentLine}」`;
     }
 }

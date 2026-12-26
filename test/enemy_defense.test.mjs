@@ -12,7 +12,7 @@ const { GameEngine } = await import(path.join(dir, 'game.js'));
 const { Monster } = await import(path.join(dir, 'entities.js'));
 const tex = new Proxy({}, { get: () => ({}) }), enemies = D('enemies.json'), combat = D('combat.json'), deep = D('deepDungeons.json'), V = combat.enemyDefense;
 const engine = (map = 'field') => Object.assign(Object.create(GameEngine.prototype), { rules: { combat }, enemyDefinitions: enemies, deepDefs: deep, currentMapId: map, log: [], hurt: [], player: { x: 0, z: 5, status: {} }, addPopup(s) { this.log.push(s); }, playerTakeDamage(n) { this.hurt.push(n); } });
-const spawn = (g, id) => { const m = new Monster(id, 0, 0, tex, { ...enemies[id], id }); m.type = id; g.applyDeepBoss(m); g.attachMonsterHooks(m); m.state = 'chase'; return m; };
+const spawn = (g, id) => { const m = new Monster(id, 0, 0, tex, { ...enemies[id], id }); m.type = id; m.facing = 0; g.applyDeepBoss(m); g.attachMonsterHooks(m); m.state = 'chase'; return m; };   // facing: 向きは乱数で決まるので、盾で防がれない向き（背後から攻撃）に固定する
 const run = (m, sec) => { for (let i = 0; i < Math.round(sec * 20); i++) m.updateWard(0.05); };
 const back = { x: 0, z: 1 };
 
