@@ -1,5 +1,5 @@
 {
- "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合・power は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。fixed: 固定の階（scripts/world/final_dungeon.py で作る）と、転送の魔法陣で出る位置。bands の enemyRank: 敵の強さを、このランク（enemyRanks.json。9 = SS・10 = SSS）まで引き上げる（ボスでない SS・SSS の敵が、まだいないため）。seal: 制覇の印が要る場所（ボスのいるダンジョン。js/game/conquest.js）",
+ "_note": "入るたびに作り直す深いダンジョン（js/game/deepDungeon.js・floorGen.js）。敵の並び・宝箱の割合・power は草案・仮。型の割合と階ごとのランクは docs/places-ledger-spec.md 8・9 章。fixed: 固定の階（scripts/world/final_dungeon.py で作る）と、転送の魔法陣で出る位置。bands の enemyRank: 敵の強さを、このランク（enemyRanks.json。9 = SS・10 = SSS）まで引き上げる（専用の SS・SSS の敵〔docs/enemy-spec.md 6 章〕は、そのまま。混ぜている S・A ランクの敵だけが対象）。seal: 制覇の印が要る場所（ボスのいるダンジョン。js/game/conquest.js）",
  "final": {
   "name": "最終ダンジョン", "floors": 30,
   "fixed": {
@@ -36,15 +36,15 @@
      "turret": ["gargoyle"],
      "chests": { "silver": 60, "gold": 40 } },
    { "to": 19, "enemyRank": 9,
-     "wide": ["hydra", "manticore", "griffon", "iron_golem"],
-     "slim": ["arch_demon", "cerberus", "berserker", "wizard", "guard_elite"],
-     "dark": ["arch_demon", "cerberus", "wizard"],
+     "wide": ["ancient_guardian", "ancient_guardian", "hydra", "griffon"],
+     "slim": ["hellhound", "hellhound", "hellhound", "wizard", "guard_elite"],
+     "dark": ["wraith", "wraith", "arch_demon"],
      "turret": ["gargoyle"],
      "chests": { "silver": 30, "gold": 60, "black": 10 } },
    { "to": 29, "enemyRank": 10,
-     "wide": ["hydra", "hydra", "manticore", "ogre_general"],
-     "slim": ["arch_demon", "arch_demon", "cerberus", "guard_elite"],
-     "dark": ["arch_demon", "cerberus"],
+     "wide": ["behemoth", "behemoth", "hydra", "manticore"],
+     "slim": ["demon_general", "demon_general", "demon_general", "cerberus", "guard_elite"],
+     "dark": ["grim_reaper", "grim_reaper", "arch_demon"],
      "turret": ["gargoyle"],
      "chests": { "gold": 70, "black": 25, "rainbow": 5 } }
   ]

@@ -649,6 +649,15 @@
     }
    ]
   },
+  "wraith": {
+   "material": "ghost_cloth",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 0.3
+    }
+   ]
+  },
   "ghoul": {
    "material": "ghoul_claw",
    "extra": [
@@ -720,6 +729,15 @@
     {
      "id": "magic_stone_xl",
      "p": 1.0
+    }
+   ]
+  },
+  "grim_reaper": {
+   "material": "deadking_relic",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 0.3
     }
    ]
   },
@@ -861,6 +879,15 @@
     {
      "id": "magic_stone_xl",
      "p": 1.0
+    }
+   ]
+  },
+  "ancient_guardian": {
+   "material": "mithril_ore",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 0.3
     }
    ]
   },
@@ -1073,6 +1100,15 @@
     }
    ]
   },
+  "hellhound": {
+   "material": "wolf_fang",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.15
+    }
+   ]
+  },
   "snow_leopard": {
    "material": "leopard_pelt",
    "extra": [
@@ -1138,6 +1174,15 @@
     {
      "id": "meat_fine",
      "p": 0.175
+    }
+   ]
+  },
+  "behemoth": {
+   "material": "chimera_mane",
+   "extra": [
+    {
+     "id": "meat_fine",
+     "p": 0.15
     }
    ]
   },
@@ -1456,6 +1501,15 @@
     {
      "id": "magic_stone_xl",
      "p": 1.0
+    }
+   ]
+  },
+  "demon_general": {
+   "material": "devil_wing",
+   "extra": [
+    {
+     "id": "magic_stone_xl",
+     "p": 0.3
     }
    ]
   },

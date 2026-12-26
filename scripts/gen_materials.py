@@ -11,16 +11,16 @@ DROP_RATE = [.5, .5, .45, .45, .4, .4, .35, .35, .3, .3]   # 通常の敵のド�
 M = [
  ('slime_jelly', 'スライムゼリー', ['slime']), ('acid_fluid', '酸の体液', ['acid_slime', 'acid_worm']),
  ('quicksilver_drop', '水銀のしずく', ['quicksilver_slime']), ('slime_core', 'スライムの核', ['slime_emperor']),
- ('old_bone', '古びた骨片', ['skeleton', 'zombie', 'lesser_vampire']), ('ghost_cloth', '霊布の切れ端', ['ghost', 'phantom', 'banshee']),
+ ('old_bone', '古びた骨片', ['skeleton', 'zombie', 'lesser_vampire']), ('ghost_cloth', '霊布の切れ端', ['ghost', 'phantom', 'banshee', 'wraith']),
  ('ghoul_claw', 'グールの爪', ['ghoul']), ('vampire_fang', '吸血鬼の牙', ['vampire', 'vampire_lord']),
- ('lich_crystal', 'リッチの魔晶', ['lich']), ('deadking_relic', '死王の遺物', ['no_life_king', 'no_life_king_f']),
+ ('lich_crystal', 'リッチの魔晶', ['lich']), ('deadking_relic', '死王の遺物', ['no_life_king', 'no_life_king_f', 'grim_reaper']),
  ('goblin_fang', 'ゴブリンの牙', ['goblin', 'goblin_archer', 'goblin_scout', 'goblin_soldier', 'goblin_king', 'goblin_emperor']),
  ('hobgoblin_hide', 'ホブゴブリンの皮', ['hobgoblin_male', 'hobgoblin_female']), ('orc_tusk', 'オークの牙', ['orc_warrior', 'orc_general', 'orc_king']),
  ('ogre_horn', 'オーガの角', ['ogre', 'ogre_general', 'ogre_king']), ('cyclops_eye', '巨人の眼球', ['cyclops']),
  ('lizard_scale', 'トカゲの鱗', ['lizardman']), ('naga_scale', 'ナーガの鱗', ['naga_male', 'naga_female']),
  ('dark_elf_charm', '闇の護符', ['dark_elf']), ('dog_fur', '犬獣人の毛皮', ['dog_warrior_male', 'dog_warrior_female']),
  ('mimic_fitting', '古びた宝箱の金具', ['mimic']), ('wood_chip', '魔木の欠片', ['wood_golem']), ('stone_chunk', '魔石の塊', ['stone_golem', 'gargoyle']),
- ('iron_lump', '鉄塊', ['iron_golem']), ('mithril_ore', 'ミスリル鉱', ['mithril_golem']), ('diamond_shard', '金剛石の欠片', ['diamond_golem']),
+ ('iron_lump', '鉄塊', ['iron_golem']), ('mithril_ore', 'ミスリル鉱', ['mithril_golem', 'ancient_guardian']), ('diamond_shard', '金剛石の欠片', ['diamond_golem']),
  ('spider_silk', '強靭な蜘蛛糸', ['tarantula_swamp']), ('wasp_sting', 'ワスプの毒針', ['parasite_wasp', 'giant_hornet']),
  ('mosquito_wing', '蚊の透明な羽', ['maria_mosquito']), ('moth_scale', '毒蛾の鱗粉', ['poison_moth']),
  ('ant_shell', '蟻の外殻', ['ant_pawn', 'ant_knight', 'ant_general', 'ant_queen']), ('centipede_fang', 'ムカデの毒牙', ['assassin_centipede']),
@@ -28,14 +28,14 @@ M = [
  ('dragonfly_wing', 'トンボの羽', ['dragonfly']), ('pillbug_plate', 'ダンゴムシの甲殻', ['armored_pillbug']),
  ('toad_skin', '毒蛙の皮', ['poison_toad', 'horned_toad']), ('snake_skin', '蛇の皮', ['cobra', 'venom_snake']), ('turtle_shell', 'カメの甲羅', ['snapping_turtle']),
  ('rat_tail', 'ねずみのしっぽ', ['giant_rat', 'sand_rat']), ('bat_wing', 'コウモリの翼膜', ['giant_bat']), ('beast_fur', '獣の毛皮', ['mandrill', 'giant_boar', 'brown_bear', 'grizzly']),
- ('wolf_fang', '狼の牙', ['great_wolf', 'fenrir', 'cerberus']), ('leopard_pelt', 'ユキヒョウの毛皮', ['snow_leopard']),
+ ('wolf_fang', '狼の牙', ['great_wolf', 'fenrir', 'cerberus', 'hellhound']), ('leopard_pelt', 'ユキヒョウの毛皮', ['snow_leopard']),
  ('griffon_feather', '鷲獅子の羽', ['griffon', 'giant_hawk', 'fat_sparrow']), ('cockatrice_feather', 'コカトリスの尾羽', ['cockatrice']),
- ('chimera_mane', 'キマイラのたてがみ', ['chimera', 'manticore']), ('rabbit_horn', '兎の角', ['horn_rabbit', 'almiraj']),
+ ('chimera_mane', 'キマイラのたてがみ', ['chimera', 'manticore', 'behemoth']), ('rabbit_horn', '兎の角', ['horn_rabbit', 'almiraj']),
  ('wyvern_scale', '飛竜の鱗', ['wyvern', 'water_dragon']), ('dragon_scale', '竜の鱗', ['red_dragon', 'green_dragon', 'white_dragon', 'earth_dragon', 'dark_dragon', 'golden_dragon', 'dragon_emperor']),
  ('hydra_fang', 'ヒドラの牙', ['hydra', 'king_hydra']),
  ('wisp_dust', '鬼火の灰', ['will_o_wisp', 'jack_o_lantern']), ('fairy_dust', '妖精の粉', ['sylph', 'gnome', 'pegasus']), ('water_essence', '水の精髄', ['undine']),
  ('fire_essence', '火の精髄', ['salamander']), ('unicorn_horn', 'ユニコーンの角', ['unicorn']), ('dullahan_armor', '首なし騎士の鎧片', ['dullahan']),
- ('demon_horn', '悪魔の角', ['lesser_demon', 'arch_demon', 'balor']), ('devil_wing', '魔王の翼片', ['arch_devil', 'demon_lord']), ('kraken_tentacle', 'クラーケンの足', ['kraken']),
+ ('demon_horn', '悪魔の角', ['lesser_demon', 'arch_demon', 'balor']), ('devil_wing', '魔王の翼片', ['arch_devil', 'demon_lord', 'demon_general']), ('kraken_tentacle', 'クラーケンの足', ['kraken']),
 ]
 mats, drops, seen = {}, {}, set()
 for mid, name, ens in M:
@@ -84,7 +84,7 @@ STONE_FAM = {'undead', 'fairy', 'demon', 'dragon', 'golem'}
 STONE_NOT = {'mimic', 'wyvern', 'water_dragon'}
 STONE_ID = lambda r: 'magic_stone_s' if r <= 3 else 'magic_stone_m' if r <= 6 else 'magic_stone_l' if r <= 8 else 'magic_stone_xl'
 MEAT_SMALL = {'giant_rat', 'sand_rat', 'giant_bat', 'horn_rabbit', 'almiraj', 'fat_sparrow', 'poison_toad', 'horned_toad', 'cobra'}
-MEAT_FINE = {'griffon', 'chimera', 'manticore', 'cerberus', 'fenrir'}
+MEAT_FINE = {'griffon', 'chimera', 'manticore', 'cerberus', 'fenrir', 'hellhound', 'behemoth'}
 for k, v in E.items():
     if v.get('family') == 'human':
         continue
