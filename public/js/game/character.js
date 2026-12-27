@@ -42,6 +42,12 @@ export const characterMethods = {
         else { p.hp = Math.min(p.hp, p.maxHp); p.mp = Math.min(p.mp, p.maxMp); p.stamina = Math.min(p.stamina, p.maxStamina); }
     },
 
+    // MP の自然回復（毎フレーム。量は、レベルで決まる。game.js の update から）
+    regenMp(dt) {
+        const p = this.player;
+        if (this.rules && p.mp < p.maxMp) p.mp = Math.min(p.maxMp, p.mp + R.mpRegen(this.rules, p.level) * dt);
+    },
+
     // ---- 武器・魔法（式は rules.js）----
 
     // 武器の重さ。持っている武器は、購入時に選んだ重さ。持っていないもの（素手など）は、購入で選べる範囲（weightRange）のうち、筋力で持てる最大（鈍器は 1.5 倍）

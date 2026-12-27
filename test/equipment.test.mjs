@@ -461,13 +461,13 @@ test('Space / F / クリックは選択中の魔法スロットを使う', async
         assert.equal(g.player.magicCooldown, 0);
     });
 
-    await t.test('ファイア: 単発・消費 MP は式（重さ・魔法力）・威力はダイス・間隔 0.35 秒。クールダウン中は撃てない', () => {
+    await t.test('ファイア: 単発・消費 MP は式（重さ・魔法力）・威力はダイス・間隔 0.8 秒。クールダウン中は撃てない', () => {
         const { g } = makeGame(M);
         withRandom(fixed(0.5), () => g.useMagic());
         assert.equal(g.projectiles.length, 1);
         assert.equal(g.projectiles[0].damage, spellPower('fire'));
         assert.equal(g.player.mp, 60 - spellMp('fire'));
-        assert.equal(g.player.magicCooldown, 0.35);
+        assert.equal(g.player.magicCooldown, 0.8);
         withRandom(fixed(0.5), () => g.useMagic());
         assert.equal(g.projectiles.length, 1);
     });
@@ -478,7 +478,7 @@ test('Space / F / クリックは選択中の魔法スロットを使う', async
         withRandom(fixed(0), () => g.useMagic());   // 乱数 0 は、失敗の範囲
         assert.equal(g.projectiles.length, 0);
         assert.equal(g.player.mp, 60 - spellMp('fire'));
-        assert.equal(g.player.magicCooldown, 0.35);
+        assert.equal(g.player.magicCooldown, 0.8);
         assert.ok(calls.popups.includes('魔法が失敗!'));
     });
 
@@ -497,10 +497,10 @@ test('Space / F / クリックは選択中の魔法スロットを使う', async
         withRandom(fixed(0.5), () => bolt.g.useMagic());
         assert.equal(bolt.g.projectiles[0].damage, spellPower('magic_bolt'));
         assert.equal(bolt.g.player.mp, 60 - spellMp('magic_bolt'));
-        assert.equal(bolt.g.player.magicCooldown, 0.2);
+        assert.equal(bolt.g.player.magicCooldown, 0.45);
     });
 
-    await t.test('杖・ロッドは、杖のダイスの結果を、魔法の攻撃値に足す（消費 MP は変えない）。ロッドは間隔が半分', () => {
+    await t.test('杖・ロッドは、杖のダイスの結果を、魔法の攻撃値に足す（消費 MP は変えない）。ロッドは間隔が 0.8 倍', () => {
         const staff = makeGame(M);
         equip(staff.g, 'magic_staff');
         withRandom(fixed(0.5), () => staff.g.useMagic());
@@ -513,7 +513,7 @@ test('Space / F / クリックは選択中の魔法スロットを使う', async
         withRandom(fixed(0.5), () => rod.g.useMagic());
         assert.equal(rod.g.projectiles[0].damage, spellPower('fire', half(items.wand.dice)));
         assert.equal(rod.g.player.mp, 60 - spellMp('fire'));
-        assert.equal(rod.g.player.magicCooldown, 0.175, '間隔 0.35 → 0.175');
+        assert.ok(Math.abs(rod.g.player.magicCooldown - 0.64) < 1e-9, '間隔 0.8 → 0.64（ワンドは 0.8 倍）');
     });
 
     await t.test('MP不足なら撃てない。消費の少ない呪文なら撃てる', () => {

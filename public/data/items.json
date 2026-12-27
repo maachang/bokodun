@@ -22,7 +22,7 @@
     "name": "ファイア",
     "kind": "spell",
     "type": "fireball",
-    "cooldown": 0.35,
+    "cooldown": 0.8,
     "speed": 14,
     "sound": "fire",
     "visual": {
@@ -85,7 +85,7 @@
     "name": "マジックボルト",
     "kind": "spell",
     "type": "fireball",
-    "cooldown": 0.2,
+    "cooldown": 0.45,
     "speed": 16,
     "sound": "bolt",
     "visual": {
@@ -562,7 +562,7 @@
     "kind": "spell",
     "element": "ice",
     "type": "fireball",
-    "cooldown": 0.5,
+    "cooldown": 0.9,
     "speed": 20,
     "sound": "ice",
     "visual": {
@@ -587,7 +587,7 @@
     "kind": "spell",
     "element": "thunder",
     "type": "fireball",
-    "cooldown": 0.45,
+    "cooldown": 0.9,
     "speed": 36,
     "sound": "bolt",
     "visual": {
@@ -607,7 +607,7 @@
     "kind": "spell",
     "element": "none",
     "type": "fireball",
-    "cooldown": 0.4,
+    "cooldown": 0.8,
     "speed": 18,
     "sound": "bolt",
     "visual": {

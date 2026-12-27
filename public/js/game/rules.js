@@ -75,6 +75,12 @@ export function maxHpMp(defs, raceId, ab, lv, job) {
     };
 }
 
+/** MP の自然回復/秒（第一職業のレベルで上がる。仮 2026-12-27） */
+export function mpRegen(defs, lv) {
+    const r = defs.combat.hpMp.mpRegen;
+    return r.base + lv * r.perLevel;
+}
+
 /** 歩く速さ・ダッシュの速さ（重さによる減速は、loadSlowRatio を、かける） */
 export function moveSpeed(defs, agi) {
     const m = defs.combat.moveSpeed, walk = m.base + agi * m.agiCoef;

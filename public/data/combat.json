@@ -55,7 +55,8 @@
   "hpMp": {
     "hpPerLevel": 1,
     "mpPerLevel": 0.5,
-    "_note": "最大HP = round((筋力＋生命力) × 種族hpRate) ＋ 第一職業Lv × hpPerLevel。最大MP = round((知力＋精神力) × 種族mpRate) ＋ 第一職業Lv × mpPerLevel（草案）"
+    "mpRegen": { "base": 0.5, "perLevel": 0.02 },
+    "_note": "最大HP = round((筋力＋生命力) × 種族hpRate) ＋ 第一職業Lv × hpPerLevel。最大MP = round((知力＋精神力) × 種族mpRate) ＋ 第一職業Lv × mpPerLevel（草案）。MP の自然回復/秒 = mpRegen.base ＋ 第一職業Lv × mpRegen.perLevel（仮 2026-12-27。以前は、レベルに関係なく毎秒 8）"
   },
   "miss": {
     "base": 30,

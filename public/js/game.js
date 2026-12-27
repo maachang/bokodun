@@ -298,9 +298,7 @@ export class GameEngine {
         }
 
         // MP auto-regeneration
-        if (this.player.mp < this.player.maxMp) {
-            this.player.mp = Math.min(this.player.maxMp, this.player.mp + 8 * dt);
-        }
+        this.regenMp(dt);   // 量は、レベルで決まる（js/game/character.js）
 
         // Update Doors (proximity interaction & sliding open animation)
         if (this.updateDoors(dt)) return;   // 打ち切り（マップ移動など）

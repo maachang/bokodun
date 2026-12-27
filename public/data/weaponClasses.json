@@ -91,7 +91,7 @@
   "magic_rod": {
     "name": "マジックロッド",
     "attack": "cast",
-    "cooldownScale": 0.5
+    "cooldownScale": 0.8
   },
   "bow": {
     "name": "弓矢",
