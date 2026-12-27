@@ -35,15 +35,18 @@ test('敵のランク・系統・特殊能力・stats が全ての敵に揃っ�
     }
 });
 
-test('ボスのHP倍率が仕様どおり（中ボス3 / 通常5 / 竜・エンペラー級8）', () => {
+test('ボスのHP倍率が仕様どおり（中ボス3 / 通常5 / 竜・エンペラー級8 に、ランクごとの上乗せ rankScale、またはボスごとの idScale を掛ける）', () => {
     const bosses = Object.entries(enemies).filter(([, e]) => e.boss);
     assert.ok(bosses.length >= 27, `ボスの数: ${bosses.length}`);
     const bh = ranks.bossHp;
     for (const [id, e] of bosses) {
-        const want = bh.topIds.includes(id) ? bh.top : (e.rank <= bh.midMaxRank ? bh.mid : bh.normal);
+        const base = bh.topIds.includes(id) ? bh.top : (e.rank <= bh.midMaxRank ? bh.mid : bh.normal);
+        const want = base * (bh.idScale[id] ?? bh.rankScale[String(e.rank)] ?? 1);
         assert.equal(e.stats.hpMul, want, `${id}: HP倍率`);
+        assert.ok(Math.abs(e.stats.hp - ranks.ranks[String(e.rank)].hp * ranks.families[e.family].hp * want) <= 0.5, `${id}: HP`);   // 0.5 の丸めは、生成側（Python）と JS で違う
     }
     for (const id of bh.topIds) assert.ok(enemies[id]?.boss, `${id}: ×8 の敵はボス`);
+    for (const id of Object.keys(bh.idScale)) if (id !== '_note') assert.ok(enemies[id]?.boss, `${id}: idScale の敵はボス`);
 });
 
 test('攻撃の期待値が、ランクの目標（系統補正後）に近い', () => {

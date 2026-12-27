@@ -81,17 +81,18 @@ for eid, e in enemies.items():
         mul = bh['top'] if eid in bh['topIds'] else (bh['mid'] if e['rank'] <= bh['midMaxRank'] else bh['normal'])
     else:
         mul = 1
+    hp_mul = mul * bh['idScale'].get(eid, bh['rankScale'].get(str(e['rank']), 1)) if e['boss'] else 1   # ランクごとの上乗せ。idScale にあるボスは、その値を優先（HP だけ。経験値の区分は mul のまま）
     target = rk['attack'] * fam['attack']
     w, k = solve_attack(target, rk['level'])
     ad = R['attackDice']
     stats = {
         'level': rk['level'],
-        'hp': round(rk['hp'] * fam['hp'] * mul),
+        'hp': round(rk['hp'] * fam['hp'] * hp_mul),
         'attack': {'weight': w, 'dice': {'n': ad['n'], 'm': ad['m'], 'k': k}, 'expected': round(expected(w, k, rk['level']), 1)},
         'exp': rk['exp'] * ((R['bossExp']['mid'] if mul == bh['mid'] else R['bossExp']['normal']) if e['boss'] else 1),   # ボスは ×5（中ボス）／×10（案 A。2026-12-05）
     }
     if e['boss']:
-        stats['hpMul'] = mul
+        stats['hpMul'] = hp_mul
     e['stats'] = stats
 
 with open(ENEMIES_PATH, 'w', encoding='utf-8') as f:

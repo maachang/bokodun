@@ -32,6 +32,8 @@
     "normal": 5,
     "top": 8,
     "midMaxRank": 5,
+    "rankScale": { "_note": "ランクごとに、上の倍率へさらに掛ける値（ないランクは 1）。低・中レベルのボスが 5〜12 秒で倒れていたため（2026-12-27 ユーザー了承。数値は仮）。経験値は変えない。", "1": 3, "2": 3, "3": 3, "4": 3, "5": 3, "6": 2.5, "7": 2.5, "8": 2.5 },
+    "idScale": { "_note": "ボスごとの上乗せ。ここにあるボスは、rankScale の代わりにこの値を掛ける。自動回復・盾・吸血・手下などで、戦いが長くなりすぎたため（2026-12-27 ユーザー了承。数値は仮）。", "slime_emperor": 1, "beetle_king": 1, "vampire_lord": 1.25, "lich": 1.5, "goblin_emperor": 1.5 },
     "topIds": ["red_dragon", "green_dragon", "white_dragon", "golden_dragon", "dark_dragon", "earth_dragon", "dragon_emperor", "goblin_emperor", "no_life_king", "no_life_king_f", "demon_lord", "king_hydra"]
   },
   "attackDice": {
