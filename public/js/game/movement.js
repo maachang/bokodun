@@ -246,29 +246,30 @@ export const movementMethods = {
         }
     },
 
+    // この敵への突進攻撃になるか: 前進キーを押していて、敵が正面にいる。スタミナ切れは、攻撃できない（歩行・防御は可）。dx, dz, dist: プレイヤーから敵への向きと距離
+    isChargingAt(dx, dz, dist) {
+        const p = this.player;
+        const dotFront = (-Math.sin(p.angle) * dx - Math.cos(p.angle) * dz) / (dist || 0.001);
+        return !!this.keys.forward && !p.isFalling && !p.staminaExhausted && dotFront > 0.6;
+    },
+
+    // 触れている敵との判定を、いま行うか。自分の攻撃と、敵の体当たりは、別々の間隔で数える（1 つを共有すると、背中の敵の体当たりが間隔を使い切り、正面の敵へ攻撃が出なくなる）
+    bumpReady(dx, dz, dist) {
+        return (this.isChargingAt(dx, dz, dist) ? this.player.attackCooldown : (this.player.contactCooldown ?? 0)) <= 0;
+    },
+
     resolveYsBump(monster, dx, dz, dist) {
         // 装備中の近接武器（未装備なら素手）のクラスが、突進攻撃のダメージ・間隔・ノックバック・スタン・エフェクトを決める
         const weapon = this.getMeleeItem();
         const cls = (weapon && this.weaponClasses[weapon.weaponClass]) || null;
-        this.player.attackCooldown = cls ? cls.cooldown : 0.22; // Quick hit intervals for "bokosuka"
-
-        // Player forward vector
-        const pFwdX = -Math.sin(this.player.angle);
-        const pFwdZ = -Math.cos(this.player.angle);
-
         // Vector to monster
         const nx = dx / (dist || 0.001);
         const nz = dz / (dist || 0.001);
 
-        // Dot product: player facing enemy?
-        const dotFront = pFwdX * nx + pFwdZ * nz;
-
-        // Player is actively pressing move key to attack/charge forward
-        const isPlayerMovingForward = (this.keys.forward && !this.player.isFalling && !this.player.staminaExhausted);   // スタミナ切れは、攻撃できない（歩行・防御は可）
-
         // 攻撃は、前進キーを押して敵へ突進したときだけ出る（立ち止まっていると攻撃せず、敵に先に打たれる）。
         //   「半ずらし」（正面を外して無傷でクリティカル）は、2026-11-23 に、なしにした。クリティカルは、ダイス（rules.js の resolveAttack）で決まる
-        const isCharging = (isPlayerMovingForward && dotFront > 0.6);
+        const isCharging = this.isChargingAt(dx, dz, dist);
+        this.player[isCharging ? 'attackCooldown' : 'contactCooldown'] = cls ? cls.cooldown : 0.22; // Quick hit intervals for "bokosuka"
 
         // 武器クラスの効果（ノックバック・スタン・斬撃エフェクト）を、突進が当たった敵に適用する
         const applyWeaponEffects = (isDead, crit) => {

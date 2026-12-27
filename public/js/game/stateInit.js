@@ -27,7 +27,8 @@ export const stateInitMethods = {
             level: 1,           // 第一職業のレベル（jobs.js の syncJob が、冒険者の職業から決める）
             isInvincible: false,
             invincibleTimer: 0,
-            attackCooldown: 0,
+            attackCooldown: 0,  // 自分の突進攻撃の、次までの残り秒
+            contactCooldown: 0, // 敵の体当たりに、次に当てられるまでの残り秒（全部の敵で 1 つ。自分の攻撃とは分ける。背中の敵の体当たりが、正面への攻撃を止めないように）
             magicCooldown: 0,
             stock: [],          // ストック（9 枠。アイテム ID または null＝空き。数字キー 1〜9 で選ぶ）。初期値は player.json
             selMelee: null,     // 選択中の近接武器の枠（突進に使う。null=素手）

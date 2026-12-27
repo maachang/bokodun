@@ -291,6 +291,7 @@ export class GameEngine {
 
         // Player cooldown & invincibility
         if (this.player.attackCooldown > 0) this.player.attackCooldown -= dt;
+        if (this.player.contactCooldown > 0) this.player.contactCooldown -= dt;
         if (this.player.magicCooldown > 0) this.player.magicCooldown -= dt;
         if (this.player.invincibleTimer > 0) {
             this.player.invincibleTimer -= dt;

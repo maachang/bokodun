@@ -45,7 +45,7 @@ function makeGame({ GameEngine }, { mp = 60 } = {}) {
     const calls = { popups: [], exp: 0, sounds: [], slashes: [], strikes: [], playerDamage: [] };
     Object.assign(g, {
         player: {
-            x: 0, z: 0, angle: 0, radius: 0.6, mp, magicCooldown: 0, attackCooldown: 0,
+            x: 0, z: 0, angle: 0, radius: 0.6, mp, magicCooldown: 0, attackCooldown: 0, contactCooldown: 0,
             stock: [...playerDef.stock], selMelee: playerDef.selMelee, selFocus: playerDef.selFocus, selMagic: playerDef.selMagic,
             isFalling: false
         },
@@ -361,6 +361,23 @@ test('近接武器は突進攻撃に効く', async (t) => {
         const crit = charge('claymore', { x: 0.5, z: -1.2, atk: 'crit' });
         assert.ok(crit.calls.popups.some(p => p.includes('クリティカル')));
         assert.ok(crit.damage > damage, 'クリティカルは 1.5 倍');
+    });
+
+    await t.test('背中に敵が触れていても、正面の敵への攻撃が出る（自分の攻撃と、敵の体当たりの間隔は別）。背中の敵からの被弾も続く', () => {
+        const { g } = makeGame(M);
+        equip(g, 'long_sword');
+        const front = spawn(M, 'skeleton', 0, -1), backs = [0, 0.3, -0.3].map(x => spawn(M, 'skeleton', x, 1));
+        g.monsters.push(front, ...backs);   // 背中の敵が、あとから出た（先に調べられる）
+        const hits = { front: 0, back: 0 };
+        for (const m of g.monsters) { m.update = () => {}; m.takeDamage = () => { hits[m === front ? 'front' : 'wrong'] = (hits[m === front ? 'front' : 'wrong'] ?? 0) + 1; return false; }; }
+        g.playerTakeDamage = (amount, dir, scale, src) => { if (src !== front) hits.back++; };
+        g.getFloorHeight = () => 0; g.processBurn = () => {};
+        const cool = weaponClasses.sword.cooldown, dt = 1 / 60, sec = 6;
+        withRandom(fixed(0.5), () => { for (let i = 0; i < sec / dt; i++) { g.player.attackCooldown -= dt; g.player.contactCooldown -= dt; g.updateCombat(dt); } });
+        const n = sec / cool;
+        assert.ok(Math.abs(hits.front - n) <= 1, `正面への攻撃 ${hits.front} 回（目安 ${n}）`);
+        assert.ok(Math.abs(hits.back - n) <= 1, `背中からの被弾 ${hits.back} 回（敵の数に関係なく、目安 ${n}）`);
+        assert.equal(hits.wrong, undefined, '背中の敵には、攻撃が当たらない');
     });
 
     await t.test('立ち止まっている間は攻撃せず、被弾する（エフェクトも出ない）', () => {
