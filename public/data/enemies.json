@@ -1176,7 +1176,7 @@
     ],
     "stats": {
       "level": 80,
-      "hp": 485,
+      "hp": 1212,
       "attack": {
         "weight": 22,
         "dice": {
@@ -1187,7 +1187,7 @@
         "expected": 27.0
       },
       "exp": 24000,
-      "hpMul": 5
+      "hpMul": 12.5
     }
   },
   "snow_leopard": {
@@ -2178,7 +2178,7 @@
     ],
     "stats": {
       "level": 80,
-      "hp": 485,
+      "hp": 1212,
       "attack": {
         "weight": 22,
         "dice": {
@@ -2189,7 +2189,7 @@
         "expected": 27.0
       },
       "exp": 24000,
-      "hpMul": 5
+      "hpMul": 12.5
     }
   },
   "mohawk_thug": {
@@ -3672,7 +3672,7 @@
     ],
     "stats": {
       "level": 80,
-      "hp": 679,
+      "hp": 1188,
       "attack": {
         "weight": 24,
         "dice": {
@@ -3683,7 +3683,7 @@
         "expected": 29.7
       },
       "exp": 24000,
-      "hpMul": 5
+      "hpMul": 8.75
     }
   },
   "demon_lord": {
