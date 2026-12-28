@@ -144,3 +144,18 @@ test('ライト・たいまつ: 暗さで悪くなった視界を戻す。暗い
     t.applyTimeOfDay();
     assert.equal(fog.far, 14, '時間が切れると、暗い');
 });
+
+test('攻撃以外の魔法の説明文: 魔法ごとに正しく、undefined が出ない', async () => {
+    const { g } = await engine();
+    const list = Object.values(g.items).filter((i) => i.kind === 'spell' && i.magicKind !== 'attack');
+    assert.ok(list.length >= 16);
+    for (const it of list) {
+        const text = g.selfSpellText(it, '1d6');
+        assert.ok(text && !/undefined|NaN/.test(text), `${it.id}: ${text}`);
+        assert.equal(/スタミナ消費/.test(text), it.id === 'energy_veil', `${it.id}: ${text}`);
+        assert.equal(/HP回復/.test(text), ['heal', 'high_heal', 'cure', 'recovery'].includes(it.id), `${it.id}: ${text}`);
+    }
+    const fly = g.items.fly, sec = g.supportSeconds(fly);
+    g.castSelfSpell(fly, 0);
+    assert.equal(g.player.buffs.fly.t, sec, '説明の秒数と、実際の秒数が同じ');
+});

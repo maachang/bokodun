@@ -49,7 +49,7 @@ function kindLabel(game, it) {
 function itemDetail(game, it) {
     const dice = it.dice ? `${it.dice.n}d${it.dice.m}${it.dice.k ? '+' + it.dice.k : ''}` : '';
     if (it.kind === 'spell') {
-        const what = it.magicKind === 'attack' ? dice : it.effect?.type === 'search' ? `${it.effect.duration}秒間 周り${game.searchRadius(it.effect)}マスを探す` : it.type === 'support' ? `${it.effect.duration}秒間 スタミナ消費 ×${it.effect.rate}` : `${it.target === 'stamina' ? 'スタミナ' : 'HP'}回復 ${dice}`;
+        const what = it.magicKind === 'attack' ? dice : game.selfSpellText(it, dice);   // js/game/character.js
         return `${what}　重さ ${it.weight}　消費MP ${game.spellCost(it)}　失敗 ${game.spellFailRate(it)}%`;
     }
     const cls = game.weaponClasses?.[it.weaponClass]?.name ?? '';

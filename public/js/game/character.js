@@ -118,6 +118,29 @@ export const characterMethods = {
         return p.hp >= p.maxHp ? 'HPは満タンです' : null;
     },
 
+    // 補助魔法の、効果の秒数
+    supportSeconds(spell) {
+        const p = this.player, e = spell.effect, pa = e.perAbility;   // 能力でも伸びる（フライ: 知力が 10 を超えた分 × 1 秒。2026-12-09 草案・仮。アクセサリ込みの能力値）
+        return Math.round(e.duration + (e.perLevel ?? 0) * p.level + (pa ? Math.max(0, (this.effAbilities()[pa.key] ?? 0) - pa.base) * pa.per : 0));   // フライは、基本 30 秒に、レベルと能力で伸びる（草案）
+    },
+
+    // 攻撃以外の魔法の、効果の説明文（ストックの画面用）。dice: 回復のダイスの表記
+    selfSpellText(spell, dice) {
+        const e = spell.effect;
+        switch (e?.type) {
+            case 'staminaCostRate': return `${this.supportSeconds(spell)}秒間 スタミナ消費 ×${e.rate}`;
+            case 'attackRate': return `${this.supportSeconds(spell)}秒間 武器のダメージ ×${e.rate}`;
+            case 'defenseRate': return `${this.supportSeconds(spell)}秒間 防御 ×${e.rate}`;
+            case 'moveSpeedRate': return `${this.supportSeconds(spell)}秒間 移動の速さ ×${e.rate}`;
+            case 'fly': return `${this.supportSeconds(spell)}秒間 空中に浮く`;
+            case 'light': return `${this.supportSeconds(spell)}秒間 暗い所を明るくする`;
+            case 'search': return `${this.supportSeconds(spell)}秒間 周り${this.searchRadius(e)}マスを探す`;
+            case 'cureStatus': return '毒と猛毒を治す';
+        }
+        if (spell.magicKind === 'utility') return '宝箱の画面から使う';   // アンロック・トラップ
+        return `${spell.target === 'stamina' ? 'スタミナ' : 'HP'}回復 ${dice}`;
+    },
+
     // 自分に使う魔法（回復: HP またはスタミナを power だけ回復。補助: 効果を、決まった時間つける）
     castSelfSpell(spell, power) {
         const p = this.player;
@@ -136,8 +159,7 @@ export const characterMethods = {
         } else if (spell.effect?.type === 'search') {   // サーチ（js/game/search.js）
             this.addPopup(`${spell.name}！ 半径${this.startSearch(spell.effect)}マス ${spell.effect.duration}秒`, '#60a5fa');
         } else if (spell.effect) {
-            const pa = spell.effect.perAbility;   // 能力でも伸びる（フライ: 知力が 10 を超えた分 × 1 秒。2026-12-09 草案・仮。アクセサリ込みの能力値）
-            const sec = Math.round(spell.effect.duration + (spell.effect.perLevel ?? 0) * p.level + (pa ? Math.max(0, (this.effAbilities()[pa.key] ?? 0) - pa.base) * pa.per : 0));   // フライは、基本 30 秒に、レベルと能力で伸びる（草案）
+            const sec = this.supportSeconds(spell);
             p.buffs = { ...p.buffs, [spell.effect.type]: { t: sec, rate: spell.effect.rate, restore: spell.effect.restore, minFar: spell.effect.minFar } };   // 同じ効果は、時間をつけ直す（重ね掛けなし）
             this.addPopup(`${spell.name}！ ${sec}秒`, '#60a5fa');
         }
