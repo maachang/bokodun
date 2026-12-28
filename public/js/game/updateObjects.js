@@ -65,15 +65,14 @@ export const updateObjectMethods = {
 
                 // Handle Respawn timer if open
                 if (ch.isOpen && !ch.isDestroyed) {
-                    ch.respawnTimer += dt;
-                    if (ch.respawnTimer >= ch.respawnDuration) {
+                    if (this.chestRefillDue(ch, dt)) {
                         // Reclose lid and refill treasure!
                         ch.isOpen = false;
                         ch.targetLidAngle = 0;
                         ch.respawnTimer = 0;
                         ch.inspected = false; ch.inspectTried = false;   // 調べた結果は、リポップで消える
                         ch.devices = null; ch.lost = false;   // 装置は、リポップのたびに決め直す
-                        if (ch.sprite && !ch.fixedMimic) ch.isMimic = Math.random() < MIMIC_RESPAWN_RATE;   // 画像の宝箱: リポップのたびに、一定の確率でミミックになる（見た目は同じ。ユーザー指示 2026-12-08。確率は草案）
+                        if (ch.sprite && !ch.fixedMimic) ch.isMimic = !ch.placed && Math.random() < MIMIC_RESPAWN_RATE;   // 画像の宝箱: リポップのたびに、一定の確率でミミックになる（見た目は同じ。ユーザー指示 2026-12-08。確率は草案）。位置の決まった置き箱（placed）は化けない
                         if (!ch.group.visible) {
                             ch.group.visible = true; // Make visible again if mimic was defeated
                         }

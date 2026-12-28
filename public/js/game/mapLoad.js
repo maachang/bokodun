@@ -33,6 +33,7 @@ export const mapLoadMethods = {
             }
         }
         await this.loadDeepDefs().catch((e) => console.warn('深いダンジョンの表を読めません:', e?.message));
+        await this.loadPlacedChests().catch((e) => console.warn('宝箱の表を読めません:', e?.message));
         mapData = this.deepTripMap(mapId, mapData);   // 深いダンジョン: 開けた宝箱は、一度出るまで戻らない（js/game/deepDungeon.js）
         if (opts.params?.fell && mapData.fallSpot) opts.spawn = mapData.fallSpot;   // 落とし穴で落ちてきた: 階段の前ではなく、階の途中に出る
         this.mapData = mapData;
@@ -292,6 +293,7 @@ export const mapLoadMethods = {
         }
 
         unlift();   // 持ち上げ用に差し替えた scene.add を元に戻す
+        this.placeRolledChests?.(mapData, tileSize);   // 位置・数・ランクが変わる宝箱（js/game/placedChest.js）
         for (const f of mapData.foes ?? []) this.placeEnemy(f.type, f.z, f.x, tileSize, f);   // マスの文字を使わない敵（外のマップの山道。scripts/world/world_pass.py）
     },
 

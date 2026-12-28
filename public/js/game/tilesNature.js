@@ -207,8 +207,11 @@ export const tilesNature = {
 
     chest(t) {
         const { c, objDef, r, wx, wz } = t;
+        const placed = this.placedChestRule?.(t.mapData?.id, c, r);   // 置いてある宝箱のランクと復活（js/game/placedChest.js）
         const disg = objDef.disguiseAs && this.objectDefinitions?.[objDef.disguiseAs];   // ミミック: 化けた先の宝箱の画像（ランク）で出す。見た目・大きさは同じで、中身は敵（通れるのも同じ）
-        if (disg) return tilesNature.chestImage.call(this, { ...t, objDef: { ...disg, isMimic: true, solid: !!objDef.solid, respawnTime: objDef.respawnTime ?? disg.respawnTime } });
+        if (disg) return tilesNature.chestImage.call(this, { ...t, placed, objDef: { ...disg, isMimic: true, solid: !!objDef.solid, respawnTime: objDef.respawnTime ?? disg.respawnTime } });
+        if (placed?.rolled) return;   // 位置・ランクがそのたびに変わる箱は、あとで placeRolledChests が置く
+        if (placed) return tilesNature.chestImage.call(this, { ...t, placed, objDef: this.objectDefinitions[`treasure_chest_${placed.rank}`] });
         if (objDef.dropImage) return tilesNature.chestImage.call(this, t);   // ランクの画像の宝箱（public/images/drop/chest_*.png。表示の試し・草案）
         // Antique Treasure Chest (or Mimic Monster in disguise)
         const chestGroup = new THREE.Group();
@@ -312,6 +315,7 @@ export const tilesNature = {
             radius: objDef.radius || 1.4, rank: objDef.rank
         };
         if (t.mapData?.chestLoot === 'rank') Object.assign(chestObj, { rankLoot: true, isDestroyed: true });   // 入るたびに作り直す階: 中身は箱のランクの表。リポップしない（isDestroyed）
+        if (t.placed) this.initPlacedChest(chestObj, t.placed);
         this.chests.push(chestObj);
         if (objDef.solid) {
             const rad = w * 0.5;   // 当たりは、画像の幅の半分（幅 1.4 のときの 0.7 と同じ割合）

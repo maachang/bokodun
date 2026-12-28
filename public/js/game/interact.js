@@ -139,10 +139,11 @@ export const interactMethods = {
         if (chest.isOpen) return;
         chest.isOpen = true;
         this.deepChestOpened?.(chest);   // 深いダンジョン: 開けた数を覚える（js/game/deepDungeon.js）
+        this.placedChestOpened?.(chest);   // 置いてある宝箱: 開けた時刻を覚える（js/game/placedChest.js）
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
         if (chest.lost) { this.sound.playChestOpen(); this.addPopup('中身は、壊れてしまった…', '#94a3b8'); return; }   // 装置が作動して、中身がなくなった（js/game/chestLock.js）
-        if (chest.enemyDrop || chest.rankLoot) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱と、作り直す階の宝箱（箱のランクの中身。js/game/enemyChest.js）
+        if (chest.enemyDrop || (chest.rankLoot && !chest.isMimic)) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱と、置いてある宝箱・作り直す階の宝箱（箱のランクの中身。js/game/enemyChest.js）
 
         if (chest.isMimic) {
             // MIMIC TRAP!
