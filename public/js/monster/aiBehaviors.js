@@ -1,6 +1,7 @@
 // 敵の行動（AI の型ごとの動き）。種類（this.aiType）ごとの動き。Monster.update が、種類に応じて呼ぶ（呼び出し側が .call(this, t) で渡すので、this は Monster。t は、その場の情報）。
 // 元は public/js/entities.js の Monster.update の switch の case。移しただけで、動きは同じ（ファイルが長すぎて、編集の誤りが増えるため分割した）
 import { diveHeight } from '/js/enemyBehavior.js';
+import { updateDragonLanding } from '/js/monster/dragonLanding.js';
 
 export const aiBehaviors = {
     stationary(t) {
@@ -213,6 +214,7 @@ export const aiBehaviors = {
 
     flying_ranged(t) {
         const { colliders, dirX, dirZ, dist, dt } = t;
+        if (this.profile?.landing && updateDragonLanding(this, t)) return;   // 竜のボス: ときどき急降下して、地上で戦う（dragonLanding.js）
         // Pattern 7: Flying Ranged Moth (Poison Moth)
         // Glides gracefully high in the air (Y: 1.5m ~ 2.2m), maintains medium distance, casts poison spores
         if (dist < 20 && this.knockback.lengthSq() < 0.1) {

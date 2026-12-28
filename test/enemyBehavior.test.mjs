@@ -546,3 +546,26 @@ test('吊橋のマス: 動く者の高さに近い層（橋の上 deck・橋の�
     assert.ok(groundStepOk(levelAt(7), 5, 0, 15, 0), '高台の者は、橋の上を渡れる（段 7→7）');
     assert.ok(!groundStepOk((x, z) => x >= 10 ? 7 : 3, 5, 0, 15, 0), '（参考）橋の下から橋の上の高さへは、上れない（4 段）');
 });
+
+test('飛ぶ竜のボス: 予備動作のあと急降下し、しばらく地上にいて（近接が届く）、また飛び立つ。地上ではブレスを吐かない', async () => {
+    const { Monster, deriveProfile } = await load();
+    const ids = Object.entries(defs).filter(([id, d]) => deriveProfile({ ...d, id }).landing).map(([id]) => id).sort();
+    assert.deepEqual(ids, ['dark_dragon', 'dragon_emperor', 'golden_dragon', 'green_dragon', 'red_dragon', 'white_dragon'], '降りるのは、飛ぶ竜のボス 6 体だけ');
+    for (const id of ids) {
+        const m = new Monster(id, 0, 0, tex, { ...defs[id], id });
+        m.state = 'chase';
+        const seq = []; let low = 0, total = 0, shotsLow = 0, before = 0;
+        const projs = [], scene = { add() {} }, player = P(8, 0), dt = 0.05;
+        for (let t = 0; t < 40; t += dt) {
+            m.update(dt, player, [], projs, null, scene, 1.0);
+            const s = m.landing?.state; if (s && seq.at(-1) !== s) seq.push(s);
+            total++; if (m.baseY < 1.7) low++;
+            if (s === 'ground') shotsLow += projs.length - before;
+            before = projs.length;
+        }
+        assert.deepEqual(seq.slice(0, 6), ['air', 'wind', 'dive', 'ground', 'climb', 'air'], `${id}: 動きの順 ${seq}`);
+        assert.ok(low / total > 0.2 && low / total < 0.6, `${id}: 近接が届く時間の割合 ${low / total}`);
+        assert.equal(shotsLow, 0, `${id}: 地上ではブレスを吐かない`);
+        assert.ok(projs.length >= 2, `${id}: 飛んでいる間は、ブレスを吐く（${projs.length}）`);
+    }
+});
