@@ -116,7 +116,7 @@ export const hudMethods = {
         // Draw Chests (Gold square on minimap)
         if (this.chests) {
             for (const ch of this.chests) {
-                if (!ch.group.visible) continue;
+                if (!ch.group.visible || !this.chestFound(ch)) continue;   // 見つけた箱だけ（js/game/placedChest.js）
                 ctx.fillStyle = ch.isOpen ? '#94a3b8' : '#facc15';
                 ctx.fillRect(ch.x * scaleX - 2, ch.z * scaleZ - 2, 4, 4);
             }

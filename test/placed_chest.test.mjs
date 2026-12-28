@@ -117,3 +117,14 @@ test('開けた宝箱の記録: サーバーの検証を通る形で、壊れた
     g.restoreChestTaken({ ...saved, bad: 'x', neg: -1 }); assert.deepEqual(g.chestTaken, saved);
     g.restoreChestTaken(undefined); assert.deepEqual(g.chestTaken, {});
 });
+
+test('ミニマップ: 近くまで行って、間に壁のない箱だけ出る。見つけた箱は、離れても、入り直しても出たまま', () => {
+    const g = game(), c = Object.assign(g.fixed(), { x: 20, z: 0 });
+    g.colliders = []; g.player = { x: 0, z: 0 };
+    assert.equal(g.chestFound(c), false, '遠い');
+    g.player.x = 8; g.colliders = [{ minX: 12, maxX: 16, minZ: -2, maxZ: 2 }];
+    assert.equal(g.chestFound(c), false, '壁の向こう');
+    g.colliders = []; assert.equal(g.chestFound(c), true);
+    g.player.x = -99; assert.equal(g.chestFound(c), true); assert.equal(g.chestFound(g.fixed()), true, '入り直し');
+    assert.equal(g.chestFound({ x: 0, z: 0, enemyDrop: true }), true);
+});

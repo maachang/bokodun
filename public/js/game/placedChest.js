@@ -9,6 +9,7 @@ import { tilesNature } from '/js/game/tilesNature.js';
 
 export const PLACED_RANKS = ['wood', 'copper', 'iron', 'silver', 'gold'];   // 置いてある箱は金まで（漆黒・虹色は、レア度の高い敵のため）
 const WALK = new Set(['chest', 'door', 'stairs', 'floor_tile', 'trap_tile', 'pop_spikes', 'barrier_floor', 'fire_jet', 'chomper', 'torch_stand']), WALK_IDS = new Set(['water_shallow', 'poison_swamp']);   // 歩いて通れるマスの種類と、通れる水・沼
+const FIND_RANGE = 14;   // ミニマップに出る距離（3.5 マス。仮）
 const START_GAP = 6, CHEST_GAP = 3;   // 入口から離すマス数・箱どうしを離すマス数（仮）
 
 /** 文字列から決まる乱数（同じ文字列なら、同じ並び） */
@@ -119,9 +120,22 @@ export const placedChestMethods = {
         delete this.chestKeep?.[key];
     },
 
-    // マップを出るとき: 開けていない箱の装置と、調べた結果を覚える（ゲームを閉じるまで）
+    // ミニマップに出す箱か: 近くまで行き、間に壁がなければ「見つけた」。一度見つけたら、出たまま。敵が落とした箱と、開けた箱は、いつも出す
+    chestFound(chest) {
+        if (chest.found || chest.enemyDrop || chest.isOpen) return true;
+        const { x, z } = this.player, dx = chest.x - x, dz = chest.z - z, d = Math.hypot(dx, dz);
+        if (d > FIND_RANGE) return false;
+        const n = Math.ceil(d / 0.5);
+        for (let i = 1; i < n; i++) {
+            const px = x + dx * i / n, pz = z + dz * i / n;
+            if (this.colliders.some((c) => !c.disabled && c !== chest.collider && px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ)) return false;
+        }
+        return (chest.found = true);
+    },
+
+    // マップを出るとき: 開けていない箱の装置・調べた結果・見つけたことを覚える（ゲームを閉じるまで）
     stashPlacedChests() {
-        for (const { placed, isOpen, devices, inspected, inspectTried } of this.chests ?? []) if (placed && !isOpen && (devices || inspectTried)) (this.chestKeep ??= {})[placed.key] = { devices, inspected, inspectTried };
+        for (const { placed, isOpen, devices, inspected, inspectTried, found } of this.chests ?? []) if (placed && !isOpen && (devices || inspectTried || found)) (this.chestKeep ??= {})[placed.key] = { devices, inspected, inspectTried, found };
     },
 
     // 開いている箱が、閉じて中身が戻る時か（毎フレーム）。固定の箱はゲーム内の日数、ふつうの箱は次に入ったときに引き直すので戻さない、見本のマップの箱は秒数
