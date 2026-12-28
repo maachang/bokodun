@@ -16,8 +16,8 @@
    "volcano_cave": "火山の洞窟", "snow_tower": "雪山の塔", "dragon_valley": "竜の谷"
   },
   "bosses": {
-    "_note": "主（ボス）の強化（js/game/deepBoss.js。草案・仮）。hp: HP の倍率。ward: バリア（js/monster/ward.js）。inflict: 当たると防御が下がる",
-    "hp": 3,
+    "_note": "主（ボス）の強化（js/game/deepBoss.js。草案・仮）。hp: HP の倍率。hpByMap: 階ごとの上書き（30 階は 3 体と続けて戦い、長くなりすぎるので低くする）。ward: バリア（js/monster/ward.js）。inflict: 当たると防御が下がる",
+    "hp": 3, "hpByMap": { "final_30": 2 },
     "skills": {
       "diamond_golem": {"ward": {"warn": 1.5, "up": 5, "cool": 15, "absorb": 0.1, "reflect": 0.3, "color": "#7dd3fc"}, "inflict": [{"type": "armorDown", "chance": 0.35, "t": 8, "scale": 0.5}]},
       "mithril_golem": {"ward": {"warn": 1.5, "up": 5, "cool": 15, "absorb": 0.1, "reflect": 0.3, "color": "#c4b5fd"}, "inflict": [{"type": "armorDown", "chance": 0.35, "t": 8, "scale": 0.5}]}

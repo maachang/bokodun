@@ -15,10 +15,10 @@ const engine = (mapId) => Object.assign(Object.create(GameEngine.prototype), { d
 const spawn = (g, id) => { const m = new Monster(id, 0, 0, tex, { ...enemies[id], id }); m.type = id; m.applied = g.applyDeepBoss(m); m.state = 'chase'; return m; };
 const run = (m, sec) => { for (let i = 0; i < Math.round(sec * 20); i++) m.updateWard(0.05); };
 
-test('主の HP は、最終ダンジョンだけ 3 倍。ほかの場所の同じボスと、主でない敵は、変わらない。自動回復の量は増えない', () => {
+test('主の HP は、最終ダンジョンだけ 3 倍（30 階は 2 倍）。ほかの場所の同じボスと、主でない敵は、変わらない。自動回復の量は増えない', () => {
     for (const [map, id] of [['final_10', 'earth_dragon'], ['final_20', 'arch_devil'], ['final_30', 'demon_lord'], ['final_30', 'diamond_golem'], ['final_30', 'mithril_golem']]) {
         const base = spawn(engine('field'), id), m = spawn(engine(map), id);
-        assert.equal(m.maxHp, base.maxHp * 3, id); assert.equal(m.hp, m.maxHp); assert.equal(m.regenHp, base.maxHp);
+        assert.equal(m.maxHp, base.maxHp * (map === 'final_30' ? 2 : 3), id); assert.equal(m.hp, m.maxHp); assert.equal(m.regenHp, base.maxHp);
         assert.equal(!!m.ward, /golem/.test(id));
     }
     for (const map of ['dragon_valley', 'cathedral_crypt']) assert.equal(spawn(engine(map), 'earth_dragon').applied, false);
