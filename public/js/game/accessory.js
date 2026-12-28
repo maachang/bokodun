@@ -24,6 +24,7 @@ export function effectText(e) {
         case 'spellPower': return `呪文の威力 ×${e.rate}`;
         case 'float': return '絶えず浮遊（地面のダメージを受けない）';
         case 'chargeBonusRoll': return `突進攻撃のとき、通常攻撃をもう ${e.rolls} 回判定して足す（クリティカルなし）`;
+        case 'search': return `周り ${e.radius} マスの敵の位置が、ミニマップに出る`;
         default: return e.type;
     }
 }

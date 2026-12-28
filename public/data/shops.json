@@ -126,6 +126,16 @@
         "price": 120
       },
       {
+        "itemId": "search_powder",
+        "name": "探しの粉",
+        "price": 60
+      },
+      {
+        "itemId": "search_bell",
+        "name": "探しの鈴",
+        "price": 180
+      },
+      {
         "itemId": "return_stone",
         "name": "帰還の石",
         "price": 150
@@ -160,6 +170,11 @@
         "spellId": "light",
         "name": "ライト",
         "price": 150
+      },
+      {
+        "spellId": "search",
+        "name": "サーチ",
+        "price": 350
       },
       {
         "spellId": "unlock",
@@ -409,6 +424,16 @@
         "price": 120
       },
       {
+        "itemId": "search_powder",
+        "name": "探しの粉",
+        "price": 60
+      },
+      {
+        "itemId": "search_bell",
+        "name": "探しの鈴",
+        "price": 180
+      },
+      {
         "itemId": "return_stone",
         "name": "帰還の石",
         "price": 150
@@ -478,6 +503,16 @@
         "itemId": "rest_incense",
         "name": "疲労回復の香",
         "price": 120
+      },
+      {
+        "itemId": "search_powder",
+        "name": "探しの粉",
+        "price": 60
+      },
+      {
+        "itemId": "search_bell",
+        "name": "探しの鈴",
+        "price": 180
       },
       {
         "itemId": "return_stone",

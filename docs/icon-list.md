@@ -161,3 +161,10 @@
 - obsidian_ward オブシディアンの守り石 → sdId 523
 - malachite_ward マラカイトの守り石 → sdId 524
 - rainbow_diamond_ward 虹色のダイヤの守り石 → sdId 525
+
+## 索敵（2026-12-28 追加。sdServer に予約登録だけ。画像はユーザーが作る。それまでは、かっこ内のアイコンの写しで代用）
+- search サーチ → sdId 702（ライト）
+- search_powder 探しの粉 → sdId 703（疲労回復の香）
+- search_bell 探しの鈴 → sdId 704（帰還の石）
+- search_crystal 探しの水晶 → sdId 705（魔力の雫）
+- iolite アイオライト → sdId 706（サファイア）

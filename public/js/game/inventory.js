@@ -105,6 +105,11 @@ export const inventoryMethods = {
             case 'light':   // たいまつ: 一定時間、暗さ（夜・暗い洞窟）で悪くなった視界を戻す（魔法のライトと同じ効果。js/game/timeLight.js）
                 p.buffs = { ...p.buffs, light: { t: e.duration, restore: e.restore, minFar: e.minFar } };
                 return done(`${it.name}をともしました（${e.duration}秒間、明るくなります）`);
+            case 'search': {   // 探しの粉・鈴・水晶: 一定時間、周りの敵・罠・宝箱が、ミニマップに出る（js/game/search.js。草案・仮）
+                const useless = this.searchUseless(e);
+                if (useless) return { ok: false, message: useless };
+                return done(`${it.name}を使いました（${e.duration}秒間、周り ${this.startSearch(e)} マスの敵・罠・宝箱が、ミニマップに出ます）`);
+            }
             case 'cure_poison': case 'cure_venom': {   // 毒消し: 毒を治す。猛毒は、薬師 Lv20 以上か医術師だけが治せる（venomRequires）。猛毒消し: 誰でも、毒と猛毒を治す（docs/item-spec.md 3 章）
                 const poison = p.status?.poison?.t > 0, venom = p.status?.venom?.t > 0;
                 if (!poison && !venom) return { ok: false, message: '毒にかかっていません' };

@@ -21,10 +21,10 @@ export const CHEST_ITEMS = {
     wood:    ['herb', 'torch', 'antidote'],
     copper:  ['potion', 'mana_drop', 'stamina_herb', 'key', 'torch'],
     iron:    ['potion', 'mana_water', 'stamina_potion', 'venom_cure', 'paralysis_cure'],
-    silver:  ['high_potion', 'mana_water', 'stamina_potion', 'return_stone'],
-    gold:    ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion'],
-    black:   ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense'],
-    rainbow: ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense']
+    silver:  ['high_potion', 'mana_water', 'stamina_potion', 'return_stone', 'search_crystal'],
+    gold:    ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'search_crystal'],
+    black:   ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense', 'search_crystal'],
+    rainbow: ['high_potion', 'mana_spring', 'stamina_elixir', 'revive_potion', 'rest_incense', 'search_crystal']
 };
 const GRADES = ['', 'A', 'S', 'SS', 'SSS'];
 const OPENED_LIFE = 3;   // 開けた箱が消えるまでの秒数（仮）

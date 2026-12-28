@@ -186,6 +186,7 @@
 | A | 珊瑚 | HPが徐々に回復する（値は未決） |
 | A | ペリドット | 歩く速度が上がる（値は未決） |
 | A | トルマリン | 麻痺の効果を無効にする |
+| A | アイオライト | 周り 6 マスの敵の位置が、ミニマップに出る（2026-12-28 追加。仮。`docs/enemy-behavior-spec.md` 4 章） |
 | A | カーネリアン | 攻撃に炎の属性が付く |
 | A | アイスクォーツ | 攻撃に氷の属性が付く |
 | A | ラブラドライト | 攻撃に雷の属性が付く |
@@ -233,7 +234,7 @@
 
 ### 8-2c. ゲームへの実装状況（2026-11-22）
 
-- データ: `equipment.json` の `accessories`（39 種。双石・三石系・呪いは未登録）。コード: `public/js/game/accessory.js`。装備画面の「アクセサリ」で着け外し。持っているアクセサリは `player.accessories`、着けているものは `player.equip.accessory`。保存は `accessories` と `equipment.accessory`（`validates/character.js` も対応）。
+- データ: `equipment.json` の `accessories`（40 種。双石・三石系・呪いは未登録）。コード: `public/js/game/accessory.js`。装備画面の「アクセサリ」で着け外し。持っているアクセサリは `player.accessories`、着けているものは `player.equip.accessory`。保存は `accessories` と `equipment.accessory`（`validates/character.js` も対応）。
 - 入手は未決のため、開発用に、ブラウザのコンソールで `game.giveAllAccessories()` を実行すると全部持つ。
 - **働く効果**: 能力値の上昇（計算に入る。保存・訓練の基本値は変えない）、状態異常の無効（毒・麻痺）、HP・MP の定期回復、歩く速さ、最大MP、呪文の消費MP・威力、**浮遊**（`isFloating()`。床ダメージ・床の罠（棘）・バリア・針床・崩れる床と穴・高所からの落下ダメージ・敵の地面を打つ範囲攻撃（slam）を受けない。2 段の崖は、登る動作なしで進める）。
 - ブラックダイヤモンド（2026-11-23 ユーザー決定）: 突進攻撃が当たったとき（ミス・ファンブルでない）、**通常攻撃をもう一度判定して、そのダメージを足す**（追加の判定はクリティカルなし。ミス・1 ゾロはある）。効果の種類は `chargeBonusRoll`（rolls: 1）。実装済み。

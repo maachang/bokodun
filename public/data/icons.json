@@ -249,5 +249,10 @@
   "meat_small": { "sdId": 623 },
   "meat_beast": { "sdId": 624 },
   "meat_fine": { "sdId": 625 },
-  "meat_dragon": { "sdId": 626 }
+  "meat_dragon": { "sdId": 626 },
+  "search": { "sdId": 702 },
+  "search_powder": { "sdId": 703 },
+  "search_bell": { "sdId": 704 },
+  "search_crystal": { "sdId": 705 },
+  "iolite": { "sdId": 706 }
 }

@@ -111,6 +111,7 @@ export const characterMethods = {
     selfSpellUseless(spell) {
         const p = this.player;
         if (spell.type === 'utility') return '宝箱の前で、Eキーの画面から使います';   // アンロック・トラップ（js/game/chestLock.js）
+        if (spell.effect?.type === 'search') return this.searchUseless(spell.effect);   // サーチ: もっと広い効果が続いている間は、使わない
         if (spell.type !== 'heal') return null;
         if (spell.target === 'status') return (p.status?.poison?.t > 0 || p.status?.venom?.t > 0) ? null : '毒にかかっていません';   // キュアーポイズン
         if (spell.target === 'stamina') return (p.stamina >= p.maxStamina && !p.staminaExhausted) ? 'スタミナは満タンです' : null;
@@ -132,6 +133,8 @@ export const characterMethods = {
             const before = p.hp;
             p.hp = Math.min(p.maxHp, p.hp + power);
             this.addPopup(`HP +${Math.round(p.hp - before)}`, '#4ade80');
+        } else if (spell.effect?.type === 'search') {   // サーチ（js/game/search.js）
+            this.addPopup(`${spell.name}！ 半径${this.startSearch(spell.effect)}マス ${spell.effect.duration}秒`, '#60a5fa');
         } else if (spell.effect) {
             const pa = spell.effect.perAbility;   // 能力でも伸びる（フライ: 知力が 10 を超えた分 × 1 秒。2026-12-09 草案・仮。アクセサリ込みの能力値）
             const sec = Math.round(spell.effect.duration + (spell.effect.perLevel ?? 0) * p.level + (pa ? Math.max(0, (this.effAbilities()[pa.key] ?? 0) - pa.base) * pa.per : 0));   // フライは、基本 30 秒に、レベルと能力で伸びる（草案）

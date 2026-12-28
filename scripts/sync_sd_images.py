@@ -183,6 +183,8 @@ def main():
             continue
         if sid not in api:
             print('sdServer に ID %d がない: %s' % (sid, key)); continue
+        if not api[sid]['image_path']:   # 予約登録だけで、まだ画像がない（それまでは、代わりの画像を使う）
+            print('まだ画像がない（予約登録だけ）: ID %d %s' % (sid, key)); continue
         stale = a.force or man.get(str(sid), {}).get('imageUpdatedAt') != api[sid]['image_updated_at'] \
             or not os.path.exists(os.path.join(IMG, rel))
         if stale:

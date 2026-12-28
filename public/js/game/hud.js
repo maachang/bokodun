@@ -113,6 +113,8 @@ export const hudMethods = {
             ctx.fill();
         }
 
+        this.drawSearch(ctx, scaleX, scaleZ);   // 索敵の円と、その中の敵・罠（js/game/search.js）。何も使っていなければ、敵は出ない
+
         // Draw Chests (Gold square on minimap)
         if (this.chests) {
             for (const ch of this.chests) {
@@ -120,15 +122,6 @@ export const hudMethods = {
                 ctx.fillStyle = ch.isOpen ? '#94a3b8' : '#facc15';
                 ctx.fillRect(ch.x * scaleX - 2, ch.z * scaleZ - 2, 4, 4);
             }
-        }
-
-        // Draw Monsters
-        for (const m of this.monsters) {
-            if (!m.active) continue;
-            ctx.fillStyle = (m.type === 'S') ? '#10b981' : '#f97316';
-            ctx.beginPath();
-            ctx.arc(m.x * scaleX, m.z * scaleZ, 2.5, 0, Math.PI * 2);
-            ctx.fill();
         }
 
         // 村人（黄色い点）

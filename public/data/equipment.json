@@ -95,6 +95,7 @@
     {"id": "obsidian_ward", "name": "オブシディアンの守り石", "rank": "A", "effects": [{"type": "guardElement", "elements": ["dark"], "reducePct": 25}]},
     {"id": "malachite", "name": "マラカイト", "rank": "A", "effects": [{"type": "attackElement", "elements": ["poison"]}], "provisional": "換算率 50% は暫定（item-spec 8-2b）"},
     {"id": "malachite_ward", "name": "マラカイトの守り石", "rank": "A", "effects": [{"type": "guardElement", "elements": ["poison"], "reducePct": 25}]},
+    {"id": "iolite", "name": "アイオライト", "rank": "A", "effects": [{"type": "search", "radius": 6}], "provisional": "数値は暫定（enemy-behavior-spec 4 章）"},
     {"id": "sapphire", "name": "サファイア", "rank": "S", "effects": [{"type": "maxMp", "pct": 20, "min": 10}], "provisional": "数値は暫定（item-spec 8-2b）"},
     {"id": "tanzanite", "name": "タンザナイト", "rank": "S", "effects": [{"type": "spellCost", "rate": 0.5}], "provisional": "解釈は暫定（item-spec 8-2b）"},
     {"id": "ruby", "name": "ルビー", "rank": "S", "effects": [{"type": "nullElement", "elements": ["fire"]}]},
