@@ -1,9 +1,9 @@
 // 敵が落とす宝箱。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   落とす確率: public/data/combat.json の enemyChest（草案・仮 2026-12-23）。箱のランク: enemies.json の chestRank。
-//   中身: docs/chest-spec.md 6-2 の表。素材は、地面に画像で落ちる（js/game/dropItems.js）。道具・装備・アクセサリ・お金は、すぐ持ち物に入る。
+//   中身: docs/chest-spec.md 6-2 の表。お金・素材・道具・装備・アクセサリは、地面に画像で落ちる（js/game/dropItems.js。ユーザー了承 2026-12-28）。
 //   鍵・罠などの装置は js/game/chestLock.js。未実装: 素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
 import { tilesNature } from '/js/game/tilesNature.js';
-import { dropVisible, DROP_LIFE } from '/js/game/drops.js';
+import { dropVisible, DROP_LIFE, goldDropId } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
 
 // 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）
@@ -121,34 +121,46 @@ export const enemyChestMethods = {
     },
 
     openEnemyChest(chest, rnd = Math.random) {
-        const loot = CHEST_LOOT[chest.rank], gold = between(loot.gold, rnd), got = [`${gold}G`];
+        const loot = CHEST_LOOT[chest.rank], gold = between(loot.gold, rnd), ids = [];
         this.sound.playChestOpen();
         this.sound.playItemGet();
         this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);
-        this.player.gold = (this.player.gold ?? 0) + gold;
         for (let n = between(loot.rolls, rnd); n > 0; n--) {
             const kind = pickWeighted(loot.mix, rnd);
-            if (kind === 0) {   // 素材: 箱の前（プレイヤー側との間）に、画像で落ちる
-                const id = pickOne(this.chestMaterials(chest.rank), rnd);
-                if (id) this.spawnDrop(id, 1, { x: chest.x, z: chest.z });
-            } else if (kind === 1) got.push(this.giveChestItem(pickOne(CHEST_ITEMS[chest.rank], rnd)));
-            else got.push(this.giveChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
+            ids.push(kind === 0 ? pickOne(this.chestMaterials(chest.rank), rnd) : kind === 1 ? pickOne(CHEST_ITEMS[chest.rank], rnd) : this.pickChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
         }
-        this.addPopup(`宝箱発見！ ${got.join('・')}`, '#facc15');
+        const spots = this.chestDropSpots(chest);
+        [[goldDropId(gold), gold], ...ids.filter(Boolean).map((id) => [id, 1])].forEach(([id, n], i) => { const s = spots[i % spots.length]; this.spawnDropAt(id, n, s.x, s.z, 0); });
+        this.addPopup('宝箱発見！', '#facc15');
         this.updateUI?.();
     },
 
-    giveChestItem(id) {
-        const name = this.items?.[id]?.name ?? id;
-        return this.addItem(id, 1) ? name : `${name}（持ちきれない）`;
+    // 箱の中身を落とす場所: プレイヤーから見て、箱の左右に並べる（箱に隠れないように。5 つ目は奥）。開けた位置から拾える距離より遠くする。
+    //   壁などに重なる所は除く（内側がだめなら、その先の外側も除く）。どこも無理なら箱の位置。数値は仮
+    chestDropSpots(chest) {
+        const dx = this.player.x - chest.x, dz = this.player.z - chest.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+        const at = (side, back) => ({ x: chest.x - uz * side - ux * back, z: chest.z + ux * side - uz * back });
+        const ok = ({ x, z }) => !this.colliders.some((c) => !c.disabled && c !== chest.collider && x > c.minX - 0.4 && x < c.maxX + 0.4 && z > c.minZ - 0.4 && z < c.maxZ + 0.4);
+        const L = ok(at(-1, 0.1)), Rt = ok(at(1, 0.1));
+        const list = [L && at(-1, 0.1), Rt && at(1, 0.1), L && at(-1.9, 0.2), Rt && at(1.9, 0.2), at(0, 1.1)].filter((s) => s && ok(s));
+        return list.length ? list : [{ x: chest.x, z: chest.z }];
     },
 
-    // 装備・アクセサリ 1 つ。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）。持っていれば、お金にする
-    giveChestGear(grade, rnd) {
+    // 装備・アクセサリを 1 つ選ぶ（ID。なければ null）。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）
+    pickChestGear(grade, rnd) {
         const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B')).map((a) => a.id);
         const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))];
-        const id = pickOne([...gear, ...accs], rnd);
-        if (!id) return '';
+        return pickOne([...gear, ...accs], rnd) ?? null;
+    },
+
+    // 装備・アクセサリを 1 つ選んで、すぐ渡す（強制依頼の報酬。js/game/forcedQuest.js）。画面に出す文字を返す
+    giveChestGear(grade, rnd) {
+        const id = this.pickChestGear(grade, rnd);
+        return id ? this.takeGear(id) : '';
+    },
+
+    // 装備・アクセサリを受け取る（拾ったとき・報酬）。持っていれば、お金にする。画面に出す文字を返す
+    takeGear(id) {
         if (this.accessoryDef(id)) {
             const name = this.accessoryDef(id).name;
             if (this.player.accessories?.includes(id)) return this.chestSpare(name, 500);

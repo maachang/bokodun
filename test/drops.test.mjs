@@ -28,7 +28,7 @@ test('通常の敵: 確率で素材 1 個。ボス: 必ず 2〜3 個＋極上 1 
     const b = g.rollEnemyDrop({ type: 'lich' }, () => 0.99);
     assert.deepEqual(b.materials, { lich_crystal: 3, lich_crystal_rare: 1, magic_stone_l: 1 }, 'ボスは魔石（大）も必ず 1 個');
     const h = g.rollEnemyDrop({ type: 'thief' }, () => 0);
-    assert.ok(h.gold > 0 && g.player.gold === h.gold);
+    assert.ok(h.gold > 0 && g.stock.gold_small === h.gold, 'お金も、地面に落ちる');
     assert.equal(g.items.lich_crystal_rare.price, 1500 * 3, '極上素材は、ランクの売値の 3 倍（リッチは r8 = 1500G）');
     assert.equal(g.items.slime_jelly.kind, 'material');
 });
@@ -156,4 +156,16 @@ test('イベントアイテム: 依頼中だけ、指定の敵が落とす。水
     assert.deepEqual(spawned, [['goblin_fang', 1, true]]);
     g.rollEventDrop({ type: 'goblin' }, () => 0.99); g.rollEventDrop({ type: 'slime' }, () => 0);
     assert.equal(spawned.length, 1, '確率に外れたとき・別の敵は、落とさない');
+});
+
+test('落とす場所: ほかの落とし物と重ならない。まわりが全部壁なら、敵の足元に落ちる', async () => {
+    const { dropItemMethods } = await import(path.join(copyGameModules('dropspot-'), 'game', 'dropItems.js'));
+    let bad = 0;
+    for (let k = 0; k < 300; k++) {
+        const g = { ...dropItemMethods, dropItems: [], isInsideWall: () => false, spawnDropAt(id, n, x, z) { this.dropItems.push({ id, x, z }); } }, m = { x: 5, z: 5 };
+        for (const id of ['gold_small', 'dagger', 'key']) g.spawnDrop(id, 1, m);
+        for (const [i, a] of g.dropItems.entries()) { assert.ok(Math.hypot(a.x - 5, a.z - 5) <= 1.7, '遠すぎない'); for (const b of g.dropItems.slice(i + 1)) if (Math.hypot(a.x - b.x, a.z - b.z) < 0.8) bad++; }
+        g.isInsideWall = () => true; const s = g.dropSpot(m); assert.ok(Math.hypot(s.x - 5, s.z - 5) <= 0.5);
+    }
+    assert.ok(bad <= 9, `重なり ${bad} / 900`);
 });

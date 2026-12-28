@@ -1,11 +1,12 @@
-// 地面に落ちたドロップ（素材）の表示・目印・取得・寿命。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
-//   仕様: docs/drop-list.md 7 章（ユーザー決定 2026-12-07。数値は草案・仮）。画像は public/images/drop/<素材ID>.png。
+// 地面に落ちたドロップ（素材・お金・道具・鍵・武器・防具・アクセサリ）の表示・目印・取得・寿命。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+//   仕様: docs/drop-list.md 7 章（ユーザー決定 2026-12-07。数値は草案・仮）。画像は、素材とお金が public/images/drop/<ID>.png、それ以外は、持ち物のアイコン public/images/icons/<ID>.png（ユーザー決定 2026-12-28。docs/drop-image-list.md）。
 //   素材は体当たり（触れる）で取れる。マップを替えても消えない（そのマップに戻れば、残っている）。頭上でひし形が回り、足もとに光の輪。極上は光の柱も出る。3 分で消える（最後の 10 秒は点滅）。
-//   宝箱・イベント用のアイテムは未実装（宝箱は、開ける手間の仕様が未決）。
+//   武器・防具・アクセサリは、拾ったときに、持っていればお金になる（takeDrop）。
 import * as THREE from '/js/three.module.js';
-import { DROP_LIFE, dropMark, dropVisible } from '/js/game/drops.js';
+import { DROP_LIFE, dropMark, dropVisible, isGoldDrop } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
 
+const DROP_GAP = 0.8;   // 落とし物どうしを離す距離（絵の幅と同じ）〔仮〕
 const PICKUP_R = 0.9;   // 触れて取れる距離〔仮〕
 
 function canvasTexture(w, h, draw) {
@@ -16,9 +17,11 @@ function canvasTexture(w, h, draw) {
 }
 
 export const dropItemMethods = {
+    dropImage(id) { return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
+
     dropTexture(id) {
         const T = (this.dropTextures ??= {});
-        return T[id] ??= new THREE.TextureLoader().load(`/images/drop/${id}.png`);
+        return T[id] ??= new THREE.TextureLoader().load(this.dropImage(id));
     },
 
     // 目印のひし形（白。色は、素材の色を掛ける）と、光の柱（上へ消える帯）の絵。1 回だけ作る
@@ -42,14 +45,25 @@ export const dropItemMethods = {
 
     // 倒した敵 m の近くへ、素材 id を n 個、落とす（画像・目印つき）
     spawnDrop(id, n, m, ev = false) {
-        const a = Math.random() * Math.PI * 2, r = 0.1 + Math.random() * 0.4;
-        this.spawnDropAt(id, n, m.x + Math.cos(a) * r, m.z + Math.sin(a) * r, 0, ev);
+        const { x, z } = this.dropSpot(m);
+        this.spawnDropAt(id, n, x, z, 0, ev);
+    },
+
+    // 落とす場所: 敵の近く。ほかの落とし物と絵が重なるときは、少しずつ離して選び直す（壁の中は避ける。どこも無理なら、最初の場所。数値は仮）
+    dropSpot(m) {
+        let first = null;
+        for (let i = 0; i < 24; i++) {
+            const a = Math.random() * Math.PI * 2, r = 0.1 + Math.random() * 0.4 + i * 0.05, s = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r };
+            first ??= s;
+            if ((this.dropItems ?? []).every((d) => Math.hypot(d.x - s.x, d.z - s.z) >= DROP_GAP) && !(i && this.isInsideWall?.(s.x, s.z))) return s;
+        }
+        return first;
     },
 
     // 位置 (x, z)・落ちてから age 秒たった状態で、ドロップを置く（マップへ戻ったときの復元にも使う）
     spawnDropAt(id, n, x, z, age, ev = false) {   // ev: イベントアイテム（消えない。js/game/drops.js）
         const y = this.getFloorHeight(x, z, this.player.heightLevel);
-        const mark = dropMark(id, ev), tex = this.dropMarkTextures();
+        const mark = dropMark(id, ev, ['S', 'SS', 'SSS'].includes(this.accessoryDef?.(id)?.rank)), tex = this.dropMarkTextures();
         const g = new THREE.Group();
         const item = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dropTexture(id), alphaTest: 0.05 }));
         item.scale.set(0.8, 0.8, 1);
@@ -68,6 +82,15 @@ export const dropItemMethods = {
         (this.dropItems ??= []).push({ id, n, x, z, y, age, g, item, diamond, halo, ev });
     },
 
+    // 拾ったもの（id を n 個）を受け取り、画面に出す文字を返す
+    takeDrop(id, n) {
+        if (isGoldDrop(id)) { this.player.gold = (this.player.gold ?? 0) + n; this.sound?.playCoin?.(); this.updateUI?.(); return `${n}G`; }
+        if (this.accessoryDef?.(id) || this.equipDefOf?.(id)) return this.takeGear(id);   // 武器・防具・アクセサリ（js/game/enemyChest.js）
+        const name = this.items?.[id]?.name ?? id, added = this.addItem(id, n);
+        this.updateUI?.();
+        return added === 0 ? `${name}（持ちきれない）` : `${name}${n > 1 ? ` ×${n}` : ''}`;
+    },
+
     // 毎フレーム: 回転・ゆれ・点滅・寿命・取得
     updateDrops(dt) {
         const L = this.dropItems;
@@ -78,8 +101,7 @@ export const dropItemMethods = {
             const vis = dropVisible(d.age, d.ev);
             const dx = d.x - this.player.x, dz = d.z - this.player.z;
             if (vis !== null && dx * dx + dz * dz < PICKUP_R * PICKUP_R && Math.abs(d.y - (this.player.floorY ?? d.y) + 1.3) < 1.5) {
-                this.addItem(d.id, d.n);
-                this.addPopup?.(`入手: ${this.items?.[d.id]?.name ?? d.id}${d.n > 1 ? ` ×${d.n}` : ''}`, '#fde68a');
+                this.addPopup?.(`入手: ${this.takeDrop(d.id, d.n)}`, '#fde68a');
                 this.removeDrop(i);
                 continue;
             }

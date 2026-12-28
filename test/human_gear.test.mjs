@@ -30,13 +30,19 @@ test('お金を落とす敵（人間系）の、どのランクにも、落と�
     for (const r of ranks) expect(g.humanGearPool(r).length).toBeGreaterThan(0);
 });
 
-test('確率に当たると装備が手に入り、持っていればお金になる。外れれば何もない', () => {
-    const g = game(), m = { type: 'bandit_grunt' };
+test('確率に当たると、装備が 1 つ地面に落ちる（まだ持ち物には入らない）。外れ・手下は、何も落とさない', () => {
+    const fell = [], g = Object.assign(game(), { spawnDrop: (...a) => fell.push(a) }), m = { type: 'bandit_grunt' };
     expect(g.rollHumanGear(m, () => 0.5)).toBeNull();
-    const { id } = g.rollHumanGear(m, () => 0);
-    expect(g.player.owned[id]).toBeDefined();
-    expect(g.rollHumanGear(m, () => 0).id).toBe(id);
-    expect(g.player.gold).toBeGreaterThanOrEqual(0);
-    expect(Object.keys(g.player.owned)).toHaveLength(1);
     expect(g.rollHumanGear({ ...m, noChest: true }, () => 0)).toBeNull();
+    expect(fell).toHaveLength(0);
+    const id = g.rollHumanGear(m, () => 0);
+    expect(fell).toEqual([[id, 1, m]]);
+    expect(g.player.owned).toEqual({});
+});
+
+test('人間系のお金・鍵も、地面に落ちる（拾うまで、所持金は増えない）', () => {
+    const fell = [], g = Object.assign(game(), { materialDefs: materials, spawnDrop: (id, n) => fell.push([id, n]), addPopup() {} });
+    const got = g.rollEnemyDrop({ type: 'bandit_grunt' }, () => 0);
+    expect(fell).toEqual([['gold_small', got.gold], [got.gear, 1], ['key', 1]]);
+    expect(g.player.gold).toBe(0);
 });
