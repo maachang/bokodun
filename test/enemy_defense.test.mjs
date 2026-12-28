@@ -56,3 +56,17 @@ test('反射: アイアンゴーレムは、魔法の 20% をいつでも跳ね�
     const f = engine('final_30'), d = spawn(f, 'diamond_golem');
     assert.equal(d.reflectRate, undefined); assert.equal(d.ward, deep.final.bosses.skills.diamond_golem.ward); d.takeDamage(50, { ...back, magic: true }); f.defenseFeedback(d, 50, true); assert.deepEqual(f.hurt, []);
 });
+
+test('盾: 正面で防がれたら知らせ、続けて 3 回で、その敵に 1 度だけ、回り込みを案内する。背後からの攻撃・魔法では出ない', () => {
+    const front = { x: 0, z: -1 }, HINT = '横か背後へ回り込もう';
+    const hit = (g, m, dir) => { m.hp = m.maxHp; m.takeDamage(30, dir); return g.defenseFeedback(m, 30, !!dir.magic); };
+    const g = engine(), m = spawn(g, 'guard_heavy_spear'), hints = () => g.log.filter(s => s === HINT).length;
+    assert.equal(hit(g, m, back), false, '背後は、ふつうの表示');
+    assert.equal(hit(g, m, front), true); assert.equal(g.log.at(-1), 'ガード! 正面は硬い');
+    hit(g, m, front); hit(g, m, back); hit(g, m, front); hit(g, m, front); assert.equal(hints(), 0, '途中で効いたら、数え直す');
+    assert.equal(hit(g, m, { ...front, magic: true }), false, '魔法は、盾で防げない');
+    hit(g, m, front); assert.equal(hints(), 1, '3 回続けて防がれたら、案内する');
+    for (let i = 0; i < 10; i++) hit(g, m, front);
+    assert.equal(hints(), 1, '同じ敵には、繰り返さない');
+    const n = spawn(g, 'slime'); for (let i = 0; i < 5; i++) hit(g, n, front); assert.equal(hints(), 1, '盾のない敵には、出ない');
+});

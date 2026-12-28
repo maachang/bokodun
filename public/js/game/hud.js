@@ -199,18 +199,19 @@ export const hudMethods = {
         if (done && this._typeRest) { const rest = document.createElement('span'); rest.innerText = this._typeRest; banner.appendChild(rest); }
     },
 
-    addPopup(text, color, worldX = null, worldZ = null, row = 0) {   // row: 同時に出す 2 つ目の文を、下の段にずらす
+    addPopup(text, color, worldX = null, worldZ = null, row = 0, ms = 800) {   // row: 同時に出す 2 つ目の文を、下の段にずらす。ms: 出しておく時間（読ませる文は長くする）
         const el = document.createElement('div');
         el.className = 'damage-popup';
         el.innerText = text;
         el.style.color = color;
         el.style.left = '50%';
         el.style.top = `${45 + row * 6}%`;
+        if (ms !== 800) el.style.animationDuration = `${ms}ms`;
         document.getElementById('hudOverlay').appendChild(el);
 
         setTimeout(() => {
             el.remove();
-        }, 800);
+        }, ms);
     },
 
     updatePopups(dt) {
