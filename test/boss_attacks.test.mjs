@@ -35,9 +35,10 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'mult', 'cool', 'rest', ...({ line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(a.kind === 'summon' ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
+        if (a.minion) assert.ok(defs[a.minion], a.minion);
     }
 });
 
@@ -144,4 +145,40 @@ test('スタン: 予備動作と突進の間は効かない。歩いている間
     a.run(p, 1.0); assert.equal(a.log.length, 1); assert.equal(a.m.bossAtk.state, 'rest'); a.m.stun(0.5); assert.equal(a.m.stunTimer, 0.5, '隙');
     const c = K('charge'); c.run(P(12), ATTACK_GAP + 1.0); assert.equal(c.m.bossAtk.state, 'dash'); c.m.stun(0.5); assert.ok(c.m.stunTimer <= 0, '突進');
     const o = boss(null, 'orc_warrior'); o.m.stun(0.5); assert.equal(o.m.stunTimer, 0.5);
+});
+
+const Z = (id) => boss(id, 'bandit_boss');
+const Q = (id) => defs.bandit_boss.attacks.find((a) => a.id === id);
+
+test('山賊のボス: 手下を呼ぶのは HP 半分未満だけ（始めからの召喚は、なし）。半分を切ったら、次の攻撃で必ず口笛', () => {
+    const { m, log, run } = Z();
+    assert.equal(m.profile.summon ?? null, null); assert.equal(m.profile.charge, null);
+    run(P(3), 25); assert.deepEqual([...new Set(log.map((l) => l.id))].sort(), ['legs', 'sweep']);
+    const f = Z(); f.m.hp = f.m.maxHp * 0.4; f.run(P(30), ATTACK_GAP + 1.1); assert.equal(f.log[0].id, 'whistle'); assert.equal(f.scene.items.size, 0);
+    const g = engine(3), called = []; g.summonMinion = (o, type, max) => called.push([type, max]); g.bossAttackLand(owner, Q('whistle'), { x: 0, z: 0 }, { x: 1, z: 0 }, 3);
+    assert.deepEqual(called, [['bandit_grunt', 3], ['bandit_grunt', 3]]); assert.equal(g.player.hp, 100);
+});
+
+test('なぎ払い: 正面 180 度に当たり、背後と、半径の外には当たらない。予告の扇も、同じ向き', () => {
+    const hp = (x, z) => { const g = engine(x); g.player.z = z; g.bossAttackLand(owner, Q('sweep'), { x: 0, z: 0 }, { x: 1, z: 0 }, 3); return g.player.hp; };
+    assert.equal(hp(3, 0), 100 - (28 - 5)); assert.equal(hp(0.5, 5), 77); assert.equal(hp(-1, 0.5), 100); assert.equal(hp(6.6, 0), 100);
+    const { m, run } = Z('sweep'); run(P(3), ATTACK_GAP + 0.2);
+    m.slamMesh.parent = null; m.slamMesh.updateMatrixWorld(true); m.slamMesh.geometry.computeBoundingBox();
+    const box = m.slamMesh.geometry.boundingBox.clone().applyMatrix4(m.slamMesh.matrixWorld);
+    assert.ok(box.min.x > -0.01 && Math.abs(box.max.x - 6.4) < 0.1 && Math.abs(box.max.z - 6.4) < 0.1, JSON.stringify(box));
+});
+
+test('足払い: スタミナの自然回復が、持久力に応じて止まる。止まっている間に攻撃しても、短くならない', async () => {
+    const g = engine(2); g.player.abilities = { end: 14 }; g.bossAttackLand(owner, Q('legs'), { x: 0, z: 0 });
+    assert.ok(Math.abs(g.player.staminaPause - 5 / 1.28) < 1e-9);
+    const { interactMethods } = await import(path.join(dir, 'game/interact.js'));
+    const e = { player: { stamina: 50, staminaPause: 3.9 }, staminaDef: { regenPause: 1 } };
+    interactMethods.useStamina.call(e, 5); assert.equal(e.player.staminaPause, 3.9);
+    e.player.staminaPause = 0.2; interactMethods.useStamina.call(e, 5); assert.equal(e.player.staminaPause, 1);
+});
+
+test('なぎ払い: 予備動作の間にボスが押されると、扇も付いて動く（向きは変わらない）', () => {
+    const { m, log, run } = Z('sweep'), p = P(3); run(p, ATTACK_GAP + 0.2);
+    m.x = -4; p.x = -1; p.z = 0.5; run(p, 0.9);
+    assert.equal(log[0].pos.x, -4); assert.ok(log[0].dir.x > 0.999);
 });

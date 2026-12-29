@@ -306,7 +306,7 @@ export const combatMethods = {
     },
 
     // 範囲攻撃: 予兆の輪（pos を中心に、半径 radius）の中に、プレイヤーがいれば、ダメージを与える
-    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / pierce=被弾直後の無敵中でも当たる
+    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / regenDelay=スタミナの自然回復を止める秒数 / pierce=被弾直後の無敵中でも当たる
     slamAttack(owner, pos, radius, mult, opt = {}) {
         this.particles.spawnBurst(pos.x, (this.player.floorY ?? 0) + 0.3, pos.z, 0xef4444, 24, 5.0);
         this.sound.playBigExplosion?.();
@@ -326,6 +326,10 @@ export const combatMethods = {
         this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
         if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
         if (opt.staminaLoss && p.hp < before) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
+        if (opt.regenDelay && p.hp < before) {   // 回復遅延: 持久力が高いほど、短い（docs/enemy-spec.md）
+            p.staminaPause = Math.max(p.staminaPause ?? 0, opt.regenDelay / (1 + (p.abilities?.end ?? 14) * 0.02));
+            this.addPopup('スタミナが回復しない！', '#fbbf24');
+        }
     },
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする

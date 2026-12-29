@@ -2317,10 +2317,14 @@
     "rank": 8,
     "boss": true,
     "abilities": [
-      "summon",
       "enrage",
-      "charge",
       "knockback"
+    ],
+    "attacks": [
+      { "id": "sweep", "kind": "fan", "name": "なぎ払い", "range": 6, "windup": 0.9, "radius": 6.4, "arc": 180, "mult": 1.4, "knock": 1.2, "cool": 4, "rest": 1.0, "vulnerable": 1.3 },
+      { "id": "charge", "kind": "charge", "name": "突進斬り", "min": 5, "range": 14, "windup": 0.6, "lock": 0.25, "dash": 12, "speed": 17, "radius": 1.3, "width": 2.6, "mult": 1.4, "knock": 2, "cool": 6, "rest": 0.7, "wallRest": 1.2, "wallVulnerable": 1.3 },
+      { "id": "legs", "kind": "stomp", "name": "足払い", "range": 4, "windup": 0.8, "radius": 4.4, "mult": 0.5, "knock": 0.5, "regenDelay": 5, "cool": 8, "rest": 0.7 },
+      { "id": "whistle", "kind": "summon", "name": "口笛", "range": 99, "below": 0.5, "first": true, "windup": 1.0, "minion": "bandit_grunt", "count": 2, "max": 3, "cool": 20, "rest": 0.8 }
     ],
     "stats": {
       "level": 60,

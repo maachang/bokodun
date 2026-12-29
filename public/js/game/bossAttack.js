@@ -8,11 +8,17 @@ export function inBand(dx, dz, dir, { length, width }) {
     return along >= -0.5 && along <= length && side <= width / 2;
 }
 
+// 扇（向き dir・半径 radius・開き arc 度）の中か。背後は、すぐ近くでも外
+export function inFan(dx, dz, dir, { radius, arc }) {
+    const d = Math.hypot(dx, dz);
+    return d <= radius && dx * dir.x + dz * dir.z >= d * Math.cos(arc * Math.PI / 360);
+}
+
 export const bossAttackMethods = {
     // pos: 輪の中心、dir・dist: 攻撃の瞬間の、ボスからプレイヤーへの向きと距離
     bossAttackLand(owner, a, pos, dir, dist) {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
-        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, pierce: true }, p = this.player;
+        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
             this.shakeCamera(0.14, 0.3);
@@ -20,12 +26,17 @@ export const bossAttackMethods = {
             if (!p.isFalling) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
             return;
         }
-        if (a.kind === 'line') {
-            const mid = a.length * 0.6;
+        if (a.kind === 'summon') {
+            this.sound.playBowShoot?.();
+            for (let i = 0; i < a.count; i++) this.summonMinion(owner, a.minion, a.max);
+            return;
+        }
+        if (a.kind === 'line' || a.kind === 'fan') {
+            const mid = (a.length ?? a.radius) * 0.6, inside = a.kind === 'line' ? inBand : inFan;
             this.shakeCamera(0.14, 0.3);
             this.sound.playBigExplosion?.();
             this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
-            if (!p.isFalling && inBand(p.x - pos.x, p.z - pos.z, dir, a)) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a)) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
             return;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);

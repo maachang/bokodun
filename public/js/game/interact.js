@@ -27,7 +27,7 @@ export const interactMethods = {
         if (!this.staminaDef || p.staminaExhausted) return !this.staminaDef;
         const veil = p.buffs?.staminaCostRate;   // エナジーヴェール: 消費が減る
         p.stamina = Math.max(0, p.stamina - amount * (veil?.t > 0 ? veil.rate : 1));
-        p.staminaPause = this.staminaDef.regenPause;
+        p.staminaPause = Math.max(p.staminaPause ?? 0, this.staminaDef.regenPause);   // 敵に回復を止められている間は、短くしない
         if (p.stamina <= 0) p.staminaExhausted = true;
         return true;
     },
