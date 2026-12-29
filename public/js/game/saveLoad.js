@@ -110,7 +110,8 @@ export const saveLoadMethods = {
         if (data.plus && typeof data.plus === 'object') for (const [id, n] of Object.entries(data.plus)) if (p.owned[id] !== undefined && isInt(n, 1, this.rules.combat.plusMax ?? 3)) p.plus[id] = n;
         p.accessories = Array.isArray(data.accessories) ? [...new Set(data.accessories)].filter((id) => this.accessoryDef(id)) : [];   // 持っているアクセサリ（定義にあるものだけ）
         this.applyStockSave(data.stock);
-        const eq = data.equipment ?? {};
+        if (!data.equipment) this.fitStartGear();
+        const eq = data.equipment ?? p.equip ?? {};   // 作ったばかり（保存データに装備の項目がない）なら、最初の防具（player.json）を着けたまま始める
         p.equip = Object.fromEntries(['armor', 'helm', 'shield'].map((k) => [k, (eq[k] && this.gearDef(k, eq[k]) && this.isOwned(eq[k]) && this.canWear(this.gearDef(k, eq[k]))) ? eq[k] : null]));
         p.equip.accessory = (eq.accessory && this.hasAccessory(eq.accessory)) ? eq.accessory : null;
         if (p.equip.shield && this.getMeleeItem()?.twoHanded) p.equip.shield = null;   // 両手武器と盾は、同時に装備できない

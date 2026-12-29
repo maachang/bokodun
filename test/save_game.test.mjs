@@ -94,6 +94,19 @@ test('読み込み: 形の合わない項目・定義にない ID は捨てて�
     assert.equal(g.applySaveData(null), false);
 });
 
+test('読み込み: 作ったばかり（装備の項目がない）なら、最初の防具を着けて始まる。自分で外して保存したときは、外れたまま', async () => {
+    const g = await engine();
+    assert.equal(g.applySaveData({ profile: { race: 'human' }, abilities: { str: 21 }, jobs: { primary: 'thief', sub: null, levels: { thief: 1 }, expStock: 0 } }), true);
+    assert.deepEqual(g.player.equip, { armor: 'leather_armor', helm: 'leather_cap', shield: null, accessory: null });
+    assert.equal(g.applySaveData({ equipment: { armor: null, helm: null, shield: null, accessory: null } }), true);
+    assert.deepEqual(g.player.equip, { armor: null, helm: null, shield: null, accessory: null });
+    for (const [str, armor, w] of [[14, 'leather_armor', 14], [9, 'leather_armor', 9], [4, null, 5]]) {   // 筋力が低ければ、持てる重さまで軽くする。いちばん軽い 5 でも持てなければ、着けない
+        const weak = await engine(); weak.player.owned.leather_armor = 14; weak.player.owned.leather_cap = 8;
+        weak.applySaveData({ profile: { race: 'human' }, abilities: { str } });
+        assert.equal(weak.player.equip.armor, armor, `筋力 ${str}`); assert.equal(weak.player.owned.leather_armor, w); assert.equal(weak.player.equip.helm, 'leather_cap');
+    }
+});
+
 test('読み込み: 両手武器を選んでいて盾の保存があるときは、盾を外す', async () => {
     const g = await engine();
     g.applySaveData({ stock: { slots: ['claymore', null, null, null, null, null, null, null, null], melee: 0 }, abilities: { str: 50 }, equipment: { shield: 'buckler' } });

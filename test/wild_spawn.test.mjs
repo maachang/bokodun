@@ -92,6 +92,8 @@ test('強さ: 同じレベルまでは、そのまま。格上には、与える
     g.player.level = 1; g.player.jobs = { levels: { fighter: 1 } };
     const foe = (type) => g.applyWildPower({ type, hp: 100, maxHp: 100 });
     assert.equal(foe('giant_rat').maxHp, 58); assert.equal(foe('ogre').maxHp, 100);
+    assert.equal(foe('giant_rat').atkScale, 0.7); assert.equal(foe('horn_rabbit').atkScale, 0.7); assert.equal(foe('ogre').atkScale, undefined, 'E ランク以上の攻撃は、そのまま');
+    assert.ok(Math.abs(g.applyWildPower({ type: 'giant_rat', hp: 100, maxHp: 100, atkScale: 1.2 }).atkScale - 0.84) < 1e-9, '強い個体の倍率に重ねる');
     assert.equal(g.wildDealt(foe('giant_rat'), 10), 10); assert.equal(g.wildThreat(foe('giant_rat')), 1);
     const e = foe('hobgoblin_male');   // Lv10
     assert.equal(g.wildDealt(e, 20), 11); assert.ok(Math.abs(g.wildThreat(e) - 1.9) < 1e-9);

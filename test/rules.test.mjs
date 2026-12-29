@@ -116,14 +116,12 @@ test('防御・回避・被ダメージ（仕様 8.3）', () => {
     const want = 0.6 * R.tableValue(defs, 14, 4 + 2) + 0.2 * R.tableValue(defs, 8, 4 + 1);
     near(d.defense, want, 1e-9);
     assert.equal(R.rollDefense(defs, parts, defs.jobs.paladin, () => 0.5).defense, want * 1.1);
-    assert.equal(R.rollDefense(defs, parts, defs.jobs.fighter, () => 0).fumble, true);
     // 被ダメージ ＝ 攻撃 − 防御 − 生命力 ÷ 5 − 回避。最低 1
-    const base = { defense: 10, vit: 15, dodge: 8, heavy: false, heavyDodge: false, fumble: false };
+    const base = { defense: 10, vit: 15, dodge: 8, heavy: false, heavyDodge: false };
     assert.equal(R.damageTaken(defs, 30, base, () => 0.5), 30 - 10 - 3 - 4);
     assert.equal(R.damageTaken(defs, 5, base, () => 0.5), 1);
     assert.equal(R.damageTaken(defs, 30, { ...base, heavy: true }, () => 0.5), 30 - 10 - 3);   // 重装備は、回避が無効
     assert.equal(R.damageTaken(defs, 30, { ...base, heavy: true, heavyDodge: true }, () => 0.5), 30 - 10 - 3 - 4);   // ナイトは有効
-    assert.equal(R.damageTaken(defs, 30, { ...base, fumble: true }, () => 0.5), 30 - 10 - 3);   // 防御の 1 ゾロは、回避 0
     near(R.dodgeValue(defs, 14, 1, defs.jobs.fighter), 7.1, 1e-9);
     near(R.dodgeValue(defs, 14, 1, defs.jobs.ninja), 14 * 0.7 + 0.1, 1e-9);
 });

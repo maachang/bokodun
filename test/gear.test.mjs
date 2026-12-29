@@ -114,12 +114,13 @@ test('被弾の軽減（防御・生命力・回避）', async (t) => {
         assert.equal(withRandom(fixed(0.99), () => heavy.g.reduceByDefense(40)), Math.max(1, Math.floor(40 - dr.defense - 14 / 5)));
         assert.ok(a >= 1);
     });
-    await t.test('防御で 1 ゾロが出ると、相手の攻撃は必ずクリティカル（1.5 倍）で、回避は 0', async () => {
+    await t.test('防御で 1 ゾロが出ても、罰はない（ダメージは増えず、防具を着けたほうが、必ず受けるダメージが少ない）', async () => {
         const { g } = await engine({ def: { equip: { armor: 'leather_armor', helm: null, shield: null } } });
         const got = withRandom(fixed(0), () => g.reduceByDefense(20));   // 乱数 0: ダイスがすべて 1（1 ゾロ）
         const dr = R.rollDefense(defs, g.gearParts(), defs.jobs.fighter, fixed(0));
-        assert.equal(dr.fumble, true);
-        assert.equal(got, Math.max(1, Math.floor(30 - dr.defense - 14 / 5)));
+        assert.equal(got, Math.max(1, Math.floor(20 - dr.defense - 14 / 5)));
+        const bare = (await engine({ def: { equip: { armor: null, helm: null, shield: null } } })).g;
+        for (let i = 0; i <= 20; i++) assert.ok(withRandom(fixed(i / 21), () => g.reduceByDefense(20)) <= withRandom(fixed(i / 21), () => bare.reduceByDefense(20)));
     });
     await t.test('敵（source）のある被弾だけ、軽減する。罠・落下（source なし）は、そのまま', async () => {
         const { g } = await engine();

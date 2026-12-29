@@ -123,11 +123,13 @@ export const wildMethods = {
     },
 
     // ---- 外の敵の強さ: プレイヤーのレベルに合う敵とは戦え、格上には歯が立たない（docs/enemy-behavior-spec.md 5.6）----
-    // 湧いた敵に、HP の倍率と、レベル（wildLevel。ダンジョンの敵・ボスには付かない）を付ける
+    // 湧いた敵に、HP と攻撃の倍率と、レベル（wildLevel。ダンジョンの敵・ボスには付かない）を付ける
     applyWildPower(m) {
         const def = this.enemyDefinitions[m.type], k = this.wildDefs.power.hp[def.rank] ?? 1;
         m.wildLevel = def.stats?.level ?? 1;
         if (k !== 1) { m.maxHp = Math.max(1, Math.round(m.maxHp * k)); m.hp = m.maxHp; }
+        const a = this.wildDefs.power.atk?.[def.rank] ?? 1;
+        if (a !== 1) m.atkScale = (m.atkScale ?? 1) * a;   // 強い個体の倍率に重ねる（js/game/gear.js の monsterAttackValue）
         return m;
     },
 

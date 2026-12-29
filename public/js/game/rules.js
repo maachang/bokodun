@@ -184,15 +184,14 @@ export function resolveAttack(defs, ctx, { forceCrit = false, noMiss = false, no
 
 // ---- 防御・回避 ----
 
-/** 防具 1 回の被弾分の防御。parts = [{ kind: 'armor'|'helm'|'shield', weight, dice }]。部位ごとにダイスを振り、係数で合算する。{ defense, fumble（どれかが 1 ゾロ）} */
+/** 防具 1 回の被弾分の防御。parts = [{ kind: 'armor'|'helm'|'shield', weight, dice }]。部位ごとにダイスを振り、係数で合算する。{ defense }。防御に 1 ゾロの罰はない（2026-12-29。防具を着けたほうが損になるため） */
 export function rollDefense(defs, parts, job, rng = Math.random) {
-    let sum = 0, fumble = false;
+    let sum = 0;
     for (const p of parts) {
         const r = rollDice(p.dice.n, p.dice.m, rng);
-        if (r.fumble) fumble = true;
         sum += defs.combat.defense.coef[p.kind] * tableValue(defs, p.weight, r.total + p.dice.k);
     }
-    return { defense: sum * (job?.defenseRate || 1), fumble };
+    return { defense: sum * (job?.defenseRate || 1) };
 }
 
 /** 回避値 D ＝ 敏捷度 × 0.5（ニンジャ 0.7）＋ Lv × 0.1 */
@@ -203,10 +202,10 @@ export function dodgeValue(defs, agi, lv, job) {
 
 /**
  * 被ダメージ。攻撃 − 防御 − 生命力 ÷ 5 − 回避（0〜D の乱数）。最低 1。
- * heavy（金属製の重装備）を着けているときは、回避は無効（ナイトは有効）。防御で 1 ゾロが出たときも、回避は 0。
+ * heavy（金属製の重装備）を着けているときは、回避は無効（ナイトは有効）。
  */
-export function damageTaken(defs, attack, { defense, vit, dodge, heavy, heavyDodge, fumble }, rng = Math.random) {
-    const useDodge = !fumble && (!heavy || heavyDodge);
+export function damageTaken(defs, attack, { defense, vit, dodge, heavy, heavyDodge }, rng = Math.random) {
+    const useDodge = !heavy || heavyDodge;
     const dodged = useDodge ? rng() * dodge : 0;
     return Math.max(defs.combat.defense.minDamage, Math.floor(attack - defense - vit / defs.combat.vitReductionDivisor - dodged));
 }

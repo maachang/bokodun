@@ -84,6 +84,15 @@ export const gearMethods = {
         return { ok: true, message: `${e.def.name}（重さ ${weight}）を${replaced ? '買い直しました' : '買いました'}（${price}G）` };
     },
 
+    // 作ったばかりの冒険者: 最初の防具が筋力で持てない重さなら、持てる重さまで軽くする（その防具のいちばん軽い重さでも持てなければ、そのまま。着けられない）
+    fitStartGear() {
+        const p = this.player;
+        for (const k of GEAR_KINDS) {
+            const id = p.equip?.[k];
+            if (id && this.gearDef(k, id) && this.isOwned(id)) p.owned = { ...p.owned, [id]: Math.min(p.owned[id], this.defaultBuyWeight(id)) };
+        }
+    },
+
     // デバッグ・テスト用: 定義済みの武器・防具を、全部持っている状態にする（重さは、筋力で持てる最大）
     giveAllEquipment() {
         const ids = [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...GEAR_KINDS.flatMap((k) => Object.keys(this.gearDefs[k]))];
@@ -135,22 +144,21 @@ export const gearMethods = {
     },
 
     // 被弾の軽減（敵の攻撃・弾・ブレス。罠・落下には使わない）。攻撃 − 防御 − 生命力 ÷ 5 − 回避（最低 1）
-    //   防御は、被弾のたびに防具のダイスを振って決める。防御で 1 ゾロが出たら、相手の攻撃は必ずクリティカル（1.5 倍）で、回避は 0
+    //   防御は、被弾のたびに防具のダイスを振って決める。1 ゾロの罰はない（2026-12-29）
     //   金属製の重装備（heavy）を着けていると、回避は無効（ナイトは有効）
     reduceByDefense(amount) {
         const p = this.player, d = this.rules;
         if (!d || !p.abilities) return amount;
         const job = d.jobs[p.job];
         const parts = this.gearParts();
-        const def = parts.length ? R.rollDefense(d, parts, job) : { defense: 0, fumble: false };
+        const def = parts.length ? R.rollDefense(d, parts, job) : { defense: 0 };
         const guard = p.buffs?.defenseRate;   // プロテクション: 防御値が上がる
         if (guard?.t > 0) def.defense = Math.floor(def.defense * guard.rate);
         const down = p.status?.armorDown;   // 防御低下（最終ダンジョンのゴーレム。js/game/deepBoss.js）
         if (down?.t > 0) def.defense = Math.floor(def.defense * (down.scale ?? 0.5));
-        const attack = def.fumble ? Math.floor(amount * d.combat.critDamageMultiplier) : amount;
-        return R.damageTaken(d, attack, {
+        return R.damageTaken(d, amount, {
             defense: def.defense, vit: this.effAbilities().vit, dodge: R.dodgeValue(d, this.effAbilities().agi, p.level, job),
-            heavy: parts.some((g) => g.heavy), heavyDodge: !!job?.heavyDodge, fumble: def.fumble
+            heavy: parts.some((g) => g.heavy), heavyDodge: !!job?.heavyDodge
         });
     }
 };
