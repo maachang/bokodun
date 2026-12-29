@@ -238,7 +238,7 @@ export class Monster {
     clearSlam() {
         if (this.slamMesh) {
             this.slamMesh.parent?.remove(this.slamMesh);
-            this.slamMesh.geometry.dispose?.(); this.slamMesh.material.dispose?.();
+            for (const o of [this.slamMesh, ...(this.slamMesh.children ?? [])]) { o.geometry.dispose?.(); o.material.dispose?.(); }
             this.slamMesh = null;
         }
         this.slamState = 'idle';

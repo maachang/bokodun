@@ -5,6 +5,8 @@ import { Monster } from '/js/entities.js';
 import { Projectile } from '/js/projectile.js';
 import { HIT_FEEDBACK } from '/js/game/constants.js';
 
+const HIT_INVINCIBLE_SEC = 0.35;   // 攻撃を受けたあとの、無敵の時間（秒）
+
 export const combatMethods = {
     // Space / F / クリック: 選択中の魔法スロットを使う。呪文は杖・ロッドの補正（威力・消費MP・間隔）を受け、弓は矢を放つ
     useMagic() {
@@ -271,6 +273,7 @@ export const combatMethods = {
         m.terrainBlock = (mm, x, z) => this.monsterTerrainBlocked(mm, x, z);   // 地上の敵は、崖・毒沼へ進まない
         m.summonHook = (owner, type, max) => this.summonMinion(owner, type, max);
         m.slamHook = (owner, pos, radius, mult) => this.slamAttack(owner, pos, radius, mult);
+        m.bossAttackHook = (owner, a, pos, dir, dist) => this.bossAttackLand(owner, a, pos, dir, dist);   // ボスの専用の攻撃（js/game/bossAttack.js）
         m.attackRollHook = (owner) => this.monsterAttackValue(owner);   // 遠距離攻撃の威力（攻撃のダイスを振る）
     },
 
@@ -302,15 +305,20 @@ export const combatMethods = {
     },
 
     // 範囲攻撃: 予兆の輪（pos を中心に、半径 radius）の中に、プレイヤーがいれば、ダメージを与える
-    slamAttack(owner, pos, radius, mult) {
+    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / pierce=被弾直後の無敵中でも当たる
+    slamAttack(owner, pos, radius, mult, opt = {}) {
         this.particles.spawnBurst(pos.x, (this.player.floorY ?? 0) + 0.3, pos.z, 0xef4444, 24, 5.0);
         this.sound.playBigExplosion?.();
         const d = Math.hypot(this.player.x - pos.x, this.player.z - pos.z);
         if (d <= radius && !this.player.isFalling && !this.isFloating()) {   // 浮遊中は、地面を打つ範囲攻撃を受けない
             const dmg = Math.max(1, Math.floor(this.monsterAttackValue(owner) * mult));
             const k = d > 0.01 ? new THREE.Vector3((this.player.x - pos.x) / d, 0, (this.player.z - pos.z) / d) : new THREE.Vector3(0, 0, 0);
-            this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
-            this.playerTakeDamage(dmg, k, 1.2, owner);
+            const p = this.player, before = p.hp;
+            if (opt.pierce && p.invincibleTimer <= HIT_INVINCIBLE_SEC) p.isInvincible = false;   // 殴り合いの小さい被弾の無敵で、大きな攻撃が消えないように（復活直後などの長い無敵は、破らない）
+            if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
+            this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
+            if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
+            if (opt.staminaLoss && p.hp < before) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
         }
     },
 
@@ -453,7 +461,7 @@ export const combatMethods = {
 
         this.player.hp = Math.max(0, this.player.hp - amount);
         this.player.isInvincible = true;
-        this.player.invincibleTimer = 0.35;
+        this.player.invincibleTimer = HIT_INVINCIBLE_SEC;
         this.player.knockback.copy(knockDir).multiplyScalar(8 * knockScale);
 
         this.sound.playHurt();

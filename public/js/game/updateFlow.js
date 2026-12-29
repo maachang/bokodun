@@ -108,6 +108,7 @@ export const updateFlowMethods = {
                 const distP = Math.hypot(this.player.x - p.x, this.player.z - p.z);
                 const pFloor = this.player.floorY ?? 0;
                 if (distP < this.player.radius + p.radius && p.y >= pFloor - 0.3 && p.y <= pFloor + 2.4) {   // 高さが合っているときだけ当たる
+                    const before = this.player.hp;
                     this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null);
                     if (p.sourceMonster) {
                         this.notifyEnemyEngaged(p.sourceMonster);
@@ -115,6 +116,10 @@ export const updateFlowMethods = {
                     if (p.type === 'arrow') {
                         this.sound.playArrowHit();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xd4d4d8, 8, 2.5);
+                    } else if (p.type === 'rock') {
+                        this.sound.playExplosion();
+                        this.particles.spawnBurst(p.x, p.y, p.z, p.color, 20, 4.0);
+                        if (before > this.player.hp) this.addPopup(`${p.label}! -${before - this.player.hp}`, '#d6b98c');   // 防具などで減らしたあとの値
                     } else if (p.type === 'poison_breath') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0x84cc16, 20, 3.5);

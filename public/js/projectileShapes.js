@@ -62,3 +62,10 @@ export function buildArcs(p, v, hex) {
     p.noSpin = true;
     if (v.size) p.mesh.scale.setScalar(v.size);
 }
+
+// 岩（ボスの岩投げ。頭の上に持ち上げた岩と、飛んでいる岩で、同じ形を使う）
+export function makeRock(radius) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(radius, 0), new THREE.MeshLambertMaterial({ color: 0x9a8262, flatShading: true }));
+    rock.scale.set(1.1, 0.9, 1);
+    return rock;
+}

@@ -1,6 +1,6 @@
 // 飛び道具（矢・魔法・敵の弾）。元は entities.js（長すぎて、編集の誤りが増えるため分割した）。entities.js からも、従来どおり読める（再公開）
 import * as THREE from '/js/three.module.js';
-import { buildLightning, buildArcs } from '/js/projectileShapes.js';
+import { buildLightning, buildArcs, makeRock } from '/js/projectileShapes.js';
 
 export class Projectile {
     constructor(x, z, dirX, dirZ, isPlayer = false, speed = 9, damage = 10, options = {}) {
@@ -24,7 +24,7 @@ export class Projectile {
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
         this.hitsLeft = options.pierce || 1;         // 貫通できる残り体数（1=貫通しない）
         this.hitMonsters = new Set();                // 貫通中に、すでに当たった敵（二重ヒットしない）
-        this.radius = (this.type === 'arrow') ? 0.25 : 0.45;
+        this.radius = options.radius ?? ((this.type === 'arrow') ? 0.25 : 0.45);
         this.active = true;
         this.lifeTime = (this.type === 'arrow') ? 2.0 : 3.5;
         this.trailTimer = 0;
@@ -101,6 +101,12 @@ export class Projectile {
             this.aura = new THREE.Mesh(boltGeo, boltMat);
             this.mesh.add(this.aura);
             this.mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a })));
+        } else if (this.type === 'rock') {
+            // 岩投げ（サイクロプス）: 回りながら飛ぶ、大きな岩（仮の形。あとで sdServer の絵に替える）
+            this.color = 0x8b7355;
+            this.trailColor = 0xb8a07a;
+            this.aura = makeRock(this.radius);
+            this.mesh.add(this.aura);
         } else {
             this.buildMeshMagic();
         }

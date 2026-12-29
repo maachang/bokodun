@@ -1733,8 +1733,12 @@
     "boss": true,
     "abilities": [
       "knockback",
-      "charge",
       "enrage"
+    ],
+    "attacks": [
+      { "id": "slam", "kind": "slam", "name": "叩きつけ", "range": 6, "windup": 1.2, "radius": 3.4, "mult": 1.8, "knock": 1.2, "cool": 5, "rest": 1.5, "vulnerable": 1.3 },
+      { "id": "rock", "kind": "rock", "name": "岩投げ", "min": 6, "range": 20, "windup": 0.9, "radius": 0.8, "speed": 13, "mult": 0.7, "cool": 6, "rest": 0.6 },
+      { "id": "stomp", "kind": "stomp", "name": "地踏み", "range": 6, "windup": 1.3, "radius": 7, "mult": 0.8, "knock": 4, "staminaLoss": 0.2, "cool": 10, "rest": 1.0 }
     ],
     "stats": {
       "level": 60,

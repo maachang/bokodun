@@ -8,6 +8,7 @@
 //     hop           { range, height, rest } 兎: 低く速いリズムで跳ぶときの 1 回の距離・高さ・着地後の休み
 //     raptor        { high, wait, glideSpeed, glideTime, recover, hitRecover, vulnerable } 猛禽: 舞い上がって、滑空で突っ込む。よけられると隙ができる
 //     inflict       [{ type, chance, t, dps / scale }] プレイヤーへの状態異常（poison・burn・slow・paralysis・silence・curse）
+//     attacks          ボスごとの専用の攻撃（js/monster/bossAttacks.js。docs/enemy-spec.md）
 //     guard / summon / blink / burrow / slam  盾持ち・召喚・瞬間移動・潜る・範囲攻撃（上の各コメント参照）
 //     rush          { flurry, flurryScale, cool } クマ: 攻撃を始めると、近くで連打（1 回は小さく、回数が多い）
 //     cat           { range, height, rest, flurry, flurryScale, away, cool } 猫系: 隠密・低く長く跳ぶ・近くで連続攻撃・ヒットアンドアウェイ
@@ -195,6 +196,7 @@ export function deriveProfile(def = {}) {
         regen: ab.has('regen'),
         ambush: ab.has('ambush'),
         knockback: ab.has('knockback'),
+        attacks: def.attacks?.length ? def.attacks : null,   // ボスごとの専用の攻撃（monster/bossAttacks.js）
         turret: !!(def.turret || ab.has('turret')) && def.turret !== false,   // 固定砲台
         immune: new Set(def.immune || []),                                    // 魔法の、効かない属性
     };

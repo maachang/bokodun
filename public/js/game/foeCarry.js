@@ -1,6 +1,7 @@
 // 外のマップの端を越えたとき、近くの敵と、飛んでいる弾を、隣のマップへ引き継ぐ（ユーザー指示 2026-12-29「マップが切り替わっても戦える」）。GameEngine のメソッド（this は GameEngine）。
 //   外のマップどうしは、つながった 1 枚の地面なので、同じ敵を、位置だけ、新しいマップの座標へずらす（HP・状態異常・追っている状態は、そのまま）。
 //   端の外側（隣のマップの部分）にいる敵は、隣のマップの高さ・壁・水に従う。街・洞窟の出入りでは、引き継がない。決まり: docs/enemy-behavior-spec.md 5.5
+import { endBossAttack } from '/js/monster/bossAttacks.js';
 import { wildCell } from '/js/game/wildSpawn.js';
 
 const DROP_INSET = 1;   // 端の外で倒した敵の落とし物を、端から内側へ寄せる距離（外側に落とすと、拾う前に、マップが切り替わる）〔仮〕
@@ -16,6 +17,7 @@ export const foeCarryMethods = {
         const groups = (W?.groups ?? []).map((g) => ({ ...g, mons: g.mons.filter((m) => kept.has(m)), age: W.t - g.born })).filter((g) => g.mons.length);
         const cards = (this.activeEnemyCards ?? []).filter((c) => kept.has(c.monster));
         for (const m of mons) {
+            endBossAttack(m);   // ボスの専用の攻撃は、途中でやめる（js/monster/bossAttacks.js）
             m.clearSlam?.();   // 地面の予兆の輪は、前のマップと一緒に消える
             m.x += dx; m.z += dz;
             if (m.homeX !== undefined) { m.homeX += dx; m.homeZ += dz; }
