@@ -45,7 +45,7 @@ test('マップ移動: 読み込み中（初めて開くマップ）に、毎フ
 
 test('マップ移動: 戻る先の記録がなければ、出口は fallback のマップへ。記録は消せる', async () => {
     const nav = new (await loadNavigator())();
-    assert.deepEqual(nav.plan('castle', '$back', {}, 'city'), { mapId: 'city', opts: { keepStack: true, params: undefined } });
+    assert.deepEqual(nav.plan('castle', '$back', {}, 'city'), { mapId: 'city', opts: { keepStack: true, params: undefined, toDoor: true } });
     nav.plan('city', 'shop', { back });
     nav.clear();
     assert.equal(nav.stack.length, 0);
@@ -135,4 +135,27 @@ test('GameEngine: 階段で1階と2階を行き来しても、戻る先の記録
     await go('$back', {});                                                 // 出口で、村へ
     assert.equal(loads[3].mapId, 'village');
     assert.deepEqual(loads[3].opts.spawn, villageBack);
+});
+
+test('マップ移動: 入った記録がないギルド（ログイン後・復活後）から出ると、街の、そのギルドの扉の前に出る', async () => {
+    const dir = copyGameModules('navdoor-');
+    const { doorSpawn } = await import(path.join(dir, 'mapNavigator.js'));
+    const { GameEngine } = await import(path.join(dir, 'game.js'));
+    const read = (id) => JSON.parse(fs.readFileSync(path.join(projectRoot, `public/data/maps/${id}.json`), 'utf-8'));
+    for (const c of 'abcdefghijk') {   // 国ごとのギルドすべてに、街の扉がある
+        const town = read(read(`guild_adv_${c}`).nextMap), [key] = Object.entries(town.links).find(([, l]) => l.nextMap === `guild_adv_${c}`);
+        const s = doorSpawn(town.links, `guild_adv_${c}`), [x, z] = key.split(',').map(Number);
+        assert.equal(Math.abs(s.x - x) + Math.abs(s.z - z), 1, `guild_adv_${c}: 扉の隣のマス`);
+    }
+    assert.equal(doorSpawn({}, 'guild_adv_d'), null); assert.equal(doorSpawn(undefined, 'guild_adv_d'), null);
+    const town = read('town_d'), place = (opts, from) => {
+        const g = Object.create(GameEngine.prototype);
+        g.player = { knockback: { set() {} } }; g.heightLevelAt = () => 0;
+        try { g.placePlayer(opts, from, 'town_d', town, 4); } catch { /* 位置を決めたあとの、画面の処理は、ここでは見ない */ }
+        return [(g.player.x - 2) / 4, (g.player.z - 2) / 4];
+    };
+    assert.deepEqual(place({ toDoor: true }, 'guild_adv_d'), [13, 13], '扉の前');
+    assert.deepEqual(place({}, 'guild_adv_d'), [town.spawn.x, town.spawn.z], '出口以外の移動は、これまでどおり');
+    assert.deepEqual(place({ toDoor: true }, 'no_such'), [town.spawn.x, town.spawn.z], '扉がなければ、街の開始位置');
+    assert.deepEqual(place({ toDoor: true, spawn: { x: 3, z: 4 } }, 'guild_adv_d'), [3, 4], '記録があれば、そちらが優先');
 });

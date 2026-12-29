@@ -2,6 +2,7 @@
 // 元は GameEngine.loadMapBody の中の段階。移しただけで、動きは同じ（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
 import { markGroundTint } from '/js/game/groundTint.js';
+import { doorSpawn } from '/js/mapNavigator.js';
 import { fetchMap } from '/js/mapFormat.js';
 import { Monster } from '/js/entities.js';
 import { tileBuilders } from '/js/game/tiles.js';
@@ -348,7 +349,7 @@ export const mapLoadMethods = {
     },
 
     placePlayer(opts, fromMapId, mapId, mapData, tileSize) {
-        const spawn = opts.spawn || (fromMapId !== mapId && mapData.spawnFrom?.[fromMapId]) || mapData.spawn;
+        const spawn = opts.spawn || (fromMapId !== mapId && mapData.spawnFrom?.[fromMapId]) || (opts.toDoor && doorSpawn(mapData.links, fromMapId)) || mapData.spawn;   // toDoor: 入った記録がない建物から出たら、その建物の扉の前
         this.player.x = spawn.x * tileSize + tileSize / 2;
         this.player.z = spawn.z * tileSize + tileSize / 2;
         if (opts.edgeBlend) this.pushPlayerOutOfWalls();   // 端を越えて、隣のマップの木・岩の中に出たら、近くの空きへ出す

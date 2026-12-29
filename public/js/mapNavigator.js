@@ -17,17 +17,25 @@ export class MapNavigator {
     //   戻り値: { mapId, opts }（loadMap に渡す）
     plan(currentMapId, nextMap, link = {}, fallbackMap = null) {
         if (this.busy) return null;
+        let toDoor = false;
         if (nextMap === '$back') {
             const back = this.stack.pop();
             if (back) return { mapId: back.mapId, opts: { keepStack: true, spawn: back.spawn } };
             nextMap = fallbackMap;   // 戻る先がなければ、マップの次のマップへ
+            toDoor = true;           // 行き先の、この建物の扉の前に出す（ギルドから始めた・復活したあとなど、入った記録がないとき。doorSpawn）
         } else if (link.back) {
             this.stack.push({ mapId: currentMapId, spawn: link.back });
         }
         const opts = { keepStack: true, params: link.params };
+        if (toDoor) opts.toDoor = true;
         if (link.spawn) opts.spawn = link.spawn;   // 階段など: 行き先マップでの出現位置を、link で指定する（戻る先の記録は使わない）
         return { mapId: nextMap, opts };
     }
+}
+
+// 行き先のマップ（links）の中で、fromMapId の建物の扉の前の位置（扉の link.back）。なければ null。扉が 2 つ以上あれば、最初の扉
+export function doorSpawn(links, fromMapId) {
+    return Object.values(links ?? {}).find((l) => l?.nextMap === fromMapId && l.back)?.back ?? null;
 }
 
 // 階段の向き（上る・下りる方向）。dir（n/e/s/w）の指定があればそれ。なければ、通れる隣マスが1つだけのとき、その反対側（行き止まりの壁へ向かう）。それ以外は北
