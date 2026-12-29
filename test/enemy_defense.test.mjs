@@ -70,3 +70,15 @@ test('盾: 正面で防がれたら知らせ、続けて 3 回で、その敵に
     assert.equal(hints(), 1, '同じ敵には、繰り返さない');
     const n = spawn(g, 'slime'); for (let i = 0; i < 5; i++) hit(g, n, front); assert.equal(hints(), 1, '盾のない敵には、出ない');
 });
+
+test('範囲魔法: 盾持ちの正面でも、防がれない（魔法は盾で防げない）。ビートルキングだけ、正面は半分', () => {
+    const noop = () => {}, fx = { sound: { playSpellHit: noop, playBigExplosion: noop }, particles: { spawnBurst: noop }, requestHitStop: noop, notifyEnemyEngaged: noop, onEnemyDefeated: noop, wildDealt: null };
+    const spell = { name: 'アースクエイク', blastRadius: 9, element: 'none' };
+    const shields = Object.keys(enemies).filter((id) => enemies[id].stats && spawn(engine(), id).profile.guard);
+    assert.ok(shields.length >= 11, `${shields.length}`);
+    for (const id of shields) for (const cast of [(g) => g.areaHit(0, 3, spell, 40), (g) => g.blastAt(0, 3, 9, 40)]) {
+        const g = Object.assign(engine(), fx), m = spawn(g, id);
+        m.ward = null; m.hp = m.maxHp = 500; g.monsters = [m]; cast(g);   // 中心は、敵の正面（+Z）
+        assert.equal(500 - m.hp, id === 'beetle_king' ? 20 : 40, id);
+    }
+});

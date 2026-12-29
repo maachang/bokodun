@@ -218,7 +218,7 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz });
+            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
             if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
@@ -246,7 +246,7 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz });
+            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
             if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`爆発! -${dmg}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
