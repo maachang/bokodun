@@ -8,7 +8,7 @@ import { monsterStatusMethods } from '/js/monster/monsterStatus.js';
 import { wardMethods } from '/js/monster/ward.js';
 import { rareSparkleMethods } from '/js/monster/rareSparkle.js';
 
-import { ENEMY_ICON_MAP, SENSE_DEFAULT_RANGE, SENSE_DEFAULT_ANGLE, SENSE_NEAR_DIST, SENSE_DRAW_SCALE, STEALTH_DRAW_MULT, HIT_FLASH_TIME, HIT_WHITE_TIME, APPEAR_FADE_TIME, STEALTH_FADE_BAND, LOST_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION } from '/js/monster/constants.js';
+import { ENEMY_ICON_MAP, SENSE_DEFAULT_RANGE, SENSE_DEFAULT_ANGLE, SENSE_NEAR_DIST, SENSE_DRAW_SCALE, STEALTH_DRAW_MULT, HIT_FLASH_TIME, HIT_WHITE_TIME, APPEAR_FADE_TIME, STEALTH_FADE_BAND, LOST_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION, WANDER_FROM } from '/js/monster/constants.js';
 
 export class Monster {
     constructor(enemyType, x, z, textures, enemyDef = null) {
@@ -200,7 +200,7 @@ export class Monster {
         this.shakeX = 0;   // 震え（突進の溜め）は、毎フレーム、溜めの間だけ入れ直す
 
         // 縄張りのある敵が、プレイヤーを追っていない間の動き: 守る（クマ: 縄張りの中をうろつく）／巡回する（鳥: 範囲を飛び回る）
-        if (this.updateTerritoryWander(terr, dt, colliders)) return;   // 打ち切り
+        if (this.updateTerritoryWander(terr ?? (dist > WANDER_FROM ? this.wander : null), dt, colliders)) return;   // 打ち切り
 
         // 待ち伏せ: 姿を隠して動かず、近づかれた瞬間に、不意打ちで襲いかかる
         if (this.ambushHidden) {

@@ -1,0 +1,87 @@
+// 外のマップに湧く敵（public/js/game/wildSpawn.js・public/data/wilds.json）のテスト
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copyGameModules } from './helpers/game.mjs';
+import { normalizeMap } from '../public/js/mapFormat.js';
+
+const { wildMethods, wildCell, wildBand, wildHabitat, wildPool } = await import(path.join(copyGameModules('wild-'), 'game/wildSpawn.js'));
+const read = (f) => JSON.parse(fs.readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8'));
+const D = read('wilds.json'), world = read('world.json'), enemies = read('enemies.json'), objects = read('objects.json');
+const ids = world.grid.flat().filter(Boolean), cache = {};
+const map = (id) => (cache[id] ??= normalizeMap(read(`maps/${id}.json`)));
+const seeded = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+
+function engine(id, x, z) {
+    const m = map(id), hm = m.heights.map((r) => Array.from(r, (c) => parseInt(c, 36) || 0));
+    for (const row of world.grid) for (const n of row) if (n && Math.hypot(wildCell(world, n).row - wildCell(world, id).row, wildCell(world, n).col - wildCell(world, id).col) < 1.5) map(n);
+    const g = { ...wildMethods, wildDefs: D, world, mapCache: cache, currentMapId: id, currentMapData: m, objectDefinitions: objects, enemyDefinitions: enemies, currentTileSize: 4, monsters: [], now: 0,
+        player: { x: (x ?? m.spawn.x) * 4 + 2, z: (z ?? m.spawn.z) * 4 + 2 }, scene: { remove() {} }, gameMinutes() { return this.now; },
+        heightLevelAtTile: (r, c) => hm[r]?.[c] ?? 0,
+        placeEnemy(type, r, c) { const o = { type, x: c * 4 + 2, z: r * 4 + 2, active: true, hp: 1, profile: {} }; this.monsters.push(o); return o; } };
+    return g;
+}
+const run = (g, sec) => { for (let i = 0; i < sec * 2; i++) { g.now += 0.5; g.updateWild(0.5); } };
+
+test('表: 敵はすべて定義にあり、ボス・衛兵はいない。竜・悪魔は、ワイバーン以外、奥地のランクだけ', () => {
+    const deep = Math.min(...D.bands.filter((b) => b.deep).flatMap((b) => b.ranks));
+    for (const [k, list] of Object.entries(D.pools)) for (const t of list) {
+        const e = enemies[t];
+        assert.ok(e && !e.boss && !/^guard/.test(t), `${k}: ${t}`);
+        if (['dragon', 'demon'].includes(e.family) && t !== 'wyvern') assert.ok(e.rank >= deep, `${k}: ${t}`);
+    }
+    for (const k of Object.keys(D.pools)) for (const b of D.bands) for (const o of [{}, { lowest: true }, { half: true }]) assert.ok(wildPool(D, enemies, k, b.ranks, o).length, `${k} ${b.ranks}`);
+});
+
+test('強さの帯: 始まりの平地は G〜F ランク。遠いほど強い', () => {
+    const band = (id) => wildBand(D, wildCell(world, id), wildHabitat(D, map(id).name));
+    assert.deepEqual(band('w_10_08').ranks, [1, 2]); assert.deepEqual(band('w_09_08').ranks, [1, 2]);
+    assert.deepEqual(band('w_02_13').ranks, [5, 7]);   // A の国
+    assert.equal(band('w_01_14').deep, true);
+});
+
+test('全部の外のマップ: 湧く場所は、歩いて来られて、近すぎず、門の近くでなく、強さは帯の上限まで', () => {
+    let some = 0;
+    for (const id of ids) {
+        const g = engine(id);
+        if (g.wildSetup().off) { assert.ok(map(id).foes?.length, id); continue; }
+        const rnd = seeded(7);
+        let n = 0;
+        for (let i = 0; i < 12; i++) if (g.spawnWildGroup(rnd)) n++;
+        if (n) some++;
+        for (const m of g.monsters) {
+            const c = Math.floor(m.x / 4), r = Math.floor(m.z / 4);
+            assert.ok(g.wild.open[r][c], `${id}: 通れないマス`);
+            assert.ok(Math.hypot(m.x - g.player.x, m.z - g.player.z) >= (D.spawn.near - 1.5) * 4, `${id}: 近すぎる`);
+            assert.ok(enemies[m.type].rank <= g.wild.band.ranks[1], `${id}: ${m.type}`);
+        }
+        for (const gr of g.wild.groups) assert.ok(!g.wild.gates.some((q) => Math.hypot(q.x - (gr.mons[0].x / 4 - 0.5), q.z - (gr.mons[0].z / 4 - 0.5)) <= q.r), `${id}: 門の近く`);
+    }
+    assert.ok(some >= 165, `湧くマップ ${some}`);
+});
+
+test('同時の数は上限まで。離れると消え、倒した扱いにならない。すぐ倒し続けると、次が遅くなり、時間で戻る', () => {
+    const g = engine('w_09_08');
+    run(g, 60);
+    const cap = D.caps[g.wildPlace(Math.floor(g.player.x / 4), Math.floor(g.player.z / 4)).kind];
+    assert.equal(g.wild.groups.length, cap);
+    const kill = () => { for (const m of g.monsters) m.active = false; g.wild.groups.forEach((q) => { q.born = g.wild.t; }); run(g, 0.5); g.monsters.length = 0; };
+    kill();
+    const first = g.wild.next - g.wild.t; assert.ok(first >= D.respawn.base);
+    assert.equal(g.wild.groups.length, 0);
+    run(g, 200); kill();
+    assert.ok(g.wildDelay('w_09_08') > 1);
+    g.now += 1000; assert.ok(g.wildDelay('w_09_08') < 1.01);
+    run(g, 200); assert.ok(g.monsters.length > 0);
+    const before = g.wildDelay('w_09_08');
+    g.wild.next = 1e9; g.player.x += 4000; run(g, 0.5);
+    assert.equal(g.monsters.length, 0); assert.equal(g.wild.groups.length, 0); assert.ok(g.wildDelay('w_09_08') <= before);
+});
+
+test('街道の上は、群れを作らず、その帯のいちばん弱い敵だけ。山道・街の中では湧かない', () => {
+    assert.equal(D.caps.road, 1);
+    assert.deepEqual([...new Set(wildPool(D, enemies, 'road', [3, 5], { lowest: true }).map((x) => enemies[x.type].rank))], [3]);
+    assert.equal(engine('w_02_10').wildSetup().off, true);
+    const t = engine('w_10_08'); t.currentMapId = 'town_d'; assert.equal(t.wildSetup().off, true);
+});

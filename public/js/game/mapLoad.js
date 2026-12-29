@@ -33,6 +33,7 @@ export const mapLoadMethods = {
             }
         }
         await this.loadDeepDefs().catch((e) => console.warn('深いダンジョンの表を読めません:', e?.message));
+        await this.loadWilds().catch((e) => console.warn('外の敵の表を読めません:', e?.message));
         await this.loadPlacedChests().catch((e) => console.warn('宝箱の表を読めません:', e?.message));
         mapData = this.deepTripMap(mapId, mapData);   // 深いダンジョン: 開けた宝箱は、一度出るまで戻らない（js/game/deepDungeon.js）
         if (opts.params?.fell && mapData.fallSpot) opts.spawn = mapData.fallSpot;   // 落とし穴で落ちてきた: 階段の前ではなく、階の途中に出る
@@ -44,7 +45,7 @@ export const mapLoadMethods = {
         this.resetScene();
 
         this.colliders = [];
-        this.monsters = [];
+        this.monsters = []; this.wildReset?.();   // 外のマップに湧く敵（js/game/wildSpawn.js）
         this.projectiles = [];
         this.gatherPoints = [];   // 採取ポイント（js/game/gather.js）
         this.dropItems = [];   // 落ちたドロップ（js/game/dropItems.js。出る前に stashDrops で、マップごとに覚えてある）
@@ -311,6 +312,7 @@ export const mapLoadMethods = {
         m.sprite.position.y = m.floorY;
         this.monsters.push(m);
         this.scene.add(m.sprite);
+        return m;
     },
 
     spawnNpcs(mapData, tileSize) {

@@ -61,6 +61,7 @@ import { dropItemMethods } from '/js/game/dropItems.js';
 import { enemyChestMethods } from '/js/game/enemyChest.js';
 import { chestLockMethods } from '/js/game/chestLock.js';
 import { gatherMethods } from '/js/game/gather.js';
+import { wildMethods } from '/js/game/wildSpawn.js';
 import { placedChestMethods } from '/js/game/placedChest.js';
 import { autoUseMethods } from '/js/game/autoUse.js';
 import { guildStorageMethods } from '/js/game/guildStorage.js';
@@ -366,7 +367,7 @@ export class GameEngine {
         this.updateAmbience(dt);   // 環境音（場面で、風・波・鳥・水滴などを切り替える）
 
         // Update Monsters and Ys-style "Bump Combat"
-        this.updatePlayerStatus(dt); this.updateAutoUse(dt);   // 状態異常の経過／道具の自動使用（js/game/autoUse.js）
+        this.updatePlayerStatus(dt); this.updateWild(dt); this.updateAutoUse(dt);   // 状態異常の経過／外のマップに湧く敵（js/game/wildSpawn.js）／道具の自動使用（js/game/autoUse.js）
         this.updateCombat(dt);
 
         // 村人（歩き回る）
@@ -407,4 +408,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, forcedQuestMethods, directQuestMethods, enemyVariantMethods, dropMethods, dropItemMethods, enemyChestMethods, chestLockMethods, deepDungeonMethods, deepTrapMethods, conquestMethods, endingMethods, heroTalkMethods, deepBossMethods, enemyDefenseMethods, trialHeroMethods, gatherMethods, placedChestMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, searchMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, forcedQuestMethods, directQuestMethods, enemyVariantMethods, dropMethods, dropItemMethods, enemyChestMethods, chestLockMethods, deepDungeonMethods, deepTrapMethods, conquestMethods, endingMethods, heroTalkMethods, deepBossMethods, enemyDefenseMethods, trialHeroMethods, gatherMethods, placedChestMethods, wildMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, accessoryMethods, searchMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

@@ -33,3 +33,6 @@ export const ENEMY_ICON_MAP = {
     poisonToad: '/images/enemies/reptile/poison_toad.png',
     slime: '/images/enemies/slime/slime.png'
 };
+
+// 外の敵（m.wander。js/game/wildSpawn.js）が、うろつくのをやめて寄ってくる距離（aiBehaviors.js の、寄ってくる距離と同じ）
+export const WANDER_FROM = 18;
