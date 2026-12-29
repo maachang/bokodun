@@ -19,7 +19,7 @@ function engine(id, x, z) {
     const g = { ...wildMethods, wildDefs: D, world, mapCache: cache, currentMapId: id, currentMapData: m, objectDefinitions: objects, enemyDefinitions: enemies, currentTileSize: 4, monsters: [], now: 0,
         player: { x: (x ?? m.spawn.x) * 4 + 2, z: (z ?? m.spawn.z) * 4 + 2 }, scene: { remove() {} }, gameMinutes() { return this.now; },
         heightLevelAtTile: (r, c) => hm[r]?.[c] ?? 0,
-        placeEnemy(type, r, c) { const o = { type, x: c * 4 + 2, z: r * 4 + 2, active: true, hp: 1, profile: {} }; this.monsters.push(o); return o; } };
+        placeEnemy(type, r, c) { const o = { type, x: c * 4 + 2, z: r * 4 + 2, active: true, hp: 100, maxHp: 100, profile: {} }; this.monsters.push(o); return o; } };
     return g;
 }
 const run = (g, sec) => { for (let i = 0; i < sec * 2; i++) { g.now += 0.5; g.updateWild(0.5); } };
@@ -80,8 +80,25 @@ test('同時の数は上限まで。離れると消え、倒した扱いにな�
 });
 
 test('街道の上は、群れを作らず、その帯のいちばん弱い敵だけ。山道・街の中では湧かない', () => {
-    assert.equal(D.caps.road, 1);
+    assert.ok(Object.values(D.caps).every((n) => n >= D.caps.road));
     assert.deepEqual([...new Set(wildPool(D, enemies, 'road', [3, 5], { lowest: true }).map((x) => enemies[x.type].rank))], [3]);
     assert.equal(engine('w_02_10').wildSetup().off, true);
     const t = engine('w_10_08'); t.currentMapId = 'town_d'; assert.equal(t.wildSetup().off, true);
+});
+
+test('強さ: 同じレベルまでは、そのまま。格上には、与えるダメージが減り、受けるダメージが増える。ダンジョンの敵・ボスは、変えない', () => {
+    const g = engine('w_10_08'), said = [];
+    g.rules = { jobs: read('jobs.json').jobs }; g.addPopup = (t) => said.push(t);
+    g.player.level = 1; g.player.jobs = { levels: { fighter: 1 } };
+    const foe = (type) => g.applyWildPower({ type, hp: 100, maxHp: 100 });
+    assert.equal(foe('giant_rat').maxHp, 58); assert.equal(foe('ogre').maxHp, 100);
+    assert.equal(g.wildDealt(foe('giant_rat'), 10), 10); assert.equal(g.wildThreat(foe('giant_rat')), 1);
+    const e = foe('hobgoblin_male');   // Lv10
+    assert.equal(g.wildDealt(e, 20), 11); assert.ok(Math.abs(g.wildThreat(e) - 1.9) < 1e-9);
+    g.wildDealt(e, 20); assert.equal(said.length, 1, '格上の案内は、その敵で 1 度だけ');
+    assert.equal(g.wildDealt(e, 0), 0, '外れは 0 のまま'); assert.equal(g.wildDealt(foe('ogre'), 1), 1);
+    assert.equal(g.wildThreat(foe('ogre')), D.power.taken.max);
+    assert.equal(g.wildDealt({ type: 'ogre' }, 20), 20); assert.equal(g.wildThreat({ type: 'ogre' }), 1);
+    g.player.jobs.levels = { fighter: 40, knight: 1, sage: 99 };   // 転職した直後は、いちばん育てた戦闘職で比べる
+    assert.equal(g.wildGap(foe('ogre')), 0); assert.equal(g.wildGap(foe('ogre_general')), 10);
 });

@@ -102,10 +102,11 @@ export const wildMethods = {
         const type = pick(wildPool(D, this.enemyDefinitions, key, W.band.ranks, { lowest: at.calm || at.kind === 'road', half: at.kind === 'side' }), rnd);
         const def = this.enemyDefinitions[type];
         if (!def || Math.hypot(c - c0, r - r0) * ts < this.wildSeenRange(def)) return null;   // 目に見える距離には湧かない（狼は遠くから見える）
-        const n = def.abilities?.includes('pack') && at.kind !== 'road' && !at.calm ? 2 + Math.floor(rnd() * 2) : 1;
+        const n = def.abilities?.includes('pack') && at.kind !== 'road' && !at.calm ? 2 + Math.floor(rnd() * (def.rank > 1 ? 2 : 1)) : 1;   // いちばん弱いランクの群れは 2 体まで
+       
         const cells = [[c, r], ...[[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => reach.has(`${a},${b}`))].slice(0, n);
         const mons = cells.map(([x, z]) => {
-            const m = this.placeEnemy(type, z, x, ts);
+            const m = this.applyWildPower(this.placeEnemy(type, z, x, ts));
             const pr = m.profile ?? {};
             if (!pr.territory && !pr.ambushHide && !pr.burrow && m.aiType !== 'stationary') m.wander = { radius: S.wander * ts, mode: m.flying ? 'patrol' : 'roam' };   // うろつく（js/monster/monsterStages.js）
             return m;
@@ -113,6 +114,38 @@ export const wildMethods = {
         const g = { mons, type, born: W.t };
         W.groups.push(g);
         return g;
+    },
+
+    // ---- 外の敵の強さ: プレイヤーのレベルに合う敵とは戦え、格上には歯が立たない（docs/enemy-behavior-spec.md 5.6）----
+    // 湧いた敵に、HP の倍率と、レベル（wildLevel。ダンジョンの敵・ボスには付かない）を付ける
+    applyWildPower(m) {
+        const def = this.enemyDefinitions[m.type], k = this.wildDefs.power.hp[def.rank] ?? 1;
+        m.wildLevel = def.stats?.level ?? 1;
+        if (k !== 1) { m.maxHp = Math.max(1, Math.round(m.maxHp * k)); m.hp = m.maxHp; }
+        return m;
+    },
+
+    // 敵のほうが、何レベル上か（同じか下なら 0）。プレイヤーは、いちばん育てた戦闘職のレベルで比べる（転職した直後に、急に弱くならないように）
+    wildGap(m) {
+        if (!m?.wildLevel) return 0;
+        const p = this.player, jobs = this.rules?.jobs ?? {};
+        const lv = Math.max(p.level ?? 1, ...Object.entries(p.jobs?.levels ?? {}).filter(([id]) => jobs[id]?.type === 'combat').map(([, n]) => n));
+        return Math.max(0, m.wildLevel - lv);
+    },
+
+    // 敵 m に与えるダメージ（格上なら減る。0 は 0 のまま、当たれば最低 1）
+    wildDealt(m, damage) {
+        const gap = this.wildGap(m);
+        if (!gap || !(damage > 0)) return damage;
+        const D = this.wildDefs.power, k = Math.max(D.dealt.min, 1 - D.dealt.perLevel * gap);
+        if (k <= D.warn && !m.wildWarned) { m.wildWarned = true; this.addPopup?.('格上の敵だ！ 攻撃が通りにくい', '#f87171', null, null, 5, 2500); }
+        return Math.max(1, Math.round(damage * k));
+    },
+
+    // 敵 m の攻撃の倍率（格上なら増える）
+    wildThreat(m) {
+        const gap = this.wildGap(m), T = gap && this.wildDefs.power.taken;
+        return gap ? Math.min(T.max, 1 + T.perLevel * gap) : 1;
     },
 
     wildSeenRange(def) {

@@ -8,11 +8,12 @@
     { "within": 10, "ranks": [5, 7] },
     { "within": 99, "ranks": [8, 9], "deep": true }
   ],
-  "spawn": { "near": 14, "far": 22, "leave": 30, "ahead": 0.7, "first": 3, "every": 4, "wander": 6, "wyvern": 0.3 },
-  "respawn": { "base": 15, "fast": 60, "up": 1.5, "max": 8, "halfLife": 60, "_note": "倒した次が湧くまで base 秒 × 倍率。湧いてから fast 秒以内に倒すと、倍率が up 倍（最大 max）。倍率は、halfLife（ゲーム内の分）ごとに半分ずつ 1 へ戻る。倍率は外のマップごと" },
+  "spawn": { "near": 14, "far": 22, "leave": 25, "ahead": 0.8, "first": 1, "every": 2, "wander": 6, "wyvern": 0.3 },
+  "respawn": { "base": 8, "fast": 60, "up": 1.5, "max": 8, "halfLife": 60, "_note": "倒した次が湧くまで base 秒 × 倍率。湧いてから fast 秒以内に倒すと、倍率が up 倍（最大 max）。倍率は、halfLife（ゲーム内の分）ごとに半分ずつ 1 へ戻る。倍率は外のマップごと" },
+  "power": { "hp": { "1": 0.58, "2": 0.8 }, "dealt": { "perLevel": 0.05, "min": 0.15 }, "taken": { "perLevel": 0.1, "max": 3 }, "warn": 0.6, "_note": "外の敵だけの強さ（仮 2026-12-29）。hp: 敵のランクごとの HP の倍率（ないランクは 1）。敵のレベルが上のとき、1 レベルごとに、与えるダメージが perLevel ずつ減り（下限 min 倍）、受けるダメージが perLevel ずつ増える（上限 max 倍）。warn: 与えるダメージがこの倍率以下なら、格上の案内を 1 度出す" },
   "gate": { "town": 12, "village": 10, "other": 4, "calm": 25, "_note": "門からこのマス数の中には湧かない（town: 国の街、village: 村・町・宿場、other: 洞窟など）。calm: 門（街・村）からここまでは、その帯のいちばん弱い敵だけ" },
   "road": { "on": 1, "side": 10 },
-  "caps": { "road": 1, "side": 2, "plains": 2, "forest": 3, "swamp": 3, "desert": 2, "snow": 2, "mountain": 2, "coast": 2, "deep": 3 },
+  "caps": { "road": 2, "side": 3, "plains": 4, "forest": 5, "swamp": 5, "desert": 4, "snow": 4, "mountain": 4, "coast": 4, "deep": 4 },
   "habitats": {
     "草原": "plains", "大森林": "forest", "湿地帯": "swamp", "砂地": "desert", "北の雪山": "snow", "火山地帯": "mountain", "岩山": "mountain", "炭鉱の山": "mountain", "海岸": "coast", "南国": "coast"
   },

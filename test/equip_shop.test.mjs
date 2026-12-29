@@ -100,7 +100,8 @@ test('重さは、定義の範囲から選ぶ。店は、重さの制限なく�
 test('買い直して、筋力で持てない重さになった装備は、外れる', async () => {
     const g = await engine();
     g.player.gold = 100000;
-    assert.equal(g.player.selMelee, 0);   // ダガー
+    g.selectSlot(0);                      // ダガー（最初に選ばれているのは、ロングソード）
+    assert.equal(g.player.selMelee, 0);
     assert.equal(g.buyEquipment('dagger', 8).ok, false, '同じ重さ');
     assert.equal(g.getMeleeItem().id, 'dagger');
     g.selectSlot(1);                      // ロングソード（重さ 14）を選ぶ

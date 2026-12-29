@@ -137,8 +137,9 @@ export const combatMethods = {
             p.active = false;
             return true;
         }
-        const isDead = m.takeDamage(p.damage, { x: p.dirX, z: p.dirZ, magic: !isArrow });
-        if (!this.defenseFeedback?.(m, p.damage, !isArrow)) this.addPopup(`${p.label || 'ファイア'}! -${p.damage}`, '#f97316', m.x, m.z);
+        const dmg = this.wildDealt?.(m, p.damage) ?? p.damage;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
+        const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow });
+        if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
@@ -154,7 +155,7 @@ export const combatMethods = {
 
     // 燃焼の継続ダメージを受け取って与える（倒したら経験値）
     processBurn(m) {
-        const burn = m.consumeBurnDamage();
+        const raw = m.consumeBurnDamage(), burn = this.wildDealt?.(m, raw) ?? raw;
         if (burn <= 0 || !m.active) return;
         const isDead = m.takeDamage(burn, null);
         this.addPopup(`燃焼 -${burn}`, '#fb923c', m.x, m.z);
@@ -215,9 +216,9 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const isDead = m.takeDamage(damage, { x: nx, z: nz });
+            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, damage, true)) this.addPopup(`${spell.name} -${damage}`, spell.popupColor ?? '#fde68a', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
@@ -243,9 +244,9 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const isDead = m.takeDamage(damage, { x: nx, z: nz });
+            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, damage, true)) this.addPopup(`爆発! -${damage}`, '#f97316', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`爆発! -${dmg}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
@@ -284,6 +285,7 @@ export const combatMethods = {
             const x = owner.x + Math.cos(a) * r, z = owner.z + Math.sin(a) * r;
             if (this.isInsideWall(x, z) || this.monsterTerrainBlocked({ x: owner.x, z: owner.z }, x, z)) continue;
             const m = new Monster(type, x, z, this.textures, { ...def, id: type });
+            if (owner.wildLevel) this.applyWildPower(m);   // 外の敵の手下も、外の敵の強さ（js/game/wildSpawn.js）
             m.noChest = true;   // 召喚された手下は、宝箱を落とさない（稼ぎ続けられないように）
             m.floorY = this.getFloorHeight(x, z);
             m.sprite.position.set(x, m.floorY, z);

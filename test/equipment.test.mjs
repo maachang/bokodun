@@ -203,8 +203,10 @@ test('ストック（9 枠: 数字キー 1〜9・クリック）', async (t) => 
 
     await t.test('枠の選択: 近接は突進用、杖・ロッドは魔法の補正（両方が同時に有効）、呪文・弓は魔法。補正はもう一度選ぶと外れる', () => {
         const { g } = makeGame(M);
-        assert.equal(g.getMeleeItem().id, 'dagger');
+        assert.equal(g.getMeleeItem().id, 'long_sword', '最初に選ばれている武器');
         assert.equal(g.getFocusItem(), null);
+        g.selectSlot(bySlot('dagger'));
+        assert.equal(g.getMeleeItem().id, 'dagger');
         g.selectSlot(bySlot('long_sword'));
         assert.equal(g.getMeleeItem().id, 'long_sword');
         g.selectSlot(bySlot('magic_staff'));
@@ -265,6 +267,7 @@ test('ストック（9 枠: 数字キー 1〜9・クリック）', async (t) => 
 
     await t.test('選んでいる枠を差し替える・空にすると、選択が外れる。その種類の選択がなくなったときは、入れたものを選ぶ（杖は自動では選ばない）', () => {
         const { g } = makeGame(M);
+        g.selectSlot(0);   // ダガーの枠を選ぶ（最初に選ばれているのは、ロングソード）
         assert.equal(g.setStockSlot(0, null), true);   // 突進用の枠を空にする
         assert.equal(g.player.selMelee, null);
         assert.equal(g.getMeleeItem().id, 'fists', '未選択は素手');

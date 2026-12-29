@@ -289,7 +289,7 @@ export const movementMethods = {
             // ブラックダイヤモンド: 突進が当たった（ミス・ファンブルでない）とき、通常攻撃をもう一度判定して足す（クリティカルなし。ミス・1 ゾロはある）
             let bonus = 0;
             if (atk.kind === 'normal' || atk.kind === 'crit') for (const e of this.accEffectsOf('chargeBonusRoll')) for (let i = 0; i < e.rolls; i++) bonus += this.rollWeaponAttack(weapon, { noCrit: true }).damage;
-            pDmg += bonus;
+            pDmg = this.wildDealt?.(monster, pDmg + bonus) ?? pDmg + bonus;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
             if (monster.isDashing) monster.dashHit = true;   // 突進が当たった（よけられていない）
             const mDmg = Math.floor(this.monsterAttackValue(monster) * 0.5 * (monster.isDashing ? 1.5 : 1) * (monster.hitScale ?? 1));
             const crit = atk.kind === 'crit';
