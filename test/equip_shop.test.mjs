@@ -203,3 +203,25 @@ test('クリティカル率と「軽い武器」の表示: 実際の判定と同
     p.jobs = { primary: 'fighter', sub: null, levels: { fighter: 1 }, expStock: 0 }; p.job = 'fighter'; g.recomputeStats(true);
     assert.equal(g.weaponCritInfo(g.items.dagger).light, null, 'シーフ系だけの条件');
 });
+
+test('E キーのメニュー: 選ぶ項目は中央（#shopMenu）、結果とあいさつは会話の枠（#talk）。宝箱の装置（live）だけは、全部を会話の枠に出す', async () => {
+    const g = await engine(); delete g.renderShopMenu; delete g.closeShopMenu;
+    const mk = () => ({ style: {}, innerHTML: '', querySelector: () => null, querySelectorAll: () => [], lastElementChild: null });
+    const els = { talk: mk(), shopMenu: mk() }, cls = new Set(), orig = globalThis.document;
+    els.bottomStack = { classList: { add: (c) => cls.add(c), remove: (...c) => c.forEach((x) => cls.delete(x)), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } };
+    globalThis.document = { getElementById: (id) => els[id] ?? null };
+    try {
+        g.keys = {}; g.npcs = [{ shopId: 'weapon_shop', name: '武器屋の主人' }];
+        g.openShopMenu('weapon_shop');
+        assert.match(els.shopMenu.innerHTML, /武器屋[\s\S]*買う[\s\S]*やめる/); assert.doesNotMatch(els.shopMenu.innerHTML, /いらっしゃい/);
+        assert.match(els.talk.innerHTML, /武器屋の主人[\s\S]*いらっしゃい！/); assert.doesNotMatch(els.talk.innerHTML, /やめる/);
+        assert.ok(cls.has('shopping') && cls.has('talking')); assert.equal(els.talk.style.display, 'flex', '会話の枠が出ている間は、ゲームが止まる（playUi.js）');
+        g.shopMenu.index = 1; g.shopMenu.note = 'お金が足りません<b>'; g.renderShopMenu();
+        assert.match(els.talk.innerHTML, /お金が足りません&lt;b&gt;/); assert.doesNotMatch(els.shopMenu.innerHTML, /お金が足りません/); assert.equal(g.shopMenu.index, 1);
+        g.closeShopMenu();
+        assert.equal(els.shopMenu.style.display, 'none'); assert.equal(els.talk.style.display, 'none'); assert.equal(cls.size, 0);
+        g.chestTitle = () => '宝箱'; g.chestInfo = () => ''; g.chestChoices = () => [{ label: '鍵を使う' }];
+        g.openShopMenu('chest', { live: true, chest: {} });
+        assert.match(els.talk.innerHTML, /宝箱[\s\S]*鍵を使う/); assert.equal(els.shopMenu.style.display, 'none'); assert.ok(!cls.has('shopping'));
+    } finally { globalThis.document = orig; }
+});

@@ -220,18 +220,21 @@ export const interactMethods = {
     openShopMenu(shopId, extra = {}) {
         this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: '', ...this.guildVisit?.(shopId), ...this.parleyStart?.(shopId) };   // 冒険者ギルドの受付: 強制依頼・直接依頼が来ることがある（js/game/directQuest.js）
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
-        // 店のメニューは、ゲーム画面の一番下の、会話の枠（#talk）に出す（js/playUi.js と同じ場所）
-        this.shopMenuEl = document.getElementById('talk');
-        this.shopMenuEl.style.display = 'flex';
-        document.getElementById('bottomStack')?.classList.add('talking');
+        // 選ぶメニューは、画面の中央（#shopMenu）、相手の言葉・結果は、一番下の会話の枠（#talk。js/playUi.js と同じ場所）に出す（ユーザー決定 2026-12-29）
+        //   時間が進む画面（宝箱の装置）だけは、近づく敵が見えるように、これまでどおり、会話の枠に全部出す
+        this.shopTalkEl = document.getElementById('talk');
+        this.shopMenuEl = this.shopMenu.live ? this.shopTalkEl : document.getElementById('shopMenu');
+        this.shopTalkEl.style.display = this.shopMenuEl.style.display = 'flex';
+        const stack = document.getElementById('bottomStack')?.classList;
+        stack?.add('talking'); stack?.toggle('shopping', !this.shopMenu.live);
         this.ui?.setPaused();
         this.renderShopMenu();
     },
 
     closeShopMenu() {
         this.shopMenu = null;
-        if (this.shopMenuEl) { this.shopMenuEl.style.display = 'none'; this.shopMenuEl.innerHTML = ''; }
-        document.getElementById('bottomStack')?.classList.remove('talking');
+        for (const el of [this.shopMenuEl, this.shopTalkEl]) if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+        document.getElementById('bottomStack')?.classList.remove('talking', 'shopping');
         this.ui?.setPaused();
     },
 
@@ -281,6 +284,13 @@ export const interactMethods = {
         ];
     },
 
+    // 下の会話の枠に出す、相手の名前と言葉。操作の結果（m.note）があれば、それを、なければ、あいさつを出す
+    shopSpeech(m, shop, title) {
+        const place = shop.name ?? '店', who = (this.npcs ?? []).find((n) => n.shopId === m.shopId)?.name ?? place;
+        const greet = !['top', 'reveal', 'fight'].includes(m.screen) ? '' : shop.training ? '何をする？' : String(title ?? '').startsWith(`${place}　`) ? title.slice(place.length + 1) : title === place ? '' : title;
+        return { who, text: m.note || greet || (shop.inn ? '休んでいきますか？' : shop.board && m.screen === 'detail' ? 'この依頼を受けますか？' : 'どれにしますか？') };
+    },
+
     renderShopMenu() {
         const m = this.shopMenu;
         if (!m) return;
@@ -290,12 +300,18 @@ export const interactMethods = {
         const title = (shop.parley && this.parleyTitle(m, shop)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
         const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
-        this.shopMenuEl.innerHTML = `<div class="who" style="flex:none">${esc(title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>${body}` +
-            choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('') +
-            (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
+        const speechTop = ['top', 'reveal', 'fight'].includes(m.screen) && !shop.training;   // この画面の見出しは、相手の言葉。中央には、店の名前を出す
+        const head = `<div class="who" style="flex:none">${esc(m.live ? title : speechTop ? shop.name ?? '店' : shop.training ? String(title).replace(/^何をする？/, shop.name) : title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>`;
+        const list = choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('');
+        if (m.live) this.shopMenuEl.innerHTML = head + body + list + (m.note ? `<div style="color:#fbbf24;flex:none">${esc(m.note)}</div>` : '');
+        else {
+            const s = this.shopSpeech(m, shop, title);
+            this.shopMenuEl.innerHTML = `${head}<div class="info">${body}</div><div class="list">${list}</div>`;
+            this.shopTalkEl.innerHTML = `<div class="who">${esc(s.who)}</div><div style="white-space:pre-line;${m.note ? 'color:#fbbf24' : ''}">${esc(s.text)}</div>`;
+        }
         this.shopMenuEl.querySelector(`[data-i="${m.index}"]`)?.scrollIntoView({ block: 'nearest' });
-        // 新しいメッセージ（受けられない理由など）が出たときだけ、最下部のメッセージまでスクロールして見せる（枠が小さく、隠れるため）
-        if (m.note && m.note !== m.noteShown) this.shopMenuEl.lastElementChild?.scrollIntoView({ block: 'nearest' });
+        // 宝箱の装置の画面: 新しいメッセージが出たときだけ、最下部のメッセージまでスクロールして見せる（枠が小さく、隠れるため）
+        if (m.live && m.note && m.note !== m.noteShown) this.shopMenuEl.lastElementChild?.scrollIntoView({ block: 'nearest' });
         m.noteShown = m.note;
         this.shopMenuEl.querySelectorAll('[data-i]').forEach(d => {
             d.onclick = () => { m.index = Number(d.dataset.i); this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); this.renderShopMenu(); };
