@@ -314,8 +314,8 @@ test('近接武器は突進攻撃に効く', async (t) => {
         assert.ok(miss.calls.popups.includes('ミス!'));
         assert.equal(miss.calls.slashes.length, 0);
         assert.equal(miss.calls.playerDamage.length, 1, '反撃は受ける');
-        const d = items.dagger.dice;   // ミス判定 0.9（外れる）→ ダイスがすべて 1 の目（乱数 0）→ 1 ゾロ
-        const fumble = charge('dagger', { rand: seq(0.9, ...Array(d.n).fill(0)) });
+        const d = items.dagger.dice;   // ミス判定 0.9（外れる）→ ダイスがすべて 1 の目（乱数 0）→ 1 ゾロ（1 個の武器は、振り直しも 1 のときだけ）
+        const fumble = charge('dagger', { rand: seq(0.9, ...Array(Math.max(2, d.n)).fill(0)) });
         assert.equal(fumble.damage, 1);
         const crit = charge('long_sword', { rand: seq(0.9, ...Array(items.long_sword.dice.n).fill(0.5), 0.01) });   // ミスなし → ダイス 0.5 → クリティカル率 10% の範囲（0.01 × 100 = 1）
         const w = items.long_sword, total = w.dice.n * (1 + Math.floor(0.5 * w.dice.m)) + w.dice.k;

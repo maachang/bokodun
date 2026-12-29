@@ -124,10 +124,12 @@ export function equipWeightLimit(defs, str, blunt) {
     return Math.min(50, str * (blunt ? defs.combat.equipWeightMultiplier.blunt : defs.combat.equipWeightMultiplier.normal));
 }
 
-/** 攻撃 1 回の通常ダメージ（クリティカル前）。{ damage, fumble }。1 ゾロは、1 ダメージ（fumble.attackDamage） */
+/** 攻撃 1 回の通常ダメージ（クリティカル前）。{ damage, fumble }。1 ゾロは、1 ダメージ（fumble.attackDamage）。
+ *  ダイスが 1 個の武器（ダガーなど）は、1 が出たらもう 1 回振り、また 1 のときだけ 1 ゾロにする（1/6 → 1/36。2 個の武器と同じ確率）。1 ゾロでなければ、最初の目（1）のまま計算する */
 export function rollAttack(defs, weapon, weight, lv, job, rng = Math.random) {
     const r = rollDice(weapon.dice.n, weapon.dice.m, rng);
-    if (r.fumble) return { damage: defs.combat.fumble.attackDamage, fumble: true };
+    const fumble = r.fumble && (weapon.dice.n > 1 || rng() * weapon.dice.m < 1);
+    if (fumble) return { damage: defs.combat.fumble.attackDamage, fumble: true };
     return { damage: tableValue(defs, weight, r.total + weapon.dice.k + levelBonus(defs, lv, job)), fumble: false };
 }
 

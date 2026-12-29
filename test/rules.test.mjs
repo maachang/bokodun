@@ -216,3 +216,13 @@ test('鈍器の +値は、ダメージ表を引く重さを +1 ごとに +10 上
     assert.equal(run(club, 3), R.tableValue(defs, 50, 6));
     assert.equal(run(sword, 3), run(sword, 0));
 });
+
+test('1 ゾロ: ダイスが 1 個の武器は、1 が 2 回続いたときだけ。2 個の武器と同じ確率（1/36）になる', () => {
+    const seq = (...v) => () => v.shift(), job = defs.jobs.thief, dagger = { dice: { n: 1, m: 6, k: 2 } };
+    assert.deepEqual(R.rollAttack(defs, dagger, 8, 1, job, seq(0, 0)), { damage: 1, fumble: true }, '1・1 は、1 ゾロ');
+    const one = R.rollAttack(defs, dagger, 8, 1, job, seq(0, 0.17));
+    assert.deepEqual(one, { damage: R.tableValue(defs, 8, 1 + 2 + R.levelBonus(defs, 1, job)), fumble: false }, '1・2 は、最初の目の 1 で計算する');
+    assert.equal(R.rollAttack(defs, dagger, 8, 1, job, seq(0.17)).fumble, false, '1 以外なら、振り直さない');
+    const rate = (dice) => { let f = 0; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) if (R.rollAttack(defs, { dice }, 8, 1, job, seq((a + 0.5) / 6, (b + 0.5) / 6)).fumble) f++; return f; };
+    assert.equal(rate({ n: 1, m: 6, k: 2 }), 1); assert.equal(rate({ n: 2, m: 6, k: 1 }), 1);
+});
