@@ -274,7 +274,7 @@ export const movementMethods = {
         // 攻撃は、前進キーを押して敵へ突進したときだけ出る（立ち止まっていると攻撃せず、敵に先に打たれる）。
         //   「半ずらし」（正面を外して無傷でクリティカル）は、2026-11-23 に、なしにした。クリティカルは、ダイス（rules.js の resolveAttack）で決まる
         const isCharging = this.isChargingAt(dx, dz, dist);
-        if (!isCharging && this.isHoveringDiver(monster)) return;   // 間隔（contactCooldown）も使わない
+        if (!isCharging && (this.isHoveringDiver(monster) || monster.bossAtk?.state === 'dash')) return;   // ボスの専用の突進は、自分で当てる（体当たりと二重にしない）。間隔（contactCooldown）も使わない
         this.player[isCharging ? 'attackCooldown' : 'contactCooldown'] = cls ? cls.cooldown : 0.22; // Quick hit intervals for "bokosuka"
 
         // 武器クラスの効果（ノックバック・スタン・斬撃エフェクト）を、突進が当たった敵に適用する

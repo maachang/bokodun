@@ -14,16 +14,17 @@ const defs = JSON.parse(fs.readFileSync('public/data/enemies.json', 'utf-8'));
 const tex = new Proxy({}, { get: () => ({}) });
 const DT = 1 / 60;
 
-function boss(only) {
-    const def = { ...defs.cyclops, id: 'cyclops' };
+function boss(only, id = 'cyclops') {
+    const def = { ...defs[id], id };
     if (only) def.attacks = def.attacks.filter((a) => a.id === only);
-    const m = new Monster('cyclops', 0, 0, tex, def);
+    const m = new Monster(id, 0, 0, tex, def);
     const scene = { items: new Set(), add(o) { this.items.add(o); o.parent = scene; }, remove(o) { this.items.delete(o); } };
     const log = [];
     m.state = 'chase'; m.speed = 0;
     m.bossAttackHook = (o, a, pos, d, dist) => log.push({ id: a.id, t: m.clock, pos: { ...pos }, dir: d, dist });
     m.clock = 0;
-    const run = (player, sec, each) => { for (let t = 0; t < sec; t += DT) { m.state = 'chase'; m.clock += DT; m.update(DT, player, [], [], null, scene, 1); each?.(); } };
+    m.bossWallHook = () => log.push({ id: 'wall', t: m.clock });
+    const run = (player, sec, each, walls = []) => { for (let t = 0; t < sec; t += DT) { m.state = 'chase'; m.clock += DT; m.update(DT, player, walls, [], null, scene, 1); each?.(); } };
     return { m, scene, log, run };
 }
 const P = (x, z = 0) => ({ x, z, radius: 0.4, floorY: 0 });
@@ -34,8 +35,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'radius', 'mult', 'cool', 'rest']) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'mult', 'cool', 'rest', ...({ line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
     }
 });
@@ -102,4 +103,37 @@ test('岩: 威力 0.7 倍の弾が、狙った向きへ、プレイヤーの胴�
     for (let i = 0; i < 60; i++) r.update(DT, [], null);
     assert.ok(Math.abs(r.x - 13) < 0.3 && Math.abs(r.y - 1) < 0.2, `${r.x} ${r.y}`);
     r.update(DT, [{ minX: 12, maxX: 15, minZ: -1, maxZ: 1 }], null); assert.equal(r.active, false);
+});
+
+const K = (id) => boss(id, 'orc_king');
+
+test('オークキング: 共通の突進はなくし、専用の 3 つ。咆哮は HP 半分未満だけで、切ったら、次の攻撃で必ず 1 回', () => {
+    const { m, log, run } = K();
+    assert.equal(m.aiType, 'walk_chase'); assert.equal(m.profile.charge, null); assert.deepEqual(m.profile.attacks.map((a) => a.id), ['axe', 'charge', 'roar']);
+    run(P(3), 30); assert.ok(log.length > 3 && log.every((l) => l.id === 'axe'), '半分までは、近くでは振り下ろしだけ');
+    m.hp = m.maxHp * 0.45; const n = log.length; run(P(3), 12);
+    const after = log.slice(n).map((l) => l.id); assert.ok(after.indexOf('roar') >= 0 && after.indexOf('roar') <= 1, after.join());
+    const far = K(); far.m.hp = far.m.maxHp * 0.4; far.run(P(12), ATTACK_GAP + 1.6); assert.equal(far.log[0].id, 'roar', '離れていても、最初は咆哮');
+});
+
+test('振り下ろし: 帯の向きと根元は、予備動作の始めに決まる。横へよければ当たらない', () => {
+    const { m, scene, log, run } = K('axe'), p = P(3);
+    run(p, ATTACK_GAP + 0.1); assert.equal(scene.items.size, 1);
+    p.x = 0; p.z = 3; run(p, 1.0);
+    assert.ok(log[0].dir.x > 0.99 && log[0].pos.x === 0); assert.equal(m.damageTakenScale, 1.3); assert.equal(scene.items.size, 0);
+    const a = defs.orc_king.attacks[0], hp = (x, z) => { const g = engine(x); g.player.z = z; g.bossAttackLand(owner, a, { x: 0, z: 0 }, { x: 1, z: 0 }, 3); return g.player.hp; };
+    assert.equal(hp(3, 0), 100 - (32 - 5)); assert.equal(hp(3, 1.3), 100 - 27); assert.equal(hp(3, 1.6), 100); assert.equal(hp(7.5, 0), 100); assert.equal(hp(-2, 0), 100);
+});
+
+test('突進: 走り出す 0.3 秒前に向きが決まり、当たるのは 1 回。横へよければ当たらず、4 マス先で止まる', () => {
+    const a = K('charge'), p = P(10); a.run(p, ATTACK_GAP + 0.55); p.z = 6; a.run(p, 2.2);
+    assert.equal(a.log.length, 0); assert.ok(a.m.z === 0 || Math.abs(a.m.z) < 0.5, `曲がらない ${a.m.z}`); assert.ok(Math.abs(a.m.x - 16) < 0.5, `${a.m.x}`);
+    const b = K('charge'); b.run(P(10), ATTACK_GAP + 2.2); assert.deepEqual(b.log.map((l) => l.id), ['charge']);
+});
+
+test('突進: 壁に当たると止まり、2 秒の隙と、受けるダメージ 1.5 倍。壁に入らない', () => {
+    const a = K('charge'), walls = [{ minX: 9, maxX: 13, minZ: -20, maxZ: 20 }], p = P(8, 0);
+    a.run(p, ATTACK_GAP + 0.6, null, walls); p.z = 5; a.run(p, 0.9, null, walls);
+    assert.deepEqual(a.log.map((l) => l.id), ['wall']); assert.equal(a.m.damageTakenScale, 1.5); assert.ok(a.m.x < 9);
+    a.run(p, 1.2, null, walls); assert.equal(a.m.bossAtk.state, 'rest'); a.run(p, 0.9, null, walls); assert.equal(a.m.bossAtk.state, 'idle'); assert.equal(a.m.damageTakenScale, 1);
 });

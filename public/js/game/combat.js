@@ -274,6 +274,7 @@ export const combatMethods = {
         m.summonHook = (owner, type, max) => this.summonMinion(owner, type, max);
         m.slamHook = (owner, pos, radius, mult) => this.slamAttack(owner, pos, radius, mult);
         m.bossAttackHook = (owner, a, pos, dir, dist) => this.bossAttackLand(owner, a, pos, dir, dist);   // ボスの専用の攻撃（js/game/bossAttack.js）
+        m.bossWallHook = (owner) => this.bossHitsWall(owner);
         m.attackRollHook = (owner) => this.monsterAttackValue(owner);   // 遠距離攻撃の威力（攻撃のダイスを振る）
     },
 
@@ -311,15 +312,20 @@ export const combatMethods = {
         this.sound.playBigExplosion?.();
         const d = Math.hypot(this.player.x - pos.x, this.player.z - pos.z);
         if (d <= radius && !this.player.isFalling && !this.isFloating()) {   // 浮遊中は、地面を打つ範囲攻撃を受けない
-            const dmg = Math.max(1, Math.floor(this.monsterAttackValue(owner) * mult));
             const k = d > 0.01 ? new THREE.Vector3((this.player.x - pos.x) / d, 0, (this.player.z - pos.z) / d) : new THREE.Vector3(0, 0, 0);
-            const p = this.player, before = p.hp;
-            if (opt.pierce && p.invincibleTimer <= HIT_INVINCIBLE_SEC) p.isInvincible = false;   // 殴り合いの小さい被弾の無敵で、大きな攻撃が消えないように（復活直後などの長い無敵は、破らない）
-            if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
-            this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
-            if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
-            if (opt.staminaLoss && p.hp < before) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
+            this.dealSlam(owner, mult, k, opt);
         }
+    },
+
+    // 予兆のある大きな攻撃を、プレイヤーに当てる（k: 吹き飛ばす向き。opt は slamAttack と同じ）
+    dealSlam(owner, mult, k, opt = {}) {
+        const dmg = Math.max(1, Math.floor(this.monsterAttackValue(owner) * mult));
+        const p = this.player, before = p.hp;
+        if (opt.pierce && p.invincibleTimer <= HIT_INVINCIBLE_SEC) p.isInvincible = false;   // 殴り合いの小さい被弾の無敵で、大きな攻撃が消えないように（復活直後などの長い無敵は、破らない）
+        if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
+        this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
+        if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
+        if (opt.staminaLoss && p.hp < before) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
     },
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする

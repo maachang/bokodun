@@ -1,35 +1,48 @@
 // ボスごとの専用の攻撃（enemies.json の attacks）。1 つずつ、予備動作（wind）→ 攻撃 → 隙（rest）の順に出す。
 //   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。向きは、投げる瞬間に決まる）
+//     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
+//   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
 import { makeRock } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
+const FOLLOW = new Set(['stomp', 'rock', 'charge']);   // 予告が、ボスに付いて動く攻撃
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
-export function updateBossAttack(m, { dt, dist, dirX, dirZ, player, scene }) {
-    const st = m.bossAtk ??= { state: 'idle', timer: 0, gap: ATTACK_GAP, cools: {}, atk: null, pos: null };
+export function updateBossAttack(m, t) {
+    const { dt, dist, dirX, dirZ, player, scene } = t;
+    const st = m.bossAtk ??= { state: 'idle', timer: 0, gap: ATTACK_GAP, cools: {}, used: {}, atk: null, pos: null, dir: null };
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
     if (st.state === 'idle') {
         st.gap -= dt;
         if (m.state !== 'chase' || st.gap > 0) return false;
-        const ready = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && dist >= (a.min ?? 0) && dist <= a.range);
-        if (!ready.length) return false;
-        start(m, st, ready[Math.floor(Math.random() * ready.length)], player, scene);
+        const next = choose(m, st, dist);
+        if (!next) return false;
+        st.dir = { x: dirX, z: dirZ };
+        start(m, st, next, player, scene);
     }
     const a = st.atk;
     st.timer -= dt;
     if (st.state === 'wind') {
         pose(m, a, 1 - Math.max(0, st.timer) / a.windup);
-        if (a.kind !== 'slam') st.pos = { x: m.x, z: m.z };
-        if (m.slamMesh && a.kind !== 'slam') { m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z; }
-        if (st.timer <= 0) {
-            m.bossAttackHook?.(m, a, st.pos, { x: dirX, z: dirZ }, dist);
-            m.clearSlam();
-            st.state = 'rest'; st.timer = a.rest;
-            m.damageTakenScale = a.vulnerable ?? 1;   // 隙の間は、受けるダメージが増える（叩きつけ）
+        if (a.kind === 'charge' && st.timer > a.lock) st.dir = { x: dirX, z: dirZ };   // 突進は、走り出す少し前まで、狙い続ける
+        if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
+        if (m.slamMesh && FOLLOW.has(a.kind)) {
+            m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
+            if (a.kind === 'charge') m.slamMesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         }
+        if (st.timer <= 0) {
+            m.clearSlam();
+            if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
+            else {
+                m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
+                rest(m, st, a.rest, a.vulnerable);
+            }
+        }
+    } else if (st.state === 'dash') {
+        dash(m, st, a, t);
     } else {
         m.baseY = 0;
         m.sprite.scale.set(m.baseScaleX * 1.05, m.baseScaleY * 0.92, 1);   // 隙: うなだれる
@@ -48,8 +61,39 @@ export function endBossAttack(m) {
     m.sprite.scale.set(m.baseScaleX, m.baseScaleY, 1);
 }
 
+// 次に出す攻撃を選ぶ（出せるものがなければ null）
+function choose(m, st, dist) {
+    const usable = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below));
+    const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
+    if (must) return must;
+    const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range);
+    return ready[Math.floor(Math.random() * ready.length)] ?? null;
+}
+
+// 隙に入る。隙の間は、受けるダメージが増える（vulnerable）
+function rest(m, st, sec, vulnerable = 1) {
+    st.state = 'rest'; st.timer = sec;
+    m.damageTakenScale = vulnerable;
+}
+
+// 突進: 決めた向きへ、まっすぐ走る。当たるのは 1 回だけ。壁に当たると止まり、大きな隙ができる
+function dash(m, st, a, { dt, player, colliders }) {
+    const step = Math.min(st.left, a.speed * dt), nx = m.x + st.dir.x * step, nz = m.z + st.dir.z * step;
+    if (m.checkWallCollision(nx, m.z, colliders) || m.checkWallCollision(m.x, nz, colliders) || m.checkWallCollision(nx, nz, colliders)) {
+        m.bossWallHook?.(m);
+        rest(m, st, a.wallRest, a.wallVulnerable);
+        return;
+    }
+    m.x = nx; m.z = nz; st.left -= step;
+    m.baseY = Math.abs(Math.sin(m.aiTimer * 16)) * 0.15;
+    m.sprite.scale.set(m.baseScaleX * 1.1, m.baseScaleY * 0.92, 1);
+    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+    if (!st.hit && d < a.radius) { st.hit = true; m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, d); }
+    if (st.left <= 1e-6) rest(m, st, a.rest, a.vulnerable);
+}
+
 function start(m, st, a, player, scene) {
-    st.state = 'wind'; st.timer = a.windup; st.atk = a;
+    st.state = 'wind'; st.timer = a.windup; st.atk = a; st.used[a.id] = true;
     st.cools[a.id] = a.cool * (m.enraged ? ENRAGE_COOL_SCALE : 1);
     st.pos = a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
     m.clearSlam();
@@ -58,6 +102,13 @@ function start(m, st, a, player, scene) {
     if (a.kind === 'rock') {
         mesh = makeRock(a.radius);   // 頭の上に、岩を持ち上げる（輪が出ないので、これが予告になる）
         mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * 0.6, m.z);
+    } else if (a.kind === 'line' || a.kind === 'charge') {
+        const len = a.kind === 'line' ? a.length : a.dash;   // 帯: ボスの足元から、狙った向きへ伸びる
+        const geo = new THREE.PlaneGeometry(a.width, len); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, len / 2);
+        mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+        mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
+        mesh.renderOrder = -1;
+        mesh.position.set(m.x, m.floorY + 0.08, m.z);
     } else {
         mesh = new THREE.Mesh(new THREE.RingGeometry(a.radius * 0.92, a.radius, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
@@ -71,15 +122,17 @@ function start(m, st, a, player, scene) {
 
 // 予備動作の姿勢。k: 0（始め）〜 1（攻撃の瞬間）
 function pose(m, a, k) {
+    // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
+    if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }
     if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
     m.baseY = 0;
-    if (a.kind === 'slam') {   // 体を反らして、伸び上がる
+    if (a.kind === 'slam' || a.kind === 'line') {   // 体を反らして、伸び上がる
         m.sprite.scale.set(m.baseScaleX * (1 - 0.08 * k), m.baseScaleY * (1 + 0.15 * k), 1);
     } else if (a.kind === 'stomp') {   // 沈み込んで、最後に小さく跳ぶ
         const hop = k > 0.8 ? Math.sin((k - 0.8) / 0.2 * Math.PI) : 0;
         m.sprite.scale.set(m.baseScaleX * (1 + 0.1 * k), m.baseScaleY * (1 - 0.18 * k * (1 - hop)), 1);
         m.baseY = hop * 0.7;
-    } else {   // 岩: 止まって、力をためて震える
+    } else {   // 岩・突進: 止まって、力をためて震える
         m.shakeX = Math.sin(m.aiTimer * 45) * 0.06 * k;
         m.sprite.scale.set(m.baseScaleX * (1 - 0.05 * k), m.baseScaleY * (1 + 0.05 * k), 1);
     }

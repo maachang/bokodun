@@ -170,7 +170,7 @@ export const monsterStageMethods = {
                 const en = this.hp < this.maxHp * 0.5;
                 if (en !== this.enraged) { this.enraged = en; this.speed = this.baseSpeed * (en ? 1.35 : 1); }
             }
-            if (pr.attacks && updateBossAttack(this, { dt, dist, dirX, dirZ, player, scene })) return true;   // ボスごとの専用の攻撃
+            if (pr.attacks && updateBossAttack(this, { dt, dist, dirX, dirZ, player, scene, colliders })) return true;   // ボスごとの専用の攻撃
             // 逃走: 体力が 3 割を切ると、プレイヤーから逃げる
             if (((pr.flee && this.hp < this.maxHp * 0.3) || this.fleeing) && dist < 40 && this.knockback.lengthSq() < 0.1) {
                 const nx = this.x - dirX * this.speed * 1.6 * dt, nz = this.z - dirZ * this.speed * 1.6 * dt;

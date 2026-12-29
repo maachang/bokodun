@@ -1662,9 +1662,13 @@
     "rank": 8,
     "boss": true,
     "abilities": [
-      "charge",
       "enrage",
       "knockback"
+    ],
+    "attacks": [
+      { "id": "axe", "kind": "line", "name": "振り下ろし", "range": 6, "windup": 1.0, "length": 7, "width": 2.8, "mult": 1.6, "knock": 1.2, "cool": 4, "rest": 1.2, "vulnerable": 1.3 },
+      { "id": "charge", "kind": "charge", "name": "突進", "min": 5, "range": 18, "windup": 0.8, "lock": 0.3, "dash": 16, "speed": 13.5, "radius": 1.3, "width": 2.6, "mult": 1.5, "knock": 2.5, "cool": 7, "rest": 0.8, "wallRest": 2.0, "wallVulnerable": 1.5 },
+      { "id": "roar", "kind": "stomp", "name": "咆哮", "range": 8, "below": 0.5, "first": true, "windup": 1.5, "radius": 8, "mult": 0.6, "knock": 5, "staminaLoss": 0.15, "cool": 12, "rest": 1.0 }
     ],
     "stats": {
       "level": 60,

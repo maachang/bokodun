@@ -1,12 +1,43 @@
 // ボスの専用の攻撃を、プレイヤーに当てる（動きと予告は js/monster/bossAttacks.js）。GameEngine のメソッド（this は GameEngine）
+import * as THREE from '/js/three.module.js';
 import { Projectile } from '/js/projectile.js';
+
+// (dx, dz): 帯の根元から見た、プレイヤーの位置。帯（向き dir・長さ length・幅 width）の中か
+export function inBand(dx, dz, dir, { length, width }) {
+    const along = dx * dir.x + dz * dir.z, side = Math.abs(dx * dir.z - dz * dir.x);
+    return along >= -0.5 && along <= length && side <= width / 2;
+}
 
 export const bossAttackMethods = {
     // pos: 輪の中心、dir・dist: 攻撃の瞬間の、ボスからプレイヤーへの向きと距離
     bossAttackLand(owner, a, pos, dir, dist) {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
+        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, pierce: true }, p = this.player;
+        const v = (x, z) => new THREE.Vector3(x, 0, z);
+        if (a.kind === 'charge') {
+            this.shakeCamera(0.14, 0.3);
+            this.sound.playBigExplosion?.();
+            if (!p.isFalling) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            return;
+        }
+        if (a.kind === 'line') {
+            const mid = a.length * 0.6;
+            this.shakeCamera(0.14, 0.3);
+            this.sound.playBigExplosion?.();
+            this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
+            if (!p.isFalling && inBand(p.x - pos.x, p.z - pos.z, dir, a)) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            return;
+        }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
-        this.slamAttack(owner, pos, a.radius, a.mult, { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, pierce: true });
+        this.slamAttack(owner, pos, a.radius, a.mult, opt);
+    },
+
+    // 突進が、壁にぶつかった（大きな隙ができる）
+    bossHitsWall(owner) {
+        this.shakeCamera(0.2, 0.3);
+        this.sound.playBigExplosion?.();
+        this.particles.spawnBurst(owner.x, owner.floorY + 1, owner.z, 0xb8a07a, 24, 4.0);
+        this.addPopup('壁にぶつかった！ 今だ！', '#fde68a', owner.x, owner.z);
     },
 
     // 岩投げ: 投げる瞬間の、プレイヤーの方向へ、まっすぐ飛ぶ（途中で曲がらない）。壁・柱に当たると、砕ける
