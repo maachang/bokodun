@@ -61,7 +61,9 @@ export const monsterSenseMethods = {
         } else {
             // chase: 視線が通り感知圏内にいる間は発見済みを維持。見失って一定時間で未発見に戻る
             const gd = this.profile?.guard;
-            if (gd) {   // 盾持ちは、向きを変えるのが遅い（横や背後へ回り込めば、盾で防がれない）
+            if (gd && this.bossAtk && this.bossAtk.state !== 'idle') {
+                // ボスの専用の攻撃の間（予備動作・突進・隙）は、向きを変えない
+            } else if (gd) {   // 盾持ちは、向きを変えるのが遅い（横や背後へ回り込めば、盾で防がれない）
                 let d = toPlayer - this.facing;
                 d = Math.atan2(Math.sin(d), Math.cos(d));
                 const maxTurn = gd.turn * dt;

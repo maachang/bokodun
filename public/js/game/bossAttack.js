@@ -44,11 +44,11 @@ export const bossAttackMethods = {
     },
 
     // 突進が、壁にぶつかった（大きな隙ができる）
-    bossHitsWall(owner) {
+    bossHitsWall(owner, a) {
         this.shakeCamera(0.2, 0.3);
         this.sound.playBigExplosion?.();
         this.particles.spawnBurst(owner.x, owner.floorY + 1, owner.z, 0xb8a07a, 24, 4.0);
-        this.addPopup('壁にぶつかった！ 今だ！', '#fde68a', owner.x, owner.z);
+        this.addPopup(a?.wallFlip ? 'ひっくり返った！ 今だ！' : '壁にぶつかった！ 今だ！', '#fde68a', owner.x, owner.z);
     },
 
     // 岩投げ: 投げる瞬間の、プレイヤーの方向へ、まっすぐ飛ぶ（途中で曲がらない）。壁・柱に当たると、砕ける

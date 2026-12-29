@@ -790,12 +790,16 @@
     "boss": true,
     "abilities": [
       "armorBreak",
-      "charge",
       "enrage"
+    ],
+    "attacks": [
+      { "id": "horn", "kind": "line", "name": "角突き", "range": 5, "front": 120, "windup": 0.8, "length": 6, "width": 2.4, "mult": 1.4, "knock": 2, "cool": 4, "rest": 1.0 },
+      { "id": "charge", "kind": "charge", "name": "突進", "min": 6, "range": 16, "windup": 1.0, "lock": 0.3, "dash": 16, "speed": 15, "radius": 1.5, "width": 3, "mult": 1.5, "knock": 2.5, "staminaLoss": 0.1, "cool": 7, "rest": 0.8, "wallRest": 2.5, "wallVulnerable": 1.3, "wallOpen": true, "wallFlip": true },
+      { "id": "wings", "kind": "stomp", "name": "羽ばたき", "range": 6, "below": 0.5, "first": true, "windup": 1.2, "radius": 7, "mult": 0.7, "knock": 4, "cool": 10, "rest": 1.2, "open": true }
     ],
     "stats": {
       "level": 40,
-      "hp": 231,
+      "hp": 346,
       "attack": {
         "weight": 31,
         "dice": {
@@ -806,7 +810,7 @@
         "expected": 20.0
       },
       "exp": 3000,
-      "hpMul": 5
+      "hpMul": 7.5
     }
   },
   "killer_mantis": {

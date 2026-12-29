@@ -184,3 +184,32 @@ test('なぎ払い・振り下ろし: 予備動作の間にボスが押される
         b.run(p, 0.9); assert.equal(b.log[0].pos.x, -4); assert.ok(b.log[0].dir.x > 0.999);
     }
 });
+
+const B = (id) => boss(id, 'beetle_king');
+const front = (m, dmg = 8) => { const hp = m.hp; m.takeDamage(dmg, { x: -Math.sin(m.facing), z: -Math.cos(m.facing) }); m.knockback.set(0, 0, 0); return hp - m.hp; };
+
+test('ビートルキング: 角突きは、正面にいるときだけ。攻撃の間は向きを変えないので、横へ回れば、守りが効かない', () => {
+    const back = B('horn'); back.m.facing = -Math.PI / 2; back.run(P(3), ATTACK_GAP + 0.1, () => { back.m.facing = -Math.PI / 2; });
+    assert.equal(back.m.bossAtk.state, 'idle', '背後にいる間は、出さない');
+    const { m, log, run } = B('horn'); m.facing = Math.PI / 2 - 0.5; const p = P(3);
+    run(p, ATTACK_GAP + 0.1); assert.equal(m.bossAtk.state, 'wind'); assert.ok(Math.abs(m.facing - Math.PI / 2) < 1e-6);
+    p.x = 0; p.z = 3; run(p, 1.2);
+    assert.equal(log.length, 1); assert.ok(log[0].dir.x > 0.999); assert.equal(m.bossAtk.state, 'rest'); assert.ok(Math.abs(m.facing - Math.PI / 2) < 1e-6, '隙の間も、向きはそのまま');
+    assert.equal(front(m), 2, '正面は 1/4'); m.takeDamage(8, { x: 0, z: -1 }); assert.equal(m.lastBlocked, false, '横からは、防がない');
+    m.knockback.set(0, 0, 0); run(p, 1.2); assert.ok(m.facing < Math.PI / 2 - 0.1, '終われば、また向き直る');
+});
+
+test('ビートルキングの突進: 壁に当たると 2.5 秒ひっくり返り、正面も硬くない。終わると、絵も守りも戻る', () => {
+    const wall = [{ minX: 5, maxX: 6, minZ: -9, maxZ: 9 }], { m, log, run } = B('charge');
+    m.facing = Math.PI / 2; run(P(10), ATTACK_GAP + 1.5, null, wall);
+    assert.ok(log.some((l) => l.id === 'wall')); assert.equal(m.bossAtk.state, 'rest'); assert.equal(m.flipped, true); assert.equal(m.sprite.center.y, 1);
+    assert.ok(Math.abs(front(m) - 8 * 1.3) < 1e-9); assert.equal(m.lastBlocked, false);
+    run(P(10), 2.4, null, wall); assert.equal(m.flipped, false); assert.equal(m.sprite.center.y, 0); assert.equal(m.spriteMat.rotation, 0); assert.equal(front(m), 2);
+    const d = B('charge'); d.m.facing = Math.PI / 2; d.run(P(10), ATTACK_GAP + 1.5, null, wall); d.m.takeDamage(1e4, { x: 1, z: 0 }); d.m.updateDeath(DT); assert.equal(d.m.sprite.center.y, 0, '倒れたら、元に戻る');
+});
+
+test('羽ばたき: HP 半分未満で必ず 1 回。終わったあとの 1.2 秒は、正面の守りがなくなる', () => {
+    const { m, log, run } = B(); m.hp = m.maxHp * 0.4; m.facing = Math.PI / 2;
+    run(P(3), ATTACK_GAP + 1.3); assert.equal(log[0].id, 'wings'); assert.equal(m.bossAtk.state, 'rest'); assert.equal(front(m), 8);
+    run(P(3), 1.3); assert.equal(m.guardDown, false); assert.equal(front(m), 2);
+});

@@ -1,5 +1,6 @@
 // 敵の状態異常（燃焼・鈍足）・スタン・被ダメージ・死亡の演出。Monster の静的メソッド（public/js/entities.js が、クラスの定義のあとで、Monster へ組み込む）。
 // 元は public/js/entities.js の Monster。移しただけで、動きは同じ（ファイルが長すぎて、編集の誤りが増えるため分割した）
+import { flipBoss } from '/js/monster/bossAttacks.js';
 import { HIT_FLASH_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION } from '/js/monster/constants.js';
 
 export const monsterStatusMethods = {
@@ -80,7 +81,7 @@ export const monsterStatusMethods = {
         // 盾持ち: 正面からの近接・矢は、防ぐ（ダメージが減る）。魔法（knockDir.magic）は防げない
         this.lastBlocked = false;
         const gd = this.profile?.guard;
-        if (gd && knockDir && !knockDir.magic) {
+        if (gd && !this.guardDown && knockDir && !knockDir.magic) {   // guardDown: ボスの大きな隙（js/monster/bossAttacks.js）
             const len = Math.hypot(knockDir.x, knockDir.z) || 1;
             const dot = (knockDir.x * Math.sin(this.facing) + knockDir.z * Math.cos(this.facing)) / len;
             if (dot < -Math.cos(gd.arc / 2 * Math.PI / 180)) { amount *= gd.reduction; this.lastBlocked = true; }
@@ -111,6 +112,7 @@ export const monsterStatusMethods = {
     //   0〜0.1秒: 白フラッシュ / 0.1〜0.7秒: 横倒し（飛行の敵は先に落下） / 0.7〜1.3秒: 半透明になって消える
     updateDeath(dt) {
         if (this.slamMesh) this.clearSlam();
+        if (this.flipped) flipBoss(this, false);
         if (this.sparks) this.clearSparkle();
         this.clearWard();
         this.deathTimer += dt;

@@ -2,6 +2,9 @@
 //   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
 //     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない）/ summon（手下を呼ぶ。床の予告はない）
+//   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
+//   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
+//   盾持ち（profile.guard）は、攻撃の間は、向きを変えない（js/monster/monsterSenses.js）
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
@@ -19,16 +22,17 @@ export function updateBossAttack(m, t) {
     if (st.state === 'idle') {
         st.gap -= dt;
         if (m.state !== 'chase' || st.gap > 0) return false;
-        const next = choose(m, st, dist);
+        const next = choose(m, st, dist, Math.atan2(dirX, dirZ));
         if (!next) return false;
         st.dir = { x: dirX, z: dirZ };
+        if (next.kind === 'line' || next.kind === 'fan') m.facing = Math.atan2(dirX, dirZ);   // 体の正面を、攻撃の向きにそろえる
         start(m, st, next, player, scene);
     }
     const a = st.atk;
     st.timer -= dt;
     if (st.state === 'wind') {
         pose(m, a, 1 - Math.max(0, st.timer) / a.windup);
-        if (a.kind === 'charge' && st.timer > a.lock) st.dir = { x: dirX, z: dirZ };   // 突進は、走り出す少し前まで、狙い続ける
+        if (a.kind === 'charge' && st.timer > a.lock) { st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ); }   // 突進は、走り出す少し前まで、狙い続ける
         if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
         if (m.slamMesh && FOLLOW.has(a.kind)) {
             m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
@@ -39,7 +43,7 @@ export function updateBossAttack(m, t) {
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
             else {
                 m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
-                rest(m, st, a.rest, a.vulnerable);
+                rest(m, st, a.rest, a.vulnerable, a.open);
             }
         }
     } else if (st.state === 'dash') {
@@ -47,6 +51,7 @@ export function updateBossAttack(m, t) {
     } else {
         m.baseY = 0;
         m.sprite.scale.set(m.baseScaleX * 1.05, m.baseScaleY * 0.92, 1);   // 隙: うなだれる
+        if (m.flipped) m.spriteMat.rotation = Math.PI + Math.sin(m.aiTimer * 14) * 0.06;   // ひっくり返って、もがく
         if (st.timer <= 0) endBossAttack(m);
     }
     m.sprite.position.set(m.x + (m.shakeX || 0), m.baseY + m.floorY, m.z);
@@ -58,31 +63,41 @@ export function endBossAttack(m) {
     const st = m.bossAtk;
     if (!st || st.state === 'idle') return;
     st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null;
-    m.damageTakenScale = 1; m.baseY = 0;
+    m.damageTakenScale = 1; m.baseY = 0; m.guardDown = false;
+    flipBoss(m, false);
     m.sprite.scale.set(m.baseScaleX, m.baseScaleY, 1);
 }
 
+// 絵を、上下逆にする・戻す（足元が基準の絵なので、回す中心も、上端に替える）
+export function flipBoss(m, on) {
+    if (!!m.flipped === on) return;
+    m.flipped = on;
+    m.sprite.center.set(0.5, on ? 1 : 0);
+    m.spriteMat.rotation = on ? Math.PI : 0;
+}
+
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
-function choose(m, st, dist) {
+function choose(m, st, dist, toPlayer) {
     const usable = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
-    const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range);
+    const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)));
     return ready[Math.floor(Math.random() * ready.length)] ?? null;
 }
 
-// 隙に入る。隙の間は、受けるダメージが増える（vulnerable）
-function rest(m, st, sec, vulnerable = 1) {
+// 隙に入る。隙の間は、受けるダメージが増える（vulnerable）。open: 正面の守りもなくなる
+function rest(m, st, sec, vulnerable = 1, open = false) {
     st.state = 'rest'; st.timer = sec;
-    m.damageTakenScale = vulnerable;
+    m.damageTakenScale = vulnerable; m.guardDown = !!open;
 }
 
 // 突進: 決めた向きへ、まっすぐ走る。当たるのは 1 回だけ。壁に当たると止まり、大きな隙ができる
 function dash(m, st, a, { dt, player, colliders }) {
     const step = Math.min(st.left, a.speed * dt), nx = m.x + st.dir.x * step, nz = m.z + st.dir.z * step;
     if (m.checkWallCollision(nx, m.z, colliders) || m.checkWallCollision(m.x, nz, colliders) || m.checkWallCollision(nx, nz, colliders)) {
-        m.bossWallHook?.(m);
-        rest(m, st, a.wallRest, a.wallVulnerable);
+        m.bossWallHook?.(m, a);
+        rest(m, st, a.wallRest, a.wallVulnerable, a.wallOpen);
+        if (a.wallFlip) flipBoss(m, true);
         return;
     }
     m.x = nx; m.z = nz; st.left -= step;
