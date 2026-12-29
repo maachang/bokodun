@@ -52,8 +52,10 @@ export const monsterStatusMethods = {
         return d;
     },
 
-    // 一定時間、AI（移動・攻撃・射撃）を止める。長い方を優先する
+    // 一定時間、AI（移動・攻撃・射撃）を止める。長い方を優先する。
+    //   ボスの専用の攻撃の、予備動作と突進の間は、効かない（js/monster/bossAttacks.js）。歩いている間と、隙の間は効く
     stun(seconds) {
+        if (this.bossAtk?.state === 'wind' || this.bossAtk?.state === 'dash') return;
         this.stunTimer = Math.max(this.stunTimer, seconds);
     },
 

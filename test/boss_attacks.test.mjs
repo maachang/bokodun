@@ -137,3 +137,11 @@ test('突進: 壁に当たると止まり、2 秒の隙と、受けるダメー�
     assert.deepEqual(a.log.map((l) => l.id), ['wall']); assert.equal(a.m.damageTakenScale, 1.5); assert.ok(a.m.x < 9);
     a.run(p, 1.2, null, walls); assert.equal(a.m.bossAtk.state, 'rest'); a.run(p, 0.9, null, walls); assert.equal(a.m.bossAtk.state, 'idle'); assert.equal(a.m.damageTakenScale, 1);
 });
+
+test('スタン: 予備動作と突進の間は効かない。歩いている間と、隙の間は効く。専用の攻撃がない敵には、これまでどおり効く', () => {
+    const a = K('axe'), p = P(3); a.run(p, 0.1); a.m.stun(0.5); assert.equal(a.m.stunTimer, 0.5, '歩いている間');
+    a.run(p, 0.5 + ATTACK_GAP); assert.equal(a.m.bossAtk.state, 'wind'); a.m.stun(0.5); assert.ok(a.m.stunTimer <= 0, '予備動作');
+    a.run(p, 1.0); assert.equal(a.log.length, 1); assert.equal(a.m.bossAtk.state, 'rest'); a.m.stun(0.5); assert.equal(a.m.stunTimer, 0.5, '隙');
+    const c = K('charge'); c.run(P(12), ATTACK_GAP + 1.0); assert.equal(c.m.bossAtk.state, 'dash'); c.m.stun(0.5); assert.ok(c.m.stunTimer <= 0, '突進');
+    const o = boss(null, 'orc_warrior'); o.m.stun(0.5); assert.equal(o.m.stunTimer, 0.5);
+});
