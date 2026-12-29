@@ -721,28 +721,28 @@
     "name": "宿屋",
     "keeper": "innkeeper",
     "inn": true,
-    "price": 40,
+    "price": 10,
     "priceRules": [
       {
         "prefix": [
           "village_pub"
         ],
-        "price": 20
+        "price": 5
       },
       {
         "prefix": [
           "town_pub"
         ],
-        "price": 40
+        "price": 10
       },
       {
         "prefix": [
           "city_inn"
         ],
-        "price": 80
+        "price": 20
       }
     ],
-    "_comment": "宿屋（泊まる）。HP・MP・スタミナを全回復する（状態異常は治さない）。宿代は、場所で変わる（仮）: 村 20G・町 40G・城のある街（city_inn 系）80G。priceRules は、BGM と同じ形式で上から見て先に当たったもの（prefix・id・regex・name・type の条件。price が値段）。当たらなければ price。"
+    "_comment": "宿屋（泊まる）。HP・MP・スタミナを全回復する（状態異常は治さない）。宿代は、場所で変わる（仮）: 村 5G・町 10G・城のある街（city_inn 系）20G。priceRules は、BGM と同じ形式で上から見て先に当たったもの（prefix・id・regex・name・type の条件。price が値段）。当たらなければ price。"
   },
   "adventurer_guild": {
     "name": "冒険者ギルド",
