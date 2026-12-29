@@ -102,7 +102,7 @@ export class Projectile {
             this.mesh.add(this.aura);
             this.mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a })));
         } else if (this.type === 'rock') {
-            // 岩投げ（サイクロプス）: 回りながら飛ぶ、大きな岩（仮の形。あとで sdServer の絵に替える）
+            // 岩投げ（サイクロプス）: 回りながら飛ぶ、大きな岩（立体で作る。1 枚の画像は、見る人のほうを向き続けて、動くと岩も回って見えるので、使わない）
             this.color = 0x8b7355;
             this.trailColor = 0xb8a07a;
             this.aura = makeRock(this.radius);
