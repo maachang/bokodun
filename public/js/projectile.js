@@ -1,6 +1,6 @@
 // 飛び道具（矢・魔法・敵の弾）。元は entities.js（長すぎて、編集の誤りが増えるため分割した）。entities.js からも、従来どおり読める（再公開）
 import * as THREE from '/js/three.module.js';
-import { buildLightning, buildArcs, makeRock } from '/js/projectileShapes.js';
+import { buildLightning, buildArcs, makeThrown } from '/js/projectileShapes.js';
 
 export class Projectile {
     constructor(x, z, dirX, dirZ, isPlayer = false, speed = 9, damage = 10, options = {}) {
@@ -21,6 +21,7 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe。なければ岩）
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
         this.hitsLeft = options.pierce || 1;         // 貫通できる残り体数（1=貫通しない）
         this.hitMonsters = new Set();                // 貫通中に、すでに当たった敵（二重ヒットしない）
@@ -105,8 +106,9 @@ export class Projectile {
             // 岩投げ（サイクロプス）: 回りながら飛ぶ、大きな岩（立体で作る。1 枚の画像は、見る人のほうを向き続けて、動くと岩も回って見えるので、使わない）
             this.color = 0x8b7355;
             this.trailColor = 0xb8a07a;
-            this.aura = makeRock(this.radius);
+            this.aura = makeThrown(this.shape, this.radius);
             this.mesh.add(this.aura);
+            if (this.shape === 'axe') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
         } else {
             this.buildMeshMagic();
         }
@@ -238,8 +240,8 @@ export class Projectile {
 
         // Aura spin for magic/fireball
         if (this.aura && !this.noSpin) {
-            this.aura.rotation.x += dt * 8;
-            this.aura.rotation.y += dt * 10;
+            if (this.shape === 'axe') this.aura.rotation.z -= dt * 14;   // 斧は、平たい面を向けたまま、回る
+            else { this.aura.rotation.x += dt * 8; this.aura.rotation.y += dt * 10; }
         }
 
         // Emit particle trail

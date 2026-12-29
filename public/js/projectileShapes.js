@@ -69,3 +69,23 @@ export function makeRock(radius) {
     rock.scale.set(1.1, 0.9, 1);
     return rock;
 }
+
+// 斧（山賊のボスの斧投げ）。柄は縦、刃は横（+X）。平たい面が、飛ぶ向き（±Z）を向くので、狙われた人から、斧の形が見える。立体で作る（1 枚の画像は、動くと、いつもこちらを向いて見えるため）
+export function makeAxe(size) {
+    const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a34, emissive: 0x2a180c, flatShading: true });
+    const steel = () => new THREE.MeshLambertMaterial({ color: 0xd5dce6, emissive: 0x7c8794, flatShading: true, side: THREE.DoubleSide });
+    const axe = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.08, size * 0.1, size * 2.4, 6), wood);
+    const sh = new THREE.Shape();   // 刃の横顔（付け根が細く、先が弧に広がる）
+    sh.moveTo(0, -0.22); sh.lineTo(0.55, -0.62); sh.quadraticCurveTo(0.95, 0, 0.55, 0.62); sh.lineTo(0, 0.22);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false, curveSegments: 6 });
+    geo.translate(0, 0, -0.07); geo.scale(size, size, size);
+    const blade = new THREE.Mesh(geo, steel());
+    blade.position.y = size * 0.85;
+    const pick = new THREE.Mesh(new THREE.ConeGeometry(size * 0.16, size * 0.5, 5), steel());   // 刃の反対側の、とがり
+    pick.rotation.z = Math.PI / 2; pick.position.set(-size * 0.3, size * 0.85, 0);
+    axe.add(blade, pick);
+    return axe;
+}
+
+// ボスが投げる物（enemies.json の attacks の shape。なければ岩）
+export const makeThrown = (shape, radius) => (shape === 'axe' ? makeAxe(radius) : makeRock(radius));

@@ -116,7 +116,7 @@ function deriveInflictions(p, ab, def) {
 // 盾・召喚・瞬間移動・潜る・待ち伏せ・範囲攻撃・盗む（deriveProfile の一部）
 function deriveSpecials(def, id, p, ab) {
     // 盾持ち（guard）: 盾・甲羅・硬い体で、正面からの近接・矢を防ぐ（ダメージ 1/4）。向きを変えるのが遅いので、横や背後へ回り込めば、効く。
-    //   魔法は、防げない（魔法で倒すか、回り込んで攻撃する）。arc: 防ぐ範囲の角度、reduction: 防いだときに残るダメージの割合、turn: 向きを変える速さ（ラジアン/秒）
+    //   魔法は、防げない（魔法で倒すか、回り込んで攻撃する）。arc: 防ぐ範囲の角度、reduction: 防いだときに残るダメージの割合、turn: 向きを変える速さ（ラジアン/秒）、magicReduction: 魔法も防ぐ敵だけ（残る割合。ビートルキング 0.5）
     if (def.guard || (/guard_heavy|guard_elite|golem|turtle|pillbug|beetle|ant_knight/.test(id) && def.guard !== false)) {
         p.guard = { arc: 120, reduction: 0.25, turn: 1.6, ...(def.guard || {}) };
     }

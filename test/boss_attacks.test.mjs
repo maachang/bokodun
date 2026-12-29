@@ -153,7 +153,7 @@ const Q = (id) => defs.bandit_boss.attacks.find((a) => a.id === id);
 test('山賊のボス: 手下を呼ぶのは HP 半分未満だけ（始めからの召喚は、なし）。半分を切ったら、次の攻撃で必ず口笛', () => {
     const { m, log, run } = Z();
     assert.equal(m.profile.summon ?? null, null); assert.equal(m.profile.charge, null);
-    run(P(3), 25); assert.deepEqual([...new Set(log.map((l) => l.id))].sort(), ['legs', 'sweep']);
+    run(P(3), 25); assert.deepEqual([...new Set(log.map((l) => l.id))].sort(), ['legs', 'sweep']);   // 近くでは、斧を投げない
     const f = Z(); f.m.hp = f.m.maxHp * 0.4; f.run(P(30), ATTACK_GAP + 1.1); assert.equal(f.log[0].id, 'whistle'); assert.equal(f.scene.items.size, 0);
     const g = engine(3), called = []; g.summonMinion = (o, type, max) => called.push([type, max]); g.bossAttackLand(owner, Q('whistle'), { x: 0, z: 0 }, { x: 1, z: 0 }, 3);
     assert.deepEqual(called, [['bandit_grunt', 3], ['bandit_grunt', 3]]); assert.equal(g.player.hp, 100);
@@ -212,4 +212,23 @@ test('羽ばたき: HP 半分未満で必ず 1 回。終わったあとの 1.2 �
     const { m, log, run } = B(); m.hp = m.maxHp * 0.4; m.facing = Math.PI / 2;
     run(P(3), ATTACK_GAP + 1.3); assert.equal(log[0].id, 'wings'); assert.equal(m.bossAtk.state, 'rest'); assert.equal(front(m), 8);
     run(P(3), 1.3); assert.equal(m.guardDown, false); assert.equal(front(m), 2);
+});
+
+test('斧投げ: 2〜5 マス離れたときだけ。頭の上の斧が予告で、投げた斧は立体。威力 1.2 倍で、まっすぐ届く', () => {
+    const near = Z('throw'); near.run(P(4), 4); assert.equal(near.log.length, 0, '近いと投げない');
+    const { m, scene, log, run } = Z('throw'); run(P(12), ATTACK_GAP + 0.2);
+    assert.equal(scene.items.size, 1); assert.equal(m.slamMesh.children.length, 2); assert.ok(m.slamMesh.position.y > m.baseScaleY);
+    run(P(12), 0.6); assert.equal(log.length, 1); assert.equal(scene.items.size, 0);
+    const g = engine(12); g.bossAttackLand(owner, Q('throw'), { x: 0, z: 0 }, { x: 1, z: 0 }, 12);
+    const r = g.projectiles[0]; assert.equal(r.damage, 24); assert.equal(r.label, '斧投げ'); assert.ok(r.aura.isMesh && r.aura.children.length === 2);
+    for (let i = 0; i < 45; i++) r.update(DT, [], null);
+    assert.ok(Math.abs(r.x - 12) < 0.4 && Math.abs(r.y - 1) < 0.2, `${r.x} ${r.y}`); assert.ok(r.aura.rotation.x === 0 && r.aura.rotation.y === 0 && r.aura.rotation.z !== 0, '平たい面を向けたまま回る');
+});
+
+test('ビートルキングの正面は、魔法も半分になる。横・背後と、ひっくり返った間は、全部通る。ほかの盾持ちは、魔法を防がない', () => {
+    const hit = (m, dx, dz) => { const hp = m.hp; m.takeDamage(20, { x: dx, z: dz, magic: true }); return hp - m.hp; };
+    const { m } = B(); m.facing = 0;
+    assert.equal(hit(m, 0, -1), 10); assert.equal(m.lastBlocked, true); assert.equal(hit(m, 1, 0), 20); assert.equal(hit(m, 0, 1), 20);
+    m.guardDown = true; assert.equal(hit(m, 0, -1), 20);
+    const g = boss(null, 'stone_golem').m; g.facing = 0; assert.equal(hit(g, 0, -1), 20);
 });

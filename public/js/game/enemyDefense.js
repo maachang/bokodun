@@ -18,7 +18,7 @@ export const enemyDefenseMethods = {
 
     // 攻撃が当たったあとの表示と反射。true なら、呼んだ側は、ふつうのダメージの表示を出さない
     defenseFeedback(m, damage, magic) {
-        if (!magic) this.guardHint(m);
+        if (!magic || m.lastBlocked) this.guardHint(m);
         if (m.lastWarded) return this.wardFeedback(m, damage, magic);
         if (magic && m.reflectRate && m.hp > 0) this.reflectMagic(Math.floor(damage * m.reflectRate), m);
         if (m.lastHard) this.addPopup('硬くて通らない! -1', '#94a3b8', m.x, m.z);
@@ -27,7 +27,7 @@ export const enemyDefenseMethods = {
         return true;
     },
 
-    // 盾で続けて防がれたら、回り込めば効くことを知らせる（近接・矢だけ。魔法は盾で防げないので、数えない）
+    // 盾で続けて防がれたら、回り込めば効くことを知らせる（魔法は、防がれたときだけ数える。ふつうの盾は、魔法を防げない）
     guardHint(m) {
         m.guardedHits = m.lastBlocked ? (m.guardedHits ?? 0) + 1 : 0;
         if (m.guardHinted || m.guardedHits < GUARD_HINT.after || m.hp <= 0) return;
