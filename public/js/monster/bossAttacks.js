@@ -8,7 +8,7 @@ import * as THREE from '/js/three.module.js';
 import { makeRock } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan']);   // 予告が、ボスに付いて動く攻撃（扇は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す

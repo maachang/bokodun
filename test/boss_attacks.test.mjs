@@ -117,7 +117,7 @@ test('オークキング: 共通の突進はなくし、専用の 3 つ。咆哮
     const far = K(); far.m.hp = far.m.maxHp * 0.4; far.run(P(12), ATTACK_GAP + 1.6); assert.equal(far.log[0].id, 'roar', '離れていても、最初は咆哮');
 });
 
-test('振り下ろし: 帯の向きと根元は、予備動作の始めに決まる。横へよければ当たらない', () => {
+test('振り下ろし: 帯の向きは、予備動作の始めに決まる。横へよければ当たらない', () => {
     const { m, scene, log, run } = K('axe'), p = P(3);
     run(p, ATTACK_GAP + 0.1); assert.equal(scene.items.size, 1);
     p.x = 0; p.z = 3; run(p, 1.0);
@@ -177,8 +177,10 @@ test('足払い: スタミナの自然回復が、持久力に応じて止まる
     e.player.staminaPause = 0.2; interactMethods.useStamina.call(e, 5); assert.equal(e.player.staminaPause, 1);
 });
 
-test('なぎ払い: 予備動作の間にボスが押されると、扇も付いて動く（向きは変わらない）', () => {
-    const { m, log, run } = Z('sweep'), p = P(3); run(p, ATTACK_GAP + 0.2);
-    m.x = -4; p.x = -1; p.z = 0.5; run(p, 0.9);
-    assert.equal(log[0].pos.x, -4); assert.ok(log[0].dir.x > 0.999);
+test('なぎ払い・振り下ろし: 予備動作の間にボスが押されると、予告も付いて動く（向きは変わらない）', () => {
+    for (const b of [Z('sweep'), K('axe')]) {
+        const p = P(3); b.run(p, ATTACK_GAP + 0.2);
+        b.m.x = -4; p.x = -1; p.z = 0.5; b.run(p, 0.05); assert.equal(b.m.slamMesh.position.x, -4);
+        b.run(p, 0.9); assert.equal(b.log[0].pos.x, -4); assert.ok(b.log[0].dir.x > 0.999);
+    }
 });
