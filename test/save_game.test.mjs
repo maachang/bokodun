@@ -85,7 +85,7 @@ test('読み込み: 形の合わない項目・定義にない ID は捨てて�
     assert.equal(g.player.abilities.str, 14);
     assert.equal(g.player.abilities.dex, 14);
     assert.equal(g.player.jobs.primary, 'fighter');
-    assert.equal(g.player.gold, 0);
+    assert.equal(g.player.gold, playerDef.gold);
     assert.equal(g.player.equip.armor, null, '定義にない鎧');
     assert.equal(g.player.equip.helm, null, '筋力で持てない兜');
     assert.equal(g.player.equip.shield, 'buckler');
@@ -188,4 +188,14 @@ test('預かりの保存: 預けた道具・武器・防具（重さと +値）�
     // サーバーの検証: 同じ内容を、サーバーは断る
     assert.notDeepEqual(check({ ...data, guild: bad.guild }).errors, []);
     assert.notDeepEqual(check({ ...data, guild: { lastId: null, storage: { herb: 100 } } }).errors, [], '各 99 を超える預かりは、断る');
+});
+
+test('最初の所持金: 作ったばかり（保存データに所持金の項目がない）なら 300G。使い切って保存したときは 0G のまま', async () => {
+    const g = await engine();
+    g.applyCharacterDef(playerDef);
+    assert.equal(playerDef.gold, 300); assert.equal(g.player.gold, 300);
+    assert.equal(g.applySaveData({ profile: { race: 'human' } }), true);
+    assert.equal(g.player.gold, 300);
+    g.applySaveData({ gold: 0 });
+    assert.equal(g.player.gold, 0);
 });

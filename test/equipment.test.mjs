@@ -1377,3 +1377,21 @@ test('HUD の描画（ストックの再描画の通知・エフェクトテス�
         globalThis.jhtml.$ = realDollar;
     }
 });
+
+test('急降下で襲う飛ぶ敵: 体当たりのダメージは、急降下のときだけ。突進すれば、いつでも攻撃でき、反撃も受ける', async () => {
+    const M = await loadModules(), { g, calls } = await makeGame(M);
+    const m = spawn(M, 'giant_bat', 0, -1);
+    assert.equal(m.aiType, 'flying_dive');
+    g.keys.forward = false;
+    for (const st of ['approach', 'climb']) {
+        m.diveState = st; g.player.contactCooldown = 0; bump(g, m);
+        assert.equal(calls.playerDamage.length, 0, st); assert.equal(g.player.contactCooldown, 0, '間隔も使わない');
+    }
+    m.diveState = 'dive'; bump(g, m);
+    assert.equal(calls.playerDamage.length, 1, '急降下は、当たる');
+    m.diveState = 'approach'; g.keys.forward = true; bump(g, m);
+    assert.equal(calls.playerDamage.length, 2, '突進すると、反撃を受ける');
+    const rat = spawn(M, 'giant_rat', 0, -1);
+    g.keys.forward = false; bump(g, rat);
+    assert.equal(calls.playerDamage.length, 3, '地上の敵は、これまでどおり');
+});

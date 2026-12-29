@@ -54,6 +54,7 @@ test('持ち物: 種類 99・各 99 個まで', async () => {
 test('道具屋・神殿で買う: お金が足りなければ断り、買うと持ち物に入る', async () => {
     const g = await engine();
     const good = shops.item_shop.goods.find((x) => x.itemId === 'herb');
+    g.player.gold = 0;   // 最初の 300G を使い切った状態
     assert.match(g.buyItem(good).message, /お金が足りません/);
     assert.equal(g.itemCount('herb'), 0);
     g.player.gold = 70;

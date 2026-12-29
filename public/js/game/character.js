@@ -20,6 +20,7 @@ export const characterMethods = {
         p.equip = { armor: null, helm: null, shield: null, accessory: null, ...def.equip };   // 防具（鎧・兜・盾）とアクセサリ
         p.owned = { ...(def.owned ?? {}) };   // 持っている武器・防具: ID → 購入時に決めた重さ（gear.js）
         p.accessories = [...(def.accessories ?? [])];   // 持っているアクセサリの ID（accessory.js）
+        p.gold = def.gold ?? 0;   // 最初の所持金（player.json。保存データに所持金があれば、そちらが優先）
         p.inventory = { ...(def.inventory ?? {}) };   // 所持品（道具）: ID → 個数（inventory.js）
         p.magics = [...(def.magics ?? [])];   // 覚えている魔法（呪文の ID）。ストックに入れられるのは、覚えた呪文だけ
     },
@@ -75,6 +76,22 @@ export const characterMethods = {
     givePlus(id, n) {
         const max = this.rules.combat.plusMax ?? 3;
         this.player.plus = { ...(this.player.plus ?? {}), [id]: Math.max(0, Math.min(max, n | 0)) };
+    },
+
+    // 画面に出すクリティカル率（%）と、シーフ系の「軽い武器」の条件。その武器を、その重さで持ったときの積載で計算する（ミス・1 ゾロは含めない）。杖など、クリティカルを使わないものは null
+    //   { rate, light: 軽い武器か（シーフ系の刃物だけ。ほかは null）, limit: 軽い武器になる重さの上限 }
+    weaponCritInfo(item, weight = this.weaponWeight(item)) {
+        const d = this.rules, p = this.player, attack = this.weaponClasses?.[item?.weaponClass]?.attack;
+        if (!d || !p.abilities || !item?.dice || (attack !== 'melee' && attack !== 'shoot')) return null;
+        const job = d.jobs[p.job], str = this.effAbilities().str, limit = str * d.combat.lightWeaponMaxRatio;
+        const load = attack === 'melee' ? (this.gearParts().reduce((s, g) => s + g.weight, 0) + weight) / R.loadLimit(d, str, p.level) : this.loadRatio();
+        const rate = Math.min(d.combat.critCap ?? 100, R.critRate(d, job, item, weight, str, load, p.level, this.weaponPlus(item.id)));
+        return { rate: Math.round(rate), light: job?.thiefFamily && !item.blunt ? weight <= limit : null, limit: Math.floor(limit * 10) / 10 };
+    },
+    weaponCritText(item, weight) {
+        const c = this.weaponCritInfo(item, weight);
+        if (!c) return '';
+        return `クリティカル ${c.rate}%` + (c.light === null ? '' : c.light ? '　軽い（シーフ系の得意）' : `　重い（${c.limit} 以下で得意）`);
     },
 
     rollWeaponAttack(weapon, opt = {}) {

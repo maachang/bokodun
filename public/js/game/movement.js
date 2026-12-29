@@ -258,6 +258,11 @@ export const movementMethods = {
         return (this.isChargingAt(dx, dz, dist) ? this.player.attackCooldown : (this.player.contactCooldown ?? 0)) <= 0;
     },
 
+    // 急降下で襲う飛ぶ敵（flying_dive）が、急降下していない（頭上の旋回・上昇中）。この間は、触れても体当たりのダメージを受けない（docs/enemy-behavior-spec.md 5.7）
+    isHoveringDiver(m) {
+        return m.aiType === 'flying_dive' && m.diveState !== 'dive';
+    },
+
     resolveYsBump(monster, dx, dz, dist) {
         // 装備中の近接武器（未装備なら素手）のクラスが、突進攻撃のダメージ・間隔・ノックバック・スタン・エフェクトを決める
         const weapon = this.getMeleeItem();
@@ -269,6 +274,7 @@ export const movementMethods = {
         // 攻撃は、前進キーを押して敵へ突進したときだけ出る（立ち止まっていると攻撃せず、敵に先に打たれる）。
         //   「半ずらし」（正面を外して無傷でクリティカル）は、2026-11-23 に、なしにした。クリティカルは、ダイス（rules.js の resolveAttack）で決まる
         const isCharging = this.isChargingAt(dx, dz, dist);
+        if (!isCharging && this.isHoveringDiver(monster)) return;   // 間隔（contactCooldown）も使わない
         this.player[isCharging ? 'attackCooldown' : 'contactCooldown'] = cls ? cls.cooldown : 0.22; // Quick hit intervals for "bokosuka"
 
         // 武器クラスの効果（ノックバック・スタン・斬撃エフェクト）を、突進が当たった敵に適用する

@@ -42,6 +42,7 @@
     "explosion",
     "spread"
   ],
+  "gold": 300,
   "inventory": {},
   "owned": {
     "dagger": 8,

@@ -68,6 +68,7 @@ test('価格は、選んだ重さで決まる（重い装備ほど高い）。�
     assert.equal(g.equipPrice('dagger', 8), 60);
     assert.equal(g.equipPrice('leather_armor', 14), 180);
     assert.ok(g.equipPrice('long_sword', 20) > g.equipPrice('long_sword', 10), '重いほど高い');
+    g.player.gold = 0;   // 最初の 300G を使い切った状態
     assert.match(g.buyEquipment('rapier', 8).message, /お金が足りません/);
     assert.equal(g.isOwned('rapier'), false);
     g.player.gold = price('rapier', 8);
@@ -178,4 +179,27 @@ test('持っている武器・防具の保存・読み込み（サーバーの�
     assert.deepEqual(c.player.owned, { dagger: 8 });
     assert.deepEqual(c.player.stock.slice(0, 2), [null, 'dagger']);
     assert.equal(c.player.equip.armor, null, '持っていない防具は外れる');
+});
+
+test('クリティカル率と「軽い武器」の表示: 実際の判定と同じ率を出す', async () => {
+    const g = await engine(), p = g.player;
+    Object.assign(p.abilities, { str: 21 }); p.owned = { ...p.owned, dagger: 8, long_sword: 14 }; p.stock[0] = 'dagger'; p.stock[1] = 'long_sword';
+    p.jobs = { primary: 'thief', sub: null, levels: { thief: 1 }, expStock: 0 }; p.job = 'thief'; g.recomputeStats(true);
+    for (const [slot, id, light] of [[0, 'dagger', true], [1, 'long_sword', false]]) {
+        p.selMelee = slot;
+        const c = g.weaponCritInfo(g.items[id]);
+        assert.equal(c.rate, Math.round(R.critRate(g.rules, g.rules.jobs.thief, g.items[id], g.weaponWeight(g.items[id]), g.effAbilities().str, g.loadRatio(), p.level, 0)), `${id}: 判定と同じ`);
+        assert.equal(c.light, light); assert.equal(c.limit, 10.5);
+    }
+    p.selMelee = 1;
+    const dagger = g.weaponCritInfo(g.items.dagger).rate;
+    p.selMelee = 0;
+    assert.equal(g.weaponCritInfo(g.items.dagger).rate, dagger, '選んでいない武器も、持ち替えたときの積載で計算する');
+    assert.match(g.weaponCritText(g.items.dagger), /^クリティカル \d+%　軽い（/); assert.match(g.weaponCritText(g.items.long_sword), /重い（10\.5 以下で得意）$/);
+    assert.equal(g.weaponCritInfo(g.items.mace).light, null, '鈍器は、軽い武器の対象外');
+    assert.equal(g.weaponCritText(g.items.magic_staff), '', '杖には出さない');
+    assert.match(g.equipShopInfo({ good: { equipId: 'long_sword' }, weight: 10 }), /重さ 10 のとき: クリティカル \d+%　軽い（/);
+    assert.doesNotMatch(g.equipShopInfo({ good: { equipId: 'leather_armor' }, weight: 10 }), /クリティカル/);
+    p.jobs = { primary: 'fighter', sub: null, levels: { fighter: 1 }, expStock: 0 }; p.job = 'fighter'; g.recomputeStats(true);
+    assert.equal(g.weaponCritInfo(g.items.dagger).light, null, 'シーフ系だけの条件');
 });

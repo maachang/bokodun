@@ -46,15 +46,23 @@ function kindLabel(game, it) {
     const a = game.weaponClasses?.[it.weaponClass]?.attack;
     return { melee: '近接', cast: '杖', shoot: '弓' }[a] ?? '武器';
 }
+const diceText = (it) => it.dice ? `${it.dice.n}d${it.dice.m}${it.dice.k ? '+' + it.dice.k : ''}` : '';
+// 右の列の枠に、マウスを乗せたときの説明
+function slotTitle(game, it) {
+    if (it.kind === 'spell' || !it.dice) return game.itemLabel(it);
+    return [game.itemLabel(it), `攻撃 ${diceText(it)}`, `重さ ${game.weaponWeight(it)}`, game.weaponCritText(it)].filter(Boolean).join('\n');
+}
+// 詳細（HTML。武器は、重さを太字にして、クリティカル率を足す）
 function itemDetail(game, it) {
-    const dice = it.dice ? `${it.dice.n}d${it.dice.m}${it.dice.k ? '+' + it.dice.k : ''}` : '';
+    const dice = diceText(it);
     if (it.kind === 'spell') {
         const what = it.magicKind === 'attack' ? dice : game.selfSpellText(it, dice);   // js/game/character.js
-        return `${what}　重さ ${it.weight}　消費MP ${game.spellCost(it)}　失敗 ${game.spellFailRate(it)}%`;
+        return raw(html`${what}　重さ ${it.weight}　消費MP ${game.spellCost(it)}　失敗 ${game.spellFailRate(it)}%`);
     }
     const cls = game.weaponClasses?.[it.weaponClass]?.name ?? '';
     if (!it.dice) return cls;
-    return `${cls}　${dice}　重さ ${game.weaponWeight(it)}${game.canCarry(it) ? '' : '　（筋力が足りず、装備できない）'}`;
+    const crit = game.weaponCritText(it);
+    return raw(html`${cls}　攻撃 ${dice}　<b style="color:#fde68a">重さ ${game.weaponWeight(it)}</b>${game.canCarry(it) ? '' : '　（筋力が足りず、装備できない）'}${crit ? raw(html`<br>${crit}`) : ''}`);
 }
 
 // ストック（右の列の 9 枠。ゲームの player.stock を映す）とメニュー
@@ -64,7 +72,7 @@ function initStock(S) {
     S.renderSlots = () => {
         const p = game.player, items = game.items;
         if (!p || !items) return;
-        const sig = JSON.stringify([p.stock, p.selMelee, p.selFocus, p.selMagic, Math.floor(p.mp)]);
+        const sig = JSON.stringify([p.stock, p.selMelee, p.selFocus, p.selMagic, Math.floor(p.mp), p.job, p.level, p.equip, p.owned]);
         if (sig === lastSig) return;   // 変わっていないときは、描き直さない
         lastSig = sig;
         E.slots.innerHTML = p.stock.map((id, i) => {
@@ -72,7 +80,7 @@ function initStock(S) {
             if (!it) return html`<div class="slot empty"><span class="no">${i + 1}</span>空き</div>`;
             const lack = it.kind === 'spell' && p.mp < it.mp;   // MP が足りない魔法
             const cls = [i === p.selMelee ? 'selW' : '', i === p.selFocus ? 'selF' : '', i === p.selMagic ? 'selM' : '', lack ? 'lack' : ''].join(' ');
-            return html`<div class="slot ${cls}" data-i="${i}" title="${game.itemLabel(it)}"><span class="no">${i + 1}</span><span class="tag">${kindLabel(game, it)}</span>${game.iconIds?.has(id) ? raw(iconTag(game, id, 28)) : game.itemLabel(it)}</div>`;
+            return html`<div class="slot ${cls}" data-i="${i}" title="${slotTitle(game, it)}"><span class="no">${i + 1}</span><span class="tag">${kindLabel(game, it)}</span>${game.iconIds?.has(id) ? raw(iconTag(game, id, 28)) : game.itemLabel(it)}</div>`;
         }).join('');
     };
     game.onStockChange = () => { lastSig = ''; S.renderSlots(); };
@@ -166,7 +174,7 @@ function initBodies(S) {
     const pickBody = (slotNo) => {
         const used = new Set(game.player.stock.filter(Boolean));
         const all = Object.values(game.items).filter(it => game.isStockable(it) && (it.kind === 'spell' ? game.isSpellLearned(it.id) : it.id !== 'fists' && game.isOwned(it.id)));   // 魔法は覚えたもの、武器は持っているものだけ（武器は、武器屋で買う）
-        const row = (it) => html`<div class="pick cols ${used.has(it.id) ? 'dis' : ''}" style="--c:1fr 7em 12em" data-id="${it.id}" data-slot="${slotNo}"><span>${raw(iconTag(game, it.id))}${game.itemLabel(it)}</span><small>${used.has(it.id) ? '入っています' : ''}</small><small>${kindLabel(game, it)}　${itemDetail(game, it)}</small></div>`;
+        const row = (it) => html`<div class="pick cols ${used.has(it.id) ? 'dis' : ''}" style="--c:1fr 6em 21em" data-id="${it.id}" data-slot="${slotNo}"><span>${raw(iconTag(game, it.id))}${game.itemLabel(it)}</span><small>${used.has(it.id) ? '入っています' : ''}</small><small>${kindLabel(game, it)}　${itemDetail(game, it)}</small></div>`;
         return '<p>枠 ' + (slotNo + 1) + ' に入れる武器・魔法</p><div class="title">武器・杖</div>' + all.filter(it => !game.isMagicItem(it)).map(row).join('') + '<div class="title" style="margin-top:8px">魔法・弓</div>' + all.filter(it => game.isMagicItem(it)).map(row).join('');
     };
     const settingBody = () => '<p class="legend">ショートカットキーの割り当て（「変更」を押して、割り当てたいキーを押す。1〜9 と Esc は使えません）</p>' + MENU.map(([id, name]) => html`<div class="cols" style="--c:110px 3em 9em;margin-bottom:4px"><span>${name}</span><kbd>${keymap[id].toUpperCase()}</kbd><button data-keyset="${id}">変更</button></div>`).join('') + '<div class="cols" style="--c:110px auto;margin-top:10px"><span>BGM</span><label><input type="checkbox" data-bgmon ' + (game.sound.bgmEnabled === false ? '' : 'checked') + '> 鳴らす</label></div>' + '<div class="cols" style="--c:110px 200px;margin-top:6px"><span>BGM の音量</span><input type="range" min="0" max="100" value="' + Math.round((game.sound.bgmVolume ?? 0.6) * 100) + '" data-bgmvol></div>' + '<div class="cols" style="--c:110px auto;margin-top:10px"><span>環境音</span><label><input type="checkbox" data-ambon ' + (game.sound.ambEnabled === false ? '' : 'checked') + '> 鳴らす</label></div>' + '<div class="cols" style="--c:110px 200px;margin-top:6px"><span>環境音の音量</span><input type="range" min="0" max="100" value="' + Math.round((game.sound.ambVolume ?? 0.5) * 100) + '" data-ambvol></div>'
@@ -181,10 +189,11 @@ function initBodies(S) {
             + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`;
     };
     // 防具（鎧・兜・盾）。いま着けているものと、重量（積載）を出す。クリックで、選ぶ画面
-    const gearInfo = (def) => `防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　重さ ${game.gearWeight(def)}${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}`;
+    const gearInfo = (def) => raw(html`防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　<b style="color:#fde68a">重さ ${game.gearWeight(def)}</b>${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}`);
     const equipBody = () => {
-        const p = game.player, limit = Math.round(game.rules ? game.totalWeight() / (game.loadRatio() || 1) : 0);
+        const p = game.player, weapon = game.getMeleeItem(), limit = Math.round(game.rules ? game.totalWeight() / (game.loadRatio() || 1) : 0);
         return '<p class="legend">鎧・兜・盾・アクセサリを選びます（武器・魔法は「ストック」）。積載の限界を超えると、動きが遅くなります。</p>'
+            + (weapon ? html`<div class="cols" style="--c:4em 1fr 19em"><span class="k">武器</span><span>${raw(iconTag(game, weapon.id, 40))}${game.itemLabel(weapon)}</span><small>${itemDetail(game, weapon)}</small></div>` : '')
             + GEAR_KINDS.map(k => { const def = game.gearDef(k, p.equip?.[k]); return html`<div class="pick cols" style="--c:4em 1fr 19em" data-gk="${k}"><span class="k">${GEAR_NAMES[k]}</span><span style="text-align:left">${def ? raw(iconTag(game, def.id, 40)) : raw(iconTag(game, null, 40))}${def ? def.name : '（なし）'}</span><small>${def ? gearInfo(def) : ''}</small></div>`; }).join('')
             + (() => { const a = game.accessoryDef(p.equip?.accessory); return html`<div class="pick cols" style="--c:4em 1fr 19em" data-gk="accessory"><span class="k">アクセサリ</span><span style="text-align:left">${raw(iconTag(game, a ? a.id : null, 40))}${a ? a.name : '（なし）'}</span><small>${a ? game.accessoryInfo(a) : ''}</small></div>`; })()
             + html`<div class="cols" style="--c:4em 1fr 19em;margin-top:8px"><span class="k">重量</span><span>${game.totalWeight()} / ${limit}（武器・鎧・兜・盾の合計 / 積載の限界）</span><small></small></div>`;

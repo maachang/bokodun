@@ -51,6 +51,7 @@ test('魔法ギルドで買う: お金が足りなければ断り、足りれば
     const g = await engine();
     g.player.job = 'priest';   // 大神殿の魔法は、プリースト系だけが買える
     const heal = shops.temple.goods.find((x) => x.spellId === 'heal');   // ヒール系は、大神殿で売る
+    g.player.gold = 0;   // 最初の 300G を使い切った状態
     assert.equal(g.buySpell(heal, shops.temple).ok, false);
     assert.match(g.buySpell(heal, shops.temple).message, /お金が足りません/);
     assert.equal(g.isSpellLearned('heal'), false);
