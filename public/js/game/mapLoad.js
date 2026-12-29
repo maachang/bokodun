@@ -295,7 +295,11 @@ export const mapLoadMethods = {
 
         unlift();   // 持ち上げ用に差し替えた scene.add を元に戻す
         this.placeRolledChests?.(mapData, tileSize);   // 位置・数・ランクが変わる宝箱（js/game/placedChest.js）
-        for (const f of mapData.foes ?? []) this.placeEnemy(f.type, f.z, f.x, tileSize, f);   // マスの文字を使わない敵（外のマップの山道。scripts/world/world_pass.py）
+        (mapData.foes ?? []).forEach((f, i) => {
+            if (this.foeCarried?.(this.currentMapId, i)) return;   // 端を越えて、連れて戻ってきた敵（js/game/foeCarry.js）
+            const m = this.placeEnemy(f.type, f.z, f.x, tileSize, f);
+            if (m) m.foeKey = `${this.currentMapId}:${i}`;
+        });   // マスの文字を使わない敵（外のマップの山道。scripts/world/world_pass.py）
     },
 
     // 敵を 1 体、マス (r, c) に置く。foe: { rank: このランクの強さに引き上げる, ambush: 近づくまで姿を隠して待つ }

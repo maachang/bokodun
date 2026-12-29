@@ -36,18 +36,24 @@ const pick = (pool, rnd) => { let r = rnd() * pool.reduce((s, x) => s + x.w, 0);
 export const wildMethods = {
     async loadWilds() { return (this.wildDefs ??= await (await fetch('/data/wilds.json')).json()); },
 
-    // マップの読み込みの始め: 前のマップの敵は、monsters と一緒に消える
+    // マップの読み込みの始め: 前のマップの敵は、monsters と一緒に消える（端を越えたときは、近くの敵を引き継ぐ。js/game/foeCarry.js）
     wildReset() { this.wild = null; },
 
-    // このマップの準備。湧かないマップなら false
+    // 地上の敵が歩けるマス（壁・木・深い水でない）。[行][列]。マップごとに 1 回だけ作る
+    wildOpen(md) {
+        const cache = (this.wildOpens ??= new WeakMap());
+        if (!cache.has(md)) cache.set(md, md.layout.map((row) => Array.from(row, (ch) => {
+            const id = md.legend[ch], d = this.objectDefinitions?.[id];
+            return !d || (!d.solid && (d.type !== 'liquid_tile' || id.startsWith('water_shallow')));
+        })));
+        return cache.get(md);
+    },
+
+    // このマップの準備。湧かないマップなら off
     wildSetup() {
         const D = this.wildDefs, md = this.currentMapData, cell = D && md?.id === this.currentMapId && wildCell(this.world, md.id);
-        if (!cell || md.foes?.length || Object.keys(md.enemies ?? {}).length) return (this.wild = { off: true });
-        const N = md.layout.length, defs = md.legend;
-        const open = md.layout.map((row) => Array.from(row, (ch) => {
-            const id = defs[ch], d = this.objectDefinitions?.[id];
-            return !d || (!d.solid && (d.type !== 'liquid_tile' || id.startsWith('water_shallow')));
-        }));
+        if (!cell || md.foes?.length || Object.keys(md.enemies ?? {}).length) return (this.wild = { off: true, groups: [], t: 0 });
+        const N = md.layout.length, defs = md.legend, open = this.wildOpen(md);
         const roads = [];
         md.layout.forEach((row, r) => Array.from(row).forEach((ch, c) => { if (ROADS.has(defs[ch])) roads.push([c, r]); }));
         const gates = [];
@@ -171,7 +177,7 @@ export const wildMethods = {
         if (!this.wildDefs || !this.world) return;
         if (!this.wild) this.wildSetup();
         const W = this.wild, D = this.wildDefs, p = this.player, ts = this.currentTileSize || 4;
-        if (W.off || p.dying) return;
+        if (p.dying) return;
         if (this.clockFrozen) this.wildFrozen = (this.wildFrozen ?? 0) + dt;   // 時計を止めたテストモードでも、倍率は戻る
         W.t += dt;
         if (W.t < (W.check ?? 0)) return;
@@ -181,12 +187,12 @@ export const wildMethods = {
         W.px = p.x; W.pz = p.z;
         W.groups = W.groups.filter((g) => {
             const alive = g.mons.filter((m) => m.active);
-            if (!alive.length) { this.wildGroupKilled(g); return false; }
+            if (!alive.length) { if (!W.off && !g.placed) this.wildGroupKilled(g); return false; }
             if (alive.some((m) => Math.hypot(m.x - p.x, m.z - p.z) <= D.spawn.leave * ts)) return true;
             for (const m of alive) this.removeWildFoe(m);   // 離れたので、消える（倒した扱いにしない）
             return false;
         });
-        if (W.t < W.next) return;
+        if (W.off || W.t < W.next) return;   // 敵が置いてあるマップでは、湧かない（引き継いだ敵が消えるのを見るだけ）
         const cap = D.caps[this.wildPlace(Math.floor(p.x / ts), Math.floor(p.z / ts)).kind];
         if (W.groups.length >= cap) return;
         W.next = W.t + D.spawn.every;

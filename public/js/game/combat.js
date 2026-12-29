@@ -255,7 +255,7 @@ export const combatMethods = {
     // 弾が、地面（崖の面・斜面）・吊橋の床にぶつかっているか。吊橋のマスは、弾の高さに近い層を地面とし、
     //   橋の下から上へ撃った弾は、橋の床（厚み）に当たって消える
     projectileHitsGround(p) {
-        if (p.y < this.getFloorHeight(p.x, p.z, this.levelOfFloorY(p.y))) return true;
+        if (p.y < this.groundUnder(p.x, p.z, this.levelOfFloorY(p.y))) return true;
         const ts = this.mapData?.tileSize || 4;
         const r = Math.floor(p.z / ts), c = Math.floor(p.x / ts);
         if (this.bridgeCells?.has(`${r},${c}`)) {
@@ -387,7 +387,7 @@ export const combatMethods = {
         }
         for (let i = this.monsters.length - 1; i >= 0; i--) {
             const m = this.monsters[i];
-            m.floorY = this.getFloorHeight(m.x, m.z, this.levelOfFloorY(m.floorY));
+            m.floorY = this.groundUnder(m.x, m.z, this.levelOfFloorY(m.floorY));
             m.update(dt, this.player, this.colliders, this.projectiles, this.sound, this.scene, this.visibility ?? 1.0);
             this.processBurn(m);
 

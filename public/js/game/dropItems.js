@@ -52,6 +52,7 @@ export const dropItemMethods = {
     // 落とす場所: 敵の近く。ほかの落とし物と絵が重なるときは、少しずつ離して選び直す（壁の中は避ける。どこも無理なら、最初の場所。数値は仮）
     dropSpot(m) {
         let first = null;
+        m = this.insideMap?.(m) ?? m;   // 隣のマップの側で倒した敵は、端の内側に落とす（js/game/foeCarry.js）
         for (let i = 0; i < 24; i++) {
             const a = Math.random() * Math.PI * 2, r = 0.1 + Math.random() * 0.4 + i * 0.05, s = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r };
             first ??= s;

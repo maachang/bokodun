@@ -48,7 +48,7 @@ export const enemyChestMethods = {
     rollEnemyChest(m, rnd = Math.random) {
         const rank = this.enemyDefinitions?.[m.type]?.chestRank;
         if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m))) return false;
-        const { x, z } = this.enemyChestSpot(m);
+        const at = this.enemyChestSpot(m), { x, z } = this.insideMap?.(at) ?? at;
         this.spawnEnemyChest(rank, x, z, 0);
         this.addPopup?.('宝箱が落ちた！', '#facc15');
         return true;

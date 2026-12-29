@@ -333,7 +333,9 @@ export const movementMethods = {
 
     // 地上の敵が、(x, z) へ進めないか: 崖（上り 2 段以上・下り 3 段以上）、毒沼・溶岩などのダメージ床
     monsterTerrainBlocked(m, x, z) {
-        if (this.heightMap && !groundStepOk((px, pz) => this.heightLevelAt(px, pz, this.levelOfFloorY(m.floorY)), m.x, m.z, x, z)) return true;
+        const outer = this.outerBlocked?.(m, x, z);   // 端の外側（隣のマップの部分。js/game/foeCarry.js）
+        if (outer) return true;
+        if (outer === undefined && this.heightMap && !groundStepOk((px, pz) => this.heightLevelAt(px, pz, this.levelOfFloorY(m.floorY)), m.x, m.z, x, z)) return true;
         for (const t of this.terrainGrid) {
             if (t.damagePerSec > 0 && x >= t.minX && x <= t.maxX && z >= t.minZ && z <= t.maxZ) return true;
         }
