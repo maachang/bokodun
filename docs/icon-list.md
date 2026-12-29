@@ -168,3 +168,4 @@
 - search_bell 探しの鈴 → sdId 704
 - search_crystal 探しの水晶 → sdId 705
 - iolite アイオライト → sdId 706
+- petit_heal プチヒール → sdId 707（2026-12-29 取り込み済み）

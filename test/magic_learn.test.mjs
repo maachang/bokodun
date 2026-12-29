@@ -128,10 +128,19 @@ test('宝箱などで取得する（lootTable の spell）。保存・読み込�
 
 test('ヒール系（magic.json の kind が heal）は、魔法ギルドではなく、大神殿で売る', () => {
     const magic = D('magic.json').spells;
-    const heals = Object.keys(magic).filter((k) => magic[k].kind === 'heal');
+    const heals = Object.keys(magic).filter((k) => magic[k].kind === 'heal' && k !== 'petit_heal');   // プチヒールは生活魔法（魔法ギルドで売る）
     assert.ok(heals.length >= 7);
     for (const id of heals) {
         assert.ok(shops.temple.goods.some((x) => x.spellId === id), `${id}: 大神殿で売る`);
         assert.ok(!shops.magic_guild.goods.some((x) => x.spellId === id), `${id}: 魔法ギルドでは売らない`);
     }
+});
+
+test('生活魔法: プチヒールは、魔法ギルドで、どの職業でも買える。大神殿の魔法は、プリースト系だけのまま', () => {
+    const read = (f) => JSON.parse(fs.readFileSync(new URL(`../public/data/${f}.json`, import.meta.url), 'utf-8'));
+    const shops = read('shops'), spells = read('magic').spells;
+    const good = shops.magic_guild.goods.find((g) => g.spellId === 'petit_heal');
+    assert.ok(good && !good.requires); assert.equal(good.price, spells.petit_heal.price);
+    assert.ok(spells.petit_heal.weight < spells.heal.weight, 'ヒールより弱い');
+    for (const g of shops.temple.goods.filter((x) => x.spellId)) assert.ok(g.requires, g.spellId);
 });

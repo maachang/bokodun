@@ -152,6 +152,11 @@
         "price": 120
       },
       {
+        "spellId": "petit_heal",
+        "name": "プチヒール",
+        "price": 90
+      },
+      {
         "spellId": "spread",
         "name": "拡散弾",
         "price": 290

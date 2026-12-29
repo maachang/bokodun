@@ -153,7 +153,7 @@ test('攻撃以外の魔法の説明文: 魔法ごとに正しく、undefined �
         const text = g.selfSpellText(it, '1d6');
         assert.ok(text && !/undefined|NaN/.test(text), `${it.id}: ${text}`);
         assert.equal(/スタミナ消費/.test(text), it.id === 'energy_veil', `${it.id}: ${text}`);
-        assert.equal(/HP回復/.test(text), ['heal', 'high_heal', 'cure', 'recovery'].includes(it.id), `${it.id}: ${text}`);
+        assert.equal(/HP回復/.test(text), ['heal', 'high_heal', 'cure', 'recovery', 'petit_heal'].includes(it.id), `${it.id}: ${text}`);
     }
     const fly = g.items.fly, sec = g.supportSeconds(fly);
     g.castSelfSpell(fly, 0);

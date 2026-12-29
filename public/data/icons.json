@@ -12,6 +12,7 @@
   "turn_undead": { "sdId": 457 },
   "purification": { "sdId": 458 },
   "holy": { "sdId": 459 },
+  "petit_heal": { "sdId": 707 },
   "cure": { "sdId": 460 },
   "recovery": { "sdId": 461 },
   "cure_poison": { "sdId": 462 },
