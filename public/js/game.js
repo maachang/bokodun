@@ -113,12 +113,12 @@ export class GameEngine {
 
     async init() {
         await this.loadDefinitions();
-        // 最初に入るマップ: 世界（world.json）の start。読めなければ、そのまま（currentMapId の既定）
+        // 外の最初のマップ: 世界（world.json）の start。読めなければ、そのまま（currentMapId の既定）。ギルドから始められないときに使う
         try {
             this.world = await (await fetch('/data/world.json')).json();
             if (this.world.start) this.currentMapId = this.world.start;
         } catch { this.world = null; }
-        await this.loadMap(this.currentMapId);
+        await this.enterFirstMap();   // 最後にセーブしたギルドから始める（js/game/guild.js）
     }
 
     async loadDefinitions() {

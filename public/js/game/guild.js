@@ -57,6 +57,15 @@ export const guildMethods = {
     // 死んだときの復活先（最後にセーブしたギルド。なければ、最初の街のギルド）
     guildRespawnId() { return this.guildLastId || START_GUILD_ID; },
 
+    // ゲームの開始（ログイン後）: 最後にセーブしたギルドから始める（なければ、最初の街のギルド）。HP・MP は、セーブ時点のまま。
+    //   ギルドのマップが読めないときは、外の最初のマップ（world.json の start）から始める（loadMap は、マップが読めなくても例外を投げないので、currentMapData で確かめる）
+    async enterFirstMap() {
+        const outer = this.currentMapId, id = this.guildRespawnId();
+        try { await this.loadMap(id); }
+        catch (e) { console.warn('ギルドから始められません:', id, e?.message); this.currentMapData = null; }
+        if (!this.currentMapData) await this.loadMap(outer);
+    },
+
     // 死ぬ（HP が 0 になったときに、すべての死に方から呼ぶ。二重に呼ばれても、1 回だけ）。墓の画面を出して、ゲームを止める（this.ui = js/playUi.js）
     playerDie(cause = '力尽きた…') {
         const p = this.player;

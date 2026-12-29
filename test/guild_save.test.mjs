@@ -71,6 +71,25 @@ test('死亡: 1 回だけ墓の画面を出す。復活は、最後にセーブ�
     const g2 = await engine(); g2.playerDie('崖から落ちて力尽きた…'); assert.match(g2.popups[0], /GAME OVER/);
 });
 
+test('ゲームの開始: 最後にセーブしたギルドから始める。未セーブは最初の街のギルド、読めないときは外の最初のマップ', async () => {
+    const start = async (lastId, load) => {
+        const g = await engine(); g.loaded = []; g.guildLastId = lastId; g.currentMapId = 'w_10_08'; g.currentMapData = null;
+        g.player.hp = 7; g.player.mp = 3;
+        g.loadMap = async (id) => { g.loaded.push(id); g.currentMapId = id; await load?.(id, g); if (id !== 'no_such') g.currentMapData = { id }; };
+        const warn = console.warn; console.warn = () => {};
+        try { await g.enterFirstMap(); } finally { console.warn = warn; }
+        return g;
+    };
+    const saved = await start('guild_adv_g');
+    assert.deepEqual(saved.loaded, ['guild_adv_g']);
+    assert.deepEqual([saved.player.hp, saved.player.mp], [7, 3], 'HP・MP は、セーブ時点のまま（復活と違い、全回復しない）');
+    assert.deepEqual((await start(null)).loaded, ['guild_adv_d'], '一度もセーブしていない: 最初の街のギルド');
+    assert.deepEqual((await start('no_such')).loaded, ['no_such', 'w_10_08'], '読めない（例外なし）: 外の最初のマップ');
+    const broken = await start('guild_adv_g', (id, g) => { if (id === 'guild_adv_g') { g.currentMapData = { id }; throw new Error('途中で失敗'); } });
+    assert.deepEqual(broken.loaded, ['guild_adv_g', 'w_10_08'], '読み込みの途中で失敗: 外の最初のマップ');
+    assert.match(fs.readFileSync(path.join(process.cwd(), 'public/js/game.js'), 'utf-8'), /await this\.enterFirstMap\(\);/, '起動処理が、enterFirstMap を使う');
+});
+
 test('保存データ: 最後にセーブしたギルドを guild.lastId に残し、読み込みで戻す。サーバーの検証も通る', async () => {
     const { GameEngine } = await import(path.join(copyGameModules('guildsave-'), 'game.js'));
     const g = Object.create(GameEngine.prototype);
