@@ -289,7 +289,7 @@ export const interactMethods = {
     shopSpeech(m, shop, title) {
         const place = shop.name ?? '店', who = (this.npcs ?? []).find((n) => n.shopId === m.shopId)?.name ?? place;
         const greet = !['top', 'reveal', 'fight'].includes(m.screen) ? '' : shop.training ? '何をする？' : String(title ?? '').startsWith(`${place}　`) ? title.slice(place.length + 1) : title === place ? '' : title;
-        return { who, text: m.note || greet || (shop.inn ? '休んでいきますか？' : shop.smith ? '失敗すれば、そいつは砕ける。それでも、やるか？' : shop.board && m.screen === 'detail' ? 'この依頼を受けますか？' : 'どれにしますか？') };
+        return { who, text: m.note || greet || (shop.inn ? '休んでいきますか？' : shop.smith ? this.smithSpeech(m) : shop.board && m.screen === 'detail' ? 'この依頼を受けますか？' : 'どれにしますか？') };
     },
 
     renderShopMenu() {
@@ -324,7 +324,7 @@ export const interactMethods = {
         if (m.live && e.repeat && ['Enter', 'KeyE', 'Space'].includes(e.code)) { e.preventDefault(); return; }   // E の押しっぱなしで、鍵や MP を使わない
         if (e.code === 'ArrowUp' || e.code === 'KeyW') { m.index = (m.index + n - 1) % n; this.sound?.playUiMove?.(); }
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { m.index = (m.index + 1) % n; this.sound?.playUiMove?.(); }
-        else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'weight') {   // 重さを 1 ずつ変える
+        else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && (m.screen === 'weight' || m.screen === 'craftMake')) {   // 重さを 1 ずつ変える（買う・作る）
             const [lo, hi] = this.equipDefOf(m.good.equipId).range;
             m.weight = Math.max(lo, Math.min(hi, m.weight + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
         }
@@ -338,7 +338,7 @@ export const interactMethods = {
             m.index = 0; m.note = '';
         }
         else if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); }
-        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else if (m.screen === 'sellQty' || m.screen === 'storeQty' || m.screen === 'takeQty') { m.screen = { sellQty: 'sell', storeQty: 'store', takeQty: 'take' }[m.screen]; m.index = 0; m.note = ''; } else { m.screen = 'top'; m.index = 0; m.note = ''; } }
+        else if (e.code === 'Escape') { this.sound?.playUiCancel?.(); if (m.screen === 'top') this.closeShopMenu(); else if (m.screen === 'sellQty' || m.screen === 'storeQty' || m.screen === 'takeQty') { m.screen = { sellQty: 'sell', storeQty: 'store', takeQty: 'take' }[m.screen]; m.index = 0; m.note = ''; } else { m.screen = this.shops?.[m.shopId]?.smith ? this.smithBack(m) : 'top'; m.index = 0; m.note = ''; } }
         else return;
         e.preventDefault();
         this.renderShopMenu();

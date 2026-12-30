@@ -1,7 +1,8 @@
 // 鍛冶屋での強化。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。店のメニュー（interact.js）の、shops.json の smith: true の店。
 //   仕様（ユーザー決定 2026-12-30）: 武器・鎧・兜・盾の「+」を 1 つ増やす（最大 plusMax）。お金と素材がいる。失敗すると、装備・素材・お金は、すべてなくなる。代金は、武器も防具も同じで、+1 から、とても高い。
 //   結果は、成功でも失敗でも、すぐに自動でセーブする（読み込み直して、失敗をなかったことにできないように。ユーザー決定 2026-12-30）。倒れたときに戻る所（guildLastId）は、変えない
-//   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」の上乗せ・作成・素材の品質は、まだない（docs/item-spec.md 6-2）
+//   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」の上乗せ・素材の品質は、まだない（docs/item-spec.md 6-2）
+//   作成（素材で、新しい武器・防具を作る）は js/game/craft.js
 //   「+」の効き目: 刃物・弓はクリティカル率、鈍器はダメージ表を引く重さ（rules.js の critRate・resolveAttack）、防具はその部位の防御（rules.js の rollDefense）
 import { GEAR_KINDS } from '/js/game/gear.js';
 
@@ -48,7 +49,7 @@ export const smithMethods = {
         const r = this.smithEquipment(m.smithId, rng);
         m.note = r.message;
         if (!r.ok) return;
-        m.screen = 'top'; m.index = 0;
+        m.screen = 'enhance'; m.index = 0;
         if (this.trial) return;   // お試しの冒険者は、保存しない
         this.smithSaving = true;
         m.note = `${r.message}\nセーブしています…`;
@@ -69,25 +70,35 @@ export const smithMethods = {
         if (p.plus) delete p.plus[id];
     },
 
-    // メニューの選択肢（top: 装備の一覧／smith: 確かめる画面。はじめのカーソルは「やめる」）
+    // メニューの選択肢（top: 強化するか、作るか／enhance: 装備の一覧／smith: 確かめる画面。はじめのカーソルは「やめる」）
     smithChoices(m) {
-        const top = () => { m.screen = 'top'; m.index = 0; m.note = ''; };
+        if (String(m.screen).startsWith('craft')) return this.craftChoices(m);   // 作成（js/game/craft.js）
+        const go = (screen, index = 0) => () => { m.screen = screen; m.index = index; m.note = ''; };
+        if (m.screen === 'top') return [{ label: '強化する（「+」を増やす）', act: go('enhance') }, { label: '作る（素材で、新しい装備を）', act: go('craft') }, { label: 'やめる', act: () => this.closeShopMenu() }];
         if (m.screen === 'smith') {
             const plan = this.smithPlan(m.smithId);
-            return [...(plan ? [{ label: `強化する　${gold(plan.price)}`, act: () => this.smithAndSave(m) }] : []), { label: 'やめる', act: top }];
+            return [...(plan ? [{ label: `強化する　${gold(plan.price)}`, act: () => this.smithAndSave(m) }] : []), { label: 'やめる', act: go('enhance') }];
         }
         const list = Object.keys(this.player.owned ?? {}).filter((id) => this.canSmith(id)).map((id) => {
             const e = this.equipDefOf(id), plan = this.smithPlan(id);
             const label = `${this.itemLabel(e.def)}（重さ ${this.player.owned[id]}${this.isGearInUse(id) ? '・装備中' : ''}）　${plan ? `+${plan.plus} へ ${gold(plan.price)}` : 'これ以上は強化できない'}`;
             return { icon: id, label, act: () => { if (!plan) { m.note = 'これ以上は、強化できません'; return; } m.screen = 'smith'; m.smithId = id; m.index = 1; m.note = ''; } };
         });
-        return [...list, { label: 'やめる', act: () => this.closeShopMenu() }];
+        return [...list, { label: 'もどる', act: go('top') }];
     },
 
-    smithTitle(m) { return m.screen === 'smith' ? '強化の確認' : null; },   // null: ふつうの店の見出し
+    smithTitle(m) { return this.craftTitle(m) ?? { enhance: '強化する', smith: '強化の確認' }[m.screen] ?? null; },   // null: ふつうの店の見出し
 
-    // 見出しの下の説明（top: きまり／smith: 上がる量・素材・成功率と、なくなることの注意）
+    // 主人の言葉（結果の知らせがないとき。top は、店の見出しの言葉）
+    smithSpeech(m) { return { enhance: 'どいつを鍛える？', smith: '失敗すれば、そいつは砕ける。それでも、やるか？', craft: '何を作る？ 素材は、そろっているか？', craftList: 'どれを作る？', craftMake: '重さは、どうする？' }[m.screen]; },
+
+    // Esc で戻る画面
+    smithBack(m) { return { smith: 'enhance', craftList: 'craft', craftMake: 'craftList' }[m.screen] ?? 'top'; },
+
+    // 見出しの下の説明（enhance: きまり／smith: 上がる量・素材・成功率と、なくなることの注意）
     smithInfo(m) {
+        if (m.screen === 'top') return note(`所持金 ${gold(this.player.gold ?? 0)}`);
+        if (String(m.screen).startsWith('craft')) return this.craftInfo(m);
         const plan = m.screen === 'smith' && this.smithPlan(m.smithId);
         if (!plan) return note(`「+」を 1 つ増やす（最大 +${this.rules.combat.plusMax ?? 3}）。失敗すると、装備も、素材も、お金も、なくなる　所持金 ${gold(this.player.gold ?? 0)}`);
         const e = this.equipDefOf(m.smithId), mats = plan.materials.map((x) => `<span style="color:${x.have >= x.need ? '#86efac' : '#f87171'}">${x.name} ${x.need} 個（所持 ${x.have}）</span>`).join('　');

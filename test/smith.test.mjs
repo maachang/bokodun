@@ -59,11 +59,11 @@ test('防具の「+」は、その部位の防御を上げる。gearParts が渡
 });
 
 test('メニュー: 杖と素手は出ない。選ぶと確かめる画面になり、カーソルは「やめる」から始まる', () => {
-    const g = engine(), m = g.shopMenu = { shopId: 'smith', screen: 'top', index: 0, note: '' };
+    const g = engine(), m = g.shopMenu = { shopId: 'smith', screen: 'enhance', index: 0, note: '' };
     const list = g.shopMenuChoices().map((c) => c.icon); assert.deepEqual(list, ['long_sword', 'mace', 'chain_mail', undefined]);
     g.shopMenuChoices()[0].act(); assert.equal(m.screen, 'smith'); assert.equal(g.shopMenuChoices()[m.index].label, 'やめる');
     assert.match(g.smithInfo(m), /90%/); assert.match(g.smithInfo(m), /なくなる/); assert.match(g.smithInfo(m), /100,000G/);
-    g.shopMenuChoices()[m.index].act(); assert.equal(m.screen, 'top'); assert.equal(g.player.gold, 5e6);
+    g.shopMenuChoices()[m.index].act(); assert.equal(m.screen, 'enhance'); assert.equal(g.player.gold, 5e6);
 });
 
 test('「+」の付いた装備は、買い直しで上書きされない', () => {
@@ -84,7 +84,7 @@ test('強化の直後に、成功でも失敗でも自動でセーブする。�
         const run = g.smithAndSave(m, () => roll), at = g.player.gold;
         assert.equal(saved.length, 1); assert.equal(saved[0].plus.long_sword, plus); assert.equal('long_sword' in saved[0].owned, roll === 0); assert.equal(saved[0].guild.lastId, 'guild_adv_f');
         await g.smithAndSave({ smithId: 'mace' }, () => 0); assert.equal(g.player.gold, at, 'セーブ中は、頼めない');
-        done({ ok: true }); await run; assert.match(m.note, /セーブしました/); assert.equal(g.smithSaving, false); assert.equal(m.screen, 'top');
+        done({ ok: true }); await run; assert.match(m.note, /セーブしました/); assert.equal(g.smithSaving, false); assert.equal(m.screen, 'enhance');
     }
 });
 

@@ -68,21 +68,35 @@ export const gearMethods = {
     buyEquipment(id, weight) {
         const e = this.equipDefOf(id), p = this.player;
         if (!e) return { ok: false, message: '買えません' };
-        if (!Number.isInteger(weight) || weight < e.range[0] || weight > e.range[1]) return { ok: false, message: `重さは ${e.range[0]}〜${e.range[1]} から選びます` };
-        if (p.owned[id] === weight) return { ok: false, message: `${e.def.name}（重さ ${weight}）は、すでに持っています` };
-        if (p.plus?.[id] > 0) return { ok: false, message: `${e.def.name}+${p.plus[id]} を持っています。買い直すと「+」が消えるので、先に売るか、預けてください` };
+        const block = this.equipReplaceBlock(id, weight);
+        if (block) return { ok: false, message: block };
         const price = this.equipPrice(id, weight);
         if ((p.gold ?? 0) < price) return { ok: false, message: `お金が足りません（${price}G・所持 ${p.gold ?? 0}G）` };
         p.gold -= price;
-        const replaced = p.owned[id] !== undefined;
+        const replaced = this.setOwnedEquipment(id, weight);
+        this.sound?.playCoin?.();
+        return { ok: true, message: `${e.def.name}（重さ ${weight}）を${replaced ? '買い直しました' : '買いました'}（${price}G）` };
+    },
+
+    // その重さで、手に入れられない理由（買う・作る）。なければ null
+    equipReplaceBlock(id, weight) {
+        const e = this.equipDefOf(id), p = this.player, [lo, hi] = e.range;
+        if (!Number.isInteger(weight) || weight < lo || weight > hi) return `重さは ${lo}〜${hi} から選びます`;
+        if (p.owned[id] === weight) return `${e.def.name}（重さ ${weight}）は、すでに持っています`;
+        if (p.plus?.[id] > 0) return `${e.def.name}+${p.plus[id]} を持っています。入れ替えると「+」が消えるので、先に売るか、預けてください`;
+        return null;
+    },
+
+    // 武器・防具を、その重さで持つ（買う・作る）。前から持っていたら、入れ替わる（true を返す）
+    setOwnedEquipment(id, weight) {
+        const p = this.player, replaced = p.owned[id] !== undefined;
         p.owned[id] = weight;
-        // 買い直しで、筋力で持てない重さになった装備は、外れる（選んでいる武器・着けている防具）
+        // 入れ替えで、筋力で持てない重さになった装備は、外れる（選んでいる武器・着けている防具）
         for (const k of ['selMelee', 'selFocus']) if (p[k] !== null && p.stock[p[k]] === id && !this.canCarry(this.items[id])) p[k] = null;
         for (const k of GEAR_KINDS) if (p.equip?.[k] === id && !this.canWear(this.gearDef(k, id))) p.equip = { ...p.equip, [k]: null };
         this.updateEquipHud();
         this.updateUI?.();
-        this.sound?.playCoin?.();
-        return { ok: true, message: `${e.def.name}（重さ ${weight}）を${replaced ? '買い直しました' : '買いました'}（${price}G）` };
+        return replaced;
     },
 
     // 作ったばかりの冒険者: 最初の防具が筋力で持てない重さなら、持てる重さまで軽くする（その防具のいちばん軽い重さでも持てなければ、そのまま。着けられない）

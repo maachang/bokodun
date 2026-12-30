@@ -1,0 +1,54 @@
+{
+  "_comment": "鍛冶屋の「作成」のレシピ（js/game/craft.js。docs/item-spec.md 6-2「作成」）。どの店でも売っていない武器・防具を、素材で作る。失敗はしない。代金は、選んだ重さの買値 × fee。素材は materials.json の ID → 個数。tiers は、弱い素材から順の 4 段階。素材の割り当て・個数・fee は草案・仮（2026-12-30）",
+  "fee": 0.5,
+  "tiers": [
+    { "name": "木や骨の装備", "recipes": {
+      "club": { "magic_branch": 2, "old_bone": 2 },
+      "quarter_staff": { "magic_branch": 4 },
+      "short_spear": { "rabbit_horn": 2, "magic_branch": 2 },
+      "javelin": { "bamboo": 3, "goblin_fang": 3 },
+      "wand": { "magic_branch": 1, "magic_stone_s": 2 },
+      "magic_staff": { "magic_branch": 2, "magic_stone_s": 5 },
+      "cloth_armor": { "spider_silk": 2 },
+      "robe": { "spider_silk": 2, "aroma_herb": 1 },
+      "hat": { "bat_wing": 2 },
+      "turban": { "spider_silk": 1, "desert_salt": 1 },
+      "wood_helm": { "magic_branch": 2, "ant_shell": 2 }
+    } },
+    { "name": "鉄の装備", "recipes": {
+      "scimitar": { "iron_ore": 4, "scorpion_tail": 2 },
+      "estoc": { "iron_ore": 3, "centipede_fang": 2 },
+      "broadsword": { "iron_ore": 5, "hobgoblin_hide": 3 },
+      "falchion": { "iron_ore": 5, "orc_tusk": 2 },
+      "long_spear": { "iron_ore": 4, "naga_scale": 2 },
+      "flail": { "iron_ore": 5, "ghoul_claw": 2 },
+      "long_bow": { "magic_branch": 5, "spider_silk": 5 },
+      "ring_mail": { "iron_ore": 5, "beast_fur": 4 },
+      "scale_mail": { "lizard_scale": 5, "iron_ore": 3 },
+      "coif": { "iron_ore": 3, "spider_silk": 2 },
+      "steel_helm": { "iron_ore": 5, "pillbug_plate": 2 },
+      "bascinet": { "iron_ore": 5, "wolf_fang": 2 },
+      "heater_shield": { "iron_ore": 4, "turtle_shell": 2 }
+    } },
+    { "name": "強者の装備", "recipes": {
+      "bastard_sword": { "mantis_scythe": 2, "iron_lump": 1 },
+      "morning_star": { "ogre_horn": 2, "iron_lump": 1 },
+      "war_hammer": { "stone_chunk": 4, "iron_lump": 1 },
+      "crossbow": { "dragonfly_wing": 3, "iron_lump": 1 },
+      "breastplate": { "wyvern_scale": 1, "iron_lump": 1 },
+      "half_plate": { "ogre_horn": 3, "iron_lump": 2 },
+      "plate_mail": { "wyvern_scale": 2, "iron_lump": 2 },
+      "kite_shield": { "beetle_horn": 2, "iron_lump": 1 }
+    } },
+    { "name": "ボスの装備", "recipes": {
+      "claymore": { "cyclops_eye": 2, "iron_lump": 2 },
+      "great_sword": { "chimera_mane": 2, "iron_lump": 2 },
+      "great_axe": { "orc_tusk_rare": 1, "iron_lump": 2 },
+      "halberd": { "dullahan_armor": 2, "iron_lump": 1 },
+      "plate_armor": { "dullahan_armor": 3, "iron_lump": 3 },
+      "full_plate": { "dragon_scale": 3, "mithril_ore": 1 },
+      "great_helm": { "ogre_horn_rare": 1, "iron_lump": 1 },
+      "tower_shield": { "ant_shell_rare": 1, "iron_lump": 2 }
+    } }
+  ]
+}
