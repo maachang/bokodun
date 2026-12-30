@@ -9,7 +9,7 @@ const dir = copyGameModules('bossatk-');
 const { Monster, Projectile } = await import(path.join(dir, 'entities.js'));
 const { endBossAttack, ATTACK_GAP } = await import(path.join(dir, 'monster/bossAttacks.js'));
 const { combatMethods } = await import(path.join(dir, 'game/combat.js'));
-const { bossAttackMethods } = await import(path.join(dir, 'game/bossAttack.js'));
+const { bossAttackMethods, inFan } = await import(path.join(dir, 'game/bossAttack.js'));
 const defs = JSON.parse(fs.readFileSync('public/data/enemies.json', 'utf-8'));
 const tex = new Proxy({}, { get: () => ({}) });
 const DT = 1 / 60;
@@ -35,8 +35,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
         for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
         for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
@@ -457,4 +457,48 @@ test('闇弾: 追ってくるが、急には曲がれない。4 秒で消え、�
     const fly = (b, p, s, walls = []) => { for (let t = 0; t < s && b.active; t += DT) { b.steer(p, 1, DT); b.update(DT, walls, null); } return b; };
     const b = fly(shot(), P(12, 6), 1); assert.ok(b.dirX > 0.7, '追ってくる'); assert.equal(b.damage, 110); const c = shot(); c.steer(P(0, -9), 1, 0.1); assert.ok(c.dirZ > 0.98, '急には、振り向けない');
     assert.equal(fly(shot(), P(0, 90), 3.9).active, true); assert.equal(fly(shot(), P(0, 90), 4.1).active, false); assert.equal(fly(shot(), P(0, 12), 2, [{ minX: -2, maxX: 2, minZ: 4, maxZ: 5 }]).active, false);
+});
+
+// ---- デュラハン（2026-12-30）----
+const DU = (id) => defs.dullahan.attacks.find((a) => a.id === id), Du = (only) => { const e = boss(only, 'dullahan'); e.m.speed = e.m.baseSpeed = 0; return e; };
+const { bossDoomMethods } = await import(path.join(dir, 'game/bossDoom.js'));
+
+test('デュラハン: 瞬間移動と、前の突進はしない。向きを変えるのが遅い。死の宣告は、HP 半分で必ず 1 回', () => {
+    const e = Du(), p = P(0, 6); assert.equal(e.m.profile.blink, undefined); assert.ok(!e.m.profile.charge); assert.equal(e.m.aiType, 'walk_chase');
+    const f = Du('doom'); f.m.facing = 0; f.run(P(0, -6), 0.5); assert.ok(Math.abs(Math.abs(f.m.facing) - 0.8) < 0.05, '毎秒 1.6 ラジアン');
+    const g = Du('doom'); g.run(p, 10); assert.equal(g.log.length, 0); g.m.hp = g.m.maxHp * 0.4; g.run(p, 20); assert.equal(g.log.filter((l) => l.id === 'doom').length, 1); g.run(p, 20); assert.equal(g.log.length, 2, '次は 30 秒後');
+});
+
+test('後ろ蹴り: 真後ろにいるときだけ、間を置かずに使う。後ろへ打ち、体の向きは変えない。正面・真横では使わない', () => {
+    const e = Du('kick'); e.m.facing = 0; e.run(P(0, -3), 0.1); assert.equal(e.m.bossAtk.state, 'wind', '攻撃の間を待たない'); const face = e.m.facing; e.run(P(0, -3), 0.7); const l = e.log[0];
+    assert.equal(l.id, 'kick'); assert.ok(l.dir.z < -0.95); assert.equal(e.m.facing, face); assert.ok(inFan(0, -3, l.dir, DU('kick'))); assert.ok(!inFan(3, 0, l.dir, DU('kick')), '真横は当たらない');
+    for (const p of [P(0, 3), P(3, 0)]) { const f = Du('kick'); f.m.facing = 0; f.run(p, 6); assert.equal(f.log.length, 0); }
+    const s = Du('slash'); s.m.facing = 0; s.m.profile.turn = 1e-6; s.run(P(0, -4), 5); assert.equal(s.log.length, 0, '馬上斬りは、背後には使わない');
+});
+
+test('騎馬突撃: まっすぐ 5 マス。HP 半分からは 2 回続け、隙は 2 回目のあとだけ', () => {
+    const far = P(0, 60), e = Du('ride'); e.m.profile.attacks[0] = { ...DU('ride'), range: 99 }; e.run(far, ATTACK_GAP + 0.9 + 1.1); assert.ok(Math.abs(e.m.z - 20) < 0.5); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.3);
+    const f = Du('ride'); f.m.profile.attacks[0] = { ...DU('ride'), range: 99 }; f.m.hp = f.m.maxHp * 0.4; f.run(far, ATTACK_GAP + 0.9 + 1.1); assert.equal(f.m.bossAtk.state, 'wind'); f.run(far, 0.6 + 1.0); assert.ok(f.m.z > 39); assert.equal(f.m.bossAtk.state, 'rest');
+});
+
+const throwHelm = () => { const own = { x: 0, z: 0, floorY: 0, baseScaleY: 3.2, active: true }, g = Object.assign(Object.create(bossAttackMethods), { player: P(0, 9), projectiles: [], scene: { add() {} }, sound: {}, monsterAttackValue: () => 100 }); g.bossAttackLand(own, DU('head'), { x: 0, z: 0 }, { x: 0, z: 1 }, 9); return { own, b: g.projectiles[0] }; };
+
+test('首投げ: 4 マスで折り返して、手元に戻る。行きと帰りで 1 回ずつ当たる。壁でも折り返し、投げた敵が倒れたら消える', () => {
+    const go = (b, s, walls = []) => { let far = 0; for (let t = 0; t < s && b.active; t += DT) { b.update(DT, walls, null); far = Math.max(far, b.z); } return far; };
+    const { own, b } = throwHelm(); assert.equal(own.thrown, b); assert.equal(b.damage, 90); b.volley.hit = true; const far = go(b, 1.6); assert.ok(far >= 16 && far < 16.5); assert.equal(b.returning, true); assert.equal(b.volley.hit, false, '帰りも当たる'); go(b, 1.6); assert.equal(b.active, false); assert.ok(b.z < 1);
+    const w = throwHelm().b; assert.ok(go(w, 4, [{ minX: -2, maxX: 2, minZ: 8, maxZ: 9 }]) < 9); assert.equal(w.active, false); assert.ok(w.z < 1, '壁で折り返して、戻る');
+    const d = throwHelm(); go(d.b, 1.7); d.own.active = false; go(d.b, 0.05); assert.equal(d.b.active, false);
+});
+
+test('首投げ: 兜が戻るまで、動けず、受けるダメージ 1.3 倍', () => {
+    const e = Du('head'), p = P(0, 9), b = { active: true }; e.m.bossAttackHook = () => { e.m.thrown = b; }; e.run(p, ATTACK_GAP + 0.9 + 3); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.3); b.active = false; e.run(p, 0.5); assert.equal(e.m.bossAtk.state, 'idle'); assert.equal(e.m.damageTakenScale, 1);
+});
+
+const doomGame = () => { const g = Object.assign(Object.create(bossDoomMethods), { player: { ...P(0, 5), hp: 100, maxHp: 200 }, sound: {}, particles: { spawnBurst() {} }, shakeCamera() {}, pop: [], addPopup(t) { this.pop.push(t); }, playerDie(t) { this.pop.push(t); } }), own = { name: 'デュラハン', active: true, hp: 350, maxHp: 700, x: 0, z: 0, bossAtk: {} }; g.startDoom(own, DU('doom')); return { g, own, run: (s) => { for (let t = 0; t < s - 1e-9; t += 0.05) g.updateBossDoom(0.05); } }; };
+
+test('死の宣告: 10 秒で最大 HP の半分を失う。12% を削ると解けて、2.5 秒ひるむ。倒すと消える', () => {
+    const a = doomGame(); assert.equal(a.g.doomLeft(), 84); assert.match(a.g.doomText(a.own), /10 秒.*84/); assert.equal(a.g.doomText({}), ''); a.run(9.9); assert.equal(a.g.player.hp, 100); a.run(0.2); assert.equal(a.g.player.hp, 0); assert.ok(a.g.pop.some((t) => /力尽きた/.test(t))); assert.equal(a.g.bossDoom, null);
+    const b = doomGame(); b.run(5); b.own.hp -= 83; b.run(0.1); assert.ok(b.g.bossDoom); b.own.hp -= 1; b.run(0.1); assert.equal(b.g.bossDoom, null); assert.equal(b.own.bossAtk.stagger.sec, 2.5); b.run(10); assert.equal(b.g.player.hp, 100);
+    const c = doomGame(); c.own.active = false; c.run(11); assert.equal(c.g.player.hp, 100);
+    const e = Du('doom'); e.m.hp = e.m.maxHp * 0.4; e.m.bossAtk = { state: 'idle', timer: 0, gap: 9, cools: {}, used: {}, atk: null, stagger: b.own.bossAtk.stagger }; e.run(P(0, 5), 0.1); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.5); e.run(P(0, 5), 2.5); assert.equal(e.m.damageTakenScale, 1);
 });

@@ -31,9 +31,10 @@ export const bossAttackMethods = {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
         if (a.kind === 'combo') { this.addPopup(`${a.name}！`, '#f0abfc', owner.x, owner.z); return; }
         if (a.kind === 'stagger') {
-            this.addPopup('手下を失って、ひるんだ！ 今だ！', '#fde68a', owner.x, owner.z);
+            this.addPopup(a.text ?? '手下を失って、ひるんだ！ 今だ！', '#fde68a', owner.x, owner.z);
             return;
         }
+        if (a.kind === 'doom') { this.startDoom(owner, a); return; }
         if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
         const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
@@ -118,11 +119,12 @@ export const bossAttackMethods = {
     // 岩投げ・斧投げ・毒針・氷のつぶて: 投げる瞬間の、プレイヤーの方向へ、まっすぐ飛ぶ（途中で曲がらない）。壁・柱に当たると、砕ける
     throwBossRock(owner, a, dir, dist) {
         const dmg = Math.max(1, Math.floor(this.monsterAttackValue(owner) * a.mult));
-        const from = owner.floorY + owner.baseScaleY * 0.7, to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 ? { hit: false } : null;
+        const from = owner.floorY + owner.baseScaleY * 0.7, to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 || a.boomerang ? { hit: false } : null;
         for (let i = 0; i < n; i++) {   // count 個を、狙った向きを中心に、spread 度ずつ開く
             const t = Math.atan2(dir.x, dir.z) + (i - (n - 1) / 2) * (a.spread ?? 0) * Math.PI / 180;
-            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, homing: a.homing, life: a.life, volley, sourceMonster: owner });
-            rock.setHeight(from, Math.max(-9, Math.min(9, (to - from) / Math.max(0.2, dist / a.speed))));
+            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, homing: a.homing, life: a.life, boomerang: a.boomerang, volley, sourceMonster: owner });
+            if (a.boomerang) { rock.setHeight(to + 0.2, 0); owner.thrown = rock; }   // 行きも帰りも、胸の高さを、まっすぐ飛ぶ
+            else rock.setHeight(from, Math.max(-9, Math.min(9, (to - from) / Math.max(0.2, dist / a.speed))));
             this.projectiles.push(rock);
             this.scene.add(rock.mesh);
         }

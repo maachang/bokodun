@@ -197,6 +197,7 @@ export function deriveProfile(def = {}) {
         ambush: ab.has('ambush'),
         knockback: ab.has('knockback'),
         stagger: def.stagger ?? null,   // 手下が全滅したときの、ひるみ { sec, vulnerable }（monster/bossAttacks.js）
+        turn: def.turn ?? null,   // 向きを変える速さ（ラジアン/秒。なければ、いつもプレイヤーを向く）
         attacks: def.attacks?.length ? def.attacks : null,   // ボスごとの専用の攻撃（monster/bossAttacks.js）
         turret: !!(def.turret || ab.has('turret')) && def.turret !== false,   // 固定砲台
         immune: new Set(def.immune || []),                                    // 魔法の、効かない属性

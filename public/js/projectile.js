@@ -21,7 +21,7 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
-        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark。なければ岩）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark・helm。なければ岩）
         this.inflict = options.inflict || null;      // 当たったときの状態異常 { type, chance, t, dps }
         this.volley = options.volley || null;        // 一緒に投げた物どうしで共有する印（当たるのは、1 つまで）
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
@@ -32,6 +32,8 @@ export class Projectile {
         this.lifeTime = (this.type === 'arrow') ? 2.0 : 3.5;
         if (options.life) this.lifeTime = options.life;
         this.homing = options.homing || 0;           // 追ってくる弾の、曲がる速さ（ラジアン/秒）
+        this.boomerang = options.boomerang || 0;     // この距離か、壁で折り返して、投げた敵の手元へ戻る。行きと帰りで、1 回ずつ当たる
+        this.returning = false;
         this.trailTimer = 0;
         this.isDropping = false;
         this.dropVelocityY = 0;
@@ -114,6 +116,7 @@ export class Projectile {
             this.mesh.add(this.aura);
             if (this.shape === 'axe') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
             if (this.shape === 'needle') { this.color = 0xa3e635; this.trailColor = 0x84cc16; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
+            if (this.shape === 'helm') { this.color = 0x38bdf8; this.trailColor = 0x60a5fa; }
             if (this.shape === 'dark') { this.color = 0x9333ea; this.trailColor = 0x7e22ce; }
             if (this.shape === 'orb') { this.color = 0xa855f7; this.trailColor = 0xd8b4fe; }
             if (this.shape === 'ice') { this.color = 0x8fdcff; this.trailColor = 0xc8f1ff; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
@@ -208,12 +211,28 @@ export class Projectile {
         this.vy = Math.max(-2, Math.min(2, (y - this.y) * 2));
     }
 
+    // 折り返す（boomerang）
+    turnBack() {
+        this.returning = true;
+        if (this.volley) this.volley.hit = false;   // 帰りも、1 回当たる
+    }
+
+    // 投げた敵のほうへ向き直す。手元に着いた・敵が倒れたら、消えて true を返す
+    reachOwner(dt) {
+        const m = this.sourceMonster, dx = (m?.x ?? this.x) - this.x, dz = (m?.z ?? this.z) - this.z, d = Math.hypot(dx, dz);
+        if (!m?.active || d <= this.speed * dt + 0.3) { this.active = false; return true; }
+        this.dirX = dx / d; this.dirZ = dz / d;
+        return false;
+    }
+
     update(dt, colliders, particles) {
         this.lifeTime -= dt;
         if (this.lifeTime <= 0) {
             this.active = false;
             return;
         }
+
+        if (this.returning && this.reachOwner(dt)) return;
 
         const traveledDist = Math.hypot(this.x - this.startX, this.z - this.startZ);
 
@@ -269,11 +288,15 @@ export class Projectile {
             particles.spawnTrail(this.x, this.y, this.z, this.trailColor, trailSize);
         }
 
+        if (this.returning) return;   // 帰りは、来た道を戻るので、壁を見ない
+        if (this.boomerang && traveledDist >= this.boomerang) { this.turnBack(); return; }
+
         // Check wall collision (skip colliders that do not block projectiles like water/low barriers)
         for (const c of colliders) {
             if (c.blocksProjectiles === false) continue;
             if (this.x >= c.minX && this.x <= c.maxX &&
                 this.z >= c.minZ && this.z <= c.maxZ) {
+                if (this.boomerang) { this.turnBack(); break; }
                 this.active = false;
                 if (particles) {
                     const burstCount = (this.type === 'arrow') ? 5 : 12;

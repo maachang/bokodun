@@ -3620,10 +3620,18 @@
     "rank": 8,
     "boss": true,
     "abilities": [
-      "teleport",
-      "charge",
       "curse",
       "armorBreak"
+    ],
+    "aiType": "walk_chase",
+    "turn": 1.6,
+    "attacks": [
+      {"id": "doom", "kind": "doom", "element": "ice", "name": "死の宣告", "below": 0.5, "first": true, "range": 40, "windup": 1.5, "t": 10, "cut": 0.12, "dmg": 0.5, "cool": 30, "rest": 0.5, "failRest": 2.5, "failVulnerable": 1.5},
+      {"id": "ride", "kind": "charge", "name": "騎馬突撃", "range": 20, "windup": 0.9, "lock": 0.25, "dash": 20, "speed": 20, "radius": 1.6, "width": 3.2, "mult": 1.4, "knock": 2.4, "cool": 9, "rest": 1.6, "vulnerable": 1.3, "wallRest": 2.2, "wallVulnerable": 1.3, "repeat": {"below": 0.5, "windup": 0.6}},
+      {"id": "slash", "kind": "fan", "name": "馬上斬り", "front": 180, "range": 5.5, "windup": 0.7, "radius": 6.4, "arc": 140, "mult": 1.3, "knock": 1.2, "inflict": {"type": "armorDown", "chance": 0.4, "t": 8, "scale": 0.7}, "cool": 4, "rest": 0.8},
+      {"id": "kick", "kind": "fan", "name": "後ろ蹴り", "back": 100, "quick": true, "range": 4.5, "windup": 0.6, "radius": 4.8, "arc": 100, "mult": 1.0, "knock": 2.4, "cool": 5, "rest": 0.6},
+      {"id": "head", "kind": "rock", "shape": "helm", "name": "首投げ", "min": 7, "range": 16, "windup": 0.9, "radius": 0.6, "speed": 11, "life": 8, "boomerang": 16, "mult": 0.9, "inflict": {"type": "burn", "chance": 0.3, "t": 4, "dps": 4}, "cool": 9, "rest": 0.4, "vulnerable": 1.3},
+      {"id": "shout", "kind": "stomp", "name": "呪いの叫び", "range": 8, "windup": 1.3, "radius": 8, "mult": 0.5, "knock": 0.8, "regenDelay": 6, "inflict": {"type": "curse", "chance": 0.6, "t": 8, "scale": 0.7}, "cool": 12, "rest": 0.9}
     ],
     "stats": {
       "level": 60,

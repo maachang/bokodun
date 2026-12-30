@@ -347,10 +347,10 @@ function initTalk(S) {
         S.talk('冒険者ギルド', '冒険者は、ギルドで目を覚ました。（所持金・持ち物はそのまま）', [['はい']]);
     };
     S.die = (msg) => { S.closeAll(); E.deathMsg.textContent = msg || '冒険者は 力尽きた…'; E.death.style.display = 'flex'; S.setPaused(); clearTimeout(deathTimer); deathTimer = setTimeout(S.revive, 5000); };
-    // ボスの HP バー: bosses は、[{ name, hp, maxHp }]（近い順。全員を縦に並べる）。空なら、消す。ゲーム側は js/game/bossBar.js が渡す
+    // ボスの HP バー: bosses は、[{ name, hp, maxHp, note }]（note: バーの下に出す文字。死の宣告など。近い順。全員を縦に並べる）。空なら、消す。ゲーム側は js/game/bossBar.js が渡す
     let bosses = [];
     const renderBoss = () => {
-        E.bossBar.innerHTML = bosses.map((b) => html`<div class="row"><span class="nm">${b.name}</span><div class="bar"><i style="width:${b.maxHp ? b.hp / b.maxHp * 100 : 0}%;background:#ef4444"></i></div><span class="num">${b.hp} / ${b.maxHp}</span></div>`).join('');
+        E.bossBar.innerHTML = bosses.map((b) => html`<div class="row"><span class="nm">${b.name}</span><div class="bar"><i style="width:${b.maxHp ? b.hp / b.maxHp * 100 : 0}%;background:#ef4444"></i></div><span class="num">${b.hp} / ${b.maxHp}</span></div>` + (b.note ? html`<div class="note">${b.note}</div>` : '')).join('');
     };
     S.setBosses = (list) => { bosses = list ?? []; renderBoss(); };
     // 動きの確認用（mock.bossHit / mock.bossEnd。ゲームのボスとは別に、仮のボスを 1 体出す）

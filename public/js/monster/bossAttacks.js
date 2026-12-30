@@ -7,6 +7,8 @@
 //   seq: 0 から始まる順番。同じボスの seq の攻撃は、この順に使う（アークメイジの 炎 → 氷 → 雷） / element: 予備動作で、頭の上に、その属性の色の玉を出す
 //     devour（魂喰い。生きている手下を全部吸い取って、1 体につき最大 HP の heal 倍を回復する。予備動作の間に手下がいなくなると失敗し、failRest 秒の隙〔受けるダメージ failVulnerable 倍〕。手下がいるときだけ使う）
 //   more: { n, gap } は、slam の輪を、まわりに n 個増やす（中心から gap 離す） / pool: { t, dps } は、輪の跡に、沼が残る（js/game/bossPools.js） / homing・life・speed: 追ってくる弾の、曲がる速さ（ラジアン/秒）・消えるまでの秒
+//     doom（死の宣告。js/game/bossDoom.js）
+//   back: 真後ろの、この角度（度）の中にプレイヤーがいるときだけ使い、後ろへ向けて打つ。quick: 前の攻撃の直後でも、間を置かずに使える / boomerang: 投げた物が、この距離で折り返して、手元へ戻る。戻るまで、隙が続く
 //   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
 //   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
@@ -19,7 +21,7 @@ import * as THREE from '/js/three.module.js';
 import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
@@ -32,16 +34,16 @@ export function updateBossAttack(m, t) {
     if (st.state === 'idle') {
         st.gap -= dt;
         if (st.stagger) {   // 手下を失って、ひるむ
-            const g = m.profile.stagger;
-            st.stagger = false; rest(m, st, g.sec, g.vulnerable);
-            m.bossAttackHook?.(m, { id: 'stagger', kind: 'stagger' }, { x: m.x, z: m.z }, { x: dirX, z: dirZ }, dist);
+            const g = st.stagger;
+            st.stagger = null; rest(m, st, g.sec, g.vulnerable);
+            m.bossAttackHook?.(m, { id: 'stagger', kind: 'stagger', text: g.text }, { x: m.x, z: m.z }, { x: dirX, z: dirZ }, dist);
             return true;
         }
-        if (m.state !== 'chase' || st.gap > 0 || m.blinkState === 'wind' || m.wardState === 'warn') return false;   // 瞬間移動・結界の予兆の間は、始めない
-        const next = choose(m, st, dist, Math.atan2(dirX, dirZ));
+        if (m.state !== 'chase' || m.blinkState === 'wind' || m.wardState === 'warn') return false;   // 瞬間移動・結界の予兆の間は、始めない
+        const next = choose(m, st, dist, Math.atan2(dirX, dirZ), st.gap > 0);
         if (!next) return false;
-        st.dir = { x: dirX, z: dirZ };
-        if (next.kind === 'line' || next.kind === 'fan') m.facing = Math.atan2(dirX, dirZ);   // 体の正面を、攻撃の向きにそろえる
+        st.dir = next.back ? { x: -Math.sin(m.facing), z: -Math.cos(m.facing) } : { x: dirX, z: dirZ };
+        if (next.back) { /* 後ろへ打つので、体の向きは変えない */ } else if (next.kind === 'line' || next.kind === 'fan') m.facing = Math.atan2(dirX, dirZ);   // 体の正面を、攻撃の向きにそろえる
         start(m, st, next, player, scene);
     }
     const a = st.atk;
@@ -69,6 +71,7 @@ export function updateBossAttack(m, t) {
     } else if (st.state === 'dash') {
         dash(m, st, a, t);
     } else {
+        if (m.thrown?.active) st.timer = Math.max(st.timer, a.rest);   // 投げた物が戻るまで、動けない
         m.baseY = 0;
         m.sprite.scale.set(m.baseScaleX * 1.05, m.baseScaleY * 0.92, 1);   // 隙: うなだれる
         if (m.flipped) m.spriteMat.rotation = Math.PI + Math.sin(m.aiTimer * 14) * 0.06;   // ひっくり返って、もがく
@@ -83,7 +86,7 @@ function watchMinions(m, st) {
     if (!m.profile.stagger) return;
     const n = m.minionCountHook?.(m) ?? 0;
     if (n > 0) st.hadMinions = true;
-    else if (st.hadMinions) { st.hadMinions = false; st.stagger = true; }
+    else if (st.hadMinions) { st.hadMinions = false; st.stagger = m.profile.stagger; }
 }
 
 // 攻撃をやめて、ふつうの状態に戻す（隙の終わり・マップの移動）
@@ -105,11 +108,11 @@ export function flipBoss(m, on) {
 }
 
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
-function choose(m, st, dist, toPlayer) {
-    const usable = m.profile.attacks.filter((a) => !a.step && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
+function choose(m, st, dist, toPlayer, waiting) {
+    const usable = m.profile.attacks.filter((a) => !a.step && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
-    const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)));
+    const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)) && (a.back == null || -Math.cos(toPlayer - m.facing) >= Math.cos(a.back * Math.PI / 360)));
     return ready[Math.floor(Math.random() * ready.length)] ?? null;
 }
 
@@ -183,7 +186,7 @@ function windUp(m, st, a, sec, player, scene) {
         core.add(glow); scene.add(core); m.orbMesh = core;
         placeOrb(m, 0);
     }
-    if (a.kind === 'devour') return;
+    if (a.kind === 'devour' || a.kind === 'doom') return;
     let mesh;
     if (a.kind === 'rock') {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）

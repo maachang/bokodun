@@ -141,8 +141,18 @@ export function makeDark(size) {
     return ball;
 }
 
+// 燃える兜（デュラハンの首投げ）: 黒い鉄の兜。目のすき間が青く光り、上と後ろに、青い炎が立つ
+export function makeHelm(size) {
+    const helm = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.55, size * 0.65, size * 1.2, 8), new THREE.MeshLambertMaterial({ color: 0x3f4653, emissive: 0x14181f }));
+    const add = (geo, color, x, y, z, opacity = 1) => { const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 })); o.position.set(x, y, z); helm.add(o); };
+    add(new THREE.BoxGeometry(size * 1.36, size * 0.16, size * 1.36), 0x38bdf8, 0, size * 0.12, 0);
+    for (const [x, z, h] of [[0, 0, 1.3], [0.32, 0.1, 0.9], [-0.3, -0.12, 1.0], [0.05, -0.34, 0.8], [-0.05, 0.34, 0.8]]) add(new THREE.ConeGeometry(size * 0.3, size * h, 6), 0x2563eb, x * size, size * (0.6 + h / 2), z * size, 0.75);
+    add(new THREE.ConeGeometry(size * 0.2, size * 0.9, 6), 0xbae6fd, 0, size * 1.0, 0);
+    return helm;
+}
+
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

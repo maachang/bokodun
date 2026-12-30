@@ -143,7 +143,7 @@ export const updateFlowMethods = {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xd946ef, 14, 4.0);
                     }
-                    p.active = false;
+                    if (!p.boomerang) p.active = false;   // 首投げ（デュラハン）は、当たっても、手元へ戻る
                 }
             }
 
