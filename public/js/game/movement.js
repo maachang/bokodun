@@ -4,6 +4,9 @@ import * as THREE from '/js/three.module.js';
 import { bridgeLayerLevel, groundStepOk } from '/js/enemyBehavior.js';
 import { CLIMB_HOLD_SEC, CLIMB_RISE, CLIMB_SEC, effectPower } from '/js/game/constants.js';
 
+// ボスの専用の攻撃の、触れても体当たりを受けない状態: 予備動作・突進中（突進は、自分で当てる）・攻撃のあとの隙
+const BOSS_BUSY = new Set(['wind', 'dash', 'rest']);
+
 export const movementMethods = {
     // マス (行 r, 列 c) の高さの段（起伏のないマップは 0。マップの外は 0）
     //   マップの外のマスは、いちばん近い端のマスの高さ（端を越えるとき、段差にならない。連続した高さの世界で、端の高さが 3 段以上でも、越えられる）
@@ -263,6 +266,21 @@ export const movementMethods = {
         return m.aiType === 'flying_dive' && m.diveState !== 'dive';
     },
 
+    // 触れている敵との間隔を進める（自分の攻撃の間隔は、js/game.js）
+    tickBumpCooldowns(dt) {
+        const p = this.player;
+        if (p.contactCooldown > 0) p.contactCooldown -= dt;
+        if (p.bossCounterCooldown > 0) p.bossCounterCooldown -= dt;
+    },
+
+    // ボスを殴ったときの反撃を、いま受けるか（受けるなら、間隔を始める）。1 回ごとに最低 1 ダメージなので、速い武器ほど積み重なるのを防ぐ
+    takesCounter(monster) {
+        if (!monster.isBoss) return true;
+        if (this.player.bossCounterCooldown > 0) return false;
+        this.player.bossCounterCooldown = this.rules.combat.bumpCounter.bossInterval;
+        return true;
+    },
+
     resolveYsBump(monster, dx, dz, dist) {
         // 装備中の近接武器（未装備なら素手）のクラスが、突進攻撃のダメージ・間隔・ノックバック・スタン・エフェクトを決める
         const weapon = this.getMeleeItem();
@@ -274,7 +292,7 @@ export const movementMethods = {
         // 攻撃は、前進キーを押して敵へ突進したときだけ出る（立ち止まっていると攻撃せず、敵に先に打たれる）。
         //   「半ずらし」（正面を外して無傷でクリティカル）は、2026-11-23 に、なしにした。クリティカルは、ダイス（rules.js の resolveAttack）で決まる
         const isCharging = this.isChargingAt(dx, dz, dist);
-        if (!isCharging && (this.isHoveringDiver(monster) || monster.bossAtk?.state === 'dash')) return;   // ボスの専用の突進は、自分で当てる（体当たりと二重にしない）。間隔（contactCooldown）も使わない
+        if (!isCharging && (this.isHoveringDiver(monster) || BOSS_BUSY.has(monster.bossAtk?.state))) return;   // 予告を見て離れるときや、隙に攻めるときに、体当たりで削られないように。間隔（contactCooldown）も使わない
         this.player[isCharging ? 'attackCooldown' : 'contactCooldown'] = cls ? cls.cooldown : 0.22; // Quick hit intervals for "bokosuka"
 
         // 武器クラスの効果（ノックバック・スタン・斬撃エフェクト）を、突進が当たった敵に適用する
@@ -309,7 +327,7 @@ export const movementMethods = {
                 applyWeaponEffects(isDead, crit);
                 this.playerHitFeedback({ crit, killed: isDead, heavy: heavySound });
             }
-            this.playerTakeDamage(mDmg, new THREE.Vector3(-nx, 0, -nz), 1.0, monster);
+            if (this.takesCounter(monster)) this.playerTakeDamage(mDmg, new THREE.Vector3(-nx, 0, -nz), 1.0, monster);
             const label = atk.kind === 'miss' ? 'ミス!' : atk.kind === 'fumble' ? `ファンブル -${pDmg}` : crit ? `クリティカル! -${pDmg}` : `ボコッ! -${pDmg}`;
             const label2 = bonus > 0 ? `${label}（追加 +${bonus}）` : label;
             if (atk.kind === 'miss' || !this.defenseFeedback?.(monster, pDmg, false)) this.addPopup(label2, atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);

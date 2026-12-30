@@ -556,7 +556,7 @@ test('岩盤投げ: 離れていると 2 個。1 個ごとに狙い直す', () =
 
 test('突進で殴ったときの反撃: ボスは 0.3 倍、ふつうの敵は 0.5 倍', async () => {
     const { movementMethods } = await import(path.join(dir, 'game/movement.js')), rules = { combat: JSON.parse(fs.readFileSync('public/data/combat.json', 'utf-8')) };
-    const took = (isBoss) => { let d = null; const g = { rules, player: {}, weaponClasses: {}, sound: { playAttack() {} }, getMeleeItem: () => null, isChargingAt: () => true, isHoveringDiver: () => false, useStamina() {}, staminaCost: () => 0, weaponWeight: () => 1, rollWeaponAttack: () => ({ damage: 0, kind: 'miss' }), accEffectsOf: () => [], monsterAttackValue: () => 100, playerTakeDamage: (n) => { d = n; }, addPopup() {}, notifyEnemyEngaged() {} }; movementMethods.resolveYsBump.call(g, { isBoss, x: 0, z: 0 }, 0, 1, 1); return d; };
+    const took = (isBoss) => { let d = null; const g = { rules, player: {}, weaponClasses: {}, sound: { playAttack() {} }, getMeleeItem: () => null, isChargingAt: () => true, isHoveringDiver: () => false, useStamina() {}, staminaCost: () => 0, weaponWeight: () => 1, rollWeaponAttack: () => ({ damage: 0, kind: 'miss' }), accEffectsOf: () => [], takesCounter: movementMethods.takesCounter, monsterAttackValue: () => 100, playerTakeDamage: (n) => { d = n; }, addPopup() {}, notifyEnemyEngaged() {} }; movementMethods.resolveYsBump.call(g, { isBoss, x: 0, z: 0 }, 0, 1, 1); return d; };
     assert.equal(took(true), 30); assert.equal(took(false), 50);
 });
 
@@ -597,4 +597,12 @@ test('投げナイフ: 立体で、平たい面を向けたまま回って飛ぶ
     const a = defs.bandit_leader.attacks.find((x) => x.id === 'knife'), k = new Projectile(0, 0, 1, 0, false, a.speed, 5, { type: 'rock', shape: a.shape, radius: a.radius, regenDelay: a.regenDelay });
     assert.equal(k.regenDelay, 3); assert.equal(k.aura.children.length, 2); assert.ok(Math.abs(k.mesh.rotation.y + Math.PI / 2) < 1e-6); k.update(0.1, []); assert.ok(Math.abs(k.aura.rotation.z + 1.4) < 1e-6 && k.aura.rotation.x === 0);
     const g = { player: { abilities: { end: 10 } }, addPopup() {} }; combatMethods.delayStaminaRegen.call(g, 0); assert.equal(g.player.staminaPause, undefined); combatMethods.delayStaminaRegen.call(g, 3); assert.ok(Math.abs(g.player.staminaPause - 2.5) < 1e-9);
+});
+
+test('ボスへの反撃は 1 秒に 1 回まで（ふつうの敵は毎回）。予備動作・突進・隙の間は、触れても体当たりを受けない', async () => {
+    const { movementMethods: V } = await import(path.join(dir, 'game/movement.js')), rules = { combat: JSON.parse(fs.readFileSync('public/data/combat.json', 'utf-8')) };
+    const g = { rules, player: { bossCounterCooldown: 0, contactCooldown: 0.5 } }, b = { isBoss: true }; let n = 0, m = 0;
+    for (let i = 0; i < 100; i++) { if (V.takesCounter.call(g, b)) n++; if (V.takesCounter.call(g, {})) m++; V.tickBumpCooldowns.call(g, 0.03); } assert.equal(n, 3); assert.equal(m, 100); assert.ok(g.player.contactCooldown <= 0);
+    const touch = (state) => { let hit = 0; const h = { rules, player: { contactCooldown: 0 }, weaponClasses: {}, getMeleeItem: () => null, isChargingAt: () => false, isHoveringDiver: () => false, monsterAttackValue: () => 10, playerTakeDamage() { hit++; }, notifyEnemyEngaged() {} }; V.resolveYsBump.call(h, { isBoss: true, bossAtk: state && { state } }, 0, 1, 1); return [hit, h.player.contactCooldown]; };
+    for (const s of ['wind', 'dash', 'rest']) assert.deepEqual(touch(s), [0, 0], s); for (const s of ['idle', null]) assert.deepEqual(touch(s), [1, 0.22], String(s));
 });

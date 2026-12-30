@@ -28,6 +28,7 @@ export const stateInitMethods = {
             isInvincible: false,
             invincibleTimer: 0,
             attackCooldown: 0,  // 自分の突進攻撃の、次までの残り秒
+            bossCounterCooldown: 0, // ボスを殴ったときの反撃を、次に受けるまでの残り秒（combat.json の bumpCounter.bossInterval）
             contactCooldown: 0, // 敵の体当たりに、次に当てられるまでの残り秒（全部の敵で 1 つ。自分の攻撃とは分ける。背中の敵の体当たりが、正面への攻撃を止めないように）
             magicCooldown: 0,
             stock: [],          // ストック（9 枠。アイテム ID または null＝空き。数字キー 1〜9 で選ぶ）。初期値は player.json
