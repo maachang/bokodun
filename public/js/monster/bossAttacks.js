@@ -1,5 +1,5 @@
 // ボスごとの専用の攻撃（enemies.json の attacks）。1 つずつ、予備動作（wind）→ 攻撃 → 隙（rest）の順に出す。
-//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
+//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針、'ice' なら氷。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
 //     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。breath: 'fire'（炎）・'ice'（冷気）を吐く。heads の口元〔絵の幅・高さに対する位置〕に、たまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
@@ -127,7 +127,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (!scene || a.kind === 'summon') return;
     let mesh;
     if (a.kind === 'rock') {
-        mesh = makeHeld(a);   // 頭の上に、岩・斧・針を持ち上げる（輪が出ないので、これが予告になる）
+        mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * 0.6, m.z);
     } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan') {

@@ -98,14 +98,26 @@ export function makeNeedle(size) {
     return needle;
 }
 
+// 氷のつぶて（フェンリル）: +z へとがった、六角の氷の結晶。横に、小さな結晶が付く
+export function makeIce(size) {
+    const mat = new THREE.MeshLambertMaterial({ color: 0xc8f1ff, emissive: 0x2f8fd0, flatShading: true });
+    const geo = new THREE.OctahedronGeometry(size * 0.6, 0);
+    geo.scale(1, 1, 2.6);
+    const ice = new THREE.Mesh(geo, mat);
+    const chip = new THREE.Mesh(new THREE.OctahedronGeometry(size * 0.4, 0), mat);
+    chip.position.set(size * 0.35, size * 0.3, -size * 0.6);
+    ice.add(chip);
+    return ice;
+}
+
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）
 export function makeHeld({ shape, radius, count = 1 }) {
     const held = makeThrown(shape, radius);
-    if (shape === 'needle') { held.rotation.order = 'YXZ'; held.rotation.x = -1.1; }
+    if (shape === 'needle' || shape === 'ice') { held.rotation.order = 'YXZ'; held.rotation.x = -1.1; }
     for (let i = 1; i < count; i++) {
         const one = makeThrown(shape, radius), side = (i % 2 ? 1 : -1) * Math.ceil(i / 2);
         one.position.x = side * radius * 2.2; one.rotation.y = side * 0.35;

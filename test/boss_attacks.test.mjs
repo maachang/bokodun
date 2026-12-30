@@ -297,12 +297,23 @@ test('攻撃ごとの状態異常: 確率で決まり、力尽きていれば、
 // ---- フェンリル（2026-12-30）----
 const F = (id) => boss(id, 'fenrir'), FE = (id) => defs.fenrir.attacks.find((a) => a.id === id);
 
-test('フェンリル: 専用の 4 つ。狼の追い方（速さ・仲間の合流）は残る。遠吠えは HP 半分未満だけで、切ったら、次の攻撃で必ず 1 回', () => {
+test('フェンリル: 専用の 5 つ。狼の追い方（速さ・仲間の合流）は残る。最初は必ず氷のつぶて。遠吠えは HP 半分未満だけで、切ったら、次の攻撃で必ず 1 回', () => {
     const { m, log, run } = F();
-    assert.deepEqual(m.profile.attacks.map((a) => a.id), ['bite', 'charge', 'icebreath', 'howl']);
+    assert.deepEqual(m.profile.attacks.map((a) => a.id), ['bite', 'charge', 'iceshard', 'icebreath', 'howl']);
     assert.ok(m.profile.relentless && m.profile.pack && m.profile.lifesteal > 0); assert.equal(m.aiType, 'pack_chase');
     run(P(0, 4), 30); assert.ok(log.length > 4 && !log.some((l) => l.id === 'howl'));
-    const h = F(); h.m.hp = h.m.maxHp * 0.4; h.run(P(0, 12), ATTACK_GAP + 1.7); assert.equal(h.log[0].id, 'howl');
+    assert.equal(log[0].id, 'iceshard', '近くにいても、最初の 1 回は撃つ'); assert.equal(log.filter((l) => l.id === 'iceshard').length, 1, '2 回目からは、離れているときだけ');
+    m.hp = m.maxHp * 0.4; const n = log.length; run(P(0, 4), 6); assert.equal(log[n].id, 'howl');
+});
+
+test('氷のつぶて: 3 本が 12 度ずつ開いて飛び、当たるのは 1 本まで。30% で鈍足。青い氷の形で、掲げた氷は、撃つと消える', () => {
+    const f = F('iceshard'); f.run(P(0, 12), ATTACK_GAP + 0.3); assert.equal(f.m.slamMesh.children.length, 5, '氷 3 本（1 本目のかけら＋2 本とかけら）');
+    f.run(P(0, 12), 0.6); assert.equal(f.log.length, 1); assert.equal(f.scene.items.size, 0);
+    const g = Object.assign(Object.create(bossAttackMethods), { player: P(0, 12), projectiles: [], scene: { add() {} }, sound: {}, monsterAttackValue: () => 100 });
+    g.bossAttackLand({ x: 0, z: 0, floorY: 0, baseScaleY: 4 }, FE('iceshard'), { x: 0, z: 0 }, { x: 0, z: 1 }, 12);
+    const [l, c, r] = g.projectiles; assert.equal(g.projectiles.length, 3); assert.equal(c.damage, 100); assert.equal(c.color, 0x8fdcff); assert.ok(c.noSpin);
+    assert.ok(Math.abs(Math.asin(r.dirX) * 180 / Math.PI - 12) < 0.01 && Math.abs(l.dirX + r.dirX) < 1e-9); assert.ok(l.volley && l.volley === c.volley && c.volley === r.volley);
+    assert.deepEqual(c.inflict, { type: 'slow', chance: 0.3, t: 4, scale: 0.55 });
 });
 
 test('高速突進: HP 半分以上は 1 回。半分未満なら、0.5 秒で向き直って 2 回走り、隙は 2 回目のあと', () => {

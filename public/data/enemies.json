@@ -1182,6 +1182,7 @@
     "attacks": [
       { "id": "bite", "kind": "line", "name": "噛みつき", "range": 5, "windup": 0.6, "length": 6, "width": 2, "mult": 1.3, "knock": 0.8, "cool": 3, "rest": 0.7 },
       { "id": "charge", "kind": "charge", "name": "高速突進", "min": 6, "range": 20, "windup": 0.7, "lock": 0.25, "dash": 20, "speed": 20, "radius": 1.3, "width": 2.6, "mult": 1.4, "knock": 2, "regenDelay": 4, "cool": 6, "rest": 0.7, "wallRest": 1.8, "wallVulnerable": 1.3, "repeat": { "below": 0.5, "windup": 0.5 } },
+      { "id": "iceshard", "kind": "rock", "shape": "ice", "name": "氷のつぶて", "min": 8, "range": 20, "first": true, "windup": 0.7, "radius": 0.35, "speed": 18, "count": 3, "spread": 12, "mult": 1.0, "inflict": { "type": "slow", "chance": 0.3, "t": 4, "scale": 0.55 }, "cool": 5, "rest": 0.6 },
       { "id": "icebreath", "kind": "fan", "breath": "ice", "heads": [[-0.1, 0.72]], "name": "氷ブレス", "range": 12, "windup": 1.2, "radius": 14, "arc": 60, "mult": 1.0, "knock": 0.5, "inflict": { "type": "slow", "chance": 0.7, "t": 4, "scale": 0.55 }, "cool": 10, "rest": 1.3, "vulnerable": 1.3 },
       { "id": "howl", "kind": "stomp", "name": "遠吠え", "range": 8, "below": 0.5, "first": true, "windup": 1.5, "radius": 8, "mult": 0.6, "knock": 5, "staminaLoss": 0.2, "cool": 14, "rest": 1.2, "vulnerable": 1.3 }
     ],
