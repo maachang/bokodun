@@ -84,7 +84,7 @@ export const bossAttackMethods = {
     // 動きの知らせ: stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
-        else if (what === 'stuck') this.addPopup('棍棒が床に刺さった！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'stuck') this.addPopup(`${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
 

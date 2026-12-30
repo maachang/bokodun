@@ -382,7 +382,7 @@ test('個性（能力から自動）: 状態異常・盾持ち・召喚・瞬間
     assert.ok(pf('stone_golem').guard && pf('guard_elite').guard && pf('snapping_turtle').guard, '盾持ち');
     assert.equal(pf('slime_emperor').summon.type, 'slime');
     assert.equal(pf('ant_queen').summon.type, 'ant_pawn');
-    assert.equal(pf('goblin_king').summon.type, 'goblin_scout');
+    assert.ok(!pf('goblin_king').summon && pf('goblin_king').attacks.some(a => a.kind === 'summon'), 'ゴブリンキングは、専用の攻撃で呼ぶ');
     assert.ok(pf('archmage').blink && pf('wraith').blink, '瞬間移動');
     assert.ok(pf('assassin_centipede').burrow && pf('sand_rat').burrow, '潜る');
     assert.ok(pf('serial_killer').ambushHide, '待ち伏せ');

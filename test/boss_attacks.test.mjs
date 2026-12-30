@@ -559,3 +559,21 @@ test('突進で殴ったときの反撃: ボスは 0.3 倍、ふつうの敵は 
     const took = (isBoss) => { let d = null; const g = { rules, player: {}, weaponClasses: {}, sound: { playAttack() {} }, getMeleeItem: () => null, isChargingAt: () => true, isHoveringDiver: () => false, useStamina() {}, staminaCost: () => 0, weaponWeight: () => 1, rollWeaponAttack: () => ({ damage: 0, kind: 'miss' }), accEffectsOf: () => [], monsterAttackValue: () => 100, playerTakeDamage: (n) => { d = n; }, addPopup() {}, notifyEnemyEngaged() {} }; movementMethods.resolveYsBump.call(g, { isBoss, x: 0, z: 0 }, 0, 1, 1); return d; };
     assert.equal(took(true), 30); assert.equal(took(false), 50);
 });
+
+// ---- ゴブリンキング（2026-12-30）----
+const Gk = (hit, ...only) => { const e = boss(null, 'goblin_king'); if (only.length) e.m.profile.attacks = e.m.profile.attacks.filter((a) => only.includes(a.id)); e.m.speed = e.m.baseSpeed = 0; e.note = []; e.m.bossNoteHook = (o, w) => e.note.push(w); e.m.bossAttackHook = (o, a) => { e.log.push({ id: a.id, t: e.m.clock }); return hit; }; return e; };
+
+test('ゴブリンキング: 定期の召喚はなく、怒りは残る。手下は、始めの 8 秒は呼ばない', () => {
+    const e = Gk(true, 'call'), p = P(0, 4), n = []; assert.ok(!e.m.profile.summon && e.m.profile.enrage); e.m.minionCountHook = () => 0; e.m.summonHook = e.m.summonAttackHook = () => n.push(e.m.clock);
+    e.run(p, 7.5); assert.notEqual(e.m.bossAtk.state, 'wind'); assert.equal(e.log.length, 0); e.run(p, 1); assert.equal(e.m.bossAtk.atk.id, 'call');
+});
+
+test('ゴブリンキング: 振り下ろしを外すと 2.5 秒の隙（1.4 倍）。二連斬りは HP 半分で必ず出て、なぎ払い → 振り下ろし', () => {
+    const p = P(0, 4), ng = Gk(false, 'down'); ng.run(p, ATTACK_GAP + 1.3); assert.deepEqual(ng.note, ['stuck']); assert.equal(ng.m.damageTakenScale, 1.4); ng.run(p, 2.2); assert.equal(ng.m.bossAtk.state, 'rest'); ng.run(p, 0.4); assert.equal(ng.m.bossAtk.state, 'idle');
+    const f = Gk(false); f.run(p, 5); assert.ok(!f.log.some((l) => /^f/.test(l.id)));
+    const h = Gk(false, 'fury', 'f_sweep', 'f_down'); h.m.hp = h.m.maxHp * 0.4; h.run(p, ATTACK_GAP + 1.0 + 0.9 + 0.2); assert.deepEqual(h.log.map((l) => l.id), ['fury', 'f_sweep', 'f_down']); assert.deepEqual(h.note, []); assert.equal(h.m.damageTakenScale, 1.4);
+});
+
+test('武器が刺さった知らせは、武器の名前で出す', () => {
+    for (const [id, w] of [['goblin_king', '大剣'], ['ogre_king', '棍棒']]) { const out = [], atk = defs[id].attacks.find((a) => a.miss); bossAttackMethods.bossNote.call({ addPopup: (t) => out.push(t) }, { x: 0, z: 0, bossAtk: { atk } }, 'stuck'); assert.deepEqual(out, [`${w}が床に刺さった！ 今だ！`]); }
+});

@@ -1474,6 +1474,15 @@
       "enrage",
       "pack"
     ],
+    "summon": false,
+    "attacks": [
+      {"id": "fury", "kind": "combo", "name": "怒りの二連斬り", "below": 0.5, "first": true, "range": 7, "steps": ["f_sweep", "f_down"], "windup": 1.0, "stepWindup": 0.9, "cool": 20, "rest": 2.5, "vulnerable": 1.4},
+      {"id": "f_sweep", "step": true, "kind": "fan", "name": "なぎ払い", "range": 5, "radius": 5.6, "arc": 120, "knock": 1.2, "windup": 1.0, "mult": 1.0, "cool": 1, "rest": 0.8},
+      {"id": "f_down", "step": true, "kind": "line", "name": "大剣の振り下ろし", "range": 7, "length": 8, "width": 2.8, "knock": 1.2, "windup": 0.9, "mult": 1.0, "cool": 1, "rest": 0.8},
+      {"id": "down", "kind": "line", "name": "大剣の振り下ろし", "range": 7, "length": 8, "width": 2.8, "knock": 1.2, "windup": 1.2, "mult": 1.5, "cool": 6, "rest": 1.0, "miss": {"sec": 2.5, "vulnerable": 1.4, "weapon": "大剣"}},
+      {"id": "sweep", "kind": "fan", "name": "なぎ払い", "range": 5, "radius": 5.6, "arc": 120, "knock": 1.2, "windup": 1.0, "mult": 1.2, "cool": 5, "rest": 1.2},
+      {"id": "call", "kind": "summon", "name": "手下を呼ぶ", "delay": 8, "range": 40, "windup": 1.5, "minions": ["goblin_scout"], "count": 2, "max": 3, "cool": 18, "rest": 0.8}
+    ],
     "stats": {
       "level": 30,
       "hp": 513,
@@ -4299,7 +4308,7 @@
       {"id": "r_sweep", "step": true, "kind": "fan", "name": "なぎ払い", "range": 6, "radius": 6.8, "arc": 160, "knock": 2.2, "windup": 0.9, "mult": 0.9, "cool": 1, "rest": 0.8},
       {"id": "r_club", "step": true, "kind": "line", "name": "棍棒の振り下ろし", "range": 9, "length": 10, "width": 3.6, "knock": 2.2, "windup": 0.8, "mult": 0.9, "cool": 1, "rest": 0.8},
       {"id": "r_quake", "step": true, "kind": "stomp", "name": "地割れ", "range": 15, "radius": 15, "inner": 5, "knock": 0.8, "regenDelay": 5, "windup": 1.0, "mult": 0.9, "cool": 1, "rest": 0.8},
-      {"id": "club", "kind": "line", "name": "棍棒の振り下ろし", "range": 9, "length": 10, "width": 3.6, "knock": 2.2, "windup": 1.0, "mult": 1.7, "cool": 6, "rest": 0.8, "miss": {"sec": 2.2, "vulnerable": 1.4}},
+      {"id": "club", "kind": "line", "name": "棍棒の振り下ろし", "range": 9, "length": 10, "width": 3.6, "knock": 2.2, "windup": 1.0, "mult": 1.7, "cool": 6, "rest": 0.8, "miss": {"sec": 2.2, "vulnerable": 1.4, "weapon": "棍棒"}},
       {"id": "sweep", "kind": "fan", "name": "なぎ払い", "range": 6, "radius": 6.8, "arc": 160, "knock": 2.2, "windup": 0.9, "mult": 1.3, "cool": 5, "rest": 0.9},
       {"id": "quake", "kind": "stomp", "name": "地割れ", "min": 5, "range": 15, "radius": 15, "inner": 5, "knock": 0.8, "regenDelay": 5, "windup": 1.4, "mult": 1.1, "cool": 10, "rest": 1.0},
       {"id": "ogre_rush", "kind": "charge", "name": "鬼の突進", "min": 5, "range": 20, "windup": 0.9, "lock": 0.25, "dash": 18, "speed": 17, "radius": 2.0, "width": 4, "mult": 1.5, "knock": 2.4, "cool": 8, "rest": 0.8, "wallRest": 2.0, "wallVulnerable": 1.3},
