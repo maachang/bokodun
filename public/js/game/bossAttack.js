@@ -26,6 +26,7 @@ export function wallBetween(a, b, colliders) {
 }
 
 export const bossAttackMethods = {
+    // 帯・扇（line・fan）は、当たったかどうかを返す（外すと武器が刺さる攻撃のため）
     // pos: 輪の中心、dir・dist: 攻撃の瞬間の、ボスからプレイヤーへの向きと距離
     bossAttackLand(owner, a, pos, dir, dist) {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
@@ -36,7 +37,7 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'doom') { this.startDoom(owner, a); return; }
         if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
-        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, pierce: true }, p = this.player;
+        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, inner: a.inner, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
             this.shakeCamera(0.14, 0.3);
@@ -58,8 +59,9 @@ export const bossAttackMethods = {
             if (a.breath) this.spawnBreath(pos, dir, a);
             else if (a.element === 'thunder') this.spawnThunder(pos, dir, a);
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
-            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders))) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
-            return;
+            const hit = !p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders));
+            if (hit) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            return hit;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
         const spots = [pos, ...(pos.more ?? [])];
@@ -79,9 +81,10 @@ export const bossAttackMethods = {
         this.addPopup(`血を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
     },
 
-    // 動きの知らせ: miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    // 動きの知らせ: stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'stuck') this.addPopup('棍棒が床に刺さった！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
 

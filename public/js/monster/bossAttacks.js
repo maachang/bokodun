@@ -11,6 +11,7 @@
 //   back: 真後ろの、この角度（度）の中にプレイヤーがいるときだけ使い、後ろへ向けて打つ。quick: 前の攻撃の直後でも、間を置かずに使える / boomerang: 投げた物が、この距離で折り返して、手元へ戻る。戻るまで、隙が続く
 //   shadow: true（slam だけ。影渡り）: 輪の代わりに、プレイヤーの背後の床に黒い影を出し、ボスは姿を消して（攻撃も受けない）、影から現れて打つ
 //   grab: true（charge だけ。吸血の牙）: 当たると、そこで止まる。外すと、missRest 秒の隙（missVulnerable 倍） / drain: 与えたダメージの、この割合を回復する
+//   miss: { sec, vulnerable }（line・fan だけ。オーガキングの振り下ろし）: 当たらなければ、武器が床に刺さって、sec 秒の隙。combo の途中では、刺さらない / inner: stomp の輪の、内側の安全な半径（地割れ） / stepWindup は、配列なら、2 つ目からの秒を 1 つずつ書く
 //   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
 //   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
@@ -70,8 +71,8 @@ export function updateBossAttack(m, t) {
             if (a.shadow) { reveal(m); m.x = st.pos.x; m.z = st.pos.z; m.facing = Math.atan2(player.x - m.x, player.z - m.z); }
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
             else {
-                m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
-                if (!nextStep(m, st, player, scene, dirX, dirZ)) rest(m, st, a.rest, a.vulnerable, a.open);
+                const hit = m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
+                if (nextStep(m, st, player, scene, dirX, dirZ)) { /* 続けて出す */ } else if (a.miss && hit === false) { m.bossNoteHook?.(m, 'stuck'); rest(m, st, a.miss.sec, a.miss.vulnerable); } else rest(m, st, a.rest, a.vulnerable, a.open);
             }
         }
     } else if (st.state === 'dash') {
@@ -185,7 +186,7 @@ function nextStep(m, st, player, scene, dirX, dirZ) {
     c.i++;
     if (!a) { st.combo = null; rest(m, st, c.a.rest, c.a.vulnerable); return true; }
     st.atk = a; st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ);
-    windUp(m, st, a, c.i === 1 ? c.a.windup : c.a.stepWindup, player, scene);
+    windUp(m, st, a, c.i === 1 ? c.a.windup : c.a.stepWindup[c.i - 2] ?? c.a.stepWindup, player, scene);
     return true;
 }
 
@@ -232,8 +233,12 @@ function windUp(m, st, a, sec, player, scene) {
     } else {
         mesh = new THREE.Mesh(new THREE.RingGeometry(a.radius * 0.92, a.radius, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
-        mesh.add(new THREE.Mesh(new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
+        mesh.add(new THREE.Mesh(a.inner ? new THREE.RingGeometry(a.inner, a.radius * 0.92, 48) : new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
         mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
+        if (a.inner) {   // 内側は安全: 塗らずに、境目の線だけを引く
+            mesh.children[0].material.opacity = 0.45;
+            const edge = new THREE.Mesh(new THREE.RingGeometry(a.inner, a.inner + 0.25, 48), mesh.material); edge.renderOrder = -1; mesh.add(edge);
+        }
         if (a.shadow) { mesh.material.color.set(0xdc2626); mesh.children[0].material.color.set(0x05000a); mesh.children[0].material.opacity = 0.85; }   // 黒い影。ふちだけ赤
         for (const o of st.pos.more ?? []) for (const src of [mesh, mesh.children[0]]) {   // まわりの輪（輪は寝かせてあるので、y が -z）
             const c = new THREE.Mesh(src.geometry.clone(), src.material.clone());

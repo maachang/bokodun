@@ -314,12 +314,12 @@ export const combatMethods = {
     },
 
     // 範囲攻撃: 予兆の輪（pos を中心に、半径 radius）の中に、プレイヤーがいれば、ダメージを与える
-    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / regenDelay=スタミナの自然回復を止める秒数 / inflict=状態異常 { type, chance, t, dps } / pierce=被弾直後の無敵中でも当たる
+    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / regenDelay=スタミナの自然回復を止める秒数 / inflict=状態異常 { type, chance, t, dps } / pierce=被弾直後の無敵中でも当たる / inner=輪の内側の、安全な半径
     slamAttack(owner, pos, radius, mult, opt = {}) {
         this.particles.spawnBurst(pos.x, (this.player.floorY ?? 0) + 0.3, pos.z, 0xef4444, 24, 5.0);
         this.sound.playBigExplosion?.();
         const d = Math.hypot(this.player.x - pos.x, this.player.z - pos.z);
-        if (d <= radius && !this.player.isFalling && !this.isFloating()) {   // 浮遊中は、地面を打つ範囲攻撃を受けない
+        if (d <= radius && d >= (opt.inner ?? 0) && !this.player.isFalling && !this.isFloating()) {   // 浮遊中は、地面を打つ範囲攻撃を受けない
             const k = d > 0.01 ? new THREE.Vector3((this.player.x - pos.x) / d, 0, (this.player.z - pos.z) / d) : new THREE.Vector3(0, 0, 0);
             this.dealSlam(owner, mult, k, opt);
         }

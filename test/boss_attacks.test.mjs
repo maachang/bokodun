@@ -36,7 +36,7 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
         assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok([a[k]].flat().every((n) => n > 0), `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
         for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
         for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
@@ -528,4 +528,28 @@ test('吸血の牙: 当たると止まる。外すと 1.8 秒の隙（1.5 倍）
     const p = P(0, 5), ng = Va('fang'); ng.run(p, ATTACK_GAP + 0.65); p.x = 4; ng.run(p, 0.8); assert.equal(ng.log.length, 0); assert.equal(ng.miss, 1); assert.equal(ng.m.damageTakenScale, 1.5); ng.run(p, 1.2); assert.equal(ng.m.bossAtk.state, 'rest');
     const g = Object.assign(Object.create(bossAttackMethods), { player: { ...P(0, 2), hp: 100 }, sound: {}, particles: { spawnBurst() {} }, shakeCamera() {}, addPopup() {}, dealSlam() { this.player.hp -= 40; } }), own = { x: 0, z: 0, floorY: 0, hp: 300, maxHp: 608, profile: { lifesteal: 0.35 } };
     g.bossAttackLand(own, VA('fang'), { x: 0, z: 0 }, { x: 0, z: 1 }, 1); assert.equal(own.hp, 346, '40 × (1.5 − 0.35)。残りの 0.35 は、体当たりと同じ吸血の分'); own.hp = 600; g.bossDrain(own, 1.5, 40); assert.equal(own.hp, 608); own.hp = 0; g.bossDrain(own, 1.5, 40); assert.equal(own.hp, 0);
+});
+
+// ---- オーガキング（2026-12-30）----
+const OG = (id) => defs.ogre_king.attacks.find((a) => a.id === id), Og = (hit, ...only) => { const e = boss(null, 'ogre_king'); if (only.length) e.m.profile.attacks = e.m.profile.attacks.filter((a) => only.includes(a.id)); e.m.speed = e.m.baseSpeed = 0; e.note = []; e.m.bossNoteHook = (o, w) => e.note.push(w); e.m.bossAttackHook = (o, a, pos, d) => { e.log.push({ id: a.id, t: e.m.clock, dir: d }); return hit; }; return e; };
+
+test('オーガキング: 前の突進はしない。怒りは残る。大暴れは HP 半分で必ず 1 回、なぎ払い → 振り下ろし → 地割れの順', () => {
+    const e = Og(true), p = P(0, 6); assert.ok(!e.m.profile.charge && e.m.profile.enrage); assert.equal(e.m.aiType, 'walk_chase'); e.run(p, 12); assert.ok(!e.log.some((l) => /^r/.test(l.id)));
+    const f = Og(false, 'rampage', 'r_sweep', 'r_club', 'r_quake'); f.m.hp = f.m.maxHp * 0.4; f.run(p, ATTACK_GAP + 0.9 + 0.8 + 1.0 + 0.2); assert.deepEqual(f.log.map((l) => l.id), ['rampage', 'r_sweep', 'r_club', 'r_quake']);
+    const gap = f.log.map((l) => l.t); assert.ok(Math.abs(gap[2] - gap[1] - 0.8) < 0.05 && Math.abs(gap[3] - gap[2] - 1.0) < 0.05); assert.deepEqual(f.note, [], '途中の振り下ろしは、刺さらない'); assert.equal(f.m.damageTakenScale, 1.5); f.run(p, 2.1); assert.equal(f.m.bossAtk.state, 'rest'); f.run(p, 0.6); assert.equal(f.m.damageTakenScale, 1);
+});
+
+test('棍棒の振り下ろし: 外すと刺さって 2.2 秒の隙（1.4 倍）。当たると 0.8 秒で、増えない', () => {
+    const p = P(0, 6), ng = Og(false, 'club'); ng.run(p, ATTACK_GAP + 1.1); assert.deepEqual(ng.note, ['stuck']); assert.equal(ng.m.damageTakenScale, 1.4); ng.run(p, 1.9); assert.equal(ng.m.bossAtk.state, 'rest'); ng.run(p, 0.4); assert.equal(ng.m.bossAtk.state, 'idle');
+    const ok = Og(true, 'club'); ok.run(p, ATTACK_GAP + 1.1); assert.deepEqual(ok.note, []); assert.equal(ok.m.damageTakenScale, 1); ok.run(p, 0.9); assert.equal(ok.m.bossAtk.state, 'idle');
+    const at = (x, z) => { const g = poolGame(x, z); return [g.bossAttackLand({ active: true }, OG('club'), { x: 0, z: 0 }, { x: 0, z: 1 }, 5), g.hits]; }; assert.deepEqual(at(0, 9), [true, 1]); assert.deepEqual(at(2.5, 5), [false, 0]);
+});
+
+test('地割れ: 1.25〜3.75 マスだけ当たる。懐と、遠くは安全。床の内側は塗らない', () => {
+    for (const [z, n] of [[3, 0], [4.9, 0], [6, 1], [14, 1], [15.5, 0]]) { const g = poolGame(0, z); g.bossAttackLand({ active: true }, OG('quake'), { x: 0, z: 0 }, { x: 0, z: 1 }, z); assert.equal(g.hits, n, String(z)); }
+    const e = Og(true, 'quake'); e.run(P(0, 6), ATTACK_GAP + 0.3); assert.equal(e.m.slamMesh.children[0].geometry.parameters.innerRadius, 5); e.run(P(0, 6), 1.3); assert.equal(e.scene.items.size, 0);
+});
+
+test('岩盤投げ: 離れていると 2 個。1 個ごとに狙い直す', () => {
+    const e = Og(true, 'slabs', 'slab'), p = P(0, 12); e.run(p, ATTACK_GAP + 1.05); p.x = 12; p.z = 0; e.run(p, 0.7); const s = e.log.filter((l) => l.id === 'slab'); assert.equal(s.length, 2); assert.ok(s[0].dir.z > 0.9 && s[1].dir.x > 0.9); const n = Og(true, 'slabs', 'slab'); n.run(P(0, 6), 5); assert.equal(n.log.length, 0);
 });
