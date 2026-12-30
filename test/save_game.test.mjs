@@ -20,7 +20,7 @@ async function engine() {
     const { GameEngine } = await import(path.join(dir, 'game.js'));
     const g = Object.create(GameEngine.prototype);
     g.player = { hp: 1, mp: 1, stamina: 1, status: {}, gold: 0, stock: [...playerDef.stock], selMelee: playerDef.selMelee, selFocus: playerDef.selFocus, selMagic: playerDef.selMagic };
-    g.items = buildItems(D('items.json'), D('equipment.json'), D('magic.json'));
+    g.items = buildItems(D('items.json'), D('equipment.json'), D('magic.json'), D('materials.json'));
     g.weaponClasses = D('weaponClasses.json');
     g.addPopup = () => {};
     g.updateEquipHud = () => {};
@@ -198,4 +198,15 @@ test('最初の所持金: 作ったばかり（保存データに所持金の項
     assert.equal(g.player.gold, 300);
     g.applySaveData({ gold: 0 });
     assert.equal(g.player.gold, 0);
+});
+
+test('素材も、持ち物と預かりに残る。持ち物に入る種類（武器・魔法を除く）は、どれも読み込みで捨てない', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
+    const validate = require(validatePath), g = await engine();
+    g.player.inventory = { herb: 3, iron_ore: 5 }; g.guildBox().items = { magic_stone_m: 4 };
+    const data = g.buildSaveData(), g2 = await engine();
+    assert.deepEqual(validate.check({ name: '冒険者', status: 'creating', rev: 1, data }, schema).errors, []);
+    g2.applySaveData(data);
+    assert.deepEqual(g2.player.inventory, { herb: 3, iron_ore: 5 }); assert.deepEqual(g2.guildBox().items, { magic_stone_m: 4 });
+    const kinds = Object.fromEntries(Object.values(g.items).filter((i) => !['weapon', 'spell'].includes(i.kind)).map((i) => [i.kind, i.id]));   // 種類ごとに 1 つ
+    for (const [kind, id] of Object.entries(kinds)) { const h = await engine(); h.applySaveData({ ...data, inventory: { [id]: 1 } }); assert.deepEqual(h.player.inventory, { [id]: 1 }, kind); }
 });

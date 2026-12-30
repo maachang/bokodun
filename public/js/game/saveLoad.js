@@ -89,7 +89,7 @@ export const saveLoadMethods = {
         if (typeof data.guild?.lastId === 'string') this.guildLastId = data.guild.lastId;   // 最後にセーブしたギルド（死んだときの復活先。js/game/guild.js）
         if (data.guild && typeof data.guild === 'object') {   // 預かり: 定義にない ID・範囲外の値は捨てる。種類・個数の上限は、持ち物と同じ（99・99）
             const box = { items: {}, gear: {} };
-            for (const [id, n] of Object.entries(data.guild.storage ?? {})) if (['consumable', 'key'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(box.items).length < 99) box.items[id] = n;
+            for (const [id, n] of Object.entries(data.guild.storage ?? {})) if (['consumable', 'key', 'material'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(box.items).length < 99) box.items[id] = n;
             for (const [id, g] of Object.entries(data.guild.gear ?? {})) { const e = this.equipDefOf(id); if (e && id !== 'fists' && isInt(g?.weight, e.range[0], e.range[1]) && Object.keys(box.items).length + Object.keys(box.gear).length < 99) box.gear[id] = { weight: g.weight, plus: isInt(g.plus, 1, this.rules.combat.plusMax ?? 3) ? g.plus : 0 }; }
             this._guildBox = box;
         }
@@ -99,7 +99,7 @@ export const saveLoadMethods = {
         }
         if (data.inventory && typeof data.inventory === 'object') {   // 所持品（定義にある道具だけ。個数は 1〜99）
             p.inventory = {};
-            for (const [id, n] of Object.entries(data.inventory)) if (['consumable', 'key'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(p.inventory).length < 99) p.inventory[id] = n;
+            for (const [id, n] of Object.entries(data.inventory)) if (['consumable', 'key', 'material'].includes(this.items[id]?.kind) && isInt(n, 1, 99) && Object.keys(p.inventory).length < 99) p.inventory[id] = n;
         }
         if (Array.isArray(data.magics)) p.magics = [...new Set(data.magics)].filter((id) => this.items[id]?.kind === 'spell');   // 覚えた魔法（定義にあるものだけ）
         if (data.owned && typeof data.owned === 'object') {   // 持っている武器・防具（定義にあり、重さが購入で選べる範囲内のもの）
