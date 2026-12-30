@@ -21,8 +21,9 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
-        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark・helm・blood。なければ岩）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark・helm・blood・knife。なければ岩）
         this.inflict = options.inflict || null;      // 当たったときの状態異常 { type, chance, t, dps }
+        this.regenDelay = options.regenDelay || 0;   // 当たったとき、スタミナの自然回復を止める秒数
         this.volley = options.volley || null;        // 一緒に投げた物どうしで共有する印（当たるのは、1 つまで）
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
         this.hitsLeft = options.pierce || 1;         // 貫通できる残り体数（1=貫通しない）
@@ -114,7 +115,7 @@ export class Projectile {
             this.trailColor = 0xb8a07a;
             this.aura = makeThrown(this.shape, this.radius);
             this.mesh.add(this.aura);
-            if (this.shape === 'axe') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
+            if (this.shape === 'axe' || this.shape === 'knife') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
             if (this.shape === 'needle') { this.color = 0xa3e635; this.trailColor = 0x84cc16; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'blood') { this.color = 0xdc2626; this.trailColor = 0x991b1b; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'helm') { this.color = 0x38bdf8; this.trailColor = 0x60a5fa; }
@@ -276,7 +277,7 @@ export class Projectile {
 
         // Aura spin for magic/fireball
         if (this.aura && !this.noSpin) {
-            if (this.shape === 'axe') this.aura.rotation.z -= dt * 14;   // 斧は、平たい面を向けたまま、回る
+            if (this.shape === 'axe' || this.shape === 'knife') this.aura.rotation.z -= dt * 14;   // 斧・ナイフは、平たい面を向けたまま、回る
             else { this.aura.rotation.x += dt * 8; this.aura.rotation.y += dt * 10; }
         }
 

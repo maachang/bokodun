@@ -119,10 +119,10 @@ export const updateFlowMethods = {
                         this.sound.playArrowHit();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xd4d4d8, 8, 2.5);
                     } else if (p.type === 'rock') {
-                        this.sound.playExplosion();
+                        if (p.shape === 'knife') this.sound.playArrowHit(); else this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, p.color, 20, 4.0);
                         if (before > this.player.hp) this.addPopup(`${p.label}! -${before - this.player.hp}`, '#d6b98c');   // 防具などで減らしたあとの値
-                        if (before > this.player.hp) this.rollInflict(p.inflict);
+                        if (before > this.player.hp) { this.rollInflict(p.inflict); this.delayStaminaRegen(p.regenDelay); }
                     } else if (p.type === 'poison_breath') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0x84cc16, 20, 3.5);

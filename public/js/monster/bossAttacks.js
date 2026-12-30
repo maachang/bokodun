@@ -218,7 +218,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.kind === 'rock') {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
-        mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * 0.6, m.z);
+        mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * (a.shape === 'knife' ? 2.7 : 0.6), m.z);   // ナイフは縦に長いので、頭に重ならない高さへ
     } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan') {
         const geo = a.kind === 'fan' ? fanShape(a) : bandShape(a.width, a.kind === 'line' ? a.length : a.dash);
         mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));

@@ -334,11 +334,15 @@ export const combatMethods = {
         this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner, !!opt.label);
         if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
         if (opt.staminaLoss && p.hp < before && !this.accEffectsOf?.('guardStamina').length) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
-        if (opt.regenDelay && p.hp < before) {   // 回復遅延: 持久力が高いほど、短い（docs/enemy-spec.md）
-            p.staminaPause = Math.max(p.staminaPause ?? 0, opt.regenDelay / (1 + (p.abilities?.end ?? 14) * 0.02));
-            this.addPopup('スタミナが回復しない！', '#fbbf24');
-        }
-        if (p.hp < before) this.rollInflict(opt.inflict);
+        if (p.hp < before) { this.delayStaminaRegen(opt.regenDelay); this.rollInflict(opt.inflict); }
+    },
+
+    // 回復遅延: スタミナの自然回復を、sec 秒止める。持久力が高いほど、短い（docs/enemy-spec.md）
+    delayStaminaRegen(sec) {
+        if (!sec) return;
+        const p = this.player;
+        p.staminaPause = Math.max(p.staminaPause ?? 0, sec / (1 + (p.abilities?.end ?? 14) * 0.02));
+        this.addPopup('スタミナが回復しない！', '#fbbf24');
     },
 
     // 攻撃ごとの状態異常（ボスの専用の攻撃の inflict）。確率は chance。倒れたあとは、かけない

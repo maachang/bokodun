@@ -98,6 +98,18 @@ export function makeNeedle(size) {
     return needle;
 }
 
+// 投げナイフ（山賊のリーダー）: 刃先が上（+Y）。斧と同じく、平たい面が、飛ぶ向き（±Z）を向いたまま回るので、狙われた人から、形が見える（刃先を前にすると、正面からは細い線にしか見えない）。見やすいように、当たりの大きさより長い
+export function makeKnife(size) {
+    const steel = new THREE.MeshLambertMaterial({ color: 0xf1f5f9, emissive: 0x94a3b8, flatShading: true }), leather = new THREE.MeshLambertMaterial({ color: 0xa8622e, emissive: 0x4a2a14, flatShading: true });
+    const geo = new THREE.ConeGeometry(size * 0.3, size * 2.8, 4);
+    geo.scale(1, 1, 0.35);
+    const knife = new THREE.Mesh(geo, steel);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(size * 0.95, size * 0.22, size * 0.3), steel), grip = new THREE.Mesh(new THREE.BoxGeometry(size * 0.28, size * 1.0, size * 0.28), leather);
+    guard.position.y = -size * 1.45; grip.position.y = -size * 2.0;
+    knife.add(guard, grip);
+    return knife;
+}
+
 // 氷のつぶて（フェンリル）: +z へとがった、六角の氷の結晶。横に、小さな結晶が付く
 export function makeIce(size) {
     const mat = new THREE.MeshLambertMaterial({ color: 0xc8f1ff, emissive: 0x2f8fd0, flatShading: true });
@@ -161,7 +173,7 @@ export function makeHelm(size) {
 }
 
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade, knife: makeKnife };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

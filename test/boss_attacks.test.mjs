@@ -577,3 +577,24 @@ test('ゴブリンキング: 振り下ろしを外すと 2.5 秒の隙（1.4 倍
 test('武器が刺さった知らせは、武器の名前で出す', () => {
     for (const [id, w] of [['goblin_king', '大剣'], ['ogre_king', '棍棒']]) { const out = [], atk = defs[id].attacks.find((a) => a.miss); bossAttackMethods.bossNote.call({ addPopup: (t) => out.push(t) }, { x: 0, z: 0, bossAtk: { atk } }, 'stuck'); assert.deepEqual(out, [`${w}が床に刺さった！ 今だ！`]); }
 });
+
+// ---- 山賊のリーダー（2026-12-30）----
+const Bl = (...only) => { const e = boss(null, 'bandit_leader'); if (only.length) e.m.profile.attacks = e.m.profile.attacks.filter((a) => only.includes(a.id)); e.m.speed = e.m.baseSpeed = 0; e.m.bossAttackHook = (o, a, pos, d) => { e.log.push({ id: a.id, t: e.m.clock, dir: d }); return false; }; return e; };
+
+test('山賊のリーダー: 定期の召喚はなく、口笛と乱れ投げは HP 半分から。口笛は必ず先に出る', () => {
+    const e = Bl(), p = P(0, 4); assert.ok(!e.m.profile.summon && e.m.profile.enrage); e.m.minionCountHook = () => 0; e.run(p, 12); assert.ok(e.log.some((l) => l.id === 'slash')); assert.ok(!e.log.some((l) => ['whistle', 'barrage', 'flurry'].includes(l.id)));
+    const h = Bl(); h.m.minionCountHook = () => 0; h.m.hp = h.m.maxHp * 0.4; h.run(p, ATTACK_GAP + 0.3); assert.equal(h.m.bossAtk.atk.id, 'whistle');
+});
+
+test('山賊のリーダー: 連撃は 2 回で、終わると 2 秒の隙（1.3 倍）。ナイフは離れたときだけで、2 本・乱れ投げは 4 本', () => {
+    const e = Bl('slashes', 'slash'); e.run(P(0, 4), ATTACK_GAP + 0.9 + 0.6 + 0.1); assert.deepEqual(e.log.map((l) => l.id), ['slashes', 'slash', 'slash']); assert.equal(e.m.damageTakenScale, 1.3); e.run(P(0, 4), 1.7); assert.equal(e.m.bossAtk.state, 'rest');
+    const near = Bl('knives', 'knife'); near.run(P(0, 4), 5); assert.equal(near.log.length, 0);
+    const f = Bl('knives', 'knife'), p = P(0, 12); f.run(p, ATTACK_GAP + 0.85); p.x = 12; p.z = 0; f.run(p, 0.6); const k = f.log.filter((l) => l.id === 'knife'); assert.equal(k.length, 2); assert.ok(k[0].dir.z > 0.9 && k[1].dir.x > 0.9);
+    const b = Bl('barrage', 'flurry'); b.m.hp = b.m.maxHp * 0.4; b.run(P(0, 12), ATTACK_GAP + 0.9 + 1.5 + 0.2); assert.equal(b.log.filter((l) => l.id === 'flurry').length, 4); assert.equal(b.m.damageTakenScale, 1.3);
+});
+
+test('投げナイフ: 立体で、平たい面を向けたまま回って飛ぶ。当たるとスタミナの回復が止まる（持久力で短くなる）', () => {
+    const a = defs.bandit_leader.attacks.find((x) => x.id === 'knife'), k = new Projectile(0, 0, 1, 0, false, a.speed, 5, { type: 'rock', shape: a.shape, radius: a.radius, regenDelay: a.regenDelay });
+    assert.equal(k.regenDelay, 3); assert.equal(k.aura.children.length, 2); assert.ok(Math.abs(k.mesh.rotation.y + Math.PI / 2) < 1e-6); k.update(0.1, []); assert.ok(Math.abs(k.aura.rotation.z + 1.4) < 1e-6 && k.aura.rotation.x === 0);
+    const g = { player: { abilities: { end: 10 } }, addPopup() {} }; combatMethods.delayStaminaRegen.call(g, 0); assert.equal(g.player.staminaPause, undefined); combatMethods.delayStaminaRegen.call(g, 3); assert.ok(Math.abs(g.player.staminaPause - 2.5) < 1e-9);
+});
