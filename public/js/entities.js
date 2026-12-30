@@ -181,7 +181,7 @@ export class Monster {
             // 状態異常の色: 燃焼=赤み / 鈍足=青み
             const burning = this.burnTimer > 0, slowed = this.slowTimer > 0;
             const en = this.enraged ? 0.7 : 1;   // 怒り: 赤みがかる
-            const tn = this.tint ?? [1, 1, 1];   // 個体差の色味（強い=赤み・レア=金色）
+            const tn = this.rally ? [1.5, 1.0, 0.6] : this.tint ?? [1, 1, 1];   // 個体差の色味（強い=赤み・レア=金色）
             this.spriteMat.color.setRGB((slowed ? 0.6 : 1) * tn[0], (burning ? 0.6 : (slowed ? 0.85 : 1)) * en * tn[1], (burning ? 0.5 : (slowed ? 1.2 : 1)) * en * tn[2]);
             this.sprite.visible = true;
         }
@@ -197,6 +197,7 @@ export class Monster {
 
         // 鈍足: AI の時間の進みを遅くして、移動・攻撃・射撃・アニメーションをまとめてゆっくりにする
         if (this.slowTimer > 0) dt *= this.slowScale;
+        if (this.rally) dt *= this.rally.rate;   // 号令: 動き・攻撃・射撃が速くなる
         this.shakeX = 0;   // 震え（突進の溜め）は、毎フレーム、溜めの間だけ入れ直す
 
         // 縄張りのある敵が、プレイヤーを追っていない間の動き: 守る（クマ: 縄張りの中をうろつく）／巡回する（鳥: 範囲を飛び回る）

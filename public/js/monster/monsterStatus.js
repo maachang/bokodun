@@ -23,6 +23,7 @@ export const monsterStatusMethods = {
     },
 
     updateStatus(dt) {
+        if (this.rally && (this.rally.t -= dt) <= 0) this.rally = null;   // 号令で勢いづいた手下（js/game/bossAttack.js）
         if (this.burnTimer > 0) {
             this.burnTimer -= dt;
             this.burnTick -= dt;

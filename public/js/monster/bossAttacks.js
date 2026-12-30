@@ -2,8 +2,11 @@
 //   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針、'ice' なら氷、'orb' なら魔法弾。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
 //     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。breath: 'fire'（炎）・'ice'（冷気）を吐く。heads の口元〔絵の幅・高さに対する位置〕に、たまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
-//     combo（steps の攻撃を、stepWindup 秒の予備動作で、続けて出す。1 つごとに狙い直す。隙は、全部終わってから）
+//       minions: 呼ぶ手下の種類の一覧（順に呼ぶ）。これがあるときは、呼んでも max を超えない間だけ使う / once: 戦いで 1 回だけ
+//     combo（steps の攻撃を、続けて出す。予備動作は、1 つ目が windup 秒、2 つ目からは stepWindup 秒。1 つごとに狙い直す。隙は、全部終わってから）
 //   seq: 0 から始まる順番。同じボスの seq の攻撃は、この順に使う（アークメイジの 炎 → 氷 → 雷） / element: 予備動作で、頭の上に、その属性の色の玉を出す
+//   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
+//   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
 //   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
@@ -11,7 +14,7 @@
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
-import { makeHeld } from '/js/projectileShapes.js';
+import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
@@ -23,8 +26,15 @@ export function updateBossAttack(m, t) {
     const { dt, dist, dirX, dirZ, player, scene } = t;
     const st = m.bossAtk ??= { state: 'idle', timer: 0, gap: ATTACK_GAP, cools: {}, used: {}, atk: null, pos: null, dir: null };
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
+    watchMinions(m, st);
     if (st.state === 'idle') {
         st.gap -= dt;
+        if (st.stagger) {   // 手下を失って、ひるむ
+            const g = m.profile.stagger;
+            st.stagger = false; rest(m, st, g.sec, g.vulnerable);
+            m.bossAttackHook?.(m, { id: 'stagger', kind: 'stagger' }, { x: m.x, z: m.z }, { x: dirX, z: dirZ }, dist);
+            return true;
+        }
         if (m.state !== 'chase' || st.gap > 0 || m.blinkState === 'wind' || m.wardState === 'warn') return false;   // 瞬間移動・結界の予兆の間は、始めない
         const next = choose(m, st, dist, Math.atan2(dirX, dirZ));
         if (!next) return false;
@@ -62,6 +72,14 @@ export function updateBossAttack(m, t) {
     return true;
 }
 
+// 呼んだ手下が、いなくなったかを見張る（profile.stagger がある敵だけ）
+function watchMinions(m, st) {
+    if (!m.profile.stagger) return;
+    const n = m.minionCountHook?.(m) ?? 0;
+    if (n > 0) st.hadMinions = true;
+    else if (st.hadMinions) { st.hadMinions = false; st.stagger = true; }
+}
+
 // 攻撃をやめて、ふつうの状態に戻す（隙の終わり・マップの移動）
 export function endBossAttack(m) {
     const st = m.bossAtk;
@@ -82,7 +100,7 @@ export function flipBoss(m, on) {
 
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer) {
-    const usable = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
+    const usable = m.profile.attacks.filter((a) => !a.step && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)));
@@ -134,7 +152,7 @@ function nextStep(m, st, player, scene, dirX, dirZ) {
     c.i++;
     if (!a) { st.combo = null; rest(m, st, c.a.rest, c.a.vulnerable); return true; }
     st.atk = a; st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ);
-    windUp(m, st, a, c.a.stepWindup, player, scene);
+    windUp(m, st, a, c.i === 1 ? c.a.windup : c.a.stepWindup, player, scene);
     return true;
 }
 
@@ -171,6 +189,7 @@ function windUp(m, st, a, sec, player, scene) {
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
         mesh.add(new THREE.Mesh(new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
         mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
+        if (a.fall === 'arrows') mesh.add(...makeFallingArrows(a.radius));
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(st.pos.x, (a.kind === 'slam' ? (player.floorY ?? m.floorY) : m.floorY) + 0.08, st.pos.z);
     }
@@ -206,6 +225,7 @@ function pose(m, a, k) {
     if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }
     if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
     if (m.orbMesh) placeOrb(m, k);
+    if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
     if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる

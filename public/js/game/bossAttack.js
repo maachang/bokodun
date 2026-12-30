@@ -30,6 +30,10 @@ export const bossAttackMethods = {
     bossAttackLand(owner, a, pos, dir, dist) {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
         if (a.kind === 'combo') { this.addPopup(`${a.name}！`, '#f0abfc', owner.x, owner.z); return; }
+        if (a.kind === 'stagger') {
+            this.addPopup('手下を失って、ひるんだ！ 今だ！', '#fde68a', owner.x, owner.z);
+            return;
+        }
         const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
@@ -40,7 +44,7 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'summon') {
             this.sound.playBowShoot?.();
-            for (let i = 0; i < a.count; i++) this.summonMinion(owner, a.minion, a.max);
+            for (let i = 0; i < a.count; i++) this.summonMinion(owner, a.minions ? a.minions[i % a.minions.length] : a.minion, a.max);
             return;
         }
         if (a.kind === 'line' || a.kind === 'fan') {
@@ -56,6 +60,14 @@ export const bossAttackMethods = {
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
         this.slamAttack(owner, pos, a.radius, a.mult, opt);
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
+        if (a.rally) this.rallyMinions(owner, a.rally);
+    },
+
+    // 号令: 生きている手下を、しばらく強める（速さと攻撃）
+    rallyMinions(owner, { t, rate }) {
+        const men = this.monsters.filter((x) => x.active && x.minionOf === owner);
+        for (const x of men) x.rally = { t, rate };
+        if (men.length) this.addPopup('手下が勢いづいた！', '#fb923c', owner.x, owner.z);
     },
 
     // 炎の柱: 輪の中から、炎の粒が立ちのぼる

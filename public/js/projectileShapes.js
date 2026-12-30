@@ -110,6 +110,22 @@ export function makeIce(size) {
     return ice;
 }
 
+// 降ってくる矢（ゴブリンエンペラーの矢の雨）: 輪の中に散らす。下向き。輪は寝かせてあるので、z が上。userData.fall: 地面に刺さったときの高さ
+export function makeFallingArrows(radius, count = 9) {
+    const out = [], wood = 0x8b5a2b, iron = 0xe4e4e7;
+    for (let i = 0; i < count; i++) {
+        const t = i * 2.4, r = radius * 0.85 * Math.sqrt((i + 0.5) / count);   // ひまわりの種の並び（かたよらない）
+        const shaft = new THREE.CylinderGeometry(0.035, 0.035, 0.9, 5), tip = new THREE.ConeGeometry(0.09, 0.22, 5);
+        shaft.rotateX(Math.PI / 2); tip.rotateX(-Math.PI / 2);
+        for (const [geo, color, z] of [[shaft, wood, 0.6], [tip, iron, 0.1]]) {
+            const o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, emissive: 0x3a2a1a }));
+            o.position.set(Math.cos(t) * r, Math.sin(t) * r, 8); o.userData.fall = z; o.visible = false;
+            out.push(o);
+        }
+    }
+    return out;
+}
+
 // 魔法弾（アークメイジ）: 紫に光る玉。明るい芯と、まわりの光
 export function makeOrb(size) {
     const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.6, 1), new THREE.MeshBasicMaterial({ color: 0xf5e8ff }));

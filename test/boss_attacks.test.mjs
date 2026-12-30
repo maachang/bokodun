@@ -38,7 +38,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
         assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo'].includes(a.kind) && a.name, a.id);
         for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
-        if (a.minion) assert.ok(defs[a.minion], a.minion);
+        for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
+        for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
     }
 });
 
@@ -375,4 +376,39 @@ test('氷の波は正面 90 度、雷の帯は正面の細い帯。どちらも�
     const wall = { minX: -9, maxX: 9, minZ: 4, maxZ: 5 }; for (const id of ['wave', 'thunder']) assert.equal(at(id, 0, 10, [wall]), 0, id);
     const got = [], g = Object.assign(Object.create(combatMethods), { player: { hp: 10 }, applyPlayerStatus: (t) => got.push(t) }), old = Math.random, owner = { profile: AM().m.profile };
     try { Math.random = () => 0; g.onPlayerHitBy(owner, 5, true); assert.deepEqual(got, []); g.onPlayerHitBy(owner, 5); assert.deepEqual(got, ['silence']); } finally { Math.random = old; }
+});
+
+// ---- ゴブリンエンペラー（2026-12-30）----
+const GE = (id) => defs.goblin_emperor.attacks.find((a) => a.id === id);
+const E = (n = 0, only) => { const e = boss(only, 'goblin_emperor'); e.men = n; e.m.minionCountHook = () => e.men; e.m.speed = e.m.baseSpeed = 0; return e; };
+
+test('ゴブリンエンペラー: 赤い輪と、一定間隔の召喚はなくし、最初は軍団召喚。手下が多い間は呼ばない。親衛隊は HP 半分で 1 回だけ', () => {
+    const e = E(4), p = P(0, 4); assert.equal(e.m.profile.slam, undefined); assert.ok(!e.m.profile.summon); assert.ok(e.m.profile.enrage);
+    e.run(p, 20); assert.ok(e.log.length > 3 && !e.log.some((l) => ['legion', 'guards', 'volley'].includes(l.id)), '4 体いる間は、呼ばない');
+    const f = E(1); f.run(p, 40); assert.equal(f.log[0].id, 'legion'); assert.ok(!f.log.some((l) => l.id === 'guards'));
+    f.m.hp = f.m.maxHp * 0.4; const n = f.log.length; f.run(p, 50); assert.equal(f.log.filter((l) => l.id === 'guards').length, 1); assert.ok(f.log.slice(n, n + 2).some((l) => l.id === 'guards'));
+});
+
+test('矢の雨: 足元を狙い直しながら 3 回（1.0 秒、続けて 0.7 秒ずつ）。輪の中に矢が降り、終わると残らない', () => {
+    const e = E(1, null), p = P(0, 12); e.m.profile = { ...e.m.profile, attacks: [GE('rain'), GE('volley')] };
+    e.run(p, ATTACK_GAP + 0.9); const arrows = e.m.slamMesh.children.filter((o) => o.userData.fall != null); assert.ok(arrows.length > 10 && arrows.every((o) => o.visible)); const z = arrows[0].position.z;
+    e.run(p, 0.05); assert.ok(arrows[0].position.z < z, '降りてくる'); e.run(p, 0.1); p.x = 5; e.run(p, 1.5);
+    assert.deepEqual(e.log.map((l) => l.id), ['rain', 'volley', 'volley', 'volley']); assert.ok(Math.abs(e.log[2].t - e.log[1].t - 0.7) < 0.05); assert.equal(e.log[1].pos.x, 0); assert.equal(e.log[3].pos.x, 5);
+    assert.equal(e.scene.items.size, 0); assert.equal(e.m.bossAtk.state, 'rest');
+});
+
+test('手下が全滅すると、2 秒ひるむ（1.5 倍）。攻撃の途中なら、終わってから。1 度に 1 回', () => {
+    const e = E(2, 'sweep'), p = P(0, 4); e.run(p, ATTACK_GAP + 0.3); assert.equal(e.m.bossAtk.state, 'wind'); e.men = 0; e.run(p, 0.2);
+    assert.equal(e.m.bossAtk.state, 'wind', '攻撃は、続ける'); e.run(p, 0.5 + 1.2); assert.deepEqual(e.log.map((l) => l.id), ['sweep', 'stagger']);
+    assert.equal(e.m.damageTakenScale, 1.5); e.run(p, 2.1); assert.equal(e.m.damageTakenScale, 1); e.run(p, 8); assert.equal(e.log.filter((l) => l.id === 'stagger').length, 1);
+    const c = boss(null, 'cyclops'); c.m.minionCountHook = () => 0; c.run(p, 5); assert.ok(!c.log.some((l) => l.id === 'stagger'));
+});
+
+test('号令: 手下だけを 6 秒強める（速さと攻撃 1.3 倍）。召喚は、ソルジャーとアーチャーを 1 体ずつ', () => {
+    const own = {}, mine = { active: true, minionOf: own }, other = { active: true }, pop = [], called = [];
+    const g = Object.assign(Object.create(bossAttackMethods), { player: P(0, 30), monsters: [mine, other], sound: {}, shakeCamera() {}, slamAttack() {}, addPopup: (t) => pop.push(t), summonMinion: (o, type, max) => called.push([type, max]) });
+    g.bossAttackLand(own, GE('command'), { x: 0, z: 0 }, { x: 0, z: 1 }, 30); assert.deepEqual(mine.rally, { t: 6, rate: 1.3 }); assert.equal(other.rally, undefined); assert.equal(pop.length, 1);
+    g.bossAttackLand(own, GE('legion'), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); assert.deepEqual(called, [['goblin_soldier', 4], ['goblin_archer', 4]]);
+    const s = boss(null, 'goblin_soldier'), t = boss(null, 'goblin_soldier'); for (const x of [s, t]) { x.m.speed = 2; x.m.baseSpeed = 2; } s.m.rally = { t: 6, rate: 1.3 };
+    s.run(P(0, 9), 1); t.run(P(0, 9), 1); assert.ok(s.m.z > t.m.z * 1.2, `${s.m.z} > ${t.m.z}`); s.run(P(0, 30), 5.2); assert.equal(s.m.rally, null);
 });
