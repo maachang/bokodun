@@ -25,7 +25,7 @@ function engine(over = {}) {
 test('成功: 「+」が 1 つ増え、代金と素材が減る。+3 で止まる', () => {
     const g = engine();
     for (let n = 1; n <= 3; n++) { const r = g.smithEquipment('long_sword', () => 0); assert.ok(r.success); assert.equal(g.weaponPlus('long_sword'), n); }
-    assert.equal(g.player.gold, 5e6 - S.price.weapon.reduce((a, b) => a + b)); assert.equal(g.itemCount('iron_ore'), 6); assert.equal(g.itemCount('magic_stone_xl'), 8);
+    assert.equal(g.player.gold, 5e6 - S.price.reduce((a, b) => a + b)); assert.equal(g.itemCount('iron_ore'), 6); assert.equal(g.itemCount('magic_stone_xl'), 8);
     const at = g.player.gold; assert.equal(g.smithEquipment('long_sword', () => 0).ok, false); assert.equal(g.player.gold, at);
     assert.equal(g.itemLabel(g.items.long_sword), 'ロングソード+3');
 });
@@ -33,20 +33,21 @@ test('成功: 「+」が 1 つ増え、代金と素材が減る。+3 で止ま�
 test('失敗: 装備・素材・代金がなくなり、装備中なら外れる。ほかの装備は残る', () => {
     const g = engine({ plus: { long_sword: 1, mace: 2 } }), r = g.smithEquipment('long_sword', () => 0.999);
     assert.ok(r.ok && !r.success); assert.equal(g.isOwned('long_sword'), false); assert.deepEqual(g.player.plus, { mace: 2 }); assert.deepEqual(g.player.stock, [null, 'mace', null]);
-    assert.equal(g.player.selMelee, null); assert.equal(g.getMeleeItem().id, 'fists'); assert.equal(g.player.gold, 5e6 - S.price.weapon[1]); assert.equal(g.itemCount('magic_stone_l'), 8);
+    assert.equal(g.player.selMelee, null); assert.equal(g.getMeleeItem().id, 'fists'); assert.equal(g.player.gold, 5e6 - S.price[1]); assert.equal(g.itemCount('magic_stone_l'), 8);
     g.smithEquipment('chain_mail', () => 0.999); assert.equal(g.player.equip.armor, null); assert.equal(g.gearParts().length, 0);
 });
 
 test('お金か素材が足りなければ、何も減らない', () => {
-    const poor = engine({ gold: S.price.weapon[0] - 1 }); assert.equal(poor.smithEquipment('long_sword', () => 0).ok, false); assert.equal(poor.itemCount('iron_ore'), 9); assert.equal(poor.player.gold, S.price.weapon[0] - 1);
+    const poor = engine({ gold: S.price[0] - 1 }); assert.equal(poor.smithEquipment('long_sword', () => 0).ok, false); assert.equal(poor.itemCount('iron_ore'), 9); assert.equal(poor.player.gold, S.price[0] - 1);
     const bare = engine({ inventory: { magic_stone_m: 1, iron_ore: 2 } }), r = bare.smithEquipment('long_sword', () => 0);
     assert.match(r.message, /鉄鉱石 あと 1 個/); assert.equal(bare.player.gold, 5e6); assert.equal(bare.itemCount('magic_stone_m'), 1); assert.ok(bare.isOwned('long_sword'));
 });
 
-test('きまり: 武器は +1 から、いちばん高い依頼の報酬より高い。上へ行くほど、高く、失敗しやすい。素材は、定義にある', () => {
+test('きまり: 代金は、武器も防具も同じで、+1 から、いちばん高い依頼の報酬より高い。上へ行くほど、高く、失敗しやすい。素材は、定義にある', () => {
     const top = Math.max(...Object.values(D('quests.json').quests).map((q) => q.reward?.gold ?? 0)), mats = D('materials.json').materials;
-    assert.ok(S.price.weapon[0] > top, `${S.price.weapon[0]} > ${top}`);
-    for (const list of Object.values(S.price)) { assert.equal(list.length, combat.plusMax); assert.ok(list[0] < list[1] && list[1] < list[2]); }
+    assert.ok(S.price[0] > top, `${S.price[0]} > ${top}`);
+    assert.equal(S.price.length, combat.plusMax); assert.ok(S.price[0] < S.price[1] && S.price[1] < S.price[2]);
+    const g = engine(); for (const id of ['long_sword', 'chain_mail']) assert.equal(g.smithPlan(id).price, S.price[0], id);
     assert.ok(S.rate[0] > S.rate[1] && S.rate[1] > S.rate[2]); assert.equal(S.materials.length, 3);
     for (const m of S.materials) for (const id of Object.keys(m)) assert.ok(mats[id], id);
 });

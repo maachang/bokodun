@@ -1,5 +1,5 @@
 // 鍛冶屋での強化。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。店のメニュー（interact.js）の、shops.json の smith: true の店。
-//   仕様（ユーザー決定 2026-12-30）: 武器・鎧・兜・盾の「+」を 1 つ増やす（最大 plusMax）。お金と素材がいる。失敗すると、装備・素材・お金は、すべてなくなる。武器の代金は、+1 から、とても高い。
+//   仕様（ユーザー決定 2026-12-30）: 武器・鎧・兜・盾の「+」を 1 つ増やす（最大 plusMax）。お金と素材がいる。失敗すると、装備・素材・お金は、すべてなくなる。代金は、武器も防具も同じで、+1 から、とても高い。
 //   結果は、成功でも失敗でも、すぐに自動でセーブする（読み込み直して、失敗をなかったことにできないように。ユーザー決定 2026-12-30）。倒れたときに戻る所（guildLastId）は、変えない
 //   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」の上乗せ・作成・素材の品質は、まだない（docs/item-spec.md 6-2）
 //   「+」の効き目: 刃物・弓はクリティカル率、鈍器はダメージ表を引く重さ（rules.js の critRate・resolveAttack）、防具はその部位の防御（rules.js の rollDefense）
@@ -20,7 +20,7 @@ export const smithMethods = {
         const d = this.rules.combat, S = d.smith, now = this.weaponPlus(id);
         if (!this.canSmith(id) || now >= (d.plusMax ?? 3)) return null;
         const materials = Object.entries(S.materials[now]).map(([mid, need]) => ({ id: mid, name: this.items[mid]?.name ?? mid, need, have: this.itemCount(mid) }));
-        return { plus: now + 1, price: S.price[this.equipDefOf(id).kind === 'weapon' ? 'weapon' : 'gear'][now], materials, rate: S.rate[now] };
+        return { plus: now + 1, price: S.price[now], materials, rate: S.rate[now] };
     },
 
     // 強化する。{ ok: 頼めたか, success: 成功したか, message }
