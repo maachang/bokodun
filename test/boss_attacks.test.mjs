@@ -502,3 +502,30 @@ test('死の宣告: 10 秒で最大 HP の半分を失う。12% を削ると解�
     const c = doomGame(); c.own.active = false; c.run(11); assert.equal(c.g.player.hp, 100);
     const e = Du('doom'); e.m.hp = e.m.maxHp * 0.4; e.m.bossAtk = { state: 'idle', timer: 0, gap: 9, cools: {}, used: {}, atk: null, stagger: b.own.bossAtk.stagger }; e.run(P(0, 5), 0.1); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.5); e.run(P(0, 5), 2.5); assert.equal(e.m.damageTakenScale, 1);
 });
+
+// ---- ヴァンパイアロード（2026-12-30）----
+const VA = (id) => defs.vampire_lord.attacks.find((a) => a.id === id), Va = (...only) => { const e = boss(null, 'vampire_lord'); if (only.length) e.m.profile.attacks = e.m.profile.attacks.filter((a) => only.includes(a.id)); e.m.speed = e.m.baseSpeed = 0; e.miss = 0; e.m.bossNoteHook = (o, w) => { if (w === 'miss') e.miss++; }; return e; };
+
+test('ヴァンパイアロード: 弾・前の瞬間移動・スケルトンの召喚はしない。歩いて近づく。最初はコウモリ、HP 半分で影の舞踏', () => {
+    const e = Va(), p = { ...P(0, 6), angle: 0 }, f = e.m.profile; assert.ok(!f.shoot && !f.blink && !f.summon && !e.m.canShoot); assert.equal(e.m.aiType, 'walk_chase'); assert.equal(f.lifesteal, 0.35);
+    e.run(p, 4); assert.equal(e.log[0].id, 'bats'); e.m.hp = e.m.maxHp * 0.4; const n = e.log.length; e.run(p, 12); assert.ok(e.log.slice(n).filter((l) => l.id === 'dance_step').length === 3);
+});
+
+test('影渡り: 離れていると使う。背後の影に沈んで消え、攻撃を受けず、影から現れて打つ。壁の中には出ない', () => {
+    const e = Va('shadow'), p = { ...P(0, 12), angle: 0 }; e.run(p, ATTACK_GAP + 0.1); assert.deepEqual(e.m.bossAtk.pos, { x: 0, z: 13 }, 'angle 0 は -z を向くので、背後は +z'); assert.ok(!e.m.untouchable);
+    e.run(p, 0.4); assert.ok(e.m.untouchable && e.m.cloaked); p.z = 7; e.run(p, 0.6); assert.equal(e.log.length, 1); assert.equal(e.m.z, 13, '影から出る'); assert.ok(!e.m.untouchable && !e.m.cloaked); assert.equal(e.m.damageTakenScale, 1.3); assert.equal(e.scene.items.size, 0);
+    const w = Va('shadow'), q = { ...P(0, 12), angle: 0 }; w.run(q, ATTACK_GAP + 0.1, null, [{ minX: -9, maxX: 9, minZ: 13.3, maxZ: 18 }]); assert.equal(w.m.bossAtk.pos.z, 12.5, '壁の手前');
+    const near = Va('shadow'); near.run({ ...P(0, 5), angle: 0 }, 6); assert.equal(near.log.length, 0);
+    const d = Va('shadow'); d.run({ ...P(0, 12), angle: 0 }, ATTACK_GAP + 0.6); assert.ok(d.m.untouchable); endBossAttack(d.m); assert.ok(!d.m.untouchable && !d.m.cloaked, '途中でやめても、姿が戻る');
+});
+
+test('影の舞踏: 影渡りを 3 回。1 回ごとに狙い直し、最後に 2 秒の大きな隙', () => {
+    const e = Va('dance', 'dance_step'), p = { ...P(0, 6), angle: 0 }; e.m.hp = e.m.maxHp * 0.4; e.run(p, ATTACK_GAP + 1.05); p.x = 9; e.run(p, 1.5); const s = e.log.filter((l) => l.id === 'dance_step'); assert.equal(s.length, 3); assert.equal(s[0].pos.x, 0); assert.equal(s[2].pos.x, 9); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.5); assert.ok(!e.m.untouchable);
+});
+
+test('吸血の牙: 当たると止まる。外すと 1.8 秒の隙（1.5 倍）。与えたダメージの 1.5 倍を回復する', () => {
+    const hit = Va('fang'); hit.run(P(0, 5), ATTACK_GAP + 0.8 + 0.4); assert.equal(hit.log.length, 1); assert.ok(hit.m.z < 5); assert.equal(hit.miss, 0); assert.equal(hit.m.damageTakenScale, 1);
+    const p = P(0, 5), ng = Va('fang'); ng.run(p, ATTACK_GAP + 0.65); p.x = 4; ng.run(p, 0.8); assert.equal(ng.log.length, 0); assert.equal(ng.miss, 1); assert.equal(ng.m.damageTakenScale, 1.5); ng.run(p, 1.2); assert.equal(ng.m.bossAtk.state, 'rest');
+    const g = Object.assign(Object.create(bossAttackMethods), { player: { ...P(0, 2), hp: 100 }, sound: {}, particles: { spawnBurst() {} }, shakeCamera() {}, addPopup() {}, dealSlam() { this.player.hp -= 40; } }), own = { x: 0, z: 0, floorY: 0, hp: 300, maxHp: 608, profile: { lifesteal: 0.35 } };
+    g.bossAttackLand(own, VA('fang'), { x: 0, z: 0 }, { x: 0, z: 1 }, 1); assert.equal(own.hp, 346, '40 × (1.5 − 0.35)。残りの 0.35 は、体当たりと同じ吸血の分'); own.hp = 600; g.bossDrain(own, 1.5, 40); assert.equal(own.hp, 608); own.hp = 0; g.bossDrain(own, 1.5, 40); assert.equal(own.hp, 0);
+});

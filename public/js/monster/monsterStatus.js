@@ -118,6 +118,7 @@ export const monsterStatusMethods = {
     //   0〜0.1秒: 白フラッシュ / 0.1〜0.7秒: 横倒し（飛行の敵は先に落下） / 0.7〜1.3秒: 半透明になって消える
     updateDeath(dt) {
         if (this.slamMesh || this.orbMesh) this.clearSlam();
+        this.cloaked = this.untouchable = false;
         if (this.flipped) flipBoss(this, false);
         if (this.sparks) this.clearSparkle();
         this.clearWard();

@@ -383,7 +383,7 @@ test('個性（能力から自動）: 状態異常・盾持ち・召喚・瞬間
     assert.equal(pf('slime_emperor').summon.type, 'slime');
     assert.equal(pf('ant_queen').summon.type, 'ant_pawn');
     assert.equal(pf('goblin_king').summon.type, 'goblin_scout');
-    assert.ok(pf('archmage').blink && pf('vampire_lord').blink, '瞬間移動');
+    assert.ok(pf('archmage').blink && pf('wraith').blink, '瞬間移動');
     assert.ok(pf('assassin_centipede').burrow && pf('sand_rat').burrow, '潜る');
     assert.ok(pf('serial_killer').ambushHide, '待ち伏せ');
     assert.ok(pf('wizard').slam && pf('arch_devil').slam, '範囲攻撃');

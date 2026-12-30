@@ -141,6 +141,15 @@ export function makeDark(size) {
     return ball;
 }
 
+// 血の刃（ヴァンパイアロード）: +z へ進む、赤い三日月の刃。立てて飛ばす
+export function makeBloodBlade(size) {
+    const geo = new THREE.TorusGeometry(size * 1.5, size * 0.28, 4, 14, Math.PI * 0.9);
+    geo.rotateZ(-Math.PI * 0.45); geo.rotateY(-Math.PI / 2); geo.scale(0.5, 1, 1);
+    const blade = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xdc2626, emissive: 0x8b0a14, flatShading: true }));
+    blade.add(new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.4, 0), new THREE.MeshBasicMaterial({ color: 0xfca5a5 })));
+    return blade;
+}
+
 // 燃える兜（デュラハンの首投げ）: 黒い鉄の兜。目のすき間が青く光り、上と後ろに、青い炎が立つ
 export function makeHelm(size) {
     const helm = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.55, size * 0.65, size * 1.2, 8), new THREE.MeshLambertMaterial({ color: 0x3f4653, emissive: 0x14181f }));
@@ -152,7 +161,7 @@ export function makeHelm(size) {
 }
 
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

@@ -36,6 +36,7 @@ function defaultFlightHeight(def) {
 
 // 遠距離攻撃の特徴（deriveProfile の一部）
 function deriveShoot(def, p, ab) {
+    if (def.shoot === false) return;   // 能力（curse など）があっても、撃たない
     // 遠距離攻撃: 個別の指定 > canShoot（従来の定義） > 能力
     if (def.shoot) {
         p.shoot = { type: 'magic', range: 14, cooldown: 3, speed: 8, damage: null, ...def.shoot };

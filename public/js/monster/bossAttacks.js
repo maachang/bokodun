@@ -9,6 +9,8 @@
 //   more: { n, gap } は、slam の輪を、まわりに n 個増やす（中心から gap 離す） / pool: { t, dps } は、輪の跡に、沼が残る（js/game/bossPools.js） / homing・life・speed: 追ってくる弾の、曲がる速さ（ラジアン/秒）・消えるまでの秒
 //     doom（死の宣告。js/game/bossDoom.js）
 //   back: 真後ろの、この角度（度）の中にプレイヤーがいるときだけ使い、後ろへ向けて打つ。quick: 前の攻撃の直後でも、間を置かずに使える / boomerang: 投げた物が、この距離で折り返して、手元へ戻る。戻るまで、隙が続く
+//   shadow: true（slam だけ。影渡り）: 輪の代わりに、プレイヤーの背後の床に黒い影を出し、ボスは姿を消して（攻撃も受けない）、影から現れて打つ
+//   grab: true（charge だけ。吸血の牙）: 当たると、そこで止まる。外すと、missRest 秒の隙（missVulnerable 倍） / drain: 与えたダメージの、この割合を回復する
 //   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
 //   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
@@ -21,6 +23,7 @@ import * as THREE from '/js/three.module.js';
 import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
+const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
@@ -29,6 +32,7 @@ export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のと�
 export function updateBossAttack(m, t) {
     const { dt, dist, dirX, dirZ, player, scene } = t;
     const st = m.bossAtk ??= { state: 'idle', timer: 0, gap: ATTACK_GAP, cools: {}, used: {}, atk: null, pos: null, dir: null };
+    st.walls = t.colliders;
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
     watchMinions(m, st);
     if (st.state === 'idle') {
@@ -51,6 +55,7 @@ export function updateBossAttack(m, t) {
     if (st.state === 'wind') {
         pose(m, a, 1 - Math.max(0, st.timer) / st.windup);
         if (a.kind === 'charge' && st.timer > a.lock) { st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ); }   // 突進は、走り出す少し前まで、狙い続ける
+        if (a.shadow && st.windup - st.timer > SHADOW_HIDE) m.cloaked = m.untouchable = true;   // 影に沈む
         if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
         if (m.slamMesh && FOLLOW.has(a.kind)) {
             m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
@@ -62,6 +67,7 @@ export function updateBossAttack(m, t) {
             rest(m, st, a.failRest, a.failVulnerable);
         } else if (st.timer <= 0) {
             m.clearSlam();
+            if (a.shadow) { reveal(m); m.x = st.pos.x; m.z = st.pos.z; m.facing = Math.atan2(player.x - m.x, player.z - m.z); }
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
             else {
                 m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
@@ -89,10 +95,24 @@ function watchMinions(m, st) {
     else if (st.hadMinions) { st.hadMinions = false; st.stagger = m.profile.stagger; }
 }
 
+// 影から出て、姿を見せる
+function reveal(m) { m.cloaked = m.untouchable = false; }
+
+// 影の中心: プレイヤーの背後。壁の中なら、壁の手前（プレイヤーに近いほう）へ寄せる
+function behindPlayer(m, player, colliders) {
+    const a = player.angle ?? 0;
+    for (const d of [SHADOW_BEHIND, SHADOW_BEHIND / 2]) {
+        const x = player.x + Math.sin(a) * d, z = player.z + Math.cos(a) * d;
+        if (!m.checkWallCollision(x, z, colliders ?? [])) return { x, z };
+    }
+    return { x: player.x, z: player.z };
+}
+
 // 攻撃をやめて、ふつうの状態に戻す（隙の終わり・マップの移動）
 export function endBossAttack(m) {
     const st = m.bossAtk;
     if (!st || st.state === 'idle') return;
+    if (st.atk?.shadow) reveal(m);
     st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null; st.combo = null;
     m.damageTakenScale = 1; m.baseY = 0; m.guardDown = false;
     flipBoss(m, false);
@@ -135,9 +155,13 @@ function dash(m, st, a, { dt, player, colliders, scene }) {
     m.baseY = Math.abs(Math.sin(m.aiTimer * 16)) * 0.15;
     m.sprite.scale.set(m.baseScaleX * 1.1, m.baseScaleY * 0.92, 1);
     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
-    if (!st.hit && d < a.radius) { st.hit = true; m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, d); }
+    if (!st.hit && d < a.radius) {
+        st.hit = true; m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, d);
+        if (a.grab) { rest(m, st, a.rest, a.vulnerable); return; }
+    }
     if (st.left > 1e-6) return;
     if (st.again) { st.again = false; m.baseY = 0; windUp(m, st, a, a.repeat.windup, player, scene); }   // 向き直って、もう 1 回
+    else if (a.grab) { m.bossNoteHook?.(m, 'miss'); rest(m, st, a.missRest, a.missVulnerable); }
     else rest(m, st, a.rest, a.vulnerable);
 }
 
@@ -173,13 +197,14 @@ function glowOrbs(colors) {
 // 予備動作（sec 秒）に入り、予告を出す
 function windUp(m, st, a, sec, player, scene) {
     st.state = 'wind'; st.timer = st.windup = sec;
-    st.pos = a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
+    st.pos = a.shadow ? behindPlayer(m, player, st.walls) : a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
     if (a.more) {   // まわりの輪（等間隔。向きは毎回変わる）
         const t0 = Math.random() * Math.PI * 2;
         st.pos.more = Array.from({ length: a.more.n }, (_, i) => { const t = t0 + i * Math.PI * 2 / a.more.n; return { x: player.x + Math.cos(t) * a.more.gap, z: player.z + Math.sin(t) * a.more.gap }; });
     }
     m.clearSlam();
     if (a.kind === 'devour') m.bossAttackHook?.(m, { ...a, phase: 'start' }, st.pos, st.dir, 0);
+    if (a.shadow) m.bossNoteHook?.(m, 'shadow');
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
@@ -209,6 +234,7 @@ function windUp(m, st, a, sec, player, scene) {
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
         mesh.add(new THREE.Mesh(new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
         mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
+        if (a.shadow) { mesh.material.color.set(0xdc2626); mesh.children[0].material.color.set(0x05000a); mesh.children[0].material.opacity = 0.85; }   // 黒い影。ふちだけ赤
         for (const o of st.pos.more ?? []) for (const src of [mesh, mesh.children[0]]) {   // まわりの輪（輪は寝かせてあるので、y が -z）
             const c = new THREE.Mesh(src.geometry.clone(), src.material.clone());
             c.position.set(o.x - st.pos.x, -(o.z - st.pos.z), 0); c.renderOrder = -1; mesh.add(c);

@@ -282,6 +282,7 @@ export const combatMethods = {
         m.bossAttackHook = (owner, a, pos, dir, dist) => this.bossAttackLand(owner, a, pos, dir, dist);   // ボスの専用の攻撃（js/game/bossAttack.js）
         m.minionCountHook = (owner) => this.monsters.filter((x) => x.active && x.minionOf === owner).length;
         m.bossWallHook = (owner, a) => this.bossHitsWall(owner, a);
+        m.bossNoteHook = (owner, what) => this.bossNote(owner, what);
         m.attackRollHook = (owner) => this.monsterAttackValue(owner);   // 遠距離攻撃の威力（攻撃のダイスを振る）
     },
 

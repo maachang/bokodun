@@ -41,7 +41,9 @@ export const bossAttackMethods = {
         if (a.kind === 'charge') {
             this.shakeCamera(0.14, 0.3);
             this.sound.playBigExplosion?.();
+            const before = p.hp;
             if (!p.isFalling) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (a.drain) this.bossDrain(owner, a.drain, before - p.hp);
             return;
         }
         if (a.kind === 'summon') {
@@ -66,6 +68,21 @@ export const bossAttackMethods = {
         if (a.pool) for (const o of spots) if (o === pos || !this.isInsideWall(o.x, o.z)) this.spawnBossPool(owner, o.x, o.z, a.radius, a.pool);
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
         if (a.rally) this.rallyMinions(owner, a.rally);
+    },
+
+    // 吸血の牙: 与えたダメージの rate 倍を回復する（体当たりと同じ吸血〔profile.lifesteal〕の分を含めて、rate 倍）
+    bossDrain(owner, rate, damage) {
+        const heal = Math.min(owner.maxHp - owner.hp, Math.round(damage * Math.max(0, rate - (owner.profile?.lifesteal ?? 0))));
+        if (!(heal > 0) || owner.hp <= 0) return;
+        owner.hp += heal;
+        this.particles.spawnBurst(owner.x, owner.floorY + 1.4, owner.z, 0xdc2626, 24, 3);
+        this.addPopup(`血を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
+    },
+
+    // 動きの知らせ: miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    bossNote(owner, what) {
+        if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
 
     // 号令: 生きている手下を、しばらく強める（速さと攻撃）
