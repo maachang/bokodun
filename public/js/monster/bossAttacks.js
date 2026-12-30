@@ -5,6 +5,8 @@
 //       minions: 呼ぶ手下の種類の一覧（順に呼ぶ）。これがあるときは、呼んでも max を超えない間だけ使う / once: 戦いで 1 回だけ
 //     combo（steps の攻撃を、続けて出す。予備動作は、1 つ目が windup 秒、2 つ目からは stepWindup 秒。1 つごとに狙い直す。隙は、全部終わってから）
 //   seq: 0 から始まる順番。同じボスの seq の攻撃は、この順に使う（アークメイジの 炎 → 氷 → 雷） / element: 予備動作で、頭の上に、その属性の色の玉を出す
+//     devour（魂喰い。生きている手下を全部吸い取って、1 体につき最大 HP の heal 倍を回復する。予備動作の間に手下がいなくなると失敗し、failRest 秒の隙〔受けるダメージ failVulnerable 倍〕。手下がいるときだけ使う）
+//   more: { n, gap } は、slam の輪を、まわりに n 個増やす（中心から gap 離す） / pool: { t, dps } は、輪の跡に、沼が残る（js/game/bossPools.js） / homing・life・speed: 追ってくる弾の、曲がる速さ（ラジアン/秒）・消えるまでの秒
 //   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
 //   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
@@ -17,8 +19,8 @@ import * as THREE from '/js/three.module.js';
 import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
-export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
@@ -52,7 +54,11 @@ export function updateBossAttack(m, t) {
             m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
             if (a.kind === 'charge') m.slamMesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         }
-        if (st.timer <= 0) {
+        if (a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) {   // 手下がいなくなった: 失敗
+            m.clearSlam();
+            m.bossAttackHook?.(m, { ...a, phase: 'fail' }, st.pos, st.dir, dist);
+            rest(m, st, a.failRest, a.failVulnerable);
+        } else if (st.timer <= 0) {
             m.clearSlam();
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
             else {
@@ -100,7 +106,7 @@ export function flipBoss(m, on) {
 
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer) {
-    const usable = m.profile.attacks.filter((a) => !a.step && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
+    const usable = m.profile.attacks.filter((a) => !a.step && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)));
@@ -165,8 +171,19 @@ function glowOrbs(colors) {
 function windUp(m, st, a, sec, player, scene) {
     st.state = 'wind'; st.timer = st.windup = sec;
     st.pos = a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
+    if (a.more) {   // まわりの輪（等間隔。向きは毎回変わる）
+        const t0 = Math.random() * Math.PI * 2;
+        st.pos.more = Array.from({ length: a.more.n }, (_, i) => { const t = t0 + i * Math.PI * 2 / a.more.n; return { x: player.x + Math.cos(t) * a.more.gap, z: player.z + Math.sin(t) * a.more.gap }; });
+    }
     m.clearSlam();
+    if (a.kind === 'devour') m.bossAttackHook?.(m, { ...a, phase: 'start' }, st.pos, st.dir, 0);
     if (!scene || a.kind === 'summon') return;
+    if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
+        const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
+        core.add(glow); scene.add(core); m.orbMesh = core;
+        placeOrb(m, 0);
+    }
+    if (a.kind === 'devour') return;
     let mesh;
     if (a.kind === 'rock') {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
@@ -189,14 +206,13 @@ function windUp(m, st, a, sec, player, scene) {
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
         mesh.add(new THREE.Mesh(new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
         mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
+        for (const o of st.pos.more ?? []) for (const src of [mesh, mesh.children[0]]) {   // まわりの輪（輪は寝かせてあるので、y が -z）
+            const c = new THREE.Mesh(src.geometry.clone(), src.material.clone());
+            c.position.set(o.x - st.pos.x, -(o.z - st.pos.z), 0); c.renderOrder = -1; mesh.add(c);
+        }
         if (a.fall === 'arrows') mesh.add(...makeFallingArrows(a.radius));
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(st.pos.x, (a.kind === 'slam' ? (player.floorY ?? m.floorY) : m.floorY) + 0.08, st.pos.z);
-    }
-    if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
-        const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
-        core.add(glow); scene.add(core); m.orbMesh = core;
-        placeOrb(m, 0);
     }
     scene.add(mesh); m.slamMesh = mesh;   // 倒れたとき・マップを移るときに、clearSlam が消す
 }

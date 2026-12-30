@@ -21,7 +21,7 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
-        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb。なければ岩）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark。なければ岩）
         this.inflict = options.inflict || null;      // 当たったときの状態異常 { type, chance, t, dps }
         this.volley = options.volley || null;        // 一緒に投げた物どうしで共有する印（当たるのは、1 つまで）
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
@@ -30,6 +30,8 @@ export class Projectile {
         this.radius = options.radius ?? ((this.type === 'arrow') ? 0.25 : 0.45);
         this.active = true;
         this.lifeTime = (this.type === 'arrow') ? 2.0 : 3.5;
+        if (options.life) this.lifeTime = options.life;
+        this.homing = options.homing || 0;           // 追ってくる弾の、曲がる速さ（ラジアン/秒）
         this.trailTimer = 0;
         this.isDropping = false;
         this.dropVelocityY = 0;
@@ -112,6 +114,7 @@ export class Projectile {
             this.mesh.add(this.aura);
             if (this.shape === 'axe') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
             if (this.shape === 'needle') { this.color = 0xa3e635; this.trailColor = 0x84cc16; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
+            if (this.shape === 'dark') { this.color = 0x9333ea; this.trailColor = 0x7e22ce; }
             if (this.shape === 'orb') { this.color = 0xa855f7; this.trailColor = 0xd8b4fe; }
             if (this.shape === 'ice') { this.color = 0x8fdcff; this.trailColor = 0xc8f1ff; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
         } else {
@@ -195,6 +198,14 @@ export class Projectile {
         this.y = y;
         this.vy = vy;
         this.mesh.position.y = y;
+    }
+
+    // 相手（高さ y）のほうへ、少しずつ曲がる（homing のある弾だけ）
+    steer(target, y, dt) {
+        const want = Math.atan2(target.x - this.x, target.z - this.z), now = Math.atan2(this.dirX, this.dirZ);
+        const diff = Math.atan2(Math.sin(want - now), Math.cos(want - now)), max = this.homing * dt, t = now + Math.max(-max, Math.min(max, diff));
+        this.dirX = Math.sin(t); this.dirZ = Math.cos(t);
+        this.vy = Math.max(-2, Math.min(2, (y - this.y) * 2));
     }
 
     update(dt, colliders, particles) {

@@ -35,8 +35,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
         for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
         for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
@@ -411,4 +411,50 @@ test('号令: 手下だけを 6 秒強める（速さと攻撃 1.3 倍）。召�
     g.bossAttackLand(own, GE('legion'), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); assert.deepEqual(called, [['goblin_soldier', 4], ['goblin_archer', 4]]);
     const s = boss(null, 'goblin_soldier'), t = boss(null, 'goblin_soldier'); for (const x of [s, t]) { x.m.speed = 2; x.m.baseSpeed = 2; } s.m.rally = { t: 6, rate: 1.3 };
     s.run(P(0, 9), 1); t.run(P(0, 9), 1); assert.ok(s.m.z > t.m.z * 1.2, `${s.m.z} > ${t.m.z}`); s.run(P(0, 30), 5.2); assert.equal(s.m.rally, null);
+});
+
+// ---- リッチ（2026-12-30）----
+const LI = (id) => defs.lich.attacks.find((a) => a.id === id), L = (n = 0, only) => { const e = boss(only, 'lich'); e.men = n; e.m.minionCountHook = () => e.men; e.m.ward = null; e.m.speed = e.m.baseSpeed = 0; e.m.bossAttackHook = (o, a, pos, d) => e.log.push({ id: a.id + (a.phase ? `:${a.phase}` : ''), t: e.m.clock, pos: { ...pos }, a }); return e; };
+const { bossPoolMethods } = await import(path.join(dir, 'game/bossPools.js'));
+
+test('リッチ: 最初は死者召喚。魂喰いは、手下がいて、HP が 9 割未満のときだけ。冥府の沼は HP 半分で必ず 1 回', () => {
+    const e = L(0), p = P(0, 4); assert.equal(e.m.profile.slam, undefined); assert.ok(!e.m.profile.summon);
+    e.m.hp = e.m.maxHp * 0.8; e.run(p, 30); assert.equal(e.log[0].id, 'raise'); assert.ok(!e.log.some((l) => /devour|abyss/.test(l.id)), '手下がいない');
+    const f = L(2); f.run(p, 30); assert.ok(!f.log.some((l) => /devour|raise/.test(l.id)), 'HP が満タン近く・手下が多い');
+    f.m.hp = f.m.maxHp * 0.4; const n = f.log.length; f.run(p, 6); assert.ok(f.log.slice(n, n + 3).some((l) => l.id === 'abyss')); f.run(p, 25); assert.ok(f.log.some((l) => l.id === 'devour'));
+});
+
+test('魂喰い: 2 秒後に吸い取る。予備動作の間に手下がいなくなると、失敗して 2.5 秒の隙（1.5 倍）。玉は残らない', () => {
+    const ok = L(2, 'devour'), p = P(0, 6); ok.m.hp = ok.m.maxHp * 0.5; ok.run(p, ATTACK_GAP + 0.1); assert.ok(ok.m.orbMesh); ok.run(p, 2.0); assert.deepEqual(ok.log.map((l) => l.id), ['devour:start', 'devour']); assert.equal(ok.scene.items.size, 0);
+    const ng = L(2, 'devour'); ng.m.hp = ng.m.maxHp * 0.5; ng.run(p, ATTACK_GAP + 1); ng.men = 0; ng.run(p, 0.1); assert.deepEqual(ng.log.map((l) => l.id), ['devour:start', 'devour:fail']);
+    assert.equal(ng.m.damageTakenScale, 1.5); assert.equal(ng.scene.items.size, 0); ng.run(p, 2.2); assert.equal(ng.m.bossAtk.state, 'rest'); ng.run(p, 0.4); assert.equal(ng.m.damageTakenScale, 1);
+});
+
+const poolGame = (x, z) => { const pop = []; const g = Object.assign(Object.create({ ...combatMethods, ...bossAttackMethods, ...bossPoolMethods }), { player: { ...P(x, z), hp: 100 }, monsters: [], pop, bossPools: [], scene: { n: 0, add() { this.n++; }, remove() { this.n--; } }, sound: {}, shakeCamera() {}, particles: { spawnBurst() {} }, isFloating: () => false, isInsideWall: () => false, addPopup: (t) => pop.push(t), playerDie: (t) => pop.push(t), hits: 0, dealSlam() { this.hits++; } }); return g; };
+
+test('冥府の沼: 輪は 4 つで、すき間がある。どれに入っても当たるのは 1 回。跡に、沼が 4 つ残る', () => {
+    const e = L(2, 'abyss'); e.m.hp = e.m.maxHp * 0.4; e.run(P(0, 6), ATTACK_GAP + 1.7); const pos = e.log[0].pos; assert.equal(pos.more.length, 3); for (const o of pos.more) assert.ok(Math.abs(Math.hypot(o.x, o.z - 6) - 7) < 1e-6); assert.equal(e.scene.items.size, 0);
+    const own = { active: true }, at = (o) => { const g = poolGame(o.x, o.z); g.bossAttackLand(own, LI('abyss'), pos, { x: 0, z: 1 }, 5); return g; };
+    for (const o of [pos, ...pos.more]) { const g = at(o); assert.equal(g.hits, 1); assert.equal(g.bossPools.length, 4); }
+    const [a, b] = pos.more; assert.equal(at({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }).hits, 0, '外の輪の間は、すき間');
+});
+
+test('沼: 入っている間だけ毎秒 4。重なっても 1 つ分。浮遊中は受けない。8 秒で消え、作った敵が倒れても消える', () => {
+    const own = { active: true }, make = () => { const g = poolGame(0, 0); for (let i = 0; i < 2; i++) g.spawnBossPool(own, 0, 0, 3.4, { t: 8, dps: 4 }); return g; }, run = (g, s) => { for (let t = 0; t < s - 1e-9; t += 0.05) g.updateBossPools(0.05); };
+    const g = make(); run(g, 2); assert.equal(g.player.hp, 92); g.player.x = 5; run(g, 2); assert.equal(g.player.hp, 92); run(g, 4.2); assert.equal(g.bossPools.length, 0); assert.equal(g.scene.n, 0);
+    const f = make(); f.isFloating = () => true; run(f, 2); assert.equal(f.player.hp, 100); own.active = false; run(f, 0.1); assert.equal(f.bossPools.length, 0); own.active = true;
+    const d = make(); d.player.hp = 1; run(d, 0.1); assert.ok(d.pop.some((t) => /力尽きた/.test(t)));
+});
+
+test('魂喰いの回復: 手下 1 体につき最大 HP の 5%。自分の手下だけを吸い取り、最大 HP は超えない', () => {
+    const g = poolGame(0, 9), own = { active: true, hp: 500, maxHp: 1000, x: 0, z: 0, floorY: 0 }, men = [1, 2].map(() => ({ active: true, minionOf: own, x: 0, z: 0 })), other = { active: true }; g.monsters = [...men, other];
+    g.devourMinions(own, { ...LI('devour'), phase: 'start' }); assert.equal(men[0].drain, 2); assert.equal(own.hp, 500);
+    g.devourMinions(own, LI('devour')); assert.equal(own.hp, 600); assert.ok(men.every((m) => !m.active) && other.active); own.hp = 990; men[0].active = true; g.devourMinions(own, LI('devour')); assert.equal(own.hp, 1000);
+});
+
+test('闇弾: 追ってくるが、急には曲がれない。4 秒で消え、壁に当たっても消える', () => {
+    const shot = () => { const g = Object.assign(Object.create(bossAttackMethods), { player: P(0, 12), projectiles: [], scene: { add() {} }, sound: {}, monsterAttackValue: () => 100 }); g.bossAttackLand({ x: 0, z: 0, floorY: 0, baseScaleY: 2.6 }, LI('darkball'), { x: 0, z: 0 }, { x: 0, z: 1 }, 12); return g.projectiles[0]; };
+    const fly = (b, p, s, walls = []) => { for (let t = 0; t < s && b.active; t += DT) { b.steer(p, 1, DT); b.update(DT, walls, null); } return b; };
+    const b = fly(shot(), P(12, 6), 1); assert.ok(b.dirX > 0.7, '追ってくる'); assert.equal(b.damage, 110); const c = shot(); c.steer(P(0, -9), 1, 0.1); assert.ok(c.dirZ > 0.98, '急には、振り向けない');
+    assert.equal(fly(shot(), P(0, 90), 3.9).active, true); assert.equal(fly(shot(), P(0, 90), 4.1).active, false); assert.equal(fly(shot(), P(0, 12), 2, [{ minX: -2, maxX: 2, minZ: 4, maxZ: 5 }]).active, false);
 });

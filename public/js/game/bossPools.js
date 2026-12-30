@@ -1,0 +1,62 @@
+// 床に残る、黒い沼（リッチの「死の沼」「冥府の沼」。enemies.json の attacks の pool: { t: 残る秒, dps: 毎秒のダメージ }）と、「魂喰い」。GameEngine のメソッド（this は GameEngine）
+//   沼: 中にいる間、0.5 秒ごとにダメージ（防具では減らない）。重なっていても、1 つ分。浮遊中は受けない。沼を作った敵が倒れると、消える。数値は仮（docs/enemy-spec.md）
+import * as THREE from '/js/three.module.js';
+
+const TICK = 0.5, FADE = 1;   // ダメージの間隔・消える前に薄くなる秒数
+
+export const bossPoolMethods = {
+    spawnBossPool(owner, x, z, radius, { t, dps }) {
+        const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.MeshBasicMaterial({ color: 0x1b0730, transparent: true, opacity: 0.85, depthWrite: false }));
+        mesh.add(new THREE.Mesh(new THREE.RingGeometry(radius * 0.93, radius, 40), new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.9, depthWrite: false })));
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(x, (this.player.floorY ?? 0) + 0.05, z);
+        mesh.renderOrder = mesh.children[0].renderOrder = -2;   // 攻撃の予告（赤い輪）と、敵の絵より先に描く
+        this.scene.add(mesh);
+        (this.bossPools ??= []).push({ owner, x, z, radius, t, dps, mesh, bubble: 0 });
+    },
+
+    updateBossPools(dt) {
+        const p = this.player, pools = this.bossPools ?? [];
+        if (!pools.length) return;
+        let inside = null;
+        for (const o of pools) {
+            o.t -= dt; o.bubble -= dt;
+            if (!o.owner.active) o.t = Math.min(o.t, 0);
+            const k = Math.max(0, Math.min(1, o.t / FADE));
+            o.mesh.material.opacity = 0.85 * k; o.mesh.children[0].material.opacity = 0.9 * k;
+            if (o.bubble <= 0 && o.t > 0) {   // ぶくぶくと、泡が立つ
+                const a = Math.random() * Math.PI * 2, r = Math.random() * o.radius * 0.8;
+                o.bubble = 0.25;
+                this.particles.spawnBurst(o.x + Math.cos(a) * r, o.mesh.position.y + 0.1, o.z + Math.sin(a) * r, 0x9333ea, 2, 1.2);
+            }
+            if (o.t > 0 && Math.hypot(p.x - o.x, p.z - o.z) <= o.radius && (!inside || o.dps > inside.dps)) inside = o;
+        }
+        for (const o of pools) if (o.t <= 0) { this.scene.remove(o.mesh); for (const m of [o.mesh, ...o.mesh.children]) { m.geometry.dispose(); m.material.dispose(); } }
+        this.bossPools = pools.filter((o) => o.t > 0);
+        if (!inside || p.isFalling || p.dying || p.hp <= 0 || this.isFloating()) { this.poolTick = 0; return; }
+        this.poolTick = (this.poolTick ?? 0) - dt;
+        if (this.poolTick > 0) return;
+        this.poolTick += TICK;
+        const dmg = Math.max(1, Math.round(inside.dps * TICK));
+        p.hp = Math.max(0, p.hp - dmg);
+        this.sound.playHurt?.();
+        this.addPopup(`黒い沼 -${dmg}`, '#c084fc');
+        if (p.hp <= 0) this.playerDie('黒い沼で力尽きた…');
+    },
+
+    // 魂喰い: a.phase が start（始めた。手下が紫に光る）・fail（手下がいなくなって失敗）・なし（手下を全部吸い取って、回復）。吸い取った手下は、経験値・ドロップなし
+    devourMinions(owner, a) {
+        const men = this.monsters.filter((x) => x.active && x.minionOf === owner);
+        if (a.phase === 'start') {
+            for (const x of men) x.drain = a.windup;
+            this.addPopup('魂を喰らおうとしている！ 手下を倒せ！', '#f5d0fe', owner.x, owner.z, undefined, 1800);
+        } else if (a.phase === 'fail') this.addPopup('魂喰いに失敗した！ 今だ！', '#fde68a', owner.x, owner.z);
+        else {
+            for (const x of men) { x.hp = 0; x.active = false; this.particles.spawnBurst(x.x, (x.floorY ?? 0) + 1, x.z, 0x9333ea, 20, 4); }
+            const heal = Math.min(owner.maxHp - owner.hp, Math.round(owner.maxHp * a.heal * men.length));
+            owner.hp += heal;
+            this.particles.spawnBurst(owner.x, owner.floorY + 1.2, owner.z, 0xc084fc, 30, 4);
+            this.addPopup(`魂喰い HP +${heal}`, '#c084fc', owner.x, owner.z);
+        }
+    }
+};

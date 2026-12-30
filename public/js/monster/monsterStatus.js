@@ -23,6 +23,7 @@ export const monsterStatusMethods = {
     },
 
     updateStatus(dt) {
+        if (this.drain > 0) this.drain -= dt;   // 魂喰いで、吸い取られている手下（js/game/bossPools.js）
         if (this.rally && (this.rally.t -= dt) <= 0) this.rally = null;   // 号令で勢いづいた手下（js/game/bossAttack.js）
         if (this.burnTimer > 0) {
             this.burnTimer -= dt;
@@ -116,7 +117,7 @@ export const monsterStatusMethods = {
     // 死亡演出の更新。終了（スプライトを消してよい）なら true を返す
     //   0〜0.1秒: 白フラッシュ / 0.1〜0.7秒: 横倒し（飛行の敵は先に落下） / 0.7〜1.3秒: 半透明になって消える
     updateDeath(dt) {
-        if (this.slamMesh) this.clearSlam();
+        if (this.slamMesh || this.orbMesh) this.clearSlam();
         if (this.flipped) flipBoss(this, false);
         if (this.sparks) this.clearSparkle();
         this.clearWard();

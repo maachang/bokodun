@@ -48,6 +48,7 @@ export const mapLoadMethods = {
         this.colliders = [];
         this.monsters = []; this.wildReset?.();   // 外のマップに湧く敵（js/game/wildSpawn.js）
         this.projectiles = [];
+        this.bossPools = [];   // ボスの残した沼（js/game/bossPools.js）
         this.gatherPoints = [];   // 採取ポイント（js/game/gather.js）
         this.dropItems = [];   // 落ちたドロップ（js/game/dropItems.js。出る前に stashDrops で、マップごとに覚えてある）
         this.portals = [];   // ポータル（次のマップへの入口）。マップに複数置ける

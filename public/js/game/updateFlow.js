@@ -84,6 +84,7 @@ export const updateFlowMethods = {
     updateProjectiles(dt) {
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const p = this.projectiles[i];
+            if (p.homing) p.steer(this.player, (this.player.floorY ?? 0) + 1.0, dt);   // 闇弾（リッチ）
             p.update(dt, this.colliders, this.particles);
 
             // 起伏のあるマップ: 弾が、地面（崖の面・斜面）にぶつかったら消える

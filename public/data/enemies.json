@@ -2704,6 +2704,16 @@
       "barrier",
       "silence"
     ],
+    "slam": false,
+    "summon": false,
+    "attacks": [
+      {"id": "raise", "kind": "summon", "name": "死者召喚", "first": true, "range": 40, "windup": 1.2, "minions": ["skeleton"], "count": 2, "max": 3, "cool": 15, "rest": 0.8},
+      {"id": "abyss", "kind": "slam", "element": "dark", "name": "冥府の沼", "below": 0.5, "first": true, "range": 20, "windup": 1.5, "radius": 3.4, "more": {"n": 3, "gap": 7}, "mult": 1.0, "knock": 0.8, "regenDelay": 6, "inflict": {"type": "silence", "chance": 0.4, "t": 4}, "pool": {"t": 5, "dps": 4}, "cool": 18, "rest": 1.2},
+      {"id": "staff", "kind": "fan", "name": "杖打ち", "range": 5, "windup": 0.7, "radius": 6, "arc": 120, "mult": 1.2, "knock": 1.2, "cool": 3.5, "rest": 1.0, "vulnerable": 1.3},
+      {"id": "darkball", "kind": "rock", "shape": "dark", "name": "闇弾", "min": 8, "range": 20, "windup": 0.8, "radius": 0.6, "speed": 6, "homing": 1.4, "life": 4, "mult": 1.1, "inflict": {"type": "curse", "chance": 0.4, "t": 8, "scale": 0.7}, "cool": 7, "rest": 0.6},
+      {"id": "swamp", "kind": "slam", "element": "dark", "name": "死の沼", "min": 6, "range": 20, "windup": 1.1, "radius": 3.4, "mult": 1.0, "knock": 0.8, "regenDelay": 6, "inflict": {"type": "silence", "chance": 0.4, "t": 4}, "pool": {"t": 5, "dps": 4}, "cool": 10, "rest": 0.9},
+      {"id": "devour", "kind": "devour", "element": "dark", "name": "魂喰い", "below": 0.9, "range": 40, "windup": 2.0, "heal": 0.05, "cool": 12, "rest": 0.8, "failRest": 2.5, "failVulnerable": 1.5}
+    ],
     "stats": {
       "level": 60,
       "hp": 729,

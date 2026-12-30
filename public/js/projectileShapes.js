@@ -133,8 +133,16 @@ export function makeOrb(size) {
     return orb;
 }
 
+// 闇弾（リッチ）: 黒紫の大きな玉。暗い芯を、紫の光と、とげが包む
+export function makeDark(size) {
+    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.7, 1), new THREE.MeshBasicMaterial({ color: 0x1b0730 }));
+    ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.45, depthWrite: false })));
+    ball.add(new THREE.Mesh(new THREE.OctahedronGeometry(size * 1.15, 0), new THREE.MeshBasicMaterial({ color: 0xc084fc, wireframe: true })));
+    return ball;
+}
+
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

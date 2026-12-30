@@ -34,6 +34,7 @@ export const bossAttackMethods = {
             this.addPopup('手下を失って、ひるんだ！ 今だ！', '#fde68a', owner.x, owner.z);
             return;
         }
+        if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
         const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
@@ -58,7 +59,10 @@ export const bossAttackMethods = {
             return;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
-        this.slamAttack(owner, pos, a.radius, a.mult, opt);
+        const spots = [pos, ...(pos.more ?? [])];
+        const at = spots.find((o) => Math.hypot(this.player.x - o.x, this.player.z - o.z) <= a.radius) ?? pos;   // 輪がいくつあっても、当たるのは 1 回
+        this.slamAttack(owner, at, a.radius, a.mult, opt);
+        if (a.pool) for (const o of spots) if (o === pos || !this.isInsideWall(o.x, o.z)) this.spawnBossPool(owner, o.x, o.z, a.radius, a.pool);
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
         if (a.rally) this.rallyMinions(owner, a.rally);
     },
@@ -117,7 +121,7 @@ export const bossAttackMethods = {
         const from = owner.floorY + owner.baseScaleY * 0.7, to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 ? { hit: false } : null;
         for (let i = 0; i < n; i++) {   // count 個を、狙った向きを中心に、spread 度ずつ開く
             const t = Math.atan2(dir.x, dir.z) + (i - (n - 1) / 2) * (a.spread ?? 0) * Math.PI / 180;
-            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, volley, sourceMonster: owner });
+            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, homing: a.homing, life: a.life, volley, sourceMonster: owner });
             rock.setHeight(from, Math.max(-9, Math.min(9, (to - from) / Math.max(0.2, dist / a.speed))));
             this.projectiles.push(rock);
             this.scene.add(rock.mesh);
