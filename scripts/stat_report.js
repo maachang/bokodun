@@ -43,7 +43,8 @@ const magicBonus = (lv, job) => Math.floor(lv * mj(job, 'BonusMax', C.magic.bonu
 function magicCost(sp, stat, lv, job) {
     const M = stat + lv * mj(job, 'LevelCoef', C.magic.levelCoef), base = Math.round(sp.weight * C.magic.costCoef[sp.costType]);
     const mul = Math.min(C.magic.costCeil, Math.max(mj(job, 'CostFloor', C.magic.costFloor), sp.weight / (M * C.magic.costDivisor)));
-    return Math.max(1, Math.round(base * mul));
+    const L = C.magic.levelCost, up = sp.kind === 'attack' ? 1 + ((L.maxByType[sp.costType] ?? L.max) - 1) * Math.max(0, Math.min(1, (lv - L.from) / (L.to - L.from))) : 1;   // 攻撃魔法は、レベルで増える
+    return Math.max(1, Math.round(Math.round(base * mul) * up));
 }
 function magicFail(sp, stat, lv, job) {
     const M = stat + lv * mj(job, 'LevelCoef', C.magic.levelCoef), F = C.magic.fail;

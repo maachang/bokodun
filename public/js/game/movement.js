@@ -289,7 +289,7 @@ export const movementMethods = {
         if (isCharging) this.useStamina(this.staminaCost('attack', this.weaponWeight(weapon)));   // 攻撃 1 回の消費（当たっても外れても）
 
         if (isCharging) {
-            // Normal charge: Mutual damage (player takes half, enemy takes standard)
+            // Normal charge: Mutual damage (player takes half, enemy takes standard)。反撃の割合は combat.json の bumpCounter（ボスは小さい）
             const atk = this.rollWeaponAttack(weapon);   // ミス・1 ゾロ・クリティカルは、式（rules.js）で決まる
             let pDmg = atk.damage;
             // ブラックダイヤモンド: 突進が当たった（ミス・ファンブルでない）とき、通常攻撃をもう一度判定して足す（クリティカルなし。ミス・1 ゾロはある）
@@ -298,7 +298,7 @@ export const movementMethods = {
             pDmg = this.breakBonus?.(weapon, monster, pDmg + bonus) ?? pDmg + bonus;   // 体勢を崩した敵への上乗せ（js/game/bossGear.js）
             pDmg = this.wildDealt?.(monster, pDmg) ?? pDmg;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
             if (monster.isDashing) monster.dashHit = true;   // 突進が当たった（よけられていない）
-            const mDmg = Math.floor(this.monsterAttackValue(monster) * 0.5 * (monster.isDashing ? 1.5 : 1) * (monster.hitScale ?? 1));
+            const mDmg = Math.floor(this.monsterAttackValue(monster) * this.rules.combat.bumpCounter[monster.isBoss ? 'boss' : 'normal'] * (monster.isDashing ? 1.5 : 1) * (monster.hitScale ?? 1));
             const crit = atk.kind === 'crit';
 
             this.sound.playAttack(heavySound);

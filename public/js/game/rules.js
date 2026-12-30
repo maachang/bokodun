@@ -226,12 +226,19 @@ export function magicBonus(defs, lv, job) {
     return Math.floor(lv * mj(defs, job, 'BonusMax', defs.combat.magic.bonusMax) / defs.combat.levelBonus.maxLevel);
 }
 
-/** 消費 MP ＝ max(1, round(基本消費 × clamp(重さ ÷ (M × 2), 下限, 3))）。基本消費 ＝ round(重さ × 種類の係数) */
+/** 攻撃魔法の消費 MP に掛ける、レベルの倍率（回復・補助は 1）。spell は、呪文の定義（magicKind）でも、magic.json の行（kind）でもよい */
+export function magicLevelCost(defs, spell, lv) {
+    const c = defs.combat.magic.levelCost;
+    if (!c || (spell.magicKind ?? spell.kind) !== 'attack') return 1;
+    return 1 + ((c.maxByType?.[spell.costType] ?? c.max) - 1) * clamp((lv - c.from) / (c.to - c.from), 0, 1);
+}
+
+/** 消費 MP ＝ max(1, round(基本消費 × clamp(重さ ÷ (M × 2), 下限, 3))）。基本消費 ＝ round(重さ × 種類の係数)。攻撃魔法は、そのあとレベルの倍率を掛けて、もう一度丸める */
 export function magicCost(defs, spell, stat, lv, job) {
     const c = defs.combat.magic, M = magicPower(defs, stat, lv, job);
     const base = Math.round(spell.weight * c.costCoef[spell.costType]);
     const mul = Math.min(c.costCeil, Math.max(mj(defs, job, 'CostFloor', c.costFloor), spell.weight / (M * c.costDivisor)));
-    return Math.max(1, Math.round(base * mul));
+    return Math.max(1, Math.round(Math.round(base * mul) * magicLevelCost(defs, spell, lv)));
 }
 
 /** 発動の失敗率（%）。重い魔法ほど高く、魔法力が高いほど低い */

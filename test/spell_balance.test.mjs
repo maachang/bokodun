@@ -33,3 +33,14 @@ test('MP の自然回復は、レベルで上がり、弾の魔法の連射に�
         for (const id of ['magic_bolt', 'fire', 'thunder_bolt', 'air_cutter', 'ice_javelin']) assert.ok(R.magicCost(D, spells[id], ab.intel, lv, jd) / items[id].cooldown > rg, `Lv${lv} ${id}: 連射すると減る`);
     }
 });
+
+test('攻撃魔法の消費 MP は、Lv20 まで同じで、Lv60 の 2.5 倍（範囲魔法は 1.5 倍）まで増える。回復・補助は増えない', () => {
+    const D = { ...defs, combat: { ...defs.combat, magic: { ...defs.combat.magic, levelCost: null } } }, jd = defs.jobs.wizard;
+    const up = (id, lv) => [R.magicCost(D, spells[id], 22, lv, jd), R.magicCost(defs, spells[id], 22, lv, jd)];
+    for (const [lv, k] of [[1, 1], [20, 1], [40, 1.75], [60, 2.5], [80, 2.5], [99, 2.5]]) {
+        assert.equal(R.magicLevelCost(defs, spells.fire, lv), k); const [a, b] = up('thunder_bolt', lv); assert.equal(b, Math.round(a * k), `Lv${lv}`);
+        for (const [id, s] of Object.entries(spells)) if (s.kind !== 'attack') { const [x, y] = up(id, lv); assert.equal(x, y, `${id} Lv${lv}`); }
+    }
+    for (const [lv, k] of [[20, 1], [40, 1.25], [60, 1.5], [99, 1.5]]) assert.equal(R.magicLevelCost(defs, spells.holy, lv), k); assert.equal(spells.holy.costType, 'area');
+    assert.equal(R.magicLevelCost(defs, { magicKind: 'attack', kind: 'spell' }, 60), 2.5); assert.equal(up('thunder_bolt', 60)[1], 10);
+});

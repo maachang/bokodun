@@ -553,3 +553,9 @@ test('地割れ: 1.25〜3.75 マスだけ当たる。懐と、遠くは安全。
 test('岩盤投げ: 離れていると 2 個。1 個ごとに狙い直す', () => {
     const e = Og(true, 'slabs', 'slab'), p = P(0, 12); e.run(p, ATTACK_GAP + 1.05); p.x = 12; p.z = 0; e.run(p, 0.7); const s = e.log.filter((l) => l.id === 'slab'); assert.equal(s.length, 2); assert.ok(s[0].dir.z > 0.9 && s[1].dir.x > 0.9); const n = Og(true, 'slabs', 'slab'); n.run(P(0, 6), 5); assert.equal(n.log.length, 0);
 });
+
+test('突進で殴ったときの反撃: ボスは 0.3 倍、ふつうの敵は 0.5 倍', async () => {
+    const { movementMethods } = await import(path.join(dir, 'game/movement.js')), rules = { combat: JSON.parse(fs.readFileSync('public/data/combat.json', 'utf-8')) };
+    const took = (isBoss) => { let d = null; const g = { rules, player: {}, weaponClasses: {}, sound: { playAttack() {} }, getMeleeItem: () => null, isChargingAt: () => true, isHoveringDiver: () => false, useStamina() {}, staminaCost: () => 0, weaponWeight: () => 1, rollWeaponAttack: () => ({ damage: 0, kind: 'miss' }), accEffectsOf: () => [], monsterAttackValue: () => 100, playerTakeDamage: (n) => { d = n; }, addPopup() {}, notifyEnemyEngaged() {} }; movementMethods.resolveYsBump.call(g, { isBoss, x: 0, z: 0 }, 0, 1, 1); return d; };
+    assert.equal(took(true), 30); assert.equal(took(false), 50);
+});
