@@ -1,18 +1,19 @@
 // 床に残る、黒い沼（リッチの「死の沼」「冥府の沼」。enemies.json の attacks の pool: { t: 残る秒, dps: 毎秒のダメージ }）と、「魂喰い」。GameEngine のメソッド（this は GameEngine）
+//   slow: 墨だまり（クラーケン）。ダメージはなく、上にいる間、足がこの倍率まで遅くなる
 //   沼: 中にいる間、0.5 秒ごとにダメージ（防具では減らない）。重なっていても、1 つ分。浮遊中は受けない。沼を作った敵が倒れると、消える。数値は仮（docs/enemy-spec.md）
 import * as THREE from '/js/three.module.js';
 
 const TICK = 0.5, FADE = 1;   // ダメージの間隔・消える前に薄くなる秒数
 
 export const bossPoolMethods = {
-    spawnBossPool(owner, x, z, radius, { t, dps }) {
-        const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.MeshBasicMaterial({ color: 0x1b0730, transparent: true, opacity: 0.85, depthWrite: false }));
-        mesh.add(new THREE.Mesh(new THREE.RingGeometry(radius * 0.93, radius, 40), new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.9, depthWrite: false })));
+    spawnBossPool(owner, x, z, radius, { t, dps, slow }) {
+        const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.MeshBasicMaterial({ color: slow ? 0x07070c : 0x1b0730, transparent: true, opacity: 0.85, depthWrite: false }));
+        mesh.add(new THREE.Mesh(new THREE.RingGeometry(radius * 0.93, radius, 40), new THREE.MeshBasicMaterial({ color: slow ? 0x475569 : 0x9333ea, transparent: true, opacity: 0.9, depthWrite: false })));
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(x, (this.player.floorY ?? 0) + 0.05, z);
         mesh.renderOrder = mesh.children[0].renderOrder = -2;   // 攻撃の予告（赤い輪）と、敵の絵より先に描く
         this.scene.add(mesh);
-        (this.bossPools ??= []).push({ owner, x, z, radius, t, dps, mesh, bubble: 0 });
+        (this.bossPools ??= []).push({ owner, x, z, radius, t, dps: dps ?? 0, slow, mesh, bubble: 0 });
     },
 
     updateBossPools(dt) {
@@ -30,10 +31,11 @@ export const bossPoolMethods = {
                 this.particles.spawnBurst(o.x + Math.cos(a) * r, o.mesh.position.y + 0.1, o.z + Math.sin(a) * r, 0x9333ea, 2, 1.2);
             }
             if (o.t > 0 && Math.hypot(p.x - o.x, p.z - o.z) <= o.radius && (!inside || o.dps > inside.dps)) inside = o;
+            if (inside?.slow && !p.isFalling && !this.isFloating() && !this.isStatusImmune?.('slow')) (p.status ??= {}).slow = { ...p.status?.slow, t: Math.max(p.status?.slow?.t ?? 0, 0.3), scale: inside.slow };   // 墨だまり: 上にいる間だけ、足が遅い
         }
         for (const o of pools) if (o.t <= 0) { this.scene.remove(o.mesh); for (const m of [o.mesh, ...o.mesh.children]) { m.geometry.dispose(); m.material.dispose(); } }
         this.bossPools = pools.filter((o) => o.t > 0);
-        if (!inside || p.isFalling || p.dying || p.hp <= 0 || this.isFloating()) { this.poolTick = 0; return; }
+        if (!inside?.dps || p.isFalling || p.dying || p.hp <= 0 || this.isFloating()) { this.poolTick = 0; return; }
         this.poolTick = (this.poolTick ?? 0) - dt;
         if (this.poolTick > 0) return;
         this.poolTick += TICK;

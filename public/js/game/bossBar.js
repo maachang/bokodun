@@ -22,7 +22,7 @@ export const bossBarMethods = {
         this._bossBarT = (this._bossBarT ?? 0) - dt;
         if (this._bossBarT > 0) return;
         this._bossBarT = BOSS_BAR_INTERVAL;
-        const list = this.bossBarChoose().map((m) => {
+        const list = this.krakenBar?.() ?? this.bossBarChoose().map((m) => {
             const note = this.doomText?.(m);   // 死の宣告の残り（js/game/bossDoom.js）
             return { name: m.name, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp, ...(note ? { note } : {}) };
         });

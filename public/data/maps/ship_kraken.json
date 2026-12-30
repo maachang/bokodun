@@ -1,0 +1,113 @@
+{
+ "id": "ship_kraken",
+ "name": "嵐の船の上",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "spawn": {
+  "x": 7,
+  "z": 13,
+  "angle": -1.5708
+ },
+ "environment": {
+  "floorType": "deck",
+  "hasCeiling": false,
+  "ambientLight": 7106688,
+  "directionalLight": 11056328,
+  "fogColor": 5858159,
+  "fogNear": 40,
+  "fogFar": 100,
+  "visibility": 1.0,
+  "skyColor": 4871264,
+  "weather": "storm"
+ },
+ "heightStep": 1.0,
+ "cliffTexture": "woodWall",
+ "legend": {
+  "s": "sea",
+  "B": "barrel_out",
+  "X": "crate_out"
+ },
+ "ship": [
+  {
+   "cols": [
+    4,
+    10
+   ],
+   "mast": [
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     12
+    ]
+   ],
+   "sail": "#ece4d0",
+   "wood": "#b08a5a",
+   "bow": [
+    7,
+    4
+   ]
+  }
+ ],
+ "planks": [],
+ "npcs": [
+  {
+   "id": "ferryman_ship",
+   "x": 6,
+   "z": 18
+  }
+ ],
+ "heights": [
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000222000000000000000",
+  "000002222200000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000022222220000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000"
+ ],
+ "layout": [
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssss000sssssssssssssss",
+  "sssss00000ssssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssssB00000Bsssssssssssss",
+  "ssssB000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssss0000000sssssssssssss",
+  "ssssX00000Bsssssssssssss",
+  "ssss00000B0sssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss"
+ ]
+}

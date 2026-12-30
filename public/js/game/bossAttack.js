@@ -74,6 +74,7 @@ export const bossAttackMethods = {
         const spots = [pos, ...(pos.more ?? [])];
         const at = spots.find((o) => Math.hypot(this.player.x - o.x, this.player.z - o.z) <= a.radius) ?? pos;   // 輪がいくつあっても、当たるのは 1 回
         this.slamAttack(owner, at, a.radius, a.mult, opt);
+        if (a.hold && !this.isFloating() && Math.hypot(this.player.x - at.x, this.player.z - at.z) <= a.radius) this.startGrab(owner, a);   // 巻きつき（js/game/krakenRaid.js）
         if (a.pool) for (const o of spots) if (o === pos || !this.isInsideWall(o.x, o.z)) this.spawnBossPool(owner, o.x, o.z, a.radius, a.pool);
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
         if (a.rally) this.rallyMinions(owner, a.rally);
@@ -91,7 +92,7 @@ export const bossAttackMethods = {
     // 動きの知らせ: parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
-        else if (what === 'stuck') this.addPopup(`${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
+        else if (what === 'stuck') this.addPopup(owner.bossAtk?.atk?.miss?.note ?? `${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
         else if (what === 'parry') this.addPopup('構えた！ 手を止めろ！', '#38bdf8', undefined, undefined, 1, 1000);
         else if (what === 'parryEnd') this.addPopup('構えが解けた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);

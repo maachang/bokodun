@@ -127,6 +127,8 @@ export const clockMethods = {
 
     // 今の天気を、その場（環境音の名前 track）での形に読み替える（clear・rainL・rainH・storm・snow・snowH＝大雪・blizzard＝吹雪）
     weatherHere(track) {
+        const fixed = this.currentMapData?.environment?.weather;   // 天気が決まっているマップ（クラーケンの船は嵐）
+        if (fixed) return fixed;
         const def = this.weatherDef();
         if (!def) return 'clear';
         const climate = this.weatherClimate(track), pos = def.clouds && !(this.weather && !this.weather.auto) ? this.weatherWorldPos() : null;

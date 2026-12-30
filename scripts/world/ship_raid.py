@@ -29,3 +29,10 @@ m = {'id': 'ship_raid', 'name': '船の上', 'type': 'open', 'tileSize': 4, 'wal
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public/data/maps/ship_raid.json')
 json.dump(m, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('\n'.join(m['layout']))
+
+# クラーケンの船（ship_kraken）: 自分の船だけ。東は海（本体が出る）。暗い嵐。足は手すりの外から伸びる（public/js/game/krakenRaid.js）
+def own_only(rows, sea): return [r[:OWN[1] + 1] + sea * (W - OWN[1] - 1) for r in rows]
+k = {**m, 'id': 'ship_kraken', 'name': '嵐の船の上', 'spawn': {'x': 7, 'z': 13, 'angle': -1.5708}, 'ship': m['ship'][:1], 'planks': [],
+     'environment': {**m['environment'], 'ambientLight': 0x6c7080, 'directionalLight': 0xa8b4c8, 'fogColor': 0x59636f, 'fogFar': 100, 'skyColor': 0x4a5460, 'weather': 'storm'},
+     'heights': own_only(m['heights'], '0'), 'layout': own_only(m['layout'], 's'), 'legend': {c: v for c, v in m['legend'].items() if c != '='}}
+json.dump(k, open(out.replace('ship_raid', 'ship_kraken'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

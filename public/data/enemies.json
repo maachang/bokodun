@@ -4445,7 +4445,7 @@
   "kraken": {
     "id": "kraken",
     "chestRank": "silver",
-    "name": "クラーゲン",
+    "name": "クラーケン",
     "sdId": 197,
     "imageFile": "demon/kraken.png",
     "scale": [
@@ -4459,6 +4459,12 @@
     "boss": false,
     "abilities": [
       "pull"
+    ],
+    "attacks": [
+      {"id": "slam", "kind": "line", "name": "足の叩きつけ", "range": 14, "windup": 1.2, "length": 13, "width": 4, "mult": 1.4, "knock": 1.2, "cool": 4, "rest": 0.8, "miss": {"sec": 2.0, "vulnerable": 1.3, "note": "足が甲板に伸びきった！ 今だ！"}},
+      {"id": "sweep", "kind": "fan", "name": "足のなぎ払い", "range": 8, "windup": 1.0, "radius": 8, "arc": 140, "mult": 1.0, "knock": 2.2, "cool": 6, "rest": 1.0},
+      {"id": "grab", "kind": "slam", "name": "巻きつき", "range": 12, "windup": 1.0, "radius": 2.4, "mult": 0.3, "knock": 0, "cool": 12, "rest": 1.0, "hold": {"t": 3, "tick": 1, "break": 30}},
+      {"id": "ink", "kind": "slam", "name": "墨", "range": 60, "windup": 1.5, "radius": 3.2, "more": {"n": 2, "gap": 7}, "mult": 0.6, "knock": 0.6, "cool": 9, "rest": 0.6, "pool": {"t": 4, "slow": 0.5}}
     ],
     "stats": {
       "level": 50,

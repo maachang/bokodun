@@ -12,7 +12,7 @@
 //   shadow: true（slam だけ。影渡り）: 輪の代わりに、プレイヤーの背後の床に黒い影を出し、ボスは姿を消して（攻撃も受けない）、影から現れて打つ
 //   grab: true（charge だけ。吸血の牙）: 当たると、そこで止まる。外すと、missRest 秒の隙（missVulnerable 倍） / drain: 与えたダメージの、この割合を回復する
 //   delay: 戦いの始めから、この秒数は使わない（ゴブリンキングの召喚）
-//   miss: { sec, vulnerable, weapon（知らせに出す武器の名前） }（line・fan だけ。オーガキング・ゴブリンキングの振り下ろし）: 当たらなければ、武器が床に刺さって、sec 秒の隙。combo の途中では、刺さらない / inner: stomp の輪の、内側の安全な半径（地割れ） / stepWindup は、配列なら、2 つ目からの秒を 1 つずつ書く
+//   hold: { t, tick, break }（slam だけ。巻きつき。js/game/krakenRaid.js） / miss: { sec, vulnerable, weapon（知らせに出す武器の名前）・note（知らせの文を丸ごと替える） }（line・fan だけ。オーガキング・ゴブリンキングの振り下ろし）: 当たらなければ、武器が床に刺さって、sec 秒の隙。combo の途中では、刺さらない / inner: stomp の輪の、内側の安全な半径（地割れ） / stepWindup は、配列なら、2 つ目からの秒を 1 つずつ書く
 //   step: true は、combo の中だけで使う / fall: 'arrows' は、予備動作の終わりに、輪の中へ矢が降ってくる / rally: { t, rate } は、手下を t 秒、rate 倍に強める
 //   敵の stagger: { sec, vulnerable }: 呼んだ手下が全滅すると、攻撃の合間に、sec 秒ひるむ（受けるダメージが増える）
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る

@@ -2,7 +2,7 @@
 //   渡し船に乗ると、確率で、船の上のマップ（ship_raid）での戦いになる。海賊は、隣の海賊船から、渡し板を通って攻め込む。
 //   全部倒すと、海賊船に宝箱が出て、船頭に話すと、目的の港へ着く。負けたとき・帰還の石は、ふつうのマップと同じ。
 //   数値は public/data/shops.json の ship_deck.deck（すべて仮）。仕様は docs/map-spec.md「船のイベント」
-const MAP = 'ship_raid', REST = 'ship_rest_', LANE = 0.7, INSIDE = 1.5, NEAR = 15;   // NEAR: これより遠いと、走って近づく（ふつうの敵は、18 より遠い相手を追わない）。INSIDE: 縁からこれだけ甲板の内側に入るまでは、渡っている途中とみなす（渡り切った直後に、手すりの角へ引っかからないように）。REST: 次に襲われるまでの残りの乗船回数（quest.events に「ship_rest_3」の形で保存する）
+const MAP = 'ship_raid', KRAKEN_MAP = 'ship_kraken', REST = 'ship_rest_', LANE = 0.7, INSIDE = 1.5, NEAR = 15;   // NEAR: これより遠いと、走って近づく（ふつうの敵は、18 より遠い相手を追わない）。INSIDE: 縁からこれだけ甲板の内側に入るまでは、渡っている途中とみなす（渡り切った直後に、手すりの角へ引っかからないように）。REST: 次に襲われるまでの残りの乗船回数（quest.events に「ship_rest_3」の形で保存する）
 
 export const shipRaidMethods = {
     shipRaidDef() { return this.shops?.ship_deck?.deck; },
@@ -18,17 +18,28 @@ export const shipRaidMethods = {
         return hit;
     },
 
-    startShipRaid(route) {
+    // 襲ってくる相手: D.kraken.level 以上なら、D.kraken.chance で、海賊の代わりにクラーケン（js/game/krakenRaid.js）
+    startShipRaid(route, rnd = Math.random) {
         const D = this.shipRaidDef(), lv = this.player.level ?? 1, captain = lv >= D.captainLevel;
         const men = lv < D.few.below ? D.waves.map((w) => w.slice(0, D.few.men)) : D.waves;   // 弱いうちは、人数を減らす
+        if (D.kraken && lv >= D.kraken.level && rnd() < D.kraken.chance) {
+            const go = () => { this.shipRaid = { route, kind: 'kraken', wait: D.firstWait, cleared: false }; this.enterMap(KRAKEN_MAP, { message: 'クラーケンだ！' }); };
+            if (D.kraken.event) this.playTravelEvent(D.kraken.event, go); else go();
+            return;
+        }
         this.shipRaid = { route, captain, waves: captain ? [...men, D.captain] : [...men], next: 0, wait: D.firstWait, cleared: false };
         this.enterMap(MAP, { message: '海賊船だ！' });
     },
 
     // 毎フレーム: 次の海賊を出す・渡し板へ誘導する・勝ったかを見る
     updateShipRaid(dt) {
-        if (this.currentMapId !== MAP) { if (this.shipRaid) this.endShipRaid(); return; }
+        if (this.currentMapId !== MAP && this.currentMapId !== KRAKEN_MAP) { if (this.shipRaid) this.endShipRaid(); return; }
         const R = this.shipRaid ??= { route: this.shops?.ferry_e?.routes?.[0], waves: [], next: 0, wait: 0, cleared: true };   // 襲撃なしで、直接このマップを開いたとき（確認用）
+        if (this.currentMapId === KRAKEN_MAP) {
+            if (R.kind !== 'kraken') Object.assign(R, { kind: 'kraken', cleared: false });   // 確認用に直接開いたとき
+            this.shipSpeech(['クラーケンだ！ 足を全部やっつけてくれ！', '甲板の真ん中なら、足が届きにくいぞ！']);
+            return this.updateKraken(dt);
+        }
         this.guideBoarders(dt);
         if (R.cleared || this.player.dying || this.monsters.some((m) => m.active)) return;
         R.wait -= dt;
@@ -47,18 +58,29 @@ export const shipRaidMethods = {
     },
 
     winShipRaid() {
-        const R = this.shipRaid, D = this.shipRaidDef(), ts = this.currentTileSize || 4, [c, r] = D.chestSpot;
-        R.cleared = true;
-        this.spawnEnemyChest(D.chest[R.captain ? 1 : 0], (c + 0.5) * ts, (r + 0.5) * ts, -1e6);   // 年齢を大きく戻して、消えないようにする
+        const D = this.shipRaidDef();
+        this.clearShipRaid(D.chest[this.shipRaid.captain ? 1 : 0], D.chestSpot, '海賊を追い払った！ 海賊船に宝箱がある');
+    },
+
+    // 船頭のセリフを替える（1 回だけ）
+    shipSpeech(lines) {
+        for (const n of this.npcs ?? []) if (n.shopId === 'ship_deck' && !n.shipLines) { n.lines = lines; n.shipLines = true; n.currentLine = null; }
+    },
+
+    // 勝った: 宝箱を出して、港へ向かえるようにする
+    clearShipRaid(rank, [c, r], text) {
+        const D = this.shipRaidDef(), ts = this.currentTileSize || 4;
+        this.shipRaid.cleared = true;
+        this.spawnEnemyChest(rank, (c + 0.5) * ts, (r + 0.5) * ts, -1e6);   // 年齢を大きく戻して、消えないようにする
         for (const n of this.npcs ?? []) if (n.shopId === 'ship_deck') { n.lines = D.afterLines; n.currentLine = null; }
         this.sound.playLevelClear?.();
-        this.addPopup('海賊を追い払った！ 海賊船に宝箱がある', '#fde68a', undefined, undefined, undefined, 3500);
+        this.addPopup(text, '#fde68a', undefined, undefined, undefined, 3500);
     },
 
     // 船を離れた: 記録を消す（船に残した物は、次の襲撃の船には残らない）
     endShipRaid() {
-        this.shipRaid = null;
-        delete this.dropStore?.[MAP]; delete this.chestStore?.[MAP];
+        this.shipRaid = this.grab = null;
+        for (const id of [MAP, KRAKEN_MAP]) { delete this.dropStore?.[id]; delete this.chestStore?.[id]; }
     },
 
     // ---- 渡し板への誘導 ----
@@ -98,7 +120,7 @@ export const shipRaidMethods = {
     },
 
     // ---- 船頭との会話 ----
-    shipDeckTitle() { return this.shipRaid?.cleared ? `助かった！ ${this.shipRaid.route?.name ?? '港'}へ向かうかい？` : 'まだ海賊がいる！ 追い払ってくれ！'; },
+    shipDeckTitle() { return this.shipRaid?.cleared ? `助かった！ ${this.shipRaid.route?.name ?? '港'}へ向かうかい？` : this.shipRaid?.kind === 'kraken' ? 'まだクラーケンがいる！ 足を狙ってくれ！' : 'まだ海賊がいる！ 追い払ってくれ！'; },
 
     shipDeckChoices() {
         const R = this.shipRaid, close = { label: 'やめる', act: () => this.closeShopMenu() };
