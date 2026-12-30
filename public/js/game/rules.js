@@ -252,10 +252,10 @@ export function expectedMagicPower(defs, spell, lv, job) {
     return spell.dice ? diceExpected(spell.dice, (v) => tableValue(defs, spell.weight, v + magicBonus(defs, lv, job))) : 0;
 }
 
-/** 購入価格の目安: 重さ² × 係数 × (ダイスの平均 ÷ 7) を、10 単位に丸める（武器・防具） */
+/** 購入価格の目安: 重さ² × 係数 × (ダイスの平均 ÷ 7) を、10 単位に丸める（武器・防具）。最低は min（軽い装備が 0G にならないように。2026-12-30） */
 export function equipmentPrice(defs, kind, weight, dice) {
     const p = defs.combat.equipmentPrice, avg = dice.n * (dice.m + 1) / 2 + dice.k;
-    return Math.round(weight * weight * p[kind] * (avg / p.diceDivisor) / p.round) * p.round;
+    return Math.max(p.min ?? 0, Math.round(weight * weight * p[kind] * (avg / p.diceDivisor) / p.round) * p.round);
 }
 
 // ---- 職業のレベルと経験値 ----

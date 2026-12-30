@@ -300,7 +300,7 @@
         "k": 25
       }
     },
-    "price": 60,
+    "price": 50,
     "autoUsable": true
   },
   "high_potion": {
@@ -317,7 +317,7 @@
         "k": 35
       }
     },
-    "price": 200,
+    "price": 120,
     "autoUsable": true
   },
   "mana_drop": {
@@ -351,7 +351,7 @@
         "k": 16
       }
     },
-    "price": 75,
+    "price": 50,
     "autoUsable": true
   },
   "mana_spring": {
@@ -368,7 +368,7 @@
         "k": 30
       }
     },
-    "price": 250,
+    "price": 150,
     "autoUsable": true
   },
   "stamina_herb": {
@@ -402,7 +402,7 @@
         "k": 22
       }
     },
-    "price": 75,
+    "price": 50,
     "autoUsable": true
   },
   "stamina_elixir": {
@@ -419,7 +419,7 @@
         "k": 30
       }
     },
-    "price": 220,
+    "price": 130,
     "autoUsable": true
   },
   "rest_incense": {

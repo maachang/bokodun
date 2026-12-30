@@ -25,7 +25,7 @@ async function mk(over = {}) {
 
 test('売値は買値の半額（端数切り捨て）。買値のない道具（鍵）は売れない', async () => {
     const g = await mk();
-    assert.equal(g.itemSellPrice('herb'), 10); assert.equal(g.itemSellPrice('potion'), 30); assert.equal(g.itemSellPrice('key'), null);
+    assert.equal(g.itemSellPrice('herb'), 10); assert.equal(g.itemSellPrice('potion'), 25); assert.equal(g.itemSellPrice('key'), null);
 });
 
 test('道具: 個数を指定して売ると、道具が減ってお金が増え、硬貨の音が鳴る', async () => {

@@ -66,7 +66,7 @@
       "detail": "店の倉庫に大ねずみが増えて困っている。大ねずみを 5 匹倒す。〔文章・数値は仮〕",
       "boards": ["guild_adv_d"],
       "objective": {"type": "defeat", "enemy": "giant_rat", "count": 5, "label": "大ねずみを 5 匹倒す"},
-      "reward": {"gold": 70}
+      "reward": {"gold": 100}
     },
     "slime_hunt": {
       "name": "スライム退治", "rank": "G",
@@ -75,7 +75,7 @@
       "detail": "道ばたにスライムが増えている。スライムを 5 匹倒す。〔文章・数値は仮〕",
       "boards": ["guild_adv_d"],
       "objective": {"type": "defeat", "enemy": "slime", "count": 5, "label": "スライムを 5 匹倒す"},
-      "reward": {"gold": 60}
+      "reward": {"gold": 100}
     },
     "small_meat": {
       "name": "小動物の肉集め", "rank": "F",
@@ -141,7 +141,7 @@
       "detail": "薬師が、寒さに効く薬の材料の雪花草を欲しがっている。雪原の草の上の「採取ポイント」で、雪花草を 4 つ集める。〔文章・数値は仮〕",
       "boards": ["guild_adv_a"],
       "objective": {"type": "collect", "item": "snow_flower", "count": 4, "label": "雪花草を 4 つ集める"},
-      "reward": {"gold": 90}
+      "reward": {"gold": 180}
     },
     "cold_mushroom_picking": {
       "name": "寒冷きのこ集め", "rank": "F",
@@ -168,7 +168,7 @@
       "detail": "神殿の見習いの修道士が、お香用の香草を集めている。草原・高原の採取ポイントで、香草を 4 つ集める。〔文章・数値は仮〕",
       "boards": ["guild_adv_b"],
       "objective": {"type": "collect", "item": "aroma_herb", "count": 4, "label": "香草を 4 つ集める"},
-      "reward": {"gold": 100}
+      "reward": {"gold": 130}
     },
     "clear_water_picking": {
       "name": "清水集め", "rank": "F",
@@ -276,7 +276,7 @@
       "detail": "森の薬師が、薬の材料の樹液を集めている。大樹の採取ポイントで、樹液を 4 つ集める。〔文章・数値は仮〕",
       "boards": ["guild_adv_g"],
       "objective": {"type": "collect", "item": "tree_sap", "count": 4, "label": "樹液を 4 つ集める"},
-      "reward": {"gold": 90}
+      "reward": {"gold": 130}
     },
     "jungle_moss_picking": {
       "name": "樹海の苔集め", "rank": "F",
@@ -357,7 +357,7 @@
       "detail": "見習いの魔術師が、魔法薬用の香草を集めている。草原・高原の採取ポイントで、香草を 4 つ集める。〔文章・数値は仮〕",
       "boards": ["guild_adv_j"],
       "objective": {"type": "collect", "item": "aroma_herb", "count": 4, "label": "香草を 4 つ集める"},
-      "reward": {"gold": 100}
+      "reward": {"gold": 130}
     },
     "wisp_hunt": {
       "name": "ウィルオーウィスプ退治", "rank": "F",
@@ -393,7 +393,7 @@
       "detail": "米蔵に大ねずみが増えて困っている。大ねずみを 5 匹倒す。〔文章・数値は仮〕",
       "boards": ["guild_adv_k"],
       "objective": {"type": "defeat", "enemy": "giant_rat", "count": 5, "label": "大ねずみを 5 匹倒す"},
-      "reward": {"gold": 70}
+      "reward": {"gold": 100}
     },
     "inn_message": {
       "name": "宿屋の主人への伝言", "rank": "G",
@@ -887,7 +887,7 @@
   "odd_witch_delivery": {"name": "魔女の薬の届け物", "rank": "D", "client": "森の魔女", "place": "長老の家（デイラミ精霊国）", "detail": "森の魔女が煎じた薬を、デイラミ精霊国の長老の家にいる、エルフの長老（女）に届けて、ギルドの受付に報告する。戦う必要はない。〔文章・数値は仮〕", "boards": ["guild_adv_g"], "after": ["odd_witch", "odd_witch_herb"], "objective": {"type": "visit", "npc": "elf_elder_woman", "map": "elder_house_g", "label": "エルフの長老（女）に薬を届ける", "talk": "まあ、森の魔女の薬ね。……不思議な方よ。私が幼い頃に飲ませてもらった薬も、あの方のものだった。あの頃から、ちっとも変わらないお顔で。"}, "reward": {"gold": 900, "items": {"high_potion": 1}}, "doneNote": "森の魔女が、あなたに会いたがっているそうです。"},
   "odd_hermit_dust": {"name": "賢者の実験材料", "rank": "D", "client": "隠者の塔の賢者", "place": "隠者の塔", "detail": "塔の賢者が、魔法の実験に鬼火の粉を欲しがっている。鬼火の粉を 3 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_f"], "objective": {"type": "collect", "item": "wisp_dust", "count": 3, "label": "鬼火の粉を 3 つ集める"}, "reward": {"gold": 800, "items": {"high_potion": 1}}},
   "odd_dragon_wyvern": {"name": "老ドラゴンの頼み", "rank": "B", "client": "竜の老爺", "place": "竜の老爺の洞", "detail": "洞の老ドラゴンは戦わないが、近くに巣くうワイバーンに悩まされている。ワイバーンを 2 体倒して、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_a"], "objective": {"type": "defeat", "enemy": "wyvern", "count": 2, "label": "ワイバーンを 2 体倒す"}, "reward": {"gold": 2800, "items": {"high_potion": 2}}},
-  "odd_market_diamond": {"name": "幻の市の買い付け", "rank": "C", "client": "幻の市の古老", "place": "砂漠の幻の市", "detail": "夜の市の古老が、ダイヤの欠片を買い付けたがっている。ダイヤの欠片を 2 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_c"], "objective": {"type": "collect", "item": "diamond_shard", "count": 2, "label": "ダイヤの欠片を 2 つ集める"}, "reward": {"gold": 1800, "items": {"high_potion": 1}}},
+  "odd_market_diamond": {"name": "幻の市の買い付け", "rank": "C", "client": "幻の市の古老", "place": "砂漠の幻の市", "detail": "夜の市の古老が、魔晶の原石を買い付けたがっている。魔晶の原石を 5 つ集めて、ギルドの受付に報告する。〔文章・数値は仮〕", "boards": ["guild_adv_c"], "objective": {"type": "collect", "item": "magic_crystal_raw", "count": 5, "label": "魔晶の原石を 5 つ集める"}, "reward": {"gold": 1800, "items": {"high_potion": 1}}},
   "bamboo_picking": {
       "name": "竹の調達", "rank": "F",
       "client": "竹細工の職人",

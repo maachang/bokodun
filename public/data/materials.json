@@ -15,11 +15,11 @@
  "materials": {
   "slime_jelly": {
    "name": "スライムゼリー",
-   "price": 5
+   "price": 10
   },
   "acid_fluid": {
    "name": "酸の体液",
-   "price": 12
+   "price": 20
   },
   "quicksilver_drop": {
    "name": "水銀のしずく",
@@ -35,7 +35,7 @@
   },
   "old_bone": {
    "name": "古びた骨片",
-   "price": 12
+   "price": 20
   },
   "ghost_cloth": {
    "name": "霊布の切れ端",
@@ -71,7 +71,7 @@
   },
   "goblin_fang": {
    "name": "ゴブリンの牙",
-   "price": 5
+   "price": 10
   },
   "goblin_fang_rare": {
    "name": "ゴブリンの牙（極上）",
@@ -163,15 +163,15 @@
   },
   "mosquito_wing": {
    "name": "蚊の透明な羽",
-   "price": 12
+   "price": 20
   },
   "moth_scale": {
    "name": "毒蛾の鱗粉",
-   "price": 12
+   "price": 20
   },
   "ant_shell": {
    "name": "蟻の外殻",
-   "price": 5
+   "price": 10
   },
   "ant_shell_rare": {
    "name": "蟻の外殻（極上）",
@@ -207,7 +207,7 @@
   },
   "toad_skin": {
    "name": "毒蛙の皮",
-   "price": 12
+   "price": 20
   },
   "snake_skin": {
    "name": "蛇の皮",
@@ -219,11 +219,11 @@
   },
   "rat_tail": {
    "name": "ねずみのしっぽ",
-   "price": 5
+   "price": 10
   },
   "bat_wing": {
    "name": "コウモリの翼膜",
-   "price": 12
+   "price": 20
   },
   "beast_fur": {
    "name": "獣の毛皮",
@@ -243,7 +243,7 @@
   },
   "griffon_feather": {
    "name": "鷲獅子の羽",
-   "price": 12
+   "price": 20
   },
   "cockatrice_feather": {
    "name": "コカトリスの尾羽",
@@ -259,7 +259,7 @@
   },
   "rabbit_horn": {
    "name": "兎の角",
-   "price": 12
+   "price": 20
   },
   "wyvern_scale": {
    "name": "飛竜の鱗",
@@ -283,7 +283,7 @@
   },
   "wisp_dust": {
    "name": "鬼火の灰",
-   "price": 12
+   "price": 20
   },
   "fairy_dust": {
    "name": "妖精の粉",
@@ -479,7 +479,7 @@
   },
   "meat_small": {
    "name": "小動物の肉",
-   "price": 5,
+   "price": 10,
    "eat": {
     "hp": {
      "weight": 10,
