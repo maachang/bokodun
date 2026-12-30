@@ -33,7 +33,14 @@
   "plusCritBonus": 5,
   "critCap": 50,
   "plusMax": 3,
-  "plusBluntWeight": 10,
+  "plusBluntWeight": 3,
+  "plusDefense": 0.05,
+  "smith": {
+    "price": { "weapon": [100000, 300000, 1000000], "gear": [500, 3000, 15000] },
+    "materials": [{ "magic_stone_m": 1, "iron_ore": 3 }, { "magic_stone_l": 1, "mithril_ore_raw": 1 }, { "magic_stone_xl": 1, "mithril_ore": 1 }],
+    "rate": [0.9, 0.6, 0.3],
+    "_note": "鍛冶屋の強化（js/game/smith.js）。左から +1・+2・+3 にするとき。失敗すると、装備・素材・代金がなくなる。武器の代金は、+1 から、とても高くする（ユーザー決定 2026-12-30。S ランクの依頼の最高 80,000G より高い）。数値は草案・仮。plusBluntWeight は、鍛冶で作れるようになるため 10 から 3 に下げた。plusDefense は、防具の +1 ごとに上がる、その部位の防御の割合"
+  },
   "equipWeightMultiplier": { "normal": 1.0, "blunt": 1.5, "_note": "装備できる重さの上限 = 筋力 × 倍率（最大50）" },
   "defense": {
     "coef": { "armor": 0.6, "helm": 0.2, "shield": 0.2 },

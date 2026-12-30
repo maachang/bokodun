@@ -209,11 +209,11 @@ test('武器の +値（1 つにつき +5%）と、クリティカル率の上限
     assert.equal(r.kind, 'crit');
 });
 
-test('鈍器の +値は、ダメージ表を引く重さを +1 ごとに +10 上げる（鈍器以外は変わらない）', () => {
+test('鈍器の +値は、ダメージ表を引く重さを +1 ごとに +3 上げる（鈍器以外は変わらない）', () => {
     const club = { blunt: true, dice: { n: 1, m: 6, k: 0 } }, sword = { blunt: false, dice: { n: 1, m: 6, k: 0 } };
     const run = (w, plus) => R.resolveAttack(defs, { weapon: w, weight: 20, lv: 1, job: defs.jobs.fighter, str: 14, dex: 99, plus }, { noMiss: true, noCrit: true }, seq(0.99)).damage;
     assert.equal(run(club, 0), R.tableValue(defs, 20, 6));
-    assert.equal(run(club, 3), R.tableValue(defs, 50, 6));
+    assert.equal(run(club, 3), R.tableValue(defs, 29, 6));
     assert.equal(run(sword, 3), run(sword, 0));
 });
 

@@ -993,6 +993,7 @@
     },
     "_comment": "隠者の塔の賢者（台帳 5 章の変人枠。ユーザー指示 2026-12-19「おまかせ」）。話す・魔法を教わる（魔法ギルドで売らない上級魔法の解放。購入の仕組みは魔法ギルドと同じ）。戦闘は選べない。セリフ・教える魔法・値段は草案・仮"
   },
+  "smith": { "name": "鍛冶屋", "keeper": "dwarf_smith", "title": "鍛冶屋　どいつを鍛える？", "smith": true, "_comment": "武器・鎧・兜・盾の強化（js/game/smith.js）。代金・素材・成功率は combat.json の smith。セリフは草案・仮" },
   "deep_warp": { "name": "転送の魔法陣", "title": "転送の魔法陣　どこへ飛びますか？", "warp": true, "spot": true },
   "deep_rest": { "name": "癒やしの泉", "title": "癒やしの泉", "inn": true, "spot": true, "price": 0, "restLabel": "泉のそばで休む", "_comment": "最終ダンジョンの区切りの階の休める場所。無料（仮）。宿屋と同じ全回復" },
   "deep_shop": {

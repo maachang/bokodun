@@ -53,6 +53,7 @@
  "npcs": [
   {
    "id": "smith_keeper_f",
+   "shopId": "smith",
    "x": 5,
    "z": 4,
    "speed": 0,

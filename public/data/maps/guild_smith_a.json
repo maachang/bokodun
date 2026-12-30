@@ -53,6 +53,7 @@
  "npcs": [
   {
    "id": "dwarf_smith",
+   "shopId": "smith",
    "x": 5,
    "z": 4,
    "speed": 0,

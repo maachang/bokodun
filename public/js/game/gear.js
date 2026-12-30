@@ -70,6 +70,7 @@ export const gearMethods = {
         if (!e) return { ok: false, message: '買えません' };
         if (!Number.isInteger(weight) || weight < e.range[0] || weight > e.range[1]) return { ok: false, message: `重さは ${e.range[0]}〜${e.range[1]} から選びます` };
         if (p.owned[id] === weight) return { ok: false, message: `${e.def.name}（重さ ${weight}）は、すでに持っています` };
+        if (p.plus?.[id] > 0) return { ok: false, message: `${e.def.name}+${p.plus[id]} を持っています。買い直すと「+」が消えるので、先に売るか、預けてください` };
         const price = this.equipPrice(id, weight);
         if ((p.gold ?? 0) < price) return { ok: false, message: `お金が足りません（${price}G・所持 ${p.gold ?? 0}G）` };
         p.gold -= price;
@@ -121,7 +122,7 @@ export const gearMethods = {
         const out = [];
         for (const k of GEAR_KINDS) {
             const def = this.gearDef(k, this.player.equip?.[k]);
-            if (def) out.push({ kind: k, id: def.id, weight: this.gearWeight(def), dice: def.dice, heavy: !!def.heavy });
+            if (def) out.push({ kind: k, id: def.id, weight: this.gearWeight(def), dice: def.dice, heavy: !!def.heavy, plus: this.player.plus?.[def.id] ?? 0 });
         }
         return out;
     },

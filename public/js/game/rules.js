@@ -167,7 +167,7 @@ export function resolveAttack(defs, ctx, { forceCrit = false, noMiss = false, no
     const { weapon, weight, lv, job, str, dex, loadRatio, plus = 0 } = ctx;
     if (!forceCrit && !noMiss && rng() < missRate(defs, dex, lv)) return { kind: 'miss', damage: 0 };
     // 鈍器の +値は、ダメージ表を引く重さを上げる（+1 ごとに plusBluntWeight。実際の重さ・積載は変わらない）
-    const dw = weight + (weapon.blunt ? plus * (defs.combat.plusBluntWeight ?? 10) : 0);
+    const dw = weight + (weapon.blunt ? plus * (defs.combat.plusBluntWeight ?? 3) : 0);
     const first = rollAttack(defs, weapon, dw, lv, job, rng);
     if (first.fumble) return { kind: 'fumble', damage: first.damage };
     const p = critRate(defs, job, weapon, weight, str, loadRatio, lv, plus);   // 上限（critCap）を掛ける前の率。リトライは、この値から引く
@@ -191,7 +191,7 @@ export function rollDefense(defs, parts, job, rng = Math.random) {
     let sum = 0;
     for (const p of parts) {
         const r = rollDice(p.dice.n, p.dice.m, rng);
-        sum += defs.combat.defense.coef[p.kind] * tableValue(defs, p.weight, r.total + p.dice.k);
+        sum += defs.combat.defense.coef[p.kind] * tableValue(defs, p.weight, r.total + p.dice.k) * (1 + (p.plus ?? 0) * (defs.combat.plusDefense ?? 0));   // 「+」1 つごとに、その部位の防御が上がる
     }
     return { defense: sum * (job?.defenseRate || 1) };
 }

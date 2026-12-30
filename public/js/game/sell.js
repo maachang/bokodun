@@ -36,7 +36,7 @@ export const sellMethods = {
         return Math.floor(base * (1 + (this.guildPerk?.(here) ?? 0) / 100));
     },
 
-    // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。「+」は武器だけ。草案・仮 2026-12-21）
+    // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。草案・仮 2026-12-21）
     equipSellBase(id, weight) {
         return Math.floor(this.equipPrice(id, weight) * SELL_RATE * (1 + (this.player.plus?.[id] ?? 0)));
     },
@@ -61,7 +61,7 @@ export const sellMethods = {
         if (kinds.equip.size) {
             for (const [id, weight] of Object.entries(this.player.owned ?? {})) {
                 const e = this.equipDefOf(id);
-                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: e.def.name, weight, unit: this.sellBonus?.(this.equipSellBase(id, weight)) ?? this.equipSellBase(id, weight) });
+                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: this.itemLabel?.(e.def) ?? e.def.name, weight, unit: this.sellBonus?.(this.equipSellBase(id, weight)) ?? this.equipSellBase(id, weight) });
             }
         }
         return out;
