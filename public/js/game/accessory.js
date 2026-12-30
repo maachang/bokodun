@@ -6,7 +6,7 @@
 
 const STAT_NAMES = { dex: '器用度', agi: '敏捷度', str: '筋力', vit: '生命力', intel: '知力', mnd: '精神力', end: '持久力' };
 const ELEM_NAMES = { fire: '炎', ice: '氷', thunder: '雷', holy: '聖', dark: '闇', poison: '毒' };
-const STATUS_NAMES = { poison: '毒', paralysis: '麻痺' };
+const STATUS_NAMES = { poison: '毒', paralysis: '麻痺', burn: '火傷', slow: '鈍足' };
 
 // 効果 1 つの説明文（装備の選択画面用）
 export function effectText(e) {
@@ -25,6 +25,15 @@ export function effectText(e) {
         case 'float': return '絶えず浮遊（地面のダメージを受けない）';
         case 'chargeBonusRoll': return `突進攻撃のとき、通常攻撃をもう ${e.rolls} 回判定して足す（クリティカルなし）`;
         case 'search': return `周り ${e.radius} マスの敵の位置が、ミニマップに出る`;
+        // ボス専用の装備（js/game/bossGear.js）
+        case 'breakBonus': return `体勢を崩した敵へのダメージ +${Math.round((e.rate - 1) * 100)}%`;
+        case 'pierceGuard': return `硬い敵・盾で防ぐ敵にも、ダメージの ${Math.round(e.rate * 100)}% は通る`;
+        case 'attackStamina': return `攻撃のスタミナ消費 -${Math.round((1 - e.rate) * 100)}%`;
+        case 'dashStamina': return `ダッシュのスタミナ消費 -${Math.round((1 - e.rate) * 100)}%`;
+        case 'nthArrow': return `${e.every} 本当てるごとに、${e.every} 本目のダメージ ×${e.rate}`;
+        case 'hitSpeed': return `当てたあと ${e.sec} 秒、歩く速さ +${e.pct}%`;
+        case 'knockResist': return `大きく吹き飛ばされる距離 -${Math.round((1 - e.rate) * 100)}%`;
+        case 'guardStamina': return 'スタミナを奪われない';
         default: return e.type;
     }
 }
@@ -52,9 +61,9 @@ export const accessoryMethods = {
         return this.accessoryDef(this.player.equip?.accessory)?.effects ?? [];
     },
 
-    // 着けているアクセサリの、type ごとの効果（例: 'stat'）
+    // 着けているアクセサリと防具の、type ごとの効果（例: 'stat'）。防具の効果は、ボス専用の装備だけ（js/game/bossGear.js）
     accEffectsOf(type) {
-        return this.accessoryEffects().filter((e) => e.type === type);
+        return [...this.accessoryEffects(), ...(this.wornGearEffects?.() ?? [])].filter((e) => e.type === type);
     },
 
     // 能力値（装備の補正込み）。計算には、これを使う。保存・訓練・表示の基本値は player.abilities（アクセサリの補正は含まない）。上限は 50

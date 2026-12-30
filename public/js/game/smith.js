@@ -102,7 +102,7 @@ export const smithMethods = {
         const plan = m.screen === 'smith' && this.smithPlan(m.smithId);
         if (!plan) return note(`「+」を 1 つ増やす（最大 +${this.rules.combat.plusMax ?? 3}）。失敗すると、装備も、素材も、お金も、なくなる　所持金 ${gold(this.player.gold ?? 0)}`);
         const e = this.equipDefOf(m.smithId), mats = plan.materials.map((x) => `<span style="color:${x.have >= x.need ? '#86efac' : '#f87171'}">${x.name} ${x.need} 個（所持 ${x.have}）</span>`).join('　');
-        return `<div style="margin:6px 0">${this.itemLabel(e.def)} → <b style="color:#fde68a">${e.def.name}+${plan.plus}</b>　${this.smithEffectText(e)}</div>`
+        return `<div style="margin:6px 0">${e.def.boss ? '<b style="color:#f87171">【ボス専用】</b>' : ''}${this.itemLabel(e.def)} → <b style="color:#fde68a">${e.def.name}+${plan.plus}</b>　${this.smithEffectText(e)}</div>`
             + `<div style="margin:6px 0">代金 <span style="color:${(this.player.gold ?? 0) >= plan.price ? '#86efac' : '#f87171'}">${gold(plan.price)}（所持 ${gold(this.player.gold ?? 0)}）</span>　${mats}</div>`
             + `<div style="margin:6px 0">成功率 <b style="color:#fde68a">${Math.round(plan.rate * 100)}%</b>　<span style="color:#f87171">失敗すると、${e.def.name}も、素材も、お金も、なくなる</span>　<span style="color:#94a3b8">結果は、自動でセーブされる</span></div>`;
     },

@@ -79,16 +79,19 @@ export const monsterStatusMethods = {
         amount = amount * (this.damageTakenScale ?? 1);
         const raw = amount;   // 盾で減る前の 1 発（硬質の判定に使う）
         // 盾持ち: 正面からの近接・矢は、防ぐ（ダメージが減る）。魔法（knockDir.magic）は、magicReduction がある敵（ビートルキング）だけ、防ぐ
-        this.lastBlocked = false;
+        //   knockDir.pierce（巨人の戦槌）: 盾・硬質でも、この割合は通る。lastPierced: 打ち抜いて通した量（0 = 打ち抜いていない）
+        this.lastBlocked = false; this.lastPierced = 0;
+        const pierce = knockDir?.pierce ?? 0;
         const gd = this.profile?.guard;
         const cut = knockDir?.magic ? gd?.magicReduction : gd?.reduction;
         if (cut != null && !this.guardDown && knockDir) {   // guardDown: ボスの大きな隙（js/monster/bossAttacks.js）
             const len = Math.hypot(knockDir.x, knockDir.z) || 1;
             const dot = (knockDir.x * Math.sin(this.facing) + knockDir.z * Math.cos(this.facing)) / len;
-            if (dot < -Math.cos(gd.arc / 2 * Math.PI / 180)) { amount *= cut; this.lastBlocked = true; }
+            if (dot < -Math.cos(gd.arc / 2 * Math.PI / 180)) { amount *= Math.max(cut, pierce); this.lastBlocked = cut >= pierce; if (!this.lastBlocked) this.lastPierced = amount; }
         }
         // 硬質: 弱い 1 発は通らず、1 になる（燃焼＝knockDir なし は、対象外。js/game/enemyDefense.js）
         this.lastHard = !!knockDir && raw > 1 && raw < (this.hardLimit ?? 0);
+        if (this.lastHard && raw * pierce > 1) { this.lastHard = false; amount = this.lastPierced = raw * pierce; }
         if (this.lastHard) amount = 1;
         amount = this.absorbByWard(amount);   // バリア（js/monster/ward.js）
         this.hp -= amount;

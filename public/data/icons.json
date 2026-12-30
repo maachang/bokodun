@@ -255,5 +255,15 @@
   "search_powder": { "sdId": 703 },
   "search_bell": { "sdId": 704 },
   "search_crystal": { "sdId": 705 },
-  "iolite": { "sdId": 706 }
+  "iolite": { "sdId": 706 },
+  "beetle_spear": { "sdId": 708 },
+  "beetle_shield": { "sdId": 709 },
+  "cyclops_hammer": { "sdId": 710 },
+  "cyclops_helm": { "sdId": 711 },
+  "orc_king_axe": { "sdId": 712 },
+  "orc_king_armor": { "sdId": 713 },
+  "chimera_bow": { "sdId": 714 },
+  "chimera_armor": { "sdId": 715 },
+  "fenrir_sword": { "sdId": 716 },
+  "fenrir_fur": { "sdId": 717 }
 }

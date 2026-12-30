@@ -83,6 +83,7 @@ export const combatMethods = {
             maxDistance: cls.range
         });
         arrow.label = cls.name;
+        arrow.weapon = item;
         this.aimProjectileHeight(arrow, dirX, dirZ);
         this.projectiles.push(arrow);
         this.scene.add(arrow.mesh);
@@ -139,7 +140,8 @@ export const combatMethods = {
             p.active = false;
             return true;
         }
-        const dmg = this.wildDealt?.(m, p.damage) ?? p.damage;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
+        const raw = isArrow ? this.arrowHitDamage?.(p, p.damage) ?? p.damage : p.damage;   // 三つ首の弓: 3 本目（js/game/bossGear.js）
+        const dmg = this.wildDealt?.(m, raw) ?? raw;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
         const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow });
         if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
@@ -325,7 +327,7 @@ export const combatMethods = {
         if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
         this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
         if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
-        if (opt.staminaLoss && p.hp < before) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
+        if (opt.staminaLoss && p.hp < before && !this.accEffectsOf?.('guardStamina').length) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
         if (opt.regenDelay && p.hp < before) {   // 回復遅延: 持久力が高いほど、短い（docs/enemy-spec.md）
             p.staminaPause = Math.max(p.staminaPause ?? 0, opt.regenDelay / (1 + (p.abilities?.end ?? 14) * 0.02));
             this.addPopup('スタミナが回復しない！', '#fbbf24');
@@ -342,7 +344,7 @@ export const combatMethods = {
     applyPlayerStatus(type, opt = {}) {
         const names = { poison: '毒', venom: '猛毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い', armorDown: '防御低下' };
         const colors = { poison: '#a3e635', venom: '#65a30d', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc', armorDown: '#f59e0b' };
-        if (this.isStatusImmune(type === 'venom' ? 'poison' : type)) return false;   // アクセサリで無効（毒・麻痺。猛毒は、毒の無効が効く。accessory.js）
+        if (this.isStatusImmune(type === 'venom' ? 'poison' : type)) return false;   // アクセサリ・ボス専用の防具で無効（毒・麻痺・火傷・鈍足。猛毒は、毒の無効が効く。accessory.js）
         this.player.status ??= {};
         const cur = this.player.status[type];
         const t = opt.t ?? 4;
@@ -478,7 +480,7 @@ export const combatMethods = {
         this.player.hp = Math.max(0, this.player.hp - amount);
         this.player.isInvincible = true;
         this.player.invincibleTimer = HIT_INVINCIBLE_SEC;
-        this.player.knockback.copy(knockDir).multiplyScalar(8 * knockScale);
+        this.player.knockback.copy(knockDir).multiplyScalar(8 * (this.gearKnockScale?.(knockScale) ?? knockScale));
 
         this.sound.playHurt();
         this.flashDamageScreen();

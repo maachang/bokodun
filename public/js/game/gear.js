@@ -3,6 +3,7 @@
 //   防具の定義は equipment.json（armors・helms・shields）。player.equip = { armor, helm, shield }（ID または null）。
 //   重さは、購入時に選べる範囲（weight）のうち、筋力で持てる最大（購入で選べるようになるまでの仮の決め方。武器と同じ）。
 import * as R from '/js/game/rules.js';
+import { effectText } from '/js/game/accessory.js';
 
 export const GEAR_KINDS = ['armor', 'helm', 'shield'];
 export const GEAR_NAMES = { armor: '鎧', helm: '兜', shield: '盾' };
@@ -31,6 +32,11 @@ export const gearMethods = {
         if (own !== undefined) return own;
         const limit = Math.floor(R.equipWeightLimit(this.rules, this.effAbilities().str, false));
         return Math.max(def.weight[0], Math.min(def.weight[1], limit));
+    },
+
+    // 特別な効果の説明（ボス専用の装備）。なければ空
+    gearEffectText(def) {
+        return (def?.effects ?? []).map(effectText).join('、');
     },
 
     // 筋力で持てるか。持っている防具は、選んだ重さで判定する

@@ -1,5 +1,5 @@
 {
-  "_comment": "鍛冶屋の「作成」のレシピ（js/game/craft.js。docs/item-spec.md 6-2「作成」）。どの店でも売っていない武器・防具を、素材で作る。失敗はしない。代金は、選んだ重さの買値 × fee。素材は materials.json の ID → 個数。tiers は、弱い素材から順の 4 段階。素材の割り当て・個数・fee は草案・仮（2026-12-30）",
+  "_comment": "鍛冶屋の「作成」のレシピ（js/game/craft.js。docs/item-spec.md 6-2「作成」）。どの店でも売っていない武器・防具を、素材で作る。失敗はしない。代金は、選んだ重さの買値 × fee。素材は materials.json の ID → 個数。tiers は、弱い素材から順の 4 段階と、ボス専用の装備（equipment.json の boss: true。極上の素材は、そのボスだけが 1 回に 1 個落とす）。素材の割り当て・個数・fee は草案・仮（2026-12-30）",
   "fee": 0.5,
   "tiers": [
     { "name": "木や骨の装備", "recipes": {
@@ -40,7 +40,7 @@
       "plate_mail": { "wyvern_scale": 2, "iron_lump": 2 },
       "kite_shield": { "beetle_horn": 2, "iron_lump": 1 }
     } },
-    { "name": "ボスの装備", "recipes": {
+    { "name": "ボスの素材の装備", "recipes": {
       "claymore": { "cyclops_eye": 2, "iron_lump": 2 },
       "great_sword": { "chimera_mane": 2, "iron_lump": 2 },
       "great_axe": { "orc_tusk_rare": 1, "iron_lump": 2 },
@@ -49,6 +49,18 @@
       "full_plate": { "dragon_scale": 3, "mithril_ore": 1 },
       "great_helm": { "ogre_horn_rare": 1, "iron_lump": 1 },
       "tower_shield": { "ant_shell_rare": 1, "iron_lump": 2 }
+    } },
+    { "name": "ボス専用の装備", "recipes": {
+      "beetle_spear": { "beetle_horn_rare": 3, "beetle_horn": 4 },
+      "beetle_shield": { "beetle_horn_rare": 2, "beetle_horn": 3 },
+      "cyclops_hammer": { "cyclops_eye_rare": 3, "cyclops_eye": 4 },
+      "cyclops_helm": { "cyclops_eye_rare": 2, "cyclops_eye": 3 },
+      "orc_king_axe": { "orc_tusk_rare": 3, "orc_tusk": 4 },
+      "orc_king_armor": { "orc_tusk_rare": 2, "orc_tusk": 3 },
+      "chimera_bow": { "chimera_mane_rare": 3, "chimera_mane": 4 },
+      "chimera_armor": { "chimera_mane_rare": 2, "chimera_mane": 3 },
+      "fenrir_sword": { "wolf_fang_rare": 3, "wolf_fang": 4 },
+      "fenrir_fur": { "wolf_fang_rare": 2, "wolf_fang": 3 }
     } }
   ]
 }

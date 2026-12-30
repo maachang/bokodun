@@ -169,3 +169,15 @@
 - search_crystal 探しの水晶 → sdId 705
 - iolite アイオライト → sdId 706
 - petit_heal プチヒール → sdId 707（2026-12-29 取り込み済み）
+
+## ボス専用の装備（2026-12-30 予約登録・画像の取り込み済み）
+- beetle_spear 甲王の角槍 → sdId 708
+- beetle_shield 甲王の大盾 → sdId 709
+- cyclops_hammer 巨人の戦槌 → sdId 710
+- cyclops_helm 単眼の兜 → sdId 711
+- orc_king_axe 猪王の大斧 → sdId 712
+- orc_king_armor 猪王の鎧 → sdId 713
+- chimera_bow 三つ首の弓 → sdId 714
+- chimera_armor 獅子のたてがみ鎧 → sdId 715
+- fenrir_sword 氷狼の剣 → sdId 716
+- fenrir_fur 氷狼の毛皮 → sdId 717

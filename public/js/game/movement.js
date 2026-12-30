@@ -295,7 +295,8 @@ export const movementMethods = {
             // ブラックダイヤモンド: 突進が当たった（ミス・ファンブルでない）とき、通常攻撃をもう一度判定して足す（クリティカルなし。ミス・1 ゾロはある）
             let bonus = 0;
             if (atk.kind === 'normal' || atk.kind === 'crit') for (const e of this.accEffectsOf('chargeBonusRoll')) for (let i = 0; i < e.rolls; i++) bonus += this.rollWeaponAttack(weapon, { noCrit: true }).damage;
-            pDmg = this.wildDealt?.(monster, pDmg + bonus) ?? pDmg + bonus;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
+            pDmg = this.breakBonus?.(weapon, monster, pDmg + bonus) ?? pDmg + bonus;   // 体勢を崩した敵への上乗せ（js/game/bossGear.js）
+            pDmg = this.wildDealt?.(monster, pDmg) ?? pDmg;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
             if (monster.isDashing) monster.dashHit = true;   // 突進が当たった（よけられていない）
             const mDmg = Math.floor(this.monsterAttackValue(monster) * 0.5 * (monster.isDashing ? 1.5 : 1) * (monster.hitScale ?? 1));
             const crit = atk.kind === 'crit';
@@ -303,7 +304,8 @@ export const movementMethods = {
             this.sound.playAttack(heavySound);
             let isDead = false;
             if (atk.kind !== 'miss') {   // ミスは、ダメージもクリティカルもない（相手の反撃は受ける）
-                isDead = monster.takeDamage(pDmg, { x: nx, z: nz }, knockScale);
+                isDead = monster.takeDamage(pDmg, { x: nx, z: nz, pierce: this.weaponEffect?.(weapon, 'pierceGuard')?.rate }, knockScale);
+                this.meleeHitEffects?.(weapon);
                 applyWeaponEffects(isDead, crit);
                 this.playerHitFeedback({ crit, killed: isDead, heavy: heavySound });
             }

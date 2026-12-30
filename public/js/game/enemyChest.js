@@ -149,7 +149,7 @@ export const enemyChestMethods = {
     // 装備・アクセサリを 1 つ選ぶ（ID。なければ null）。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）
     pickChestGear(grade, rnd) {
         const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B')).map((a) => a.id);
-        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))];
+        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss);   // ボス専用の装備は、宝箱から出ない
         return pickOne([...gear, ...accs], rnd) ?? null;
     },
 

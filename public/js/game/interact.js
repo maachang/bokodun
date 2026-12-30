@@ -18,7 +18,7 @@ export const interactMethods = {
     staminaCost(kind, weaponWeight = 0) {
         const d = this.staminaDef; if (!d) return 0;
         const base = kind === 'dash' ? d.dashCost : weaponWeight * d.attackCoef;
-        return base * this.staminaMul() / (1 + (this.player.abilities?.end ?? 14) * d.enduranceDivisor);
+        return base * (this.gearStaminaRate?.(kind) ?? 1) * this.staminaMul() / (1 + (this.player.abilities?.end ?? 14) * d.enduranceDivisor);
     },
 
     // 消費する。足りないとき（切れている・0 になる）は、false（ダッシュなどを止める）

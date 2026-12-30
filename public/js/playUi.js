@@ -50,8 +50,10 @@ const diceText = (it) => it.dice ? `${it.dice.n}d${it.dice.m}${it.dice.k ? '+' +
 // 右の列の枠に、マウスを乗せたときの説明
 function slotTitle(game, it) {
     if (it.kind === 'spell' || !it.dice) return game.itemLabel(it);
-    return [game.itemLabel(it), `攻撃 ${diceText(it)}`, `重さ ${game.weaponWeight(it)}`, game.weaponCritText(it)].filter(Boolean).join('\n');
+    return [game.itemLabel(it), `攻撃 ${diceText(it)}`, `重さ ${game.weaponWeight(it)}`, game.weaponCritText(it), game.gearEffectText(it)].filter(Boolean).join('\n');
 }
+// ボス専用の装備の、特別な効果の行（なければ空）
+const effectLine = (game, def) => (def.effects ? raw(html`<br><span style="color:#7dd3fc">${game.gearEffectText(def)}</span>`) : '');
 // 詳細（HTML。武器は、重さを太字にして、クリティカル率を足す）
 function itemDetail(game, it) {
     const dice = diceText(it);
@@ -62,7 +64,7 @@ function itemDetail(game, it) {
     const cls = game.weaponClasses?.[it.weaponClass]?.name ?? '';
     if (!it.dice) return cls;
     const crit = game.weaponCritText(it);
-    return raw(html`${cls}　攻撃 ${dice}　<b style="color:#fde68a">重さ ${game.weaponWeight(it)}</b>${game.canCarry(it) ? '' : '　（筋力が足りず、装備できない）'}${crit ? raw(html`<br>${crit}`) : ''}`);
+    return raw(html`${cls}　攻撃 ${dice}　<b style="color:#fde68a">重さ ${game.weaponWeight(it)}</b>${game.canCarry(it) ? '' : '　（筋力が足りず、装備できない）'}${crit ? raw(html`<br>${crit}`) : ''}${effectLine(game, it)}`);
 }
 
 // ストック（右の列の 9 枠。ゲームの player.stock を映す）とメニュー
@@ -189,7 +191,7 @@ function initBodies(S) {
             + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`;
     };
     // 防具（鎧・兜・盾）。いま着けているものと、重量（積載）を出す。クリックで、選ぶ画面
-    const gearInfo = (def) => raw(html`防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　<b style="color:#fde68a">重さ ${game.gearWeight(def)}</b>${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}`);
+    const gearInfo = (def) => raw(html`防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　<b style="color:#fde68a">重さ ${game.gearWeight(def)}</b>${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}${effectLine(game, def)}`);
     const equipBody = () => {
         const p = game.player, weapon = game.getMeleeItem(), limit = Math.round(game.rules ? game.totalWeight() / (game.loadRatio() || 1) : 0);
         return '<p class="legend">鎧・兜・盾・アクセサリを選びます（武器・魔法は「ストック」）。積載の限界を超えると、動きが遅くなります。</p>'

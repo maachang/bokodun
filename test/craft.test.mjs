@@ -28,11 +28,11 @@ test('レシピは、どの店でも売っていない武器・防具の、す�
     assert.equal(recipes.tiers.reduce((n, t) => n + Object.keys(t.recipes).length, 0), unsold.length, '2 つの段階に重ならない');
 });
 
-test('素材は、敵のドロップか採取で手に入る。段階が上がるほど、素材の値打ちが高い', () => {
+test('素材は、敵のドロップか採取で手に入る。段階が上がるほど、素材の値打ちが高い（ボス専用の装備は、ボスごとに違うので除く）', () => {
     const got = new Set([...Object.values(drops).flatMap((d) => [d.material, d.rare, ...(d.extra ?? []).map((x) => x.id)]), ...GATHER_RULES.flatMap((r) => r.mats.map(([id]) => id))]);
     const worth = (r) => Object.entries(r).reduce((s, [id, n]) => s + materials[id].price * n, 0);
     for (const [id, r] of Object.entries(all)) for (const [mid, n] of Object.entries(r)) { assert.ok(got.has(mid), `${id}: ${mid} の入手先がない`); assert.ok(Number.isInteger(n) && n > 0); }
-    const range = recipes.tiers.map((t) => Object.values(t.recipes).map(worth));
+    const range = recipes.tiers.slice(0, -1).map((t) => Object.values(t.recipes).map(worth));
     for (let i = 1; i < range.length; i++) assert.ok(Math.min(...range[i]) > Math.max(...range[i - 1]), `段階 ${i + 1}: ${Math.min(...range[i])} > ${Math.max(...range[i - 1])}`);
 });
 
@@ -61,7 +61,7 @@ test('入れ替えで、持てない重さになったら、外れる', () => {
 test('画面: 強化する・作る → 段階 → 一覧 → 重さ。←→ で重さが変わり、Esc で 1 つずつ戻る', () => {
     const g = engine(); g.renderShopMenu = () => {}; let closed = 0; g.closeShopMenu = () => closed++;
     const m = g.shopMenu = { shopId: 'smith', screen: 'top', index: 1, note: '' }, key = (code) => g.shopMenuKey({ code, preventDefault() {} });
-    key('Enter'); assert.equal(m.screen, 'craft'); assert.equal(g.shopMenuChoices().length, 5); m.index = 2; key('Enter'); assert.equal(m.screen, 'craftList');
+    key('Enter'); assert.equal(m.screen, 'craft'); assert.equal(g.shopMenuChoices().length, 6); m.index = 2; key('Enter'); assert.equal(m.screen, 'craftList');
     m.index = g.shopMenuChoices().findIndex((c) => c.icon === 'morning_star'); assert.match(g.shopMenuChoices()[m.index].label, /◎ モーニングスター.*オーガの角 5\/2・鉄塊 3\/1/); key('Enter'); assert.equal(m.screen, 'craftMake');
     const w = m.weight; key('ArrowLeft'); assert.equal(m.weight, w - 1); assert.match(g.smithInfo(m), /オーガの角 2 個（所持 5）/); key('Enter'); assert.equal(g.player.owned.morning_star, w - 1);
     for (const s of ['craftList', 'craft', 'top']) { key('Escape'); assert.equal(m.screen, s); assert.ok(s === 'top' || (g.smithTitle(m) && g.smithSpeech(m))); }

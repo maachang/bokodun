@@ -7,7 +7,7 @@ export const equipShopMethods = {
         const dice = `${d.n}d${d.m}${d.k ? '+' + d.k : ''}`;
         const limit = Math.floor(this.rules ? this.effAbilities().str * (e.def.blunt ? 1.5 : 1) : 0);
         const crit = e.kind === 'weapon' ? this.weaponCritText(e.def, m.weight) : '';
-        return `<div style="margin:6px 0;color:#94a3b8">${e.def.name}（${e.def.category ?? ''}）　${e.kind === 'weapon' ? '攻撃' : '防御'} ${dice}　重さ ${e.range[0]}〜${e.range[1]}　いま持てる重さ ${limit} まで${this.isOwned(m.good.equipId) ? `　（持っている: 重さ ${this.player.owned[m.good.equipId]}${this.weaponPlus(m.good.equipId) ? ` +${this.weaponPlus(m.good.equipId)}` : ''}）` : ''}${crit ? `<div style="color:#fde68a">重さ ${m.weight} のとき: ${crit}</div>` : ''}</div>`;
+        return `<div style="margin:6px 0;color:#94a3b8">${e.def.name}（${e.def.category ?? ''}）　${e.kind === 'weapon' ? '攻撃' : '防御'} ${dice}　重さ ${e.range[0]}〜${e.range[1]}　いま持てる重さ ${limit} まで${this.isOwned(m.good.equipId) ? `　（持っている: 重さ ${this.player.owned[m.good.equipId]}${this.weaponPlus(m.good.equipId) ? ` +${this.weaponPlus(m.good.equipId)}` : ''}）` : ''}${crit ? `<div style="color:#fde68a">重さ ${m.weight} のとき: ${crit}</div>` : ''}${e.def.effects ? `<div style="color:#7dd3fc">特別な効果: ${this.gearEffectText(e.def)}</div>` : ''}</div>`;
     },
 
     equipShopChoices(m) {

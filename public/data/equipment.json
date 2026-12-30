@@ -32,7 +32,12 @@
     { "id": "short_spear", "name": "ショートスピア", "category": "槍", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [5, 15], "dice": { "n": 2, "m": 6, "k": 0 } },
     { "id": "long_spear", "name": "ロングスピア", "category": "槍", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [12, 30], "dice": { "n": 2, "m": 6, "k": 2 } },
     { "id": "tomahawk", "name": "トマホーク", "category": "斧", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [4, 14], "dice": { "n": 1, "m": 6, "k": 3 } },
-    { "id": "javelin", "name": "ジャベリン", "category": "槍（投げ）", "weaponClass": "bow", "blunt": false, "twoHanded": false, "weight": [3, 12], "dice": { "n": 1, "m": 6, "k": 3 } }
+    { "id": "javelin", "name": "ジャベリン", "category": "槍（投げ）", "weaponClass": "bow", "blunt": false, "twoHanded": false, "weight": [3, 12], "dice": { "n": 1, "m": 6, "k": 3 } },
+    {"id": "beetle_spear", "name": "甲王の角槍", "category": "槍", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [8, 25], "dice": {"n": 2, "m": 6, "k": 2}, "boss": true, "effects": [{"type": "breakBonus", "rate": 1.2}]},
+    {"id": "cyclops_hammer", "name": "巨人の戦槌", "category": "鈍器", "weaponClass": "mace", "blunt": true, "twoHanded": false, "weight": [15, 40], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "pierceGuard", "rate": 0.5}]},
+    {"id": "orc_king_axe", "name": "猪王の大斧", "category": "大斧", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [30, 50], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "attackStamina", "rate": 0.8}]},
+    {"id": "chimera_bow", "name": "三つ首の弓", "category": "弓", "weaponClass": "bow", "blunt": false, "twoHanded": true, "weight": [12, 35], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "nthArrow", "every": 3, "rate": 1.5}]},
+    {"id": "fenrir_sword", "name": "氷狼の剣", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "hitSpeed", "sec": 2, "pct": 15}]}
   ],
   "armors": [
     { "id": "cloth_armor", "name": "布の服", "category": "布", "weight": [1, 8], "dice": { "n": 1, "m": 6, "k": 0 } },
@@ -47,7 +52,10 @@
     { "id": "plate_mail", "name": "プレートメイル", "category": "板金", "heavy": true, "weight": [25, 45], "dice": { "n": 3, "m": 6, "k": 1 } },
     { "id": "plate_armor", "name": "プレートアーマー", "category": "板金", "heavy": true, "weight": [32, 50], "dice": { "n": 3, "m": 6, "k": 3 } },
     { "id": "robe", "name": "ローブ", "category": "布", "weight": [1, 6], "dice": { "n": 1, "m": 6, "k": 0 } },
-    { "id": "cloth_padded", "name": "クロースアーマー", "category": "布", "weight": [2, 10], "dice": { "n": 1, "m": 6, "k": 1 } }
+    { "id": "cloth_padded", "name": "クロースアーマー", "category": "布", "weight": [2, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
+    {"id": "orc_king_armor", "name": "猪王の鎧", "category": "板金", "heavy": true, "weight": [35, 50], "dice": {"n": 3, "m": 6, "k": 5}, "boss": true, "effects": [{"type": "guardStamina"}]},
+    {"id": "chimera_armor", "name": "獅子のたてがみ鎧", "category": "革", "weight": [8, 22], "dice": {"n": 2, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "immuneStatus", "status": "poison"}, {"type": "immuneStatus", "status": "burn"}]},
+    {"id": "fenrir_fur", "name": "氷狼の毛皮", "category": "革", "weight": [8, 22], "dice": {"n": 2, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "immuneStatus", "status": "slow"}, {"type": "dashStamina", "rate": 0.85}]}
   ],
   "helms": [
     { "id": "hood", "name": "フード", "category": "布", "weight": [1, 4], "dice": { "n": 1, "m": 6, "k": 0 } },
@@ -59,14 +67,16 @@
     { "id": "hat", "name": "帽子", "category": "布", "weight": [1, 3], "dice": { "n": 1, "m": 6, "k": 0 } },
     { "id": "turban", "name": "ターバン", "category": "布", "weight": [1, 4], "dice": { "n": 1, "m": 6, "k": 0 } },
     { "id": "wood_helm", "name": "ウッドヘルム", "category": "木", "weight": [3, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
-    { "id": "steel_helm", "name": "スチールヘルム", "category": "鉄", "heavy": true, "weight": [10, 25], "dice": { "n": 2, "m": 6, "k": 1 } }
+    { "id": "steel_helm", "name": "スチールヘルム", "category": "鉄", "heavy": true, "weight": [10, 25], "dice": { "n": 2, "m": 6, "k": 1 } },
+    {"id": "cyclops_helm", "name": "単眼の兜", "category": "鉄", "heavy": true, "weight": [18, 35], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "search", "radius": 6}]}
   ],
   "shields": [
     { "id": "buckler", "name": "バックラー", "category": "小型", "heavy": true, "weight": [2, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
     { "id": "round_shield", "name": "ラウンドシールド", "category": "中型", "heavy": true, "weight": [6, 20], "dice": { "n": 2, "m": 6, "k": 0 } },
     { "id": "heater_shield", "name": "ヒーターシールド", "category": "中型", "heavy": true, "weight": [10, 28], "dice": { "n": 2, "m": 6, "k": 1 } },
     { "id": "kite_shield", "name": "カイトシールド", "category": "大型", "heavy": true, "weight": [12, 30], "dice": { "n": 2, "m": 6, "k": 2 } },
-    { "id": "tower_shield", "name": "タワーシールド", "category": "大型", "heavy": true, "weight": [25, 50], "dice": { "n": 3, "m": 6, "k": 0 } }
+    { "id": "tower_shield", "name": "タワーシールド", "category": "大型", "heavy": true, "weight": [25, 50], "dice": { "n": 3, "m": 6, "k": 0 } },
+    {"id": "beetle_shield", "name": "甲王の大盾", "category": "大型", "heavy": true, "weight": [25, 50], "dice": {"n": 3, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "knockResist", "rate": 0.5}]}
   ],
   "accessories_comment": "アクセサリ（装備 1 枠）。石の名前だけ。rank は B〜SSS（item-spec 8-1）。effects の type: stat／immuneStatus／regen／speed／attackElement／guardElement／nullElement／maxMp／spellCost／spellPower／float／chargeBonusRoll。provisional は暫定の注意書き。未登録: 双石・三石・双守り石・三守り石（組み合わせ未決）、呪い、入手・価格。ゲーム側は未実装（データのみ）。",
   "accessories": [

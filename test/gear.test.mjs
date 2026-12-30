@@ -40,7 +40,7 @@ test('防具の装備: 持てる重さ・両手武器と盾', async (t) => {
         const parts = g.gearParts();
         assert.deepEqual(parts.map((p) => p.id), ['leather_armor', 'leather_cap']);
         assert.deepEqual(parts.map((p) => p.weight), [14, 8]);   // 鎧 5〜18 → 筋力 14 まで、兜 2〜8 → 8
-        assert.equal(g.gearList('shield').length, 5);
+        assert.equal(g.gearList('shield').length, 6);
     });
     await t.test('筋力で持てない防具は、着けられない（最小の重さが筋力を超える）', async () => {
         const { g, popups } = await engine();

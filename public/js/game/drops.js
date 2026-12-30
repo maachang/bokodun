@@ -62,6 +62,7 @@ export const dropMethods = {
         if (!band) return [];
         const ids = [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs ?? {}).flatMap((k) => Object.keys(k))];
         return ids.filter((id) => {
+            if (this.equipDefOf(id).def.boss) return false;   // ボス専用の装備は、鍛冶屋で作るだけ（js/game/bossGear.js）
             const [lo, hi] = this.equipDefOf(id).range, price = this.equipPrice(id, Math.round((lo + hi) / 2));
             return price >= band[0] && price <= band[1];
         });
