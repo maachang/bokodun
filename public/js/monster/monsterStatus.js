@@ -1,11 +1,13 @@
 // 敵の状態異常（燃焼・鈍足）・スタン・被ダメージ・死亡の演出。Monster の静的メソッド（public/js/entities.js が、クラスの定義のあとで、Monster へ組み込む）。
 // 元は public/js/entities.js の Monster。移しただけで、動きは同じ（ファイルが長すぎて、編集の誤りが増えるため分割した）
+import { parryBlocks } from '/js/monster/bossParry.js';
 import { flipBoss } from '/js/monster/bossAttacks.js';
 import { HIT_FLASH_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION } from '/js/monster/constants.js';
 
 export const monsterStatusMethods = {
     // 状態異常をかける。新しくかかったとき true（すでにかかっている場合は持続時間を延長するだけ）
     applyStatus(status) {
+        if (this.lastParried && this.bossAtk?.state === 'guard') return false;   // 受け流した魔法の、燃焼・鈍足は、付かない
         if (status.type === 'burn') {
             const fresh = this.burnTimer <= 0;
             this.burnTimer = Math.max(this.burnTimer, status.duration);
@@ -58,7 +60,7 @@ export const monsterStatusMethods = {
     // 一定時間、AI（移動・攻撃・射撃）を止める。長い方を優先する。
     //   ボスの専用の攻撃の、予備動作と突進の間は、効かない（js/monster/bossAttacks.js）。歩いている間と、隙の間は効く
     stun(seconds) {
-        if (this.bossAtk?.state === 'wind' || this.bossAtk?.state === 'dash') return;
+        if (this.bossAtk?.state === 'wind' || this.bossAtk?.state === 'dash' || this.bossAtk?.state === 'guard') return;
         this.stunTimer = Math.max(this.stunTimer, seconds);
     },
 
@@ -82,7 +84,8 @@ export const monsterStatusMethods = {
         const raw = amount;   // 盾で減る前の 1 発（硬質の判定に使う）
         // 盾持ち: 正面からの近接・矢は、防ぐ（ダメージが減る）。魔法（knockDir.magic）は、magicReduction がある敵（ビートルキング）だけ、防ぐ
         //   knockDir.pierce（巨人の戦槌）: 盾・硬質でも、この割合は通る。lastPierced: 打ち抜いて通した量（0 = 打ち抜いていない）
-        this.lastBlocked = false; this.lastPierced = 0;
+        this.lastBlocked = false; this.lastPierced = 0; this.lastParried = parryBlocks(this, knockDir);
+        if (this.lastParried) return false;   // 受け流しの構え: ダメージも、押されることもない
         const pierce = knockDir?.pierce ?? 0;
         const gd = this.profile?.guard;
         const cut = knockDir?.magic ? gd?.magicReduction : gd?.reduction;

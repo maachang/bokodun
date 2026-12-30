@@ -37,6 +37,12 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'doom') { this.startDoom(owner, a); return; }
         if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
+        if (a.kind === 'parry') {   // 構えを殴られて、斬り返す
+            this.shakeCamera(0.14, 0.3);
+            this.sound.playAttack?.(true);
+            if (dist <= a.reach && !this.player.isFalling) this.dealSlam(owner, a.mult, new THREE.Vector3(dir.x, 0, dir.z), { label: a.counter, knock: a.knock, pierce: true });
+            return;
+        }
         const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, inner: a.inner, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
@@ -49,6 +55,7 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'summon') {
             this.sound.playBowShoot?.();
+            if (a.shout) this.addPopup(a.name, '#f0abfc', owner.x, owner.z);
             for (let i = 0; i < a.count; i++) this.summonMinion(owner, a.minions ? a.minions[i % a.minions.length] : a.minion, a.max);
             return;
         }
@@ -81,10 +88,12 @@ export const bossAttackMethods = {
         this.addPopup(`血を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
     },
 
-    // 動きの知らせ: stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    // 動きの知らせ: parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'stuck') this.addPopup(`${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
+        else if (what === 'parry') this.addPopup('構えた！ 手を止めろ！', '#38bdf8', undefined, undefined, 1, 1000);
+        else if (what === 'parryEnd') this.addPopup('構えが解けた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
 

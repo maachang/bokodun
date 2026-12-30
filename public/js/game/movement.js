@@ -4,8 +4,8 @@ import * as THREE from '/js/three.module.js';
 import { bridgeLayerLevel, groundStepOk } from '/js/enemyBehavior.js';
 import { CLIMB_HOLD_SEC, CLIMB_RISE, CLIMB_SEC, effectPower } from '/js/game/constants.js';
 
-// ボスの専用の攻撃の、触れても体当たりを受けない状態: 予備動作・突進中（突進は、自分で当てる）・攻撃のあとの隙
-const BOSS_BUSY = new Set(['wind', 'dash', 'rest']);
+// ボスの専用の攻撃の、触れても体当たりを受けない状態: 予備動作・突進中（突進は、自分で当てる）・受け流しの構え・攻撃のあとの隙
+const BOSS_BUSY = new Set(['wind', 'dash', 'guard', 'rest']);
 
 export const movementMethods = {
     // マス (行 r, 列 c) の高さの段（起伏のないマップは 0。マップの外は 0）
@@ -322,9 +322,8 @@ export const movementMethods = {
             this.sound.playAttack(heavySound);
             let isDead = false;
             if (atk.kind !== 'miss') {   // ミスは、ダメージもクリティカルもない（相手の反撃は受ける）
-                isDead = monster.takeDamage(pDmg, { x: nx, z: nz, pierce: this.weaponEffect?.(weapon, 'pierceGuard')?.rate }, knockScale);
-                this.meleeHitEffects?.(weapon);
-                applyWeaponEffects(isDead, crit);
+                isDead = monster.takeDamage(pDmg, { x: nx, z: nz, melee: true, pierce: this.weaponEffect?.(weapon, 'pierceGuard')?.rate }, knockScale);
+                if (!monster.lastParried) { this.meleeHitEffects?.(weapon); applyWeaponEffects(isDead, crit); }
                 this.playerHitFeedback({ crit, killed: isDead, heavy: heavySound });
             }
             if (this.takesCounter(monster)) this.playerTakeDamage(mDmg, new THREE.Vector3(-nx, 0, -nz), 1.0, monster);

@@ -7,7 +7,7 @@
 //   seq: 0 から始まる順番。同じボスの seq の攻撃は、この順に使う（アークメイジの 炎 → 氷 → 雷） / element: 予備動作で、頭の上に、その属性の色の玉を出す
 //     devour（魂喰い。生きている手下を全部吸い取って、1 体につき最大 HP の heal 倍を回復する。予備動作の間に手下がいなくなると失敗し、failRest 秒の隙〔受けるダメージ failVulnerable 倍〕。手下がいるときだけ使う）
 //   more: { n, gap } は、slam の輪を、まわりに n 個増やす（中心から gap 離す） / pool: { t, dps } は、輪の跡に、沼が残る（js/game/bossPools.js） / homing・life・speed: 追ってくる弾の、曲がる速さ（ラジアン/秒）・消えるまでの秒
-//     doom（死の宣告。js/game/bossDoom.js）
+//     doom（死の宣告。js/game/bossDoom.js） / parry（受け流しの構え。js/monster/bossParry.js）/ shout: 呼ぶときに、攻撃の名前を叫ぶ（summon だけ）
 //   back: 真後ろの、この角度（度）の中にプレイヤーがいるときだけ使い、後ろへ向けて打つ。quick: 前の攻撃の直後でも、間を置かずに使える / boomerang: 投げた物が、この距離で折り返して、手元へ戻る。戻るまで、隙が続く
 //   shadow: true（slam だけ。影渡り）: 輪の代わりに、プレイヤーの背後の床に黒い影を出し、ボスは姿を消して（攻撃も受けない）、影から現れて打つ
 //   grab: true（charge だけ。吸血の牙）: 当たると、そこで止まる。外すと、missRest 秒の隙（missVulnerable 倍） / drain: 与えたダメージの、この割合を回復する
@@ -23,10 +23,11 @@
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
 import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
+import { startGuard, updateGuard } from '/js/monster/bossParry.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
@@ -49,7 +50,7 @@ export function updateBossAttack(m, t) {
         const next = choose(m, st, dist, Math.atan2(dirX, dirZ), st.gap > 0);
         if (!next) return false;
         st.dir = next.back ? { x: -Math.sin(m.facing), z: -Math.cos(m.facing) } : { x: dirX, z: dirZ };
-        if (next.back) { /* 後ろへ打つので、体の向きは変えない */ } else if (next.kind === 'line' || next.kind === 'fan') m.facing = Math.atan2(dirX, dirZ);   // 体の正面を、攻撃の向きにそろえる
+        if (next.back) { /* 後ろへ打つので、体の向きは変えない */ } else if (next.kind === 'line' || next.kind === 'fan' || next.kind === 'parry') m.facing = Math.atan2(dirX, dirZ);   // 体の正面を、攻撃の向きにそろえる
         start(m, st, next, player, scene);
     }
     const a = st.atk;
@@ -67,7 +68,8 @@ export function updateBossAttack(m, t) {
             m.clearSlam();
             m.bossAttackHook?.(m, { ...a, phase: 'fail' }, st.pos, st.dir, dist);
             rest(m, st, a.failRest, a.failVulnerable);
-        } else if (st.timer <= 0) {
+        } else if (st.timer <= 0 && a.kind === 'parry') startGuard(st, a);
+        else if (st.timer <= 0) {
             m.clearSlam();
             if (a.shadow) { reveal(m); m.x = st.pos.x; m.z = st.pos.z; m.facing = Math.atan2(player.x - m.x, player.z - m.z); }
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
@@ -78,6 +80,10 @@ export function updateBossAttack(m, t) {
         }
     } else if (st.state === 'dash') {
         dash(m, st, a, t);
+    } else if (st.state === 'guard') {
+        pose(m, a, 0);
+        const end = updateGuard(m, st, a, { x: dirX, z: dirZ }, dist);
+        if (end) rest(m, st, end.sec, end.vulnerable);
     } else {
         if (m.thrown?.active) st.timer = Math.max(st.timer, a.rest);   // 投げた物が戻るまで、動けない
         m.baseY = 0;
@@ -207,6 +213,7 @@ function windUp(m, st, a, sec, player, scene) {
     m.clearSlam();
     if (a.kind === 'devour') m.bossAttackHook?.(m, { ...a, phase: 'start' }, st.pos, st.dir, 0);
     if (a.shadow) m.bossNoteHook?.(m, 'shadow');
+    if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
@@ -219,9 +226,9 @@ function windUp(m, st, a, sec, player, scene) {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * (a.shape === 'knife' ? 2.7 : 0.6), m.z);   // ナイフは縦に長いので、頭に重ならない高さへ
-    } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan') {
-        const geo = a.kind === 'fan' ? fanShape(a) : bandShape(a.width, a.kind === 'line' ? a.length : a.dash);
-        mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+    } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan' || a.kind === 'parry') {
+        const geo = a.kind === 'fan' || a.kind === 'parry' ? fanShape(a) : bandShape(a.width, a.kind === 'line' ? a.length : a.dash);
+        mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: a.kind === 'parry' ? 0x38bdf8 : 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.renderOrder = -1;
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
@@ -273,7 +280,7 @@ function placeOrb(m, k) {
 // 予備動作の姿勢。k: 0（始め）〜 1（攻撃の瞬間）
 function pose(m, a, k) {
     // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
-    if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }
+    if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); if (a.kind === 'parry') m.spriteMat.color.setRGB(0.45 - 0.15 * f, 0.9 + 0.2 * f, 1.8 + 0.6 * f); else m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }   // 受け流しは、青
     if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
     if (m.orbMesh) placeOrb(m, k);
     if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）

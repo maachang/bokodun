@@ -35,8 +35,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok([a[k]].flat().every((n) => n > 0), `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom', 'parry'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom'].includes(a.kind) ? [] : ['mult']), ...({ parry: ['hold', 'open', 'vulnerable', 'reach', 'radius', 'arc'], fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok([a[k]].flat().every((n) => n > 0), `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
         for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
         for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
@@ -605,4 +605,27 @@ test('ボスへの反撃は 1 秒に 1 回まで（ふつうの敵は毎回）�
     for (let i = 0; i < 100; i++) { if (V.takesCounter.call(g, b)) n++; if (V.takesCounter.call(g, {})) m++; V.tickBumpCooldowns.call(g, 0.03); } assert.equal(n, 3); assert.equal(m, 100); assert.ok(g.player.contactCooldown <= 0);
     const touch = (state) => { let hit = 0; const h = { rules, player: { contactCooldown: 0 }, weaponClasses: {}, getMeleeItem: () => null, isChargingAt: () => false, isHoveringDiver: () => false, monsterAttackValue: () => 10, playerTakeDamage() { hit++; }, notifyEnemyEngaged() {} }; V.resolveYsBump.call(h, { isBoss: true, bossAtk: state && { state } }, 0, 1, 1); return [hit, h.player.contactCooldown]; };
     for (const s of ['wind', 'dash', 'rest']) assert.deepEqual(touch(s), [0, 0], s); for (const s of ['idle', null]) assert.deepEqual(touch(s), [1, 0.22], String(s));
+});
+
+// ---- 海賊船長（2026-12-31）----
+const Pc = (...only) => { const e = boss(null, 'pirate_captain'); if (only.length) e.m.profile.attacks = e.m.profile.attacks.filter((a) => only.includes(a.id)); e.m.speed = e.m.baseSpeed = 0; e.note = []; e.m.bossNoteHook = (o, w) => e.note.push(w); e.m.bossAttackHook = (o, a) => { e.log.push(a.id); }; return e; };
+const hitBy = (m, z, o = {}) => m.takeDamage(20, { x: 0, z, ...o });   // z = -1: 正面（+z 側）から / 1: 背後から
+
+test('受け流しの構え: 合図 0.6 秒の間は通る。構えの間に正面から殴ると、防がれて、すぐ斬り返される', () => {
+    const e = Pc('parry'), p = P(0, 3); e.run(p, ATTACK_GAP + 0.2); assert.equal(e.m.bossAtk.state, 'wind'); assert.deepEqual(e.note, ['parry']);
+    let hp = e.m.hp; hitBy(e.m, -1, { melee: true }); assert.ok(e.m.hp < hp); e.m.knockback.set(0, 0, 0);
+    e.run(p, 0.6); assert.equal(e.m.bossAtk.state, 'guard'); assert.ok(e.m.slamMesh); hp = e.m.hp; assert.equal(hitBy(e.m, -1, { melee: true }), false); assert.equal(e.m.hp, hp); assert.ok(e.m.lastParried); assert.equal(e.m.knockback.lengthSq(), 0);
+    e.run(p, 0.05); assert.deepEqual(e.log, ['parry']); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1); assert.equal(e.scene.items.size, 0);
+});
+
+test('受け流しの構え: 魔法・矢は弾くだけ。背後と燃焼は通る。何もされずに終わると 2 秒の隙（1.4 倍）', () => {
+    const e = Pc('parry'), p = P(0, 3); e.run(p, ATTACK_GAP + 0.8); const hp = e.m.hp;
+    hitBy(e.m, -1, { magic: true }); hitBy(e.m, -1, { magic: false }); assert.equal(e.m.hp, hp); assert.equal(e.m.applyStatus({ type: 'burn', duration: 3, dps: 2 }), false);
+    hitBy(e.m, 1, { melee: true }); assert.ok(e.m.hp < hp); assert.ok(!e.m.lastParried); e.m.knockback.set(0, 0, 0); const h2 = e.m.hp; e.m.takeDamage(3, null); assert.ok(e.m.hp < h2);
+    e.run(p, 1.5); assert.deepEqual(e.log, []); assert.deepEqual(e.note, ['parry', 'parryEnd']); assert.equal(e.m.bossAtk.state, 'rest'); assert.equal(e.m.damageTakenScale, 1.4); e.run(p, 2.1); assert.equal(e.m.damageTakenScale, 1);
+});
+
+test('斬り返しは、届く距離だけ。海賊の部下は、HP 半分から 2 人', () => {
+    const a = defs.pirate_captain.attacks.find((x) => x.id === 'parry'); for (const [d, n] of [[3, 1], [8, 0]]) { const g = poolGame(0, d); g.bossAttackLand({ active: true }, a, { x: 0, z: 0 }, { x: 0, z: 1 }, d); assert.equal(g.hits, n); }
+    const e = Pc(); e.m.minionCountHook = () => 0; e.run(P(0, 3), 10); assert.ok(!e.log.includes('crew')); const h = Pc(); h.m.minionCountHook = () => 0; h.m.hp = h.m.maxHp * 0.4; h.run(P(0, 3), ATTACK_GAP + 0.2); assert.equal(h.m.bossAtk.atk.id, 'crew');
 });

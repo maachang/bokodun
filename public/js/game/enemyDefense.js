@@ -18,6 +18,7 @@ export const enemyDefenseMethods = {
 
     // 攻撃が当たったあとの表示と反射。true なら、呼んだ側は、ふつうのダメージの表示を出さない
     defenseFeedback(m, damage, magic) {
+        if (m.lastParried) { this.addPopup('受け流された！', '#38bdf8', m.x, m.z); return true; }   // js/monster/bossParry.js
         if (!magic && this.pierceFeedback?.(m)) return true;   // 守りを打ち抜いた（js/game/bossGear.js）
         if (!magic || m.lastBlocked) this.guardHint(m);
         if (m.lastWarded) return this.wardFeedback(m, damage, magic);
