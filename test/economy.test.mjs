@@ -29,3 +29,11 @@ test('店に並ぶ道具の値段は、道具の定義と同じ', () => {
     assert.ok(all.length > 30);
     for (const g of all) assert.equal(g.price, items[g.itemId].price, g.itemId);
 });
+
+test('依頼の ID が重ならない（重なると、JSON の読み込みで片方が消えて、掲示板に出なくなる）', () => {
+    const src = readFileSync(new URL('../public/data/quests.json', import.meta.url), 'utf8');
+    const written = [...src.matchAll(/"([a-z0-9_]+)":\s*\{\s*"name":\s*"[^"]*",\s*"rank"/g)].map((m) => m[1]);
+    assert.ok(written.length > 50);
+    assert.deepEqual(written.filter((id, i) => written.indexOf(id) !== i), []);
+    for (const id of ['aroma_herb_picking_b', 'clear_water_picking_b']) assert.deepEqual(quests[id].boards, ['guild_adv_b'], id);
+});
