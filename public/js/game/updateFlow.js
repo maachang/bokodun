@@ -107,8 +107,9 @@ export const updateFlowMethods = {
                 // Check enemy projectile (arrow or magic) hit player
                 const distP = Math.hypot(this.player.x - p.x, this.player.z - p.z);
                 const pFloor = this.player.floorY ?? 0;
-                if (distP < this.player.radius + p.radius && p.y >= pFloor - 0.3 && p.y <= pFloor + 2.4) {   // 高さが合っているときだけ当たる
+                if (!p.volley?.hit && distP < this.player.radius + p.radius && p.y >= pFloor - 0.3 && p.y <= pFloor + 2.4) {   // 高さが合っているときだけ当たる
                     const before = this.player.hp;
+                    if (p.volley) p.volley.hit = true;
                     this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null);
                     if (p.sourceMonster) {
                         this.notifyEnemyEngaged(p.sourceMonster);
@@ -120,6 +121,7 @@ export const updateFlowMethods = {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, p.color, 20, 4.0);
                         if (before > this.player.hp) this.addPopup(`${p.label}! -${before - this.player.hp}`, '#d6b98c');   // 防具などで減らしたあとの値
+                        if (before > this.player.hp) this.rollInflict(p.inflict);
                     } else if (p.type === 'poison_breath') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0x84cc16, 20, 3.5);

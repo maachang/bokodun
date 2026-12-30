@@ -28,7 +28,7 @@ test('敵の特徴: 全 enemies.json の敵に、動き方（aiType）が決ま�
         if (p.shoot) { assert.ok(p.shoot.range > 0 && p.shoot.cooldown > 0, `${id}: 遠距離攻撃の定義`); shoot++; }
         for (const a of d.abilities || []) if (a === 'ranged' || a === 'breath') assert.ok(p.shoot, `${id}: ${a} の敵は撃つ`);
     }
-    assert.ok(fly >= 20 && charge >= 10 && hop >= 2 && shoot >= 15, `fly ${fly} charge ${charge} hop ${hop} shoot ${shoot}`);
+    assert.ok(fly >= 20 && charge >= 9 && hop >= 2 && shoot >= 15, `fly ${fly} charge ${charge} hop ${hop} shoot ${shoot}`);
     // 個別の例
     assert.equal(deriveProfile({ ...defs.giant_boar, id: 'giant_boar' }).aiType, 'charge_dash', '大イノシシは突進');
     assert.equal(deriveProfile({ ...defs.horn_rabbit, id: 'horn_rabbit' }).aiType, 'big_hop', '兎は大ジャンプ');

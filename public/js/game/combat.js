@@ -306,7 +306,7 @@ export const combatMethods = {
     },
 
     // 範囲攻撃: 予兆の輪（pos を中心に、半径 radius）の中に、プレイヤーがいれば、ダメージを与える
-    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / regenDelay=スタミナの自然回復を止める秒数 / pierce=被弾直後の無敵中でも当たる
+    //   opt（ボスの専用の攻撃）: label=表示する名前 / knock=吹き飛ばす強さ / staminaLoss=失う最大スタミナの割合 / regenDelay=スタミナの自然回復を止める秒数 / inflict=状態異常 { type, chance, t, dps } / pierce=被弾直後の無敵中でも当たる
     slamAttack(owner, pos, radius, mult, opt = {}) {
         this.particles.spawnBurst(pos.x, (this.player.floorY ?? 0) + 0.3, pos.z, 0xef4444, 24, 5.0);
         this.sound.playBigExplosion?.();
@@ -330,6 +330,12 @@ export const combatMethods = {
             p.staminaPause = Math.max(p.staminaPause ?? 0, opt.regenDelay / (1 + (p.abilities?.end ?? 14) * 0.02));
             this.addPopup('スタミナが回復しない！', '#fbbf24');
         }
+        if (p.hp < before) this.rollInflict(opt.inflict);
+    },
+
+    // 攻撃ごとの状態異常（ボスの専用の攻撃の inflict）。確率は chance。倒れたあとは、かけない
+    rollInflict(f) {
+        if (f && this.player.hp > 0 && Math.random() < f.chance) this.applyPlayerStatus(f.type, f);
     },
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする

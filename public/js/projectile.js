@@ -21,7 +21,9 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
-        this.shape = options.shape || null;          // ボスが投げる物の形（axe。なければ岩）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle。なければ岩）
+        this.inflict = options.inflict || null;      // 当たったときの状態異常 { type, chance, t, dps }
+        this.volley = options.volley || null;        // 一緒に投げた物どうしで共有する印（当たるのは、1 つまで）
         this.element = options.element || null;      // 魔法の属性（fire / ice / none ...）。属性が効かない敵（ガーゴイル）の判定に使う
         this.hitsLeft = options.pierce || 1;         // 貫通できる残り体数（1=貫通しない）
         this.hitMonsters = new Set();                // 貫通中に、すでに当たった敵（二重ヒットしない）
@@ -109,6 +111,7 @@ export class Projectile {
             this.aura = makeThrown(this.shape, this.radius);
             this.mesh.add(this.aura);
             if (this.shape === 'axe') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
+            if (this.shape === 'needle') { this.color = 0xa3e635; this.trailColor = 0x84cc16; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
         } else {
             this.buildMeshMagic();
         }

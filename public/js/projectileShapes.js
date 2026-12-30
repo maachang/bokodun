@@ -87,5 +87,30 @@ export function makeAxe(size) {
     return axe;
 }
 
+// 毒針（キマイラの尾）: +z へとがった、太めの針。根元に、毒の色の節
+export function makeNeedle(size) {
+    const geo = new THREE.ConeGeometry(size * 0.42, size * 3.4, 6);
+    geo.rotateX(Math.PI / 2);
+    const needle = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xc4a5ff, emissive: 0x7441d6, flatShading: true }));
+    const knot = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.55, 0), new THREE.MeshLambertMaterial({ color: 0xa3e635, emissive: 0x4d7c0f, flatShading: true }));
+    knot.position.z = -size * 1.5;
+    needle.add(knot);
+    return needle;
+}
+
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-export const makeThrown = (shape, radius) => (shape === 'axe' ? makeAxe(radius) : makeRock(radius));
+const THROWN = { axe: makeAxe, needle: makeNeedle };
+export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
+
+// 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）
+export function makeHeld({ shape, radius, count = 1 }) {
+    const held = makeThrown(shape, radius);
+    if (shape === 'needle') { held.rotation.order = 'YXZ'; held.rotation.x = -1.1; }
+    for (let i = 1; i < count; i++) {
+        const one = makeThrown(shape, radius), side = (i % 2 ? 1 : -1) * Math.ceil(i / 2);
+        one.position.x = side * radius * 2.2; one.rotation.y = side * 0.35;
+        for (const c of [...one.children]) { c.position.applyEuler(one.rotation).add(one.position); held.add(c); }   // 片付け（clearSlam）は、1 段目の子だけを見るので、平らに並べる
+        held.add(one);
+    }
+    return held;
+}

@@ -10,7 +10,7 @@ export class ParticleSystem {
     /**
      * 着弾・爆発時のレトロスパークエフェクト
      */
-    spawnBurst(x, y, z, colorHex, count = 10, speed = 4) {
+    spawnBurst(x, y, z, colorHex, count = 10, speed = 4, size = 1) {   // size: 粒の大きさの倍率
         const mat = new THREE.MeshBasicMaterial({ color: colorHex });
         for (let i = 0; i < count; i++) {
             const mesh = new THREE.Mesh(this.geo, mat);
@@ -29,7 +29,7 @@ export class ParticleSystem {
                 vz: Math.cos(phi) * v,
                 life: 0.35 + Math.random() * 0.15,
                 maxLife: 0.5,
-                scale: 1.0
+                scale: size
             });
         }
     }

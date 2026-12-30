@@ -232,3 +232,64 @@ test('ビートルキングの正面は、魔法も半分になる。横・背�
     m.guardDown = true; assert.equal(hit(m, 0, -1), 20);
     const g = boss(null, 'stone_golem').m; g.facing = 0; assert.equal(hit(g, 0, -1), 20);
 });
+
+// ---- キマイラ（2026-12-30）----
+const C = (id) => boss(id, 'chimera');
+const { wallBetween } = await import(path.join(dir, 'game/bossAttack.js'));
+const flameGame = (x, z, colliders = []) => {
+    const hits = [];
+    const g = Object.assign(Object.create(bossAttackMethods), { player: P(x, z), colliders, hits, shakeCamera() {}, sound: {}, particles: { spawnBurst: (...a) => hits.push(['粒', a[0], a[2]]) }, dealSlam: (o, mult, k, opt) => hits.push(['当たり', mult, opt]) });
+    g.hit = () => hits.filter((h) => h[0] === '当たり'); return g;
+};
+const CH = (id) => defs.chimera.attacks.find((a) => a.id === id);
+
+test('キマイラ: 共通の突進と炎の弾はなくし、専用の 4 つ。三つ首の炎は HP 半分未満だけで、切ったら、次の攻撃で必ず 1 回', () => {
+    const { m, log, run } = C();
+    assert.deepEqual(m.profile.attacks.map((a) => a.id), ['claw', 'needle', 'breath', 'tribreath']);
+    assert.equal(m.profile.charge, null); assert.ok(!m.profile.shoot);
+    run(P(0, 4), 40); assert.ok(log.length > 4 && !log.some((l) => l.id === 'tribreath'));
+    const h = C(); h.m.hp = h.m.maxHp * 0.4; h.run(P(0, 4), ATTACK_GAP + 2);
+    assert.equal(h.log[0].id, 'tribreath');
+});
+
+test('炎ブレス: 正面 60 度だけ。三つ首の炎は正面 180 度で、背後は当たらない。壁のかげにも届かない', () => {
+    const at = (id, x, z, walls) => { const g = flameGame(x, z, walls); g.bossAttackLand({}, CH(id), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); return g.hit().length; };
+    assert.equal(at('breath', 0, 10), 1); assert.equal(at('breath', 8, 8), 0, '45 度は、外'); assert.equal(at('breath', 0, 15), 0, '届かない距離');
+    assert.equal(at('tribreath', 8, 1), 1); assert.equal(at('tribreath', 0, -2), 0, '背後');
+    const wall = { minX: -2, maxX: 2, minZ: 4, maxZ: 5 };
+    assert.equal(at('breath', 0, 10, [wall]), 0, '壁のかげ'); assert.equal(at('breath', 0, 3, [wall]), 1, '壁の手前');
+    assert.equal(at('breath', 0, 10, [{ ...wall, blocksProjectiles: false }]), 1, '水などの低い物は、さえぎらない');
+    assert.equal(wallBetween({ x: 0, z: 0 }, { x: 0, z: 0 }, [wall]), false);
+    const g = flameGame(0, 10); g.bossAttackLand({}, CH('breath'), { x: 0, z: 0 }, { x: 0, z: 1 }, 10);
+    assert.equal(g.hit()[0][1], 1.5); assert.equal(g.hit()[0][2].inflict.type, 'burn'); assert.equal(g.hit()[0][2].regenDelay, 5); assert.ok(g.hits.length > 5, '炎の粒');
+});
+
+test('炎の予告: 口元の炎が、ブレスは 1 つ・三つ首は 3 つ。向きは始めに決まり、撃つと消える。隙の間は、受けるダメージが増える', () => {
+    for (const [id, heads, scale] of [['breath', 1, 1.3], ['tribreath', 3, 1.5]]) {
+        const { m, scene, log, run } = C(id), p = P(0, 6); m.hp = m.maxHp * 0.4;
+        run(p, ATTACK_GAP + 0.1);
+        assert.equal(m.slamMesh.children.length, heads * 2, '芯と、まわりの炎'); p.x = 6; p.z = 0;
+        run(p, CH(id).windup); assert.equal(log.length, 1); assert.ok(log[0].dir.z > 0.99, '向きは変わらない');
+        assert.equal(scene.items.size, 0); assert.equal(m.damageTakenScale, scale);
+    }
+});
+
+test('毒針: 2〜5 マス離れたときだけ。3 本が扇形に飛び、同じ印を共有する（当たるのは 1 本まで）', () => {
+    const near = C('needle'); near.run(P(0, 6), 4); assert.equal(near.log.length, 0, '近いと使わない');
+    const far = C('needle'); far.run(P(0, 12), ATTACK_GAP + 0.3); assert.equal(far.m.slamMesh.children.length, 5, '針 3 本（1 本目の節＋2 本と節）');
+    far.run(P(0, 12), 0.6); assert.equal(far.log.length, 1);
+    const g = Object.assign(Object.create(bossAttackMethods), { player: P(0, 12), projectiles: [], scene: { add() {} }, sound: {}, monsterAttackValue: () => 100 });
+    g.bossAttackLand({ x: 0, z: 0, floorY: 0, baseScaleY: 3.2 }, CH('needle'), { x: 0, z: 0 }, { x: 0, z: 1 }, 12);
+    const [l, c, r] = g.projectiles; assert.equal(g.projectiles.length, 3);
+    assert.ok(Math.abs(c.dirX) < 1e-9 && c.damage === 60); assert.ok(Math.abs(l.dirX + r.dirX) < 1e-9 && Math.abs(Math.asin(r.dirX) * 180 / Math.PI - 12) < 0.01);
+    assert.ok(l.volley && l.volley === c.volley && c.volley === r.volley); assert.equal(c.inflict.type, 'poison');
+});
+
+test('攻撃ごとの状態異常: 確率で決まり、力尽きていれば、かからない', () => {
+    const got = [], g = Object.assign(Object.create(combatMethods), { player: { hp: 10 }, applyPlayerStatus: (t) => got.push(t) }), old = Math.random;
+    try {
+        Math.random = () => 0.49; g.rollInflict(CH('breath').inflict); Math.random = () => 0.51; g.rollInflict(CH('breath').inflict);
+        Math.random = () => 0; g.rollInflict(undefined); g.player.hp = 0; g.rollInflict(CH('needle').inflict);
+    } finally { Math.random = old; }
+    assert.deepEqual(got, ['burn']);
+});

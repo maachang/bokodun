@@ -1,14 +1,14 @@
 // ボスごとの専用の攻撃（enemies.json の attacks）。1 つずつ、予備動作（wind）→ 攻撃 → 隙（rest）の順に出す。
-//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧。向きは、投げる瞬間に決まる）
+//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
-//     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない）/ summon（手下を呼ぶ。床の予告はない）
+//     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。fire: 炎を吐く。heads の口元〔絵の幅・高さに対する位置〕に炎がたまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
 //   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
 //   盾持ち（profile.guard）は、攻撃の間は、向きを変えない（js/monster/monsterSenses.js）
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
-import { makeThrown } from '/js/projectileShapes.js';
+import { makeHeld } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
@@ -116,7 +116,7 @@ function start(m, st, a, player, scene) {
     if (!scene || a.kind === 'summon') return;
     let mesh;
     if (a.kind === 'rock') {
-        mesh = makeThrown(a.shape, a.radius);   // 頭の上に、岩・斧を持ち上げる（輪が出ないので、これが予告になる）
+        mesh = makeHeld(a);   // 頭の上に、岩・斧・針を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * 0.6, m.z);
     } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan') {
@@ -125,6 +125,13 @@ function start(m, st, a, player, scene) {
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.renderOrder = -1;
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
+        for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎（pose が、大きくする）
+            for (const [r, color, opacity] of [[0.2, 0xfff1a8, 1], [0.42, 0xff7a1a, 0.55]]) {   // 明るい芯と、まわりの炎
+                const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
+                orb.position.set(x * m.baseScaleX, y * m.baseScaleY, 0.7); orb.scale.setScalar(0.1);
+                mesh.add(orb);
+            }
+        }
     } else {
         mesh = new THREE.Mesh(new THREE.RingGeometry(a.radius * 0.92, a.radius, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
         // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
@@ -154,6 +161,7 @@ function pose(m, a, k) {
     // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
     if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }
     if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
+    if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる
         m.sprite.scale.set(m.baseScaleX * (1 - 0.08 * k), m.baseScaleY * (1 + 0.15 * k), 1);
