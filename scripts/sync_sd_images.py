@@ -203,6 +203,8 @@ def main():
         if sid not in done:
             src = Image.open(io.BytesIO(urllib.request.urlopen(a.sd + api[sid]['image_path']).read())).convert('RGBA')
             seen[sid] = icon_fit(src) if kind == 'icon' else trim(src)
+            drop = os.path.join(IMG, 'drop', '%s.png' % key)
+            if kind == 'icon' and os.path.exists(drop): src.save(drop, optimize=True)   # 素材は、地面に落ちる絵も、同じ画像から（元の大きさのまま）
             done.add(sid)
         im = seen[sid]
         d0 = json.load(open(path, encoding='utf-8'))[key]

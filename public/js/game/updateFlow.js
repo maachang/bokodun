@@ -110,7 +110,7 @@ export const updateFlowMethods = {
                 if (!p.volley?.hit && distP < this.player.radius + p.radius && p.y >= pFloor - 0.3 && p.y <= pFloor + 2.4) {   // 高さが合っているときだけ当たる
                     const before = this.player.hp;
                     if (p.volley) p.volley.hit = true;
-                    this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null);
+                    this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null, p.type === 'rock');
                     if (p.sourceMonster) {
                         this.notifyEnemyEngaged(p.sourceMonster);
                     }

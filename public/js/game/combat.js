@@ -99,6 +99,7 @@ export const combatMethods = {
         let spawnX = this.player.x;
         let spawnZ = this.player.z;
 
+        const cast = {};   // 1 回の魔法で共有する印（三色の杖。js/game/bossGear.js）
         for (let i = 0; i < count; i++) {
             const angle = this.player.angle + (i - (count - 1) / 2) * spreadRad;
             const dirX = -Math.sin(angle);
@@ -116,6 +117,7 @@ export const combatMethods = {
                 soundKind: w.sound,
                 element: w.element
             });
+            fireball.cast = cast;
             this.aimProjectileHeight(fireball, dirX, dirZ);
             this.projectiles.push(fireball);
             this.scene.add(fireball.mesh);
@@ -140,10 +142,10 @@ export const combatMethods = {
             p.active = false;
             return true;
         }
-        const raw = isArrow ? this.arrowHitDamage?.(p, p.damage) ?? p.damage : p.damage;   // 三つ首の弓: 3 本目（js/game/bossGear.js）
+        const raw = isArrow ? this.arrowHitDamage?.(p, p.damage) ?? p.damage : this.spellHitDamage?.(p.cast, p.element, p.damage) ?? p.damage;   // 三つ首の弓: 3 本目・三色の杖: 属性替え（js/game/bossGear.js）
         const dmg = this.wildDealt?.(m, raw) ?? raw;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
         const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow });
-        if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
+        if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.cast?.shift ? '三色 ' : ''}${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
@@ -210,6 +212,7 @@ export const combatMethods = {
     // 魔法の範囲ダメージ（blastAt の、爆発の見た目と音を持たない版）: 中心から半径 blastRadius 内の敵すべてに damage。属性が効かない敵は 0。status があれば付ける
     areaHit(x, z, spell, damage) {
         this.sound.playSpellHit(spell.sound);
+        const cast = {};
         for (const m of this.monsters) {
             if (!m.active) continue;
             const dx = m.x - x, dz = m.z - z, dist = Math.hypot(dx, dz);
@@ -220,9 +223,9 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
+            const raw = this.spellHitDamage?.(cast, spell.element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
@@ -235,6 +238,7 @@ export const combatMethods = {
         this.particles.spawnBurst(x, 0.8, z, 0xff5500, 40, 7.0);
         this.particles.spawnBurst(x, 1.5, z, 0xffdd33, 24, 4.5);
 
+        const cast = {};
         for (const m of this.monsters) {
             if (!m.active) continue;
             const dx = m.x - x;
@@ -248,9 +252,9 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const dmg = this.wildDealt?.(m, damage) ?? damage, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
+            const raw = this.spellHitDamage?.(cast, element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`爆発! -${dmg}`, '#f97316', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}爆発! -${dmg}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }
@@ -325,7 +329,7 @@ export const combatMethods = {
         const p = this.player, before = p.hp;
         if (opt.pierce && p.invincibleTimer <= HIT_INVINCIBLE_SEC) p.isInvincible = false;   // 殴り合いの小さい被弾の無敵で、大きな攻撃が消えないように（復活直後などの長い無敵は、破らない）
         if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
-        this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner);
+        this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner, !!opt.label);
         if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
         if (opt.staminaLoss && p.hp < before && !this.accEffectsOf?.('guardStamina').length) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
         if (opt.regenDelay && p.hp < before) {   // 回復遅延: 持久力が高いほど、短い（docs/enemy-spec.md）
@@ -380,7 +384,7 @@ export const combatMethods = {
     },
 
     // 敵の攻撃が当たったとき: その敵の特徴（profile.inflict）に応じて、一定の確率で、状態異常にする。生命力を吸う敵は、与えたダメージの一部を回復する
-    onPlayerHitBy(monster, damage) {
+    onPlayerHitBy(monster, damage, special = false) {
         const pr = monster?.profile;
         if (!pr) return;
         // 盗む: お金の一部を盗んで、逃げる（倒すと、取り返せる）
@@ -389,7 +393,7 @@ export const combatMethods = {
             this.player.gold -= amount; monster.stolenGold += amount; monster.fleeing = true;
             this.addPopup(`ゴールドを盗まれた！ -${amount}G`, '#facc15');
         }
-        for (const f of pr.inflict ?? []) {
+        for (const f of special ? [] : pr.inflict ?? []) {
             if (Math.random() < f.chance) this.applyPlayerStatus(f.type, f);
         }
         if (pr.lifesteal > 0 && damage > 0) monster.hp = Math.min(monster.maxHp, monster.hp + damage * pr.lifesteal);
@@ -470,11 +474,12 @@ export const combatMethods = {
         if (crit || killed || heavy) this.shakeCamera();
     },
 
-    playerTakeDamage(amount, knockDir, knockScale = 1.0, source = null) {
+    // special: ボスの専用の攻撃。敵の特徴の状態異常（profile.inflict）は付けず、攻撃ごとの inflict だけにする
+    playerTakeDamage(amount, knockDir, knockScale = 1.0, source = null, special = false) {
         if (this.player.isInvincible) return;
         if (source) this.interruptChestMenu?.();   // 宝箱の装置を外している手が止まる（js/game/chestLock.js）
         if (source) amount = this.reduceByDefense(amount);   // 敵の攻撃は、防具・生命力・回避で軽減する（罠・落下は、そのまま）
-        if (source) this.onPlayerHitBy(source, amount);   // 状態異常・生命力吸収
+        if (source) this.onPlayerHitBy(source, amount, special);   // 状態異常・生命力吸収
         if (this.player.climb) { this.player.climb = null; this.addPopup('手が離れた！', '#fbbf24'); }   // 登っている間に攻撃を受けたら、中断して、下に落ちる（目線の高さは、なめらかに下がる。落下のダメージはなし）
 
         this.player.hp = Math.max(0, this.player.hp - amount);

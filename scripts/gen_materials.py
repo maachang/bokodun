@@ -63,6 +63,7 @@ EXTRA = [
  ('palm_fruit', 'ヤシの実', 12), ('seashell', '貝殻', 10), ('coral_piece', '珊瑚のかけら', 70), ('aroma_herb', '香草', 25), ('rock_salt', '岩塩', 20),
  ('bamboo', '竹', 12), ('wa_herb', '和の薬草', 30), ('old_moss', '古い苔', 60),
  ('magic_stone_s', '小魔石', 10), ('magic_stone_m', '中魔石', 100), ('magic_stone_l', '大魔石', 900), ('magic_stone_xl', '極大魔石', 5000),
+ ('archmage_orb', '大魔導師の宝珠', 10500),   # アークメイジの持ち物（三色の杖の素材。2026-12-30 ユーザー了承。売値は、ランク 9 の極上素材と同じ〔仮〕）
  ('meat_small', '小動物の肉', 10), ('meat_beast', '獣の肉', 25), ('meat_fine', '上等な獣の肉', 120), ('meat_dragon', '竜の肉', 600),
 ]
 # 肉を食べたときの回復（2026-12-08。ユーザー指示「HP とスタミナが回復する（竜は MP も）」。重さ・ダイスは草案・仮。道具の回復と同じ形: 重さ＋ダイス → ダメージ表）
@@ -103,6 +104,7 @@ human = [k for k, v in E.items() if v.get('family') == 'human']
 missing = [k for k in E if k not in seen and k not in human]
 assert not missing, missing
 for k in human: drops[k] = {'gold': [HUMAN_GOLD[E[k]['rank'] - 1], HUMAN_GOLD[E[k]['rank'] - 1] * 3]}
+drops['archmage']['extra'] = [{'id': 'archmage_orb', 'p': 1.0}]   # お金のほかに、必ず 1 個落とす
 out = {'_comment': '敵の素材（ドロップ）の草案（仮。2026-12-06）。scripts/gen_materials.py が出力する。rate: 通常の敵のドロップ率（敵のランク 1〜10）。ボスは必ず落とし（count 個）、極上素材（rare）が 1 個付く。人間系の敵は素材の代わりにお金（gold の範囲）。武器・防具のドロップ（人間系 10%）は未実装。',
        'rate': DROP_RATE, 'materials': mats, 'drops': drops}
 json.dump(out, open(os.path.join(ROOT, 'public/data/materials.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -54,6 +54,15 @@ export const bossGearMethods = {
         return Math.floor(damage * e.rate);
     },
 
+    // 三色の杖: 直前に当てた攻撃魔法と、違う属性の魔法を当てると、ダメージが増える。無属性の魔法は、数えない（増えず、直前の属性も変わらない）
+    //   cast: 1 回の魔法で共有する印。拡散弾の 2 発目・範囲魔法の 2 体目も、同じ扱いにする。cast.shift: 増えたか（表示用）
+    spellHitDamage(cast, element, damage) {
+        const e = cast && this.weaponEffect(this.getFocusItem?.(), 'elementShift'), p = this.player;
+        if (!e || !element || element === 'none') return damage;
+        if (cast.shift === undefined) { cast.shift = !!p.lastElement && p.lastElement !== element; p.lastElement = element; }
+        return cast.shift ? Math.floor(damage * e.rate) : damage;
+    },
+
     // 守りを打ち抜いたときの表示（通った量）。打ち抜いていなければ false
     pierceFeedback(m) {
         if (!m.lastPierced || m.lastWarded) return false;

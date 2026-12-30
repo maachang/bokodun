@@ -265,5 +265,7 @@
   "chimera_bow": { "sdId": 714 },
   "chimera_armor": { "sdId": 715 },
   "fenrir_sword": { "sdId": 716 },
-  "fenrir_fur": { "sdId": 717 }
+  "fenrir_fur": { "sdId": 717 },
+  "tricolor_staff": { "sdId": 718 },
+  "archmage_orb": { "sdId": 719 }
 }

@@ -22,6 +22,7 @@ export const wardMethods = {
         this.wardTimer ??= W.first ?? W.cool * (0.4 + Math.random() * 0.3);   // 最初は、戦い始めて少したってから（2 体が、同時に張らないようにずらす）
         if (this.wardState === 'cool' && this.state !== 'chase') return;   // 気付かれていない間は、進まない
         this.wardTimer -= dt;
+        if (this.wardTimer <= 0 && this.wardState === 'cool' && (this.bossAtk?.state ?? 'idle') !== 'idle') { this.wardTimer = 0; return; }   // 専用の攻撃と、その隙の間は、張り直さない（反撃の機会を消さない）
         if (this.wardTimer <= 0) {
             if (this.wardState === 'cool') this.setWard('warn', W.warn);
             else if (this.wardState === 'warn') { this.wardLeft = Math.round(this.maxHp * W.absorb); this.setWard('up', W.up ?? Infinity); }

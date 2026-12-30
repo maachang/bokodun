@@ -241,6 +241,11 @@ export class Monster {
             for (const o of [this.slamMesh, ...(this.slamMesh.children ?? [])]) { o.geometry.dispose?.(); o.material.dispose?.(); }
             this.slamMesh = null;
         }
+        if (this.orbMesh) {   // 頭の上の、属性の玉（js/monster/bossAttacks.js）
+            this.orbMesh.parent?.remove(this.orbMesh);
+            for (const o of [this.orbMesh, ...this.orbMesh.children]) { o.geometry.dispose?.(); o.material.dispose?.(); }
+            this.orbMesh = null;
+        }
         this.slamState = 'idle';
     }
 

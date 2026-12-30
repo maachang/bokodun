@@ -477,6 +477,10 @@
    "name": "極大魔石",
    "price": 5000
   },
+  "archmage_orb": {
+   "name": "大魔導師の宝珠",
+   "price": 10500
+  },
   "meat_small": {
    "name": "小動物の肉",
    "price": 10,
@@ -1562,6 +1566,12 @@
    "gold": [
     3500,
     10500
+   ],
+   "extra": [
+    {
+     "id": "archmage_orb",
+     "p": 1.0
+    }
    ]
   },
   "mohawk_thug": {

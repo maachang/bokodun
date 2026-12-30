@@ -110,8 +110,15 @@ export function makeIce(size) {
     return ice;
 }
 
+// 魔法弾（アークメイジ）: 紫に光る玉。明るい芯と、まわりの光
+export function makeOrb(size) {
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.6, 1), new THREE.MeshBasicMaterial({ color: 0xf5e8ff }));
+    orb.add(new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.5, depthWrite: false })));
+    return orb;
+}
+
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

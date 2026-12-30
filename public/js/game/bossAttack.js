@@ -29,6 +29,7 @@ export const bossAttackMethods = {
     // pos: 輪の中心、dir・dist: 攻撃の瞬間の、ボスからプレイヤーへの向きと距離
     bossAttackLand(owner, a, pos, dir, dist) {
         if (a.kind === 'rock') { this.throwBossRock(owner, a, dir, dist); return; }
+        if (a.kind === 'combo') { this.addPopup(`${a.name}！`, '#f0abfc', owner.x, owner.z); return; }
         const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, pierce: true }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
@@ -47,12 +48,33 @@ export const bossAttackMethods = {
             this.shakeCamera(0.14, 0.3);
             this.sound.playBigExplosion?.();
             if (a.breath) this.spawnBreath(pos, dir, a);
+            else if (a.element === 'thunder') this.spawnThunder(pos, dir, a);
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
-            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !(a.breath && wallBetween(pos, p, this.colliders))) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders))) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
             return;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
         this.slamAttack(owner, pos, a.radius, a.mult, opt);
+        if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
+    },
+
+    // 炎の柱: 輪の中から、炎の粒が立ちのぼる
+    spawnFlamePillar(pos, radius) {
+        const floor = this.player.floorY ?? 0, colors = BREATH_COLORS.fire.puff;
+        for (let i = 0; i < 10; i++) {
+            const t = i * Math.PI / 5, r = radius * (i % 2 ? 0.85 : 0.4), x = pos.x + Math.sin(t) * r, z = pos.z + Math.cos(t) * r;
+            if (Math.hypot(x - this.player.x, z - this.player.z) < 1.5) continue;   // 目の前の粒は、画面をふさぐ
+            for (const y of [0.3, 1.4, 2.5]) this.particles.spawnBurst(x, floor + y, z, colors[(i + Math.round(y)) % 3], 5, 2.5, 1.6);
+        }
+    },
+
+    // 雷の帯: 正面の帯に、雷を 3 本落とす。壁の向こうには出さない
+    spawnThunder(pos, dir, { length }) {
+        for (const k of [0.2, 0.5, 0.8]) {
+            const at = { x: pos.x + dir.x * length * k, z: pos.z + dir.z * length * k };
+            if (wallBetween(pos, at, this.colliders)) break;
+            this.spellEffects?.play('lightning', at.x, at.z, { radius: 1.5 });
+        }
     },
 
     // 吐いた炎・冷気: 扇の中へ、15 度ごと・距離 2 ごとに、粒を散らす。壁の向こうには出さない

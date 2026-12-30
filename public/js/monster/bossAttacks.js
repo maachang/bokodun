@@ -1,7 +1,9 @@
 // ボスごとの専用の攻撃（enemies.json の attacks）。1 つずつ、予備動作（wind）→ 攻撃 → 隙（rest）の順に出す。
-//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針、'ice' なら氷。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
+//   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針、'ice' なら氷、'orb' なら魔法弾。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
 //     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。breath: 'fire'（炎）・'ice'（冷気）を吐く。heads の口元〔絵の幅・高さに対する位置〕に、たまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
+//     combo（steps の攻撃を、stepWindup 秒の予備動作で、続けて出す。1 つごとに狙い直す。隙は、全部終わってから）
+//   seq: 0 から始まる順番。同じボスの seq の攻撃は、この順に使う（アークメイジの 炎 → 氷 → 雷） / element: 予備動作で、頭の上に、その属性の色の玉を出す
 //   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
 //   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
@@ -13,7 +15,7 @@ import { makeHeld } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
-export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] } };   // 口元にたまる玉（芯・まわり）と、吐いた粒の色
+export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
@@ -23,7 +25,7 @@ export function updateBossAttack(m, t) {
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
     if (st.state === 'idle') {
         st.gap -= dt;
-        if (m.state !== 'chase' || st.gap > 0) return false;
+        if (m.state !== 'chase' || st.gap > 0 || m.blinkState === 'wind' || m.wardState === 'warn') return false;   // 瞬間移動・結界の予兆の間は、始めない
         const next = choose(m, st, dist, Math.atan2(dirX, dirZ));
         if (!next) return false;
         st.dir = { x: dirX, z: dirZ };
@@ -45,7 +47,7 @@ export function updateBossAttack(m, t) {
             if (a.kind === 'charge') { st.state = 'dash'; st.left = a.dash; st.hit = false; }
             else {
                 m.bossAttackHook?.(m, a, st.pos, a.kind === 'rock' ? { x: dirX, z: dirZ } : st.dir, dist);
-                rest(m, st, a.rest, a.vulnerable, a.open);
+                if (!nextStep(m, st, player, scene, dirX, dirZ)) rest(m, st, a.rest, a.vulnerable, a.open);
             }
         }
     } else if (st.state === 'dash') {
@@ -64,7 +66,7 @@ export function updateBossAttack(m, t) {
 export function endBossAttack(m) {
     const st = m.bossAtk;
     if (!st || st.state === 'idle') return;
-    st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null;
+    st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null; st.combo = null;
     m.damageTakenScale = 1; m.baseY = 0; m.guardDown = false;
     flipBoss(m, false);
     m.sprite.scale.set(m.baseScaleX, m.baseScaleY, 1);
@@ -80,7 +82,7 @@ export function flipBoss(m, on) {
 
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer) {
-    const usable = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below));
+    const usable = m.profile.attacks.filter((a) => !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)));
@@ -116,7 +118,29 @@ function start(m, st, a, player, scene) {
     st.atk = a; st.used[a.id] = true;
     st.cools[a.id] = a.cool * (m.enraged ? ENRAGE_COOL_SCALE : 1);
     st.again = !!a.repeat && m.hp < m.maxHp * a.repeat.below;
-    windUp(m, st, a, a.windup, player, scene);
+    if (a.seq != null) st.seq = (a.seq + 1) % m.profile.attacks.filter((x) => x.seq != null).length;
+    if (a.kind === 'combo') {
+        st.combo = { a, i: 0 };
+        m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, 0);   // 名前を知らせる
+        nextStep(m, st, player, scene, st.dir.x, st.dir.z);
+    } else windUp(m, st, a, a.windup, player, scene);
+}
+
+// 続けて出す攻撃（combo）の、次の 1 つに入る。全部終わっていれば、大きな隙に入る。combo でなければ false
+function nextStep(m, st, player, scene, dirX, dirZ) {
+    const c = st.combo;
+    if (!c) return false;
+    const a = m.profile.attacks.find((x) => x.id === c.a.steps[c.i]);
+    c.i++;
+    if (!a) { st.combo = null; rest(m, st, c.a.rest, c.a.vulnerable); return true; }
+    st.atk = a; st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ);
+    windUp(m, st, a, c.a.stepWindup, player, scene);
+    return true;
+}
+
+// 光る玉（明るい芯と、まわり）
+function glowOrbs(colors) {
+    return [[0.2, colors[0], 1], [0.42, colors[1], 0.55]].map(([r, color, opacity]) => new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 })));
 }
 
 // 予備動作（sec 秒）に入り、予告を出す
@@ -137,9 +161,7 @@ function windUp(m, st, a, sec, player, scene) {
         mesh.renderOrder = -1;
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
         for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎・冷気（pose が、大きくする）
-            const [core, glow] = BREATH_COLORS[a.breath].orb;
-            for (const [r, color, opacity] of [[0.2, core, 1], [0.42, glow, 0.55]]) {   // 明るい芯と、まわり
-                const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
+            for (const orb of glowOrbs(BREATH_COLORS[a.breath].orb)) {
                 orb.position.set(x * m.baseScaleX, y * m.baseScaleY, 0.7); orb.scale.setScalar(0.1);
                 mesh.add(orb);
             }
@@ -151,6 +173,11 @@ function windUp(m, st, a, sec, player, scene) {
         mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(st.pos.x, (a.kind === 'slam' ? (player.floorY ?? m.floorY) : m.floorY) + 0.08, st.pos.z);
+    }
+    if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
+        const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
+        core.add(glow); scene.add(core); m.orbMesh = core;
+        placeOrb(m, 0);
     }
     scene.add(mesh); m.slamMesh = mesh;   // 倒れたとき・マップを移るときに、clearSlam が消す
 }
@@ -168,11 +195,17 @@ function fanShape({ radius, arc }) {
     return geo;
 }
 
+function placeOrb(m, k) {
+    m.orbMesh.position.set(m.x, m.floorY + m.baseScaleY * 1.15 + 0.35, m.z);
+    m.orbMesh.scale.setScalar(Math.max(0.2, k * (0.95 + 0.15 * Math.sin(m.aiTimer * 30))));
+}
+
 // 予備動作の姿勢。k: 0（始め）〜 1（攻撃の瞬間）
 function pose(m, a, k) {
     // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
     if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }
     if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
+    if (m.orbMesh) placeOrb(m, k);
     if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる

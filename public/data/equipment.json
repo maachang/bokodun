@@ -37,7 +37,8 @@
     {"id": "cyclops_hammer", "name": "巨人の戦槌", "category": "鈍器", "weaponClass": "mace", "blunt": true, "twoHanded": false, "weight": [15, 40], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "pierceGuard", "rate": 0.5}]},
     {"id": "orc_king_axe", "name": "猪王の大斧", "category": "大斧", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [30, 50], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "attackStamina", "rate": 0.8}]},
     {"id": "chimera_bow", "name": "三つ首の弓", "category": "弓", "weaponClass": "bow", "blunt": false, "twoHanded": true, "weight": [12, 35], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "nthArrow", "every": 3, "rate": 1.5}]},
-    {"id": "fenrir_sword", "name": "氷狼の剣", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "hitSpeed", "sec": 2, "pct": 15}]}
+    {"id": "fenrir_sword", "name": "氷狼の剣", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "hitSpeed", "sec": 2, "pct": 15}]},
+    {"id": "tricolor_staff", "name": "三色の杖", "category": "魔法の杖", "weaponClass": "staff", "blunt": false, "twoHanded": true, "weight": [4, 15], "dice": {"n": 1, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "elementShift", "rate": 1.2}]}
   ],
   "armors": [
     { "id": "cloth_armor", "name": "布の服", "category": "布", "weight": [1, 8], "dice": { "n": 1, "m": 6, "k": 0 } },

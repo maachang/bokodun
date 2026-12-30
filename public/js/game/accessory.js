@@ -31,6 +31,7 @@ export function effectText(e) {
         case 'attackStamina': return `攻撃のスタミナ消費 -${Math.round((1 - e.rate) * 100)}%`;
         case 'dashStamina': return `ダッシュのスタミナ消費 -${Math.round((1 - e.rate) * 100)}%`;
         case 'nthArrow': return `${e.every} 本当てるごとに、${e.every} 本目のダメージ ×${e.rate}`;
+        case 'elementShift': return `直前に当てた攻撃魔法と違う属性の魔法のダメージ +${Math.round((e.rate - 1) * 100)}%（無属性は除く）`;
         case 'hitSpeed': return `当てたあと ${e.sec} 秒、歩く速さ +${e.pct}%`;
         case 'knockResist': return `大きく吹き飛ばされる距離 -${Math.round((1 - e.rate) * 100)}%`;
         case 'guardStamina': return 'スタミナを奪われない';

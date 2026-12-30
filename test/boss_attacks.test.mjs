@@ -35,8 +35,8 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(a.kind === 'summon' ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo'].includes(a.kind) ? [] : ['mult']), ...({ fan: ['radius', 'arc'], summon: ['count', 'max'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok(a[k] > 0, `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
         if (a.minion) assert.ok(defs[a.minion], a.minion);
     }
@@ -334,4 +334,45 @@ test('氷ブレス: 正面 60 度・壁のかげには届かない。当たる�
     const at = (x, z, walls) => { const g = flameGame(x, z, walls); g.bossAttackLand({}, FE('icebreath'), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); return g.hit(); };
     assert.equal(at(8, 8).length, 0); assert.equal(at(0, 10, [{ minX: -2, maxX: 2, minZ: 4, maxZ: 5 }]).length, 0);
     assert.deepEqual(at(0, 10)[0][2].inflict, { type: 'slow', chance: 0.7, t: 4, scale: 0.55 });
+});
+
+// ---- アークメイジ（2026-12-30）----
+const AM = (id) => { const a = boss(id, 'archmage'); a.m.blinkTimer = 1e9; return a; }, AE = (id) => defs.archmage.attacks.find((a) => a.id === id);
+
+test('アークメイジ: 赤い輪の攻撃はなくし、最初は魔法弾、そのあとは 炎 → 氷 → 雷 の順。三重魔法は HP 半分未満だけで、切ったら必ず 1 回', () => {
+    const { m, log, run } = AM(); assert.equal(m.profile.slam, undefined); assert.ok(m.profile.blink);
+    run(P(0, 6), 40); assert.equal(log[0].id, 'bolt');
+    const magic = log.slice(1).map((l) => l.id); assert.ok(magic.length >= 6); magic.forEach((id, i) => assert.equal(id, ['flame', 'wave', 'thunder'][i % 3]));
+    m.hp = m.maxHp * 0.4; const n = log.length; run(P(0, 6), 6); assert.equal(log[n].id, 'triple');
+});
+
+test('三重魔法: 炎・氷・雷を 0.8 秒ずつ、狙い直して続けて出す。隙は、全部終わってから 2.5 秒（1.5 倍）', () => {
+    const f = AM(), p = P(0, 6); f.m.hp = f.m.maxHp * 0.4; f.m.bossAtk = { state: 'idle', timer: 0, gap: 0, cools: {}, used: { bolt: true }, atk: null };
+    f.run(p, 0.1); assert.equal(f.log[0].id, 'triple'); assert.ok(f.m.orbMesh); p.x = 6; p.z = 0;
+    f.run(p, 2.5); assert.deepEqual(f.log.map((l) => l.id), ['triple', 'flame', 'wave', 'thunder']);
+    const t = f.log.map((l) => l.t); for (const i of [2, 3]) assert.ok(Math.abs(t[i] - t[i - 1] - 0.8) < 0.05);
+    assert.ok(f.log[2].dir.x > 0.99, '狙い直す'); assert.equal(f.m.bossAtk.state, 'rest'); assert.equal(f.m.damageTakenScale, 1.5);
+    assert.equal(f.scene.items.size, 0, '予告も、玉も残らない'); assert.equal(f.m.orbMesh, null);
+    f.run(p, 2.6); assert.equal(f.m.damageTakenScale, 1); assert.ok(!f.m.bossAtk.combo);
+});
+
+test('予備動作の玉: 属性ごとに色が違い、倒れると、玉も消える', () => {
+    const color = (id) => { const f = AM(id); f.m.bossAtk = { state: 'idle', timer: 0, gap: 0, cools: {}, used: {}, seq: AE(id).seq, atk: null }; f.run(P(0, 6), 0.1); assert.equal(f.scene.items.size, 2); const c = f.m.orbMesh.children[0].material.color.getHex(); f.m.clearSlam(); assert.equal(f.scene.items.size, 0); return c; };
+    assert.equal(new Set(['flame', 'wave', 'thunder'].map((id) => color(id))).size, 3);
+});
+
+test('攻撃と隙の間は、瞬間移動も、結界の張り直しもしない。その予兆の間は、攻撃を始めない', () => {
+    const f = AM(), p = { ...P(0, 6), angle: 0 }; f.m.ward = { warn: 1.5, cool: 15, absorb: 0.1 }; f.m.setWard = (s, t) => { f.m.wardState = s; f.m.wardTimer = t; }; f.m.blinkTimer = 0; f.m.wardState = 'cool'; f.m.wardTimer = 0;
+    f.m.bossAtk = { state: 'rest', timer: 1, gap: 0, cools: {}, used: {}, atk: AE('thunder') };
+    f.run(p, 0.9); assert.equal(f.m.blinkState, 'idle'); assert.equal(f.m.wardState, 'cool'); assert.equal(f.m.z, 0);
+    f.run(p, 0.3); assert.equal(f.m.wardState, 'warn'); assert.equal(f.m.blinkState, 'wind');
+    const n = f.log.length; f.run(p, 1.2); assert.equal(f.log.length, n); assert.equal(f.m.bossAtk.state, 'idle');
+});
+
+test('氷の波は正面 90 度、雷の帯は正面の細い帯。どちらも壁のかげには届かない。専用の攻撃では、体当たりの沈黙が付かない', () => {
+    const at = (id, x, z, walls) => { const g = flameGame(x, z, walls); g.bossAttackLand({}, AE(id), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); return g.hit().length; };
+    assert.equal(at('wave', 5, 7), 1); assert.equal(at('wave', 7, 5), 0); assert.equal(at('thunder', 1, 18), 1); assert.equal(at('thunder', 3, 10), 0);
+    const wall = { minX: -9, maxX: 9, minZ: 4, maxZ: 5 }; for (const id of ['wave', 'thunder']) assert.equal(at(id, 0, 10, [wall]), 0, id);
+    const got = [], g = Object.assign(Object.create(combatMethods), { player: { hp: 10 }, applyPlayerStatus: (t) => got.push(t) }), old = Math.random, owner = { profile: AM().m.profile };
+    try { Math.random = () => 0; g.onPlayerHitBy(owner, 5, true); assert.deepEqual(got, []); g.onPlayerHitBy(owner, 5); assert.deepEqual(got, ['silence']); } finally { Math.random = old; }
 });

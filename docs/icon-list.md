@@ -181,3 +181,7 @@
 - chimera_armor 獅子のたてがみ鎧 → sdId 715
 - fenrir_sword 氷狼の剣 → sdId 716
 - fenrir_fur 氷狼の毛皮 → sdId 717
+
+## アークメイジの杖と素材（2026-12-30 予約登録・画像の取り込み済み。宝珠は、地面に落ちる絵〔images/drop/・512×512〕も同じ画像から取り込む）
+- tricolor_staff 三色の杖 → sdId 718
+- archmage_orb 大魔導師の宝珠 → sdId 719

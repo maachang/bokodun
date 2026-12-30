@@ -23,11 +23,12 @@ function engine(over = {}) {
 }
 const foe = (over = {}) => Object.assign(Object.create(monsterStatusMethods), { hp: 1000, facing: 0, damageTakenScale: 1, x: 0, z: 0, absorbByWard: (n) => n, knockback: { set() {} }, profile: {} }, over);
 
-test('10 種: ボス 1 体に武器と防具が 1 つずつ。必ず効果があり、説明の文がある。極上の素材は、そのボスだけが落とす', () => {
+test('10 種と杖: ボス 1 体に武器と防具が 1 つずつ（杖は、アークメイジの宝珠で作る）。必ず効果があり、説明の文がある。極上の素材は、そのボスだけが落とす', () => {
     const tier = recipes.tiers.at(-1).recipes, g = engine();
-    assert.equal(boss.length, 10); assert.deepEqual(Object.keys(tier).sort(), boss.map((e) => e.id).sort());
+    assert.equal(boss.length, 11); assert.deepEqual(Object.keys(tier).sort(), boss.map((e) => e.id).sort());
     const by = {};
     for (const e of boss) {
+        if (e.id === 'tricolor_staff') { assert.deepEqual(Object.keys(drops).filter((k) => drops[k].extra?.some((x) => x.id === 'archmage_orb' && x.p === 1)), ['archmage']); assert.ok(drops.archmage.gold && tier[e.id].archmage_orb); assert.match(g.gearEffectText(g.equipDefOf(e.id).def), /違う属性.*\+20%/); continue; }
         const rare = Object.keys(tier[e.id]).find((k) => k.endsWith('_rare')), from = Object.keys(drops).filter((k) => drops[k].rare === rare);
         assert.equal(from.length, 1, rare); assert.ok(enemies[from[0]].boss && enemies[from[0]].attacks?.length);
         (by[from[0]] ??= []).push(g.equipDefOf(e.id).kind === 'weapon' ? 'weapon' : 'gear');
@@ -79,4 +80,17 @@ test('防具: 着けている間だけ、状態異常・スタミナ・吹き飛
     wear('shield', 'beetle_shield'); assert.equal(g.gearKnockScale(4), 2); assert.equal(g.gearKnockScale(1.2), 1); assert.equal(g.gearKnockScale(1), 1, 'ふつうの体当たりは変えない'); assert.equal(g.gearKnockScale(0.5), 0.5);
     const lost = () => { Object.assign(g.player, { hp: 500, maxHp: 500, stamina: 100, maxStamina: 100, isInvincible: false, staminaExhausted: false, knockback: { copy() { return { multiplyScalar() {} }; } } }); g.onPlayerHitBy = () => {}; g.dealSlam({ stats: null, attackPower: 60 }, 1, {}, { label: '咆哮', staminaLoss: 0.2 }); return 100 - g.player.stamina; };
     wear('armor', null); assert.equal(lost(), 20); wear('armor', 'orc_king_armor'); assert.equal(lost(), 0);
+});
+
+test('三色の杖: 直前と違う属性だけ +20%。無属性は数えない。1 回の魔法の 2 発目・2 体目も同じ。ふつうの杖では増えない', () => {
+    const g = engine(), use = (id) => { g.player.stock[0] = id; g.player.selFocus = 0; }, hit = (el, cast = {}) => g.spellHitDamage(cast, el, 100);
+    use('magic_staff'); assert.equal(g.getFocusItem().id, 'magic_staff'); assert.deepEqual(['fire', 'ice'].map((e) => hit(e)), [100, 100]);
+    use('tricolor_staff'); assert.deepEqual(['fire', 'fire', 'ice', 'none', 'ice', 'thunder', undefined, 'fire'].map((e) => hit(e)), [100, 100, 120, 100, 100, 120, 100, 120]);
+    const cast = {}; assert.deepEqual([hit('ice', cast), hit('ice', cast)], [120, 120]); assert.equal(hit('ice'), 100); assert.equal(g.spellHitDamage(undefined, 'fire', 100), 100);
+});
+
+test('アークメイジ: お金と宝珠を落とす。杖は、鍛冶屋で作れて、強化はできない', () => {
+    const g = engine({ gold: 1e7, inventory: {}, owned: {} }), got = []; g.materialDefs = D('materials.json'); g.spawnDrop = (id, n) => got.push([id, n]); g.rollHumanGear = () => null;
+    const r = g.rollEnemyDrop({ type: 'archmage' }, () => 0.5); assert.equal(r.materials.archmage_orb, 1); assert.ok(r.gold > 0); assert.ok(got.some(([id]) => id === 'archmage_orb'));
+    assert.deepEqual(g.craftMaterials('tricolor_staff').map((m) => m.name), ['大魔導師の宝珠', '極大魔石']); g.player.owned.tricolor_staff = 5; assert.equal(g.canSmith('tricolor_staff'), false);
 });

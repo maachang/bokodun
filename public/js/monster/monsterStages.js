@@ -128,7 +128,8 @@ export const monsterStageMethods = {
             if (pr.blink) {
                 if (this.blinkState === 'idle') {
                     this.blinkTimer -= dt;
-                    if (this.blinkTimer <= 0 && dist < 16 && dist > 2.5) { this.blinkState = 'wind'; this.blinkTimer = pr.blink.windup; }
+                    if (this.blinkTimer <= 0 && dist < 16 && dist > 2.5 && (this.bossAtk?.state ?? 'idle') === 'idle') {   // 専用の攻撃と、その隙の間は、移動しない
+                        this.blinkState = 'wind'; this.blinkTimer = pr.blink.windup; }
                 } else {
                     // 予兆: 点滅して、光る。終わると、プレイヤーの背後へ移動する
                     this.blinkTimer -= dt;

@@ -60,7 +60,8 @@
       "chimera_bow": { "chimera_mane_rare": 3, "chimera_mane": 4 },
       "chimera_armor": { "chimera_mane_rare": 2, "chimera_mane": 3 },
       "fenrir_sword": { "wolf_fang_rare": 3, "wolf_fang": 4 },
-      "fenrir_fur": { "wolf_fang_rare": 2, "wolf_fang": 3 }
+      "fenrir_fur": { "wolf_fang_rare": 2, "wolf_fang": 3 },
+      "tricolor_staff": { "archmage_orb": 3, "magic_stone_xl": 1 }
     } }
   ]
 }
