@@ -1,0 +1,108 @@
+// 船のイベント（海賊の襲撃）。GameEngine のメソッド（this は GameEngine）
+//   渡し船に乗ると、確率で、船の上のマップ（ship_raid）での戦いになる。海賊は、隣の海賊船から、渡し板を通って攻め込む。
+//   全部倒すと、海賊船に宝箱が出て、船頭に話すと、目的の港へ着く。負けたとき・帰還の石は、ふつうのマップと同じ。
+//   数値は public/data/shops.json の ship_deck.deck（すべて仮）。仕様は docs/map-spec.md「船のイベント」
+const MAP = 'ship_raid', REST = 'ship_rest_', LANE = 0.7, INSIDE = 1.5, NEAR = 15;   // NEAR: これより遠いと、走って近づく（ふつうの敵は、18 より遠い相手を追わない）。INSIDE: 縁からこれだけ甲板の内側に入るまでは、渡っている途中とみなす（渡り切った直後に、手すりの角へ引っかからないように）。REST: 次に襲われるまでの残りの乗船回数（quest.events に「ship_rest_3」の形で保存する）
+
+export const shipRaidMethods = {
+    shipRaidDef() { return this.shops?.ship_deck?.deck; },
+
+    // 乗船したとき、襲われるか。襲われたら、そのあと def.rest 回の乗船は、出ない
+    rollShipRaid(rnd = Math.random) {
+        const D = this.shipRaidDef();
+        if (!D) return false;
+        const st = this.questState(), ev = st.events ?? [], mark = ev.find((e) => e.startsWith(REST));
+        const left = mark ? Number(mark.slice(REST.length)) : 0, hit = left <= 0 && rnd() < D.chance;
+        const next = hit ? D.rest : Math.max(0, left - 1);
+        if (mark || next) st.events = [...ev.filter((e) => e !== mark), ...(next ? [REST + next] : [])];
+        return hit;
+    },
+
+    startShipRaid(route) {
+        const D = this.shipRaidDef(), lv = this.player.level ?? 1, captain = lv >= D.captainLevel;
+        const men = lv < D.few.below ? D.waves.map((w) => w.slice(0, D.few.men)) : D.waves;   // 弱いうちは、人数を減らす
+        this.shipRaid = { route, captain, waves: captain ? [...men, D.captain] : [...men], next: 0, wait: D.firstWait, cleared: false };
+        this.enterMap(MAP, { message: '海賊船だ！' });
+    },
+
+    // 毎フレーム: 次の海賊を出す・渡し板へ誘導する・勝ったかを見る
+    updateShipRaid(dt) {
+        if (this.currentMapId !== MAP) { if (this.shipRaid) this.endShipRaid(); return; }
+        const R = this.shipRaid ??= { route: this.shops?.ferry_e?.routes?.[0], waves: [], next: 0, wait: 0, cleared: true };   // 襲撃なしで、直接このマップを開いたとき（確認用）
+        this.guideBoarders(dt);
+        if (R.cleared || this.player.dying || this.monsters.some((m) => m.active)) return;
+        R.wait -= dt;
+        if (R.wait > 0) return;
+        if (R.next < R.waves.length) { this.spawnBoarders(R.waves[R.next]); R.next++; R.wait = this.shipRaidDef().wait; } else this.winShipRaid();
+    },
+
+    spawnBoarders(types) {
+        const D = this.shipRaidDef(), first = this.shipRaid.next === 0, boss = types.some((t) => this.enemyDefinitions?.[t]?.boss);
+        types.forEach((type, i) => {
+            const [c, r] = D.spots[i % D.spots.length], m = this.placeEnemy(type, r, c, this.currentTileSize || 4);
+            if (!m) return;
+            m.state = 'chase'; m.lostTimer = 0; m.provokedTimer = 9999;   // はじめから、プレイヤーを追う
+        });
+        this.addPopup(boss ? '海賊船長が出てきた！' : first ? '海賊船だ！ 海賊が渡ってくるぞ！' : '海賊が、また渡ってくるぞ！', '#f87171', undefined, undefined, undefined, 2500);
+    },
+
+    winShipRaid() {
+        const R = this.shipRaid, D = this.shipRaidDef(), ts = this.currentTileSize || 4, [c, r] = D.chestSpot;
+        R.cleared = true;
+        this.spawnEnemyChest(D.chest[R.captain ? 1 : 0], (c + 0.5) * ts, (r + 0.5) * ts, -1e6);   // 年齢を大きく戻して、消えないようにする
+        for (const n of this.npcs ?? []) if (n.shopId === 'ship_deck') { n.lines = D.afterLines; n.currentLine = null; }
+        this.sound.playLevelClear?.();
+        this.addPopup('海賊を追い払った！ 海賊船に宝箱がある', '#fde68a', undefined, undefined, undefined, 3500);
+    },
+
+    // 船を離れた: 記録を消す（船に残した物は、次の襲撃の船には残らない）
+    endShipRaid() {
+        this.shipRaid = null;
+        delete this.dropStore?.[MAP]; delete this.chestStore?.[MAP];
+    },
+
+    // ---- 渡し板への誘導 ----
+    // x の位置が、どこか: own=自分の船 / foe=海賊船 / gap=その間（渡し板）
+    shipSide(x, inside = 0) { const ts = this.currentTileSize || 4, [a, b] = this.mapData.ship; return x < (a.cols[1] + 1) * ts - inside ? 'own' : x >= b.cols[0] * ts + inside ? 'foe' : 'gap'; },
+
+    // 海賊とプレイヤーが、別の船にいる間は、近い渡し板を通って、プレイヤーの船へ歩かせる（まっすぐ追うと、手すりに引っかかるため）。攻撃の途中は、触らない
+    guideBoarders(dt) {
+        const p = this.player, ts = this.currentTileSize || 4, [a, b] = this.mapData.ship, ps = this.shipSide(p.x);
+        if (p.buffs?.smoke?.t > 0) return;   // 煙玉: 見失う
+        for (const m of this.monsters) {
+            const ms = this.shipSide(m.x, INSIDE);
+            if (m.active && m.state !== 'chase') { m.state = 'chase'; m.lostTimer = 0; }   // 見失わない
+            if (!m.active || (m.bossAtk?.state ?? 'idle') !== 'idle') continue;
+            if (ms === ps) { if (Math.hypot(p.x - m.x, p.z - m.z) > NEAR) this.walkBoarder(m, p, dt); continue; }
+            const lanes = this.mapData.planks.map((r) => (r + 0.5) * ts), far = (z) => Math.abs(m.z - z) + Math.abs(p.z - z);
+            const z = ms === 'gap' ? lanes.reduce((q, l) => (Math.abs(m.z - l) < Math.abs(m.z - q) ? l : q)) : lanes.reduce((q, l) => (far(l) < far(q) ? l : q));
+            const onLane = Math.abs(m.z - z) < LANE;
+            if (onLane && ps === 'gap') continue;   // 渡し板の上のプレイヤーへは、まっすぐ追う
+            const edge = ms === 'own' ? (a.cols[1] + 0.5) * ts : (b.cols[0] + 0.5) * ts;
+            const to = onLane ? { x: ps === 'own' ? (a.cols[1] + 0.5) * ts : (b.cols[0] + 0.5) * ts, z } : { x: edge, z };
+            this.walkBoarder(m, to, dt);
+        }
+    },
+
+    // 渡し板を渡る間は、boardSpeed（ふつうの追う速さより速い）で走る
+    walkBoarder(m, to, dt) {
+        const dx = to.x - m.x, dz = to.z - m.z, d = Math.hypot(dx, dz), step = Math.min(d, Math.max(m.speed, this.shipRaidDef().boardSpeed) * (m.slowTimer > 0 ? m.slowScale : 1) * dt);
+        m.state = 'chase'; m.lostTimer = 0;
+        if (!(m.stunTimer > 0.06)) {   // 本当のスタンの間は、歩かない
+            m.stunTimer = 0.05;        // 自分の判断では動かないようにする
+            const ux = dx / (d || 1), uz = dz / (d || 1);
+            const free = (x, z) => !m.checkWallCollision(m.x + x * step, m.z + z * step, this.colliders);
+            const go = [[ux, uz], [Math.sign(ux), 0], [0, Math.sign(uz)], [0, 1], [0, -1], [uz, -ux]].find(([x, z]) => (x || z) && free(x, z));   // 樽・帆柱は、横へずれてよける
+            if (go) { m.x += go[0] * step; m.z += go[1] * step; }
+        }
+    },
+
+    // ---- 船頭との会話 ----
+    shipDeckTitle() { return this.shipRaid?.cleared ? `助かった！ ${this.shipRaid.route?.name ?? '港'}へ向かうかい？` : 'まだ海賊がいる！ 追い払ってくれ！'; },
+
+    shipDeckChoices() {
+        const R = this.shipRaid, close = { label: 'やめる', act: () => this.closeShopMenu() };
+        if (!R?.cleared || !R.route) return [close];
+        return [{ label: `${R.route.name}へ向かう`, act: () => { this.closeShopMenu(); this.sound.playShipBoard?.(); this.enterMap(R.route.nextMap, R.route); } }, { ...close, label: 'まだ船に残る' }];
+    },
+};

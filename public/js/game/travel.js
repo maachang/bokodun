@@ -9,7 +9,8 @@ export const travelMethods = {
         this.closeShopMenu();
         this.sound.playShipBoard?.();
         this.nav.stack.pop();   // 売り場へ入ったときの「戻る先」の記録は、使わない（行き先は spawn で決まる）
-        const go = () => this.enterMap(route.nextMap, route);
+        const raid = this.rollShipRaid?.();   // 海賊の襲撃（js/game/shipRaid.js）
+        const go = () => (raid ? this.startShipRaid(route) : this.enterMap(route.nextMap, route));
         if (route.event?.image) this.playTravelEvent(route.event, go);
         else { this.addPopup(route.message ?? '次のエリアへ', '#fef08a'); go(); }
         return true;

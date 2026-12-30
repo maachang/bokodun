@@ -57,7 +57,7 @@ export const interactMethods = {
             const brief = this.forcedBrief?.(n) ?? this.storyBrief?.(n);
             if (brief) n.currentLine = brief;   // 強制依頼の依頼主は、依頼の話をする（js/game/forcedQuest.js）。会いに行く相手・魔女のイベントは js/game/parley.js
             const s = n.speechFor(this.player, this.heroTalk?.(n));   // 離れた村人のセリフも、ここでリセットされる
-            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.smith ? '【Eキー】鍛冶屋のメニュー' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
+            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.deck ? '【Eキー】船頭と話す' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.smith ? '【Eキー】鍛冶屋のメニュー' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
             this.questOnMeet?.(foundNpc);   // 会いに行く依頼（visit）: 話しかけられる距離に入った
@@ -247,6 +247,7 @@ export const interactMethods = {
         if (shop.parley && ['top', 'fight', 'reveal'].includes(m.screen)) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
         if (shop.merchantGuild) return this.merchantGuildChoices(m);   // 商人ギルドの受付（js/game/guild.js）
         if (shop.guild) return this.guildChoices(m);   // 冒険者ギルドの受付（セーブ。js/game/guild.js）
+        if (shop.deck) return this.shipDeckChoices();   // 襲われた船の船頭（js/game/shipRaid.js）
         if (shop.warp) return this.warpChoices(m);   // 転送の魔法陣（js/game/deepDungeon.js）
         if (shop.smith) return this.smithChoices(m);   // 鍛冶屋の強化（js/game/smith.js）
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
@@ -297,7 +298,7 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || (shop.smith && this.smithTitle(m)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
         const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';

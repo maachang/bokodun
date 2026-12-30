@@ -134,7 +134,7 @@ export const mapLoadMethods = {
                 const char = mapData.layout[r][c];
                 const objType = mapData.legend ? mapData.legend[char] : null;
                 const objDef = objType ? this.objectDefinitions[objType] : null;
-                if (objDef && (objDef.type === 'liquid_tile' || objDef.type === 'sea_tile' || objDef.waterBelow)) {   // waterBelow: 橋の下に水（床は敷かない）
+                if (objDef && (objDef.type === 'liquid_tile' || objDef.type === 'sea_tile' || objDef.waterBelow || objDef.overSea)) {   // waterBelow: 橋の下に水（床は敷かない）。overSea: 下は海（海の水面が見えるので、水も床も敷かない）
                     waterMap[r][c] = true;
                 }
                 if (objDef?.type === 'liquid_tile' && objDef.lift && mapData.heights?.[r]?.[c] && parseInt(mapData.heights[r][c], 36) > 0) this.liftedLiquidCells.add(`${r},${c}`);   // 高いマスの溶岩（lift: true）: 液体の盆地は、床の高さまで持ち上がる。地形の上面は、描かない

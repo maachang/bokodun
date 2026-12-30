@@ -36,6 +36,7 @@ export const renderSupportMethods = {
         if (floorType === 'redEarth') return this.textures.redEarthGround;
         if (floorType === 'ash') return this.textures.ashGround;
         if (floorType === 'ice') return this.textures.ice;
+        if (floorType === 'deck') return this.textures.woodFloor;   // 船の甲板
         return this.textures.floorStone;
     },
 

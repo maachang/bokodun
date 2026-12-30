@@ -6,6 +6,7 @@
   "indoor": "room"
  },
  "rules": [
+  {"id": ["ship_raid"], "track": "coast"},
   {
    "id": [
     "w_12_02",

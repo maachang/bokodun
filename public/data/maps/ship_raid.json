@@ -1,0 +1,138 @@
+{
+ "id": "ship_raid",
+ "name": "船の上",
+ "type": "open",
+ "tileSize": 4,
+ "wallHeight": 4,
+ "spawn": {
+  "x": 7,
+  "z": 15,
+  "angle": -1.5708
+ },
+ "environment": {
+  "floorType": "deck",
+  "hasCeiling": false,
+  "ambientLight": 9408404,
+  "directionalLight": 16774368,
+  "fogColor": 11713223,
+  "fogNear": 40,
+  "fogFar": 130,
+  "visibility": 1.0,
+  "skyColor": 9018301
+ },
+ "heightStep": 1.0,
+ "cliffTexture": "woodWall",
+ "legend": {
+  "s": "sea",
+  "=": "boarding_plank",
+  "B": "barrel_out",
+  "X": "crate_out"
+ },
+ "ship": [
+  {
+   "cols": [
+    4,
+    10
+   ],
+   "mast": [
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     12
+    ]
+   ],
+   "sail": "#ece4d0",
+   "wood": "#b08a5a",
+   "bow": [
+    7,
+    4
+   ]
+  },
+  {
+   "cols": [
+    13,
+    19
+   ],
+   "mast": [
+    [
+     16,
+     6
+    ],
+    [
+     16,
+     12
+    ]
+   ],
+   "sail": "#2b2a30",
+   "wood": "#6a5240",
+   "bow": [
+    16,
+    4
+   ]
+  }
+ ],
+ "planks": [
+  8,
+  14
+ ],
+ "npcs": [
+  {
+   "id": "ferryman_ship",
+   "x": 6,
+   "z": 18
+  }
+ ],
+ "heights": [
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000222000000222000000",
+  "000002222200002222200000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222222222222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222222222222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000022222220022222220000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000",
+  "000000000000000000000000"
+ ],
+ "layout": [
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssss000ssssss000ssssss",
+  "sssss00000ssss00000sssss",
+  "ssss0000000ss0000000ssss",
+  "ssss0000000ss0000000ssss",
+  "ssss0000000==0000000ssss",
+  "ssss0000000ss0000000ssss",
+  "ssss0000000ss0000000ssss",
+  "ssssB00000BssB00000Bssss",
+  "ssssB000000ss000000Bssss",
+  "ssss0000000ss0000000ssss",
+  "ssss0000000==0000000ssss",
+  "ssss0000000ss0000000ssss",
+  "ssss0000000ss000000Xssss",
+  "ssssX00000Bss0000000ssss",
+  "ssss00000B0ssX0000B0ssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss"
+ ]
+}

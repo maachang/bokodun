@@ -1009,5 +1009,6 @@
       { "itemId": "paralysis_cure", "name": "麻痺治し", "price": 100 },
       { "itemId": "return_stone", "name": "帰還の石", "price": 150 }
     ]
-  }
+  },
+  "ship_deck": {"name": "渡し船の船頭", "keeper": "ferryman_ship", "deck": {"chance": 0.2, "rest": 3, "captainLevel": 15, "few": {"below": 10, "men": 2}, "firstWait": 1.5, "boardSpeed": 6, "wait": 2.5, "waves": [["pirate_grunt_a", "pirate_grunt_b", "pirate_grunt_a"], ["pirate_grunt_b", "pirate_grunt_a", "pirate_grunt_b"]], "captain": ["pirate_captain"], "spots": [[14, 8], [14, 14], [15, 10]], "chest": ["wood", "copper"], "chestSpot": [16, 16], "afterLines": ["助かった、あんたは命の恩人だ！ 港へ向かうなら、声をかけてくれ。"]}}
 }
