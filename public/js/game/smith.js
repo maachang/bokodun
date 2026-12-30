@@ -1,5 +1,6 @@
 // 鍛冶屋での強化。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。店のメニュー（interact.js）の、shops.json の smith: true の店。
 //   仕様（ユーザー決定 2026-12-30）: 武器・鎧・兜・盾の「+」を 1 つ増やす（最大 plusMax）。お金と素材がいる。失敗すると、装備・素材・お金は、すべてなくなる。武器の代金は、+1 から、とても高い。
+//   結果は、成功でも失敗でも、すぐに自動でセーブする（読み込み直して、失敗をなかったことにできないように。ユーザー決定 2026-12-30）。倒れたときに戻る所（guildLastId）は、変えない
 //   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」の上乗せ・作成・素材の品質は、まだない（docs/item-spec.md 6-2）
 //   「+」の効き目: 刃物・弓はクリティカル率、鈍器はダメージ表を引く重さ（rules.js の critRate・resolveAttack）、防具はその部位の防御（rules.js の rollDefense）
 import { GEAR_KINDS } from '/js/game/gear.js';
@@ -41,6 +42,23 @@ export const smithMethods = {
         return { ok: true, success, message: success ? `うまくいった！ ${name}+${plan.plus} になった。` : `……すまん、失敗だ。${name}は、砕けてしまった。` };
     },
 
+    // 強化して、結果を自動でセーブする（メニューの「強化する」）。セーブが終わるまで、次の強化は頼めない。セーブできなければ、知らせる
+    async smithAndSave(m, rng = Math.random) {
+        if (this.smithSaving) { m.note = 'セーブしています。少し待ってください'; return; }
+        const r = this.smithEquipment(m.smithId, rng);
+        m.note = r.message;
+        if (!r.ok) return;
+        m.screen = 'top'; m.index = 0;
+        if (this.trial) return;   // お試しの冒険者は、保存しない
+        this.smithSaving = true;
+        m.note = `${r.message}\nセーブしています…`;
+        let s;
+        try { s = await this.saveCharacter(); } finally { this.smithSaving = false; }
+        const done = s.ok ? 'セーブしました。' : `セーブできませんでした。（${s.message}）`;
+        if (this.shopMenu === m) { m.note = `${r.message}\n${done}`; this.renderShopMenu?.(); }
+        else if (!s.ok) this.addPopup?.(done, '#f87171');   // 画面を閉じたあと
+    },
+
     // 装備をなくす（装備中なら外し、武器の枠からも外す）
     loseEquipment(id) {
         const p = this.player;
@@ -53,10 +71,10 @@ export const smithMethods = {
 
     // メニューの選択肢（top: 装備の一覧／smith: 確かめる画面。はじめのカーソルは「やめる」）
     smithChoices(m) {
-        const top = (msg = '') => { m.screen = 'top'; m.index = 0; m.note = msg; };
+        const top = () => { m.screen = 'top'; m.index = 0; m.note = ''; };
         if (m.screen === 'smith') {
             const plan = this.smithPlan(m.smithId);
-            return [...(plan ? [{ label: `強化する　${gold(plan.price)}`, act: () => { const r = this.smithEquipment(m.smithId); if (r.ok) top(r.message); else m.note = r.message; } }] : []), { label: 'やめる', act: () => top() }];
+            return [...(plan ? [{ label: `強化する　${gold(plan.price)}`, act: () => this.smithAndSave(m) }] : []), { label: 'やめる', act: top }];
         }
         const list = Object.keys(this.player.owned ?? {}).filter((id) => this.canSmith(id)).map((id) => {
             const e = this.equipDefOf(id), plan = this.smithPlan(id);
@@ -75,7 +93,7 @@ export const smithMethods = {
         const e = this.equipDefOf(m.smithId), mats = plan.materials.map((x) => `<span style="color:${x.have >= x.need ? '#86efac' : '#f87171'}">${x.name} ${x.need} 個（所持 ${x.have}）</span>`).join('　');
         return `<div style="margin:6px 0">${this.itemLabel(e.def)} → <b style="color:#fde68a">${e.def.name}+${plan.plus}</b>　${this.smithEffectText(e)}</div>`
             + `<div style="margin:6px 0">代金 <span style="color:${(this.player.gold ?? 0) >= plan.price ? '#86efac' : '#f87171'}">${gold(plan.price)}（所持 ${gold(this.player.gold ?? 0)}）</span>　${mats}</div>`
-            + `<div style="margin:6px 0">成功率 <b style="color:#fde68a">${Math.round(plan.rate * 100)}%</b>　<span style="color:#f87171">失敗すると、${e.def.name}も、素材も、お金も、なくなる</span></div>`;
+            + `<div style="margin:6px 0">成功率 <b style="color:#fde68a">${Math.round(plan.rate * 100)}%</b>　<span style="color:#f87171">失敗すると、${e.def.name}も、素材も、お金も、なくなる</span>　<span style="color:#94a3b8">結果は、自動でセーブされる</span></div>`;
     },
 
     // 「+」1 つで上がるもの

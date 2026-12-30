@@ -74,3 +74,22 @@ test('鍛冶屋 3 か所の主人は、強化の窓口を開ける。街を歩�
     for (const id of ['guild_smith', 'guild_smith_a', 'guild_smith_f']) assert.equal(D(`maps/${id}.json`).npcs.filter((n) => n.shopId === 'smith').length, 1, id);
     assert.ok(D('maps/town_f.json').npcs.every((n) => n.shopId !== 'smith'));
 });
+
+test('強化の直後に、成功でも失敗でも自動でセーブする。戻る所は変えず、セーブ中は次を頼めない', async () => {
+    for (const [roll, plus] of [[0, 1], [0.999, undefined]]) {
+        const g = engine(), m = g.shopMenu = { shopId: 'smith', screen: 'smith', smithId: 'long_sword', index: 0, note: '' }, saved = []; let done;
+        g.guildLastId = 'guild_adv_f'; g.renderShopMenu = () => {};
+        g.saveCharacter = () => { saved.push(g.buildSaveData()); return new Promise((r) => { done = r; }); };
+        const run = g.smithAndSave(m, () => roll), at = g.player.gold;
+        assert.equal(saved.length, 1); assert.equal(saved[0].plus.long_sword, plus); assert.equal('long_sword' in saved[0].owned, roll === 0); assert.equal(saved[0].guild.lastId, 'guild_adv_f');
+        await g.smithAndSave({ smithId: 'mace' }, () => 0); assert.equal(g.player.gold, at, 'セーブ中は、頼めない');
+        done({ ok: true }); await run; assert.match(m.note, /セーブしました/); assert.equal(g.smithSaving, false); assert.equal(m.screen, 'top');
+    }
+});
+
+test('自動セーブ: 頼めなかったとき・お試しの冒険者は、セーブしない。セーブできなければ、知らせる', async () => {
+    let n = 0; const mk = (over, extra) => Object.assign(engine(over), { renderShopMenu() {}, saveCharacter: async () => { n++; return { ok: false, message: 'つながらない' }; } }, extra);
+    const go = async (g) => { const m = g.shopMenu = { screen: 'smith', smithId: 'long_sword', note: '' }; await g.smithAndSave(m, () => 0); return m; };
+    assert.equal((await go(mk({ gold: 0 }))).screen, 'smith'); await go(mk({}, { trial: {} })); assert.equal(n, 0);
+    assert.match((await go(mk({}))).note, /うまくいった[^]*セーブできませんでした。（つながらない）/); assert.equal(n, 1);
+});
