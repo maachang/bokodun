@@ -293,3 +293,34 @@ test('攻撃ごとの状態異常: 確率で決まり、力尽きていれば、
     } finally { Math.random = old; }
     assert.deepEqual(got, ['burn']);
 });
+
+// ---- フェンリル（2026-12-30）----
+const F = (id) => boss(id, 'fenrir'), FE = (id) => defs.fenrir.attacks.find((a) => a.id === id);
+
+test('フェンリル: 専用の 4 つ。狼の追い方（速さ・仲間の合流）は残る。遠吠えは HP 半分未満だけで、切ったら、次の攻撃で必ず 1 回', () => {
+    const { m, log, run } = F();
+    assert.deepEqual(m.profile.attacks.map((a) => a.id), ['bite', 'charge', 'icebreath', 'howl']);
+    assert.ok(m.profile.relentless && m.profile.pack && m.profile.lifesteal > 0); assert.equal(m.aiType, 'pack_chase');
+    run(P(0, 4), 30); assert.ok(log.length > 4 && !log.some((l) => l.id === 'howl'));
+    const h = F(); h.m.hp = h.m.maxHp * 0.4; h.run(P(0, 12), ATTACK_GAP + 1.7); assert.equal(h.log[0].id, 'howl');
+});
+
+test('高速突進: HP 半分以上は 1 回。半分未満なら、0.5 秒で向き直って 2 回走り、隙は 2 回目のあと', () => {
+    const dashes = (hp) => { const f = F('charge'), p = P(0, 15); f.m.baseSpeed = 0; f.m.hp = f.m.maxHp * hp; let n = 0, was = 'idle', winds = [], t0 = 0; f.run(p, 5.4, () => { const s = f.m.bossAtk.state; if (s !== was) { if (s === 'dash') { n++; winds.push(f.m.clock - t0); } if (s === 'wind') t0 = f.m.clock; if (s === 'dash') { p.x = 15; p.z = 20; } was = s; } }); return { ...f, n, winds }; };
+    assert.equal(dashes(1).n, 1);
+    const two = dashes(0.4); assert.equal(two.n, 2);
+    assert.ok(Math.abs(two.winds[0] - 0.7) < 0.05 && Math.abs(two.winds[1] - 0.5) < 0.05, `${two.winds}`);
+    assert.ok(two.m.x > 8, '2 回目は、動いたプレイヤーのほうへ向き直る'); assert.equal(two.scene.items.size, 0);
+});
+
+test('高速突進: 1 回目で壁に当たれば、2 回目は走らず、1.8 秒の隙', () => {
+    const f = F('charge'); f.m.hp = f.m.maxHp * 0.4;
+    f.run(P(0, 15), ATTACK_GAP + 1.6, null, [{ minX: -5, maxX: 5, minZ: 8, maxZ: 9 }]);
+    assert.ok(f.log.some((l) => l.id === 'wall')); assert.equal(f.m.bossAtk.state, 'rest'); assert.equal(f.m.damageTakenScale, 1.3); assert.ok(f.m.z < 8);
+});
+
+test('氷ブレス: 正面 60 度・壁のかげには届かない。当たると、70% で鈍足（0.55 倍・4 秒）', () => {
+    const at = (x, z, walls) => { const g = flameGame(x, z, walls); g.bossAttackLand({}, FE('icebreath'), { x: 0, z: 0 }, { x: 0, z: 1 }, 5); return g.hit(); };
+    assert.equal(at(8, 8).length, 0); assert.equal(at(0, 10, [{ minX: -2, maxX: 2, minZ: 4, maxZ: 5 }]).length, 0);
+    assert.deepEqual(at(0, 10)[0][2].inflict, { type: 'slow', chance: 0.7, t: 4, scale: 0.55 });
+});

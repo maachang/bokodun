@@ -1,7 +1,8 @@
 // ボスごとの専用の攻撃（enemies.json の attacks）。1 つずつ、予備動作（wind）→ 攻撃 → 隙（rest）の順に出す。
 //   kind: slam（狙った時点のプレイヤーの足元を叩く。赤い輪）/ stomp（自分のまわりを踏む。赤い輪が、自分に付いてくる）/ rock（岩を投げる。shape: 'axe' なら斧、'needle' なら針。count 個を、spread 度ずつ開いて投げる。向きは、投げる瞬間に決まる）
 //     line（正面の、細長い帯を打つ。向きは、予備動作の始めに決まる）/ charge（まっすぐ突進。向きは、走り出す lock 秒前に決まる。壁に当たると、大きな隙）
-//     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。fire: 炎を吐く。heads の口元〔絵の幅・高さに対する位置〕に炎がたまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
+//     fan（正面の扇を、なぎ払う。向きは、予備動作の始めに決まる。背後は当たらない。breath: 'fire'（炎）・'ice'（冷気）を吐く。heads の口元〔絵の幅・高さに対する位置〕に、たまる。壁の向こうには届かない）/ summon（手下を呼ぶ。床の予告はない）
+//   repeat: { below, windup } 突進だけ。HP がこの割合より少ないと、壁に当たらなければ、windup 秒で向き直って、もう 1 回走る
 //   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
 //   盾持ち（profile.guard）は、攻撃の間は、向きを変えない（js/monster/monsterSenses.js）
@@ -12,6 +13,7 @@ import { makeHeld } from '/js/projectileShapes.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] } };   // 口元にたまる玉（芯・まわり）と、吐いた粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
@@ -31,7 +33,7 @@ export function updateBossAttack(m, t) {
     const a = st.atk;
     st.timer -= dt;
     if (st.state === 'wind') {
-        pose(m, a, 1 - Math.max(0, st.timer) / a.windup);
+        pose(m, a, 1 - Math.max(0, st.timer) / st.windup);
         if (a.kind === 'charge' && st.timer > a.lock) { st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ); }   // 突進は、走り出す少し前まで、狙い続ける
         if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
         if (m.slamMesh && FOLLOW.has(a.kind)) {
@@ -92,7 +94,7 @@ function rest(m, st, sec, vulnerable = 1, open = false) {
 }
 
 // 突進: 決めた向きへ、まっすぐ走る。当たるのは 1 回だけ。壁に当たると止まり、大きな隙ができる
-function dash(m, st, a, { dt, player, colliders }) {
+function dash(m, st, a, { dt, player, colliders, scene }) {
     const step = Math.min(st.left, a.speed * dt), nx = m.x + st.dir.x * step, nz = m.z + st.dir.z * step;
     if (m.checkWallCollision(nx, m.z, colliders) || m.checkWallCollision(m.x, nz, colliders) || m.checkWallCollision(nx, nz, colliders)) {
         m.bossWallHook?.(m, a);
@@ -105,12 +107,21 @@ function dash(m, st, a, { dt, player, colliders }) {
     m.sprite.scale.set(m.baseScaleX * 1.1, m.baseScaleY * 0.92, 1);
     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
     if (!st.hit && d < a.radius) { st.hit = true; m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, d); }
-    if (st.left <= 1e-6) rest(m, st, a.rest, a.vulnerable);
+    if (st.left > 1e-6) return;
+    if (st.again) { st.again = false; m.baseY = 0; windUp(m, st, a, a.repeat.windup, player, scene); }   // 向き直って、もう 1 回
+    else rest(m, st, a.rest, a.vulnerable);
 }
 
 function start(m, st, a, player, scene) {
-    st.state = 'wind'; st.timer = a.windup; st.atk = a; st.used[a.id] = true;
+    st.atk = a; st.used[a.id] = true;
     st.cools[a.id] = a.cool * (m.enraged ? ENRAGE_COOL_SCALE : 1);
+    st.again = !!a.repeat && m.hp < m.maxHp * a.repeat.below;
+    windUp(m, st, a, a.windup, player, scene);
+}
+
+// 予備動作（sec 秒）に入り、予告を出す
+function windUp(m, st, a, sec, player, scene) {
+    st.state = 'wind'; st.timer = st.windup = sec;
     st.pos = a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
     m.clearSlam();
     if (!scene || a.kind === 'summon') return;
@@ -125,8 +136,9 @@ function start(m, st, a, player, scene) {
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.renderOrder = -1;
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
-        for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎（pose が、大きくする）
-            for (const [r, color, opacity] of [[0.2, 0xfff1a8, 1], [0.42, 0xff7a1a, 0.55]]) {   // 明るい芯と、まわりの炎
+        for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎・冷気（pose が、大きくする）
+            const [core, glow] = BREATH_COLORS[a.breath].orb;
+            for (const [r, color, opacity] of [[0.2, core, 1], [0.42, glow, 0.55]]) {   // 明るい芯と、まわり
                 const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
                 orb.position.set(x * m.baseScaleX, y * m.baseScaleY, 0.7); orb.scale.setScalar(0.1);
                 mesh.add(orb);

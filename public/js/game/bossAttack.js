@@ -1,6 +1,7 @@
 // ボスの専用の攻撃を、プレイヤーに当てる（動きと予告は js/monster/bossAttacks.js）。GameEngine のメソッド（this は GameEngine）
 import * as THREE from '/js/three.module.js';
 import { Projectile } from '/js/projectile.js';
+import { BREATH_COLORS } from '/js/monster/bossAttacks.js';
 
 // (dx, dz): 帯の根元から見た、プレイヤーの位置。帯（向き dir・長さ length・幅 width）の中か
 export function inBand(dx, dz, dir, { length, width }) {
@@ -14,7 +15,7 @@ export function inFan(dx, dz, dir, { radius, arc }) {
     return d <= radius && dx * dir.x + dz * dir.z >= d * Math.cos(arc * Math.PI / 360);
 }
 
-// a から b まで、弾を止める壁・柱にさえぎられているか（炎は、壁の向こうへ届かない）
+// a から b まで、弾を止める壁・柱にさえぎられているか（炎・冷気は、壁の向こうへ届かない）
 export function wallBetween(a, b, colliders) {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.4);
     for (let i = 1; i < n; i++) {
@@ -45,18 +46,18 @@ export const bossAttackMethods = {
             const mid = (a.length ?? a.radius) * 0.6, inside = a.kind === 'line' ? inBand : inFan;
             this.shakeCamera(0.14, 0.3);
             this.sound.playBigExplosion?.();
-            if (a.fire) this.spawnFlames(pos, dir, a);
+            if (a.breath) this.spawnBreath(pos, dir, a);
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
-            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !(a.fire && wallBetween(pos, p, this.colliders))) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (!p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !(a.breath && wallBetween(pos, p, this.colliders))) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
             return;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
         this.slamAttack(owner, pos, a.radius, a.mult, opt);
     },
 
-    // 吐いた炎: 扇の中へ、15 度ごと・距離 2 ごとに、炎の粒を散らす。壁の向こうには出さない
-    spawnFlames(pos, dir, { radius, arc }) {
-        const floor = this.player.floorY ?? 0, base = Math.atan2(dir.x, dir.z), n = Math.round(arc / 15), colors = [0xff4d00, 0xff8a1f, 0xffc14d];
+    // 吐いた炎・冷気: 扇の中へ、15 度ごと・距離 2 ごとに、粒を散らす。壁の向こうには出さない
+    spawnBreath(pos, dir, { radius, arc, breath }) {
+        const floor = this.player.floorY ?? 0, base = Math.atan2(dir.x, dir.z), n = Math.round(arc / 15), colors = BREATH_COLORS[breath].puff;
         for (let i = 0; i <= n; i++) {
             const t = base + (i / n - 0.5) * arc * Math.PI / 180;
             for (let d = 2; d < radius; d += 2) {
