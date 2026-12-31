@@ -347,7 +347,7 @@ export const combatMethods = {
 
     // 攻撃ごとの状態異常（ボスの専用の攻撃の inflict）。確率は chance。倒れたあとは、かけない
     rollInflict(f) {
-        if (f && this.player.hp > 0 && Math.random() < f.chance) this.applyPlayerStatus(f.type, f);
+        for (const s of f ? [f].flat() : []) if (this.player.hp > 0 && Math.random() < s.chance) this.applyPlayerStatus(s.type, s);   // 一覧なら、1 つずつ決める
     },
 
     // プレイヤーを状態異常にする。type: poison / burn / slow / paralysis / silence / curse。すでに同じ状態なら、長いほうの時間にする

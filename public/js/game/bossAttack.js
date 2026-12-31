@@ -37,6 +37,7 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'doom') { this.startDoom(owner, a); return; }
         if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
+        if (a.kind === 'drink') { this.bossDrinks(owner, a); return; }
         if (a.kind === 'parry') {   // 構えを殴られて、斬り返す
             this.shakeCamera(0.14, 0.3);
             this.sound.playAttack?.(true);
@@ -78,9 +79,10 @@ export const bossAttackMethods = {
         this.slamAttack(owner, at, a.radius, a.mult, opt);
         if (a.hold && !this.isFloating() && Math.hypot(this.player.x - at.x, this.player.z - at.z) <= a.radius) this.startGrab(owner, a);   // 巻きつき（js/game/krakenRaid.js）
         if (a.pool) for (const o of spots) if (o === pos || !this.isInsideWall(o.x, o.z)) this.spawnBossPool(owner, o.x, o.z, a.radius, a.pool);
-        if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
-        if (a.fall === 'fireball') for (const o of spots) this.spawnFlamePillar(o, a.radius);
-        if (a.fall === 'icicle') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0x8fdcff, 14, 4);
+        if (a.element === 'fire' && !a.fall) this.spawnFlamePillar(pos, a.radius);
+        if (a.fall === 'fireball' || a.fall === 'bottle_fire') for (const o of spots) this.spawnFlamePillar(o, a.radius);
+        if (a.fall === 'icicle' || a.fall === 'bottle_ice') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0x8fdcff, 14, 4);
+        if (a.fall === 'bottle_poison' || a.fall === 'hands') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, a.fall === 'hands' ? 0xd6d3c4 : 0x84cc16, 14, 4);
         if (a.fall === 'light') for (const o of spots) for (const y of [0.4, 1.8, 3.2]) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + y, o.z, 0xfde68a, 8, 4);
         if (a.kind === 'stomp' && a.breath) this.spawnBreath(pos, dir, { ...a, arc: 360 });   // 吹雪: まわり全部
         if (a.rally) this.rallyMinions(owner, a.rally);
@@ -105,15 +107,25 @@ export const bossAttackMethods = {
         this.addPopup(`${owner.profile?.landing ? '命' : '血'}を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
     },
 
-    // 動きの知らせ: parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    // 薬を飲み終えた（森の魔女）: 最大 HP の heal 倍を回復する
+    bossDrinks(owner, a) {
+        const heal = Math.min(owner.maxHp - owner.hp, Math.round(owner.maxHp * a.heal));
+        owner.hp += heal;
+        this.particles.spawnBurst(owner.x, owner.floorY + 1.4, owner.z, 0x4ade80, 24, 3);
+        this.addPopup(`薬を飲んだ！ 敵の HP +${heal}`, '#4ade80', owner.x, owner.z);
+    },
+
+    // 動きの知らせ: drink=薬を飲み始めた / drinkBroken=瓶を割って止めた / parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'stuck') this.addPopup(owner.bossAtk?.atk?.miss?.note ?? `${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
         else if (what === 'parry') this.addPopup('構えた！ 手を止めろ！', '#38bdf8', undefined, undefined, 1, 1000);
         else if (what === 'needWard') this.addPopup('結界の力をためている！ 破れ！', '#fde047', undefined, undefined, 1, 1800);
         else if (what === 'wardBroken') this.addPopup('結界を破って止めた！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'drink') this.addPopup('薬を飲もうとしている！ 殴って止めろ！', '#4ade80', undefined, undefined, 1, 1800);
+        else if (what === 'drinkBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 3, owner.z, 0x4ade80, 20, 4); this.addPopup('瓶を割った！ 今だ！', '#fde68a', owner.x, owner.z); }
         else if (what === 'revive') { this.shakeCamera(0.2, 0.4); this.sound.playBigExplosion?.(); this.addPopup(owner.profile.revive.text, '#fbbf24', undefined, undefined, 1, 2000); }
-        else if (what === 'revived') { this.shakeCamera(0.25, 0.5); this.sound.playBigExplosion?.(); this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, 0xfbbf24, 40, 7); }
+        else if (what === 'revived') { this.shakeCamera(0.25, 0.5); this.sound.playBigExplosion?.(); this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, owner.profile.revive.dark ? 0xa855f7 : 0xfbbf24, 40, 7); }
         else if (what === 'parryEnd') this.addPopup('構えが解けた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },

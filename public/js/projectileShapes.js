@@ -138,9 +138,51 @@ export function makeFallingArrows(radius, count = 9) {
     return out;
 }
 
+// いくつかの形を、1 つにまとめる（片付けは、1 段目の子だけを見るので、部品を分けない）
+function joinGeos(geos) {
+    const pos = [];
+    for (const g of geos) { const n = g.index ? g.toNonIndexed() : g; pos.push(...n.attributes.position.array); g.dispose(); if (n !== g) n.dispose(); }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); out.computeVertexNormals();
+    return out;
+}
+
+// 骨の手（ノーライフキングの「死者の手」）: 床（z = 0）から、上（+z）へ伸びる腕と、曲がった 5 本の指
+export function makeHand(size) {
+    const geos = [], bone = (x, y, z, len, r, tilt, turn = 0) => {   // (x, y, z) を根元に、tilt だけ倒した骨
+        const g = new THREE.CylinderGeometry(r * 0.75, r, len, 5);
+        g.rotateX(Math.PI / 2); g.translate(0, 0, len / 2); g.rotateX(tilt); g.rotateY(turn); g.translate(x, y, z); geos.push(g);
+    };
+    bone(-0.1, 0, 0, 1.1, 0.08, 0); bone(0.1, 0, 0, 1.1, 0.08, 0);
+    const palm = new THREE.BoxGeometry(0.6, 0.2, 0.5); palm.translate(0, 0, 1.3); geos.push(palm);
+    for (let i = 0; i < 4; i++) { const x = -0.24 + i * 0.16, turn = (i - 1.5) * 0.16; bone(x, 0, 1.5, 0.45, 0.075, 0.25, turn); bone(x + turn * 0.4, -0.11, 1.92, 0.4, 0.06, 1.1, turn); }
+    bone(0.3, 0, 1.2, 0.5, 0.08, 0.3, 0.9);
+    const geo = joinGeos(geos); geo.scale(size, size, size);
+    return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xe7e2cf, emissive: 0x4a4636, flatShading: true }));
+}
+
+// 薬の瓶（森の魔女）: 丸い胴・細い首・栓。中身の色で、種類が分かる。立てた向き（+Y が上）
+const BOTTLE = { bottle_poison: [0x84cc16, 0x3f6212], bottle_fire: [0xff8a1f, 0xb83a08], bottle_ice: [0x8fdcff, 0x2f8fd0], drink: [0x4ade80, 0x15803d] };
+export function makeBottle(kind, size) {
+    const [color, emissive] = BOTTLE[kind];
+    const body = new THREE.SphereGeometry(size * 0.62, 10, 8), neck = new THREE.CylinderGeometry(size * 0.18, size * 0.24, size * 0.6, 8);
+    neck.translate(0, size * 0.75, 0);
+    const bottle = new THREE.Mesh(joinGeos([body, neck]), new THREE.MeshLambertMaterial({ color, emissive }));
+    const cork = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.22, size * 0.18, size * 0.28, 8), new THREE.MeshLambertMaterial({ color: 0xa8713c, emissive: 0x3a2412 }));
+    cork.position.y = size * 1.15;
+    bottle.add(cork);
+    return bottle;
+}
+
 // 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）・光の柱（ゴールデンドラゴン）
 export function makeFalling(kind, radius) {
     if (kind === 'arrows') return makeFallingArrows(radius);
+    if (kind === 'hands') return [0, 1, 2].map((i) => {   // 床から出る。真ん中は空ける（足元に出ると、画面をふさぐ）
+        const h = makeHand(1), t = i * 2.1 + 0.5;
+        h.position.set(Math.cos(t) * radius * 0.6, Math.sin(t) * radius * 0.6, -2.4); h.rotation.z = t; h.userData.rise = 2.4; h.visible = false;
+        return h;
+    });
+    if (kind.startsWith('bottle')) { const b = makeBottle(kind, 0.5); b.userData.toss = true; b.visible = false; return [b]; }
     const out = [], add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, 8); o.userData.fall = z; o.visible = false; out.push(o); };
     if (kind === 'icicle') {
         for (let i = 0; i < 4; i++) {

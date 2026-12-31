@@ -22,15 +22,17 @@
 //   phase: 'air'・'ground'（飛ぶ竜だけ。なければ ground）: 飛んでいる間・地上にいる間だけ使う（js/monster/dragonLanding.js。急降下そのものは landing.strike） / fall: 'icicle'（つらら）・'fireball'（火球）も、輪の中へ降ってくる / pool.kind: 'fire'（燃える床）・'poison'（毒の霧）
 //   needWard: { rest, vulnerable }（stomp だけ。ゴールデンドラゴンの裁きの光）: 結界（js/monster/ward.js）を張っている間だけ使う。予備動作の間に結界を破られると、失敗して、rest 秒の隙。使えるときに結界がなければ、先に張り直す。張れたら、ほかの攻撃より先に使う
 //   group: seq の順番を、別に数える組の名前（空中と地上で、別々に順番を回す） / revived: true は、立ち上がったあとだけ使う（js/monster/bossRevive.js） / from: 投げる高さ（rock だけ。飛んでいる竜が、体の下から出す） / drain は、line（吸命の牙）でも使える
+//     drink（薬を飲む。森の魔女）: 予備動作を終えると、最大 HP の heal 倍を回復する。その間に、最大 HP の break 倍のダメージを受けると、瓶が割れて失敗し、failRest 秒の隙（failVulnerable 倍）
+//   fall: 'hands'（床から出る骨の手）・'bottle_poison'・'bottle_fire'・'bottle_ice'（ボスの手元から飛んでくる薬の瓶）/ inflict は、一覧（配列）にもできる
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
-import { makeHeld, makeFalling } from '/js/projectileShapes.js';
+import { makeHeld, makeFalling, makeBottle } from '/js/projectileShapes.js';
 import { startGuard, updateGuard } from '/js/monster/bossParry.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry', 'drink']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const BREATH_COLORS = { holy: { orb: [0xffffff, 0xfde047], puff: [0xfffbeb, 0xfde68a, 0xfacc15] }, fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, poison: { orb: [0xf0fdc4, 0x65a30d], puff: [0xa3e635, 0x65a30d, 0x4d7c0f] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
@@ -72,6 +74,10 @@ export function updateBossAttack(m, t) {
         if (a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) {   // 手下がいなくなった: 失敗
             m.clearSlam();
             m.bossAttackHook?.(m, { ...a, phase: 'fail' }, st.pos, st.dir, dist);
+            rest(m, st, a.failRest, a.failVulnerable);
+        } else if (a.kind === 'drink' && st.hp0 - m.hp >= m.maxHp * a.break) {   // 殴られて、瓶が割れた: 失敗
+            m.clearSlam();
+            m.bossNoteHook?.(m, 'drinkBroken');
             rest(m, st, a.failRest, a.failVulnerable);
         } else if (a.needWard && m.wardState !== 'up') {   // 結界を破られた: 失敗
             m.clearSlam();
@@ -252,6 +258,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.shadow) m.bossNoteHook?.(m, 'shadow');
     if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
     if (a.needWard) m.bossNoteHook?.(m, 'needWard');
+    if (a.kind === 'drink') { st.hp0 = m.hp; m.bossNoteHook?.(m, 'drink'); }
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
@@ -260,7 +267,10 @@ function windUp(m, st, a, sec, player, scene) {
     }
     if (a.kind === 'devour' || a.kind === 'doom') return;
     let mesh;
-    if (a.kind === 'rock') {
+    if (a.kind === 'drink') {   // 頭の上に掲げた、薬の瓶
+        mesh = makeBottle('drink', 0.55);
+        mesh.position.set(m.x, m.floorY + m.baseScaleY + 0.45, m.z);
+    } else if (a.kind === 'rock') {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.position.set(m.x, m.floorY + (a.from ?? m.baseScaleY) + a.radius * (a.shape === 'knife' ? 2.7 : 0.6), m.z);   // ナイフは縦に長いので、頭に重ならない高さへ
@@ -325,13 +335,23 @@ function placeOrb(m, k) {
     m.orbMesh.scale.setScalar(Math.max(0.2, k * (0.95 + 0.15 * Math.sin(m.aiTimer * 30))));
 }
 
+// 床から出る手（rise）・ボスの手元から飛んでくる瓶（toss）を動かす。輪は寝かせてあるので、z が上、y が -z
+function moveProp(m, o) {
+    const left = Math.max(0, m.bossAtk.timer), u = o.userData;
+    if (u.rise) { o.position.z = -u.rise * Math.min(1, left / 0.35); o.visible = left < 0.35; return; }
+    const k = Math.max(0, 1 - left / 0.65), c = m.slamMesh.position;   // k: 0（手元）〜 1（輪の中心）
+    u.at ??= { x: o.position.x, y: o.position.y };
+    o.position.set((m.x - c.x) * (1 - k) + u.at.x * k, (c.z - m.z) * (1 - k) + u.at.y * k, 1.8 * (1 - k) + 0.3 + Math.sin(k * Math.PI) * 2);
+    o.rotation.x = k * 9; o.visible = left < 0.65;
+}
+
 // 予備動作の姿勢。k: 0（始め）〜 1（攻撃の瞬間）
 function pose(m, a, k) {
     // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
     if (!(m.hitTimer > 0)) { const f = 0.5 + 0.5 * Math.sin(m.aiTimer * 18); if (a.kind === 'parry') m.spriteMat.color.setRGB(0.45 - 0.15 * f, 0.9 + 0.2 * f, 1.8 + 0.6 * f); else m.spriteMat.color.setRGB(1.3 + 0.7 * f, 1.0 + 0.1 * f, 0.55 - 0.25 * f); }   // 受け流しは、青
-    if (m.slamMesh && a.kind !== 'rock') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
+    if (m.slamMesh && a.kind !== 'rock' && a.kind !== 'drink') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
     if (m.orbMesh) placeOrb(m, k);
-    if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
+    if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.rise || o.userData.toss) moveProp(m, o); else if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
     if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = m.standY ?? 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる

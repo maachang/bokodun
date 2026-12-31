@@ -2853,6 +2853,19 @@
       "lifesteal",
       "curse"
     ],
+    "aiType": "ranged_maintain",
+    "shoot": false,
+    "slam": false,
+    "revive": {"hp": 0.5, "sec": 2, "dark": true, "text": "死者の王は まだ 滅びない！"},
+    "attacks": [
+      { "id": "realm", "kind": "combo", "revived": true, "first": true, "name": "死者の国", "range": 16, "steps": ["realm_out", "realm_in", "realm_out"], "windup": 1.6, "stepWindup": 1.2, "cool": 18, "rest": 3, "vulnerable": 1.5 },
+      { "id": "realm_out", "kind": "stomp", "step": true, "name": "死者の国", "range": 16, "windup": 1.2, "radius": 15, "inner": 5, "mult": 1.2, "knock": 0.5, "breath": "dark", "cool": 1, "rest": 1 },
+      { "id": "realm_in", "kind": "stomp", "step": true, "name": "死者の国", "range": 16, "windup": 1.2, "radius": 6, "mult": 1.2, "knock": 0.5, "breath": "dark", "cool": 1, "rest": 1 },
+      { "id": "staff", "kind": "line", "name": "死の杖", "range": 6, "windup": 0.8, "length": 8, "width": 3.2, "mult": 1.3, "knock": 1, "drain": 1, "cool": 4, "rest": 1, "vulnerable": 1.3 },
+      { "id": "hands", "kind": "slam", "element": "dark", "fall": "hands", "name": "死者の手", "range": 20, "windup": 1.2, "radius": 3.2, "more": {"n": 3, "gap": 7}, "mult": 1, "knock": 0.3, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "cool": 8, "rest": 0.9 },
+      { "id": "orbs", "kind": "rock", "shape": "dark", "name": "闇の玉", "min": 7, "range": 20, "windup": 1, "radius": 0.5, "count": 3, "spread": 30, "speed": 6, "homing": 1.4, "life": 4, "mult": 0.8, "cool": 8, "rest": 0.7 },
+      { "id": "book", "kind": "stomp", "element": "dark", "breath": "dark", "name": "呪いの書", "range": 7, "windup": 1.3, "radius": 8, "mult": 0.5, "knock": 0.8, "regenDelay": 15, "inflict": {"type": "curse", "chance": 0.7, "t": 8, "scale": 0.7}, "cool": 13, "rest": 1 }
+    ],
     "stats": {
       "level": 99,
       "hp": 1075,
@@ -2890,6 +2903,21 @@
       "aoe",
       "lifesteal",
       "curse"
+    ],
+    "aiType": "ranged_maintain",
+    "shoot": false,
+    "slam": false,
+    "revive": {"hp": 0.5, "sec": 2, "dark": true, "text": "死者の女王は まだ 滅びない！"},
+    "attacks": [
+      { "id": "cauldron", "kind": "combo", "revived": true, "first": true, "name": "大釜の煮こぼし", "range": 20, "steps": ["boil_poison", "boil_fire", "boil_ice"], "windup": 1.4, "stepWindup": 1, "cool": 18, "rest": 3, "vulnerable": 1.5 },
+      { "id": "boil_poison", "kind": "slam", "step": true, "element": "poison", "fall": "bottle_poison", "name": "煮こぼし・毒", "range": 20, "windup": 1.4, "radius": 4.2, "mult": 0.9, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.5, "t": 6, "dps": 5}, "pool": {"t": 6, "dps": 6, "kind": "poison"}, "cool": 1, "rest": 1 },
+      { "id": "boil_fire", "kind": "slam", "step": true, "element": "fire", "fall": "bottle_fire", "name": "煮こぼし・火", "range": 20, "windup": 1, "radius": 4.2, "mult": 1.2, "knock": 0.8, "pool": {"t": 4, "dps": 8, "kind": "fire"}, "cool": 1, "rest": 1 },
+      { "id": "boil_ice", "kind": "slam", "step": true, "element": "ice", "fall": "bottle_ice", "name": "煮こぼし・氷", "range": 20, "windup": 1, "radius": 4.2, "mult": 1, "knock": 0.5, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "cool": 1, "rest": 1 },
+      { "id": "drink", "kind": "drink", "name": "薬を飲む", "below": 0.5, "range": 40, "windup": 2.5, "heal": 0.1, "break": 0.04, "cool": 20, "rest": 0.8, "failRest": 3, "failVulnerable": 1.5 },
+      { "id": "suck", "kind": "line", "name": "命すすり", "range": 7, "windup": 0.9, "length": 9, "width": 3, "mult": 1.2, "knock": 0.5, "drain": 1, "cool": 5, "rest": 1, "vulnerable": 1.3 },
+      { "id": "poison", "kind": "slam", "element": "poison", "fall": "bottle_poison", "name": "毒の瓶", "min": 4, "range": 20, "windup": 1.2, "radius": 3.6, "mult": 0.8, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.5, "t": 6, "dps": 5}, "pool": {"t": 6, "dps": 6, "kind": "poison"}, "cool": 9, "rest": 0.8 },
+      { "id": "fire", "kind": "slam", "element": "fire", "fall": "bottle_fire", "name": "火の瓶", "range": 20, "windup": 1.3, "radius": 3.2, "more": {"n": 2, "gap": 7.5}, "mult": 1, "knock": 0.8, "pool": {"t": 3, "dps": 8, "kind": "fire"}, "cool": 8, "rest": 0.9 },
+      { "id": "laugh", "kind": "stomp", "element": "dark", "breath": "dark", "name": "魔女の高笑い", "range": 7, "windup": 1.3, "radius": 8, "mult": 0.5, "knock": 0.8, "inflict": [{"type": "curse", "chance": 0.6, "t": 8, "scale": 0.7}, {"type": "silence", "chance": 0.5, "t": 4}], "cool": 13, "rest": 1 }
     ],
     "stats": {
       "level": 99,

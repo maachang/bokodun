@@ -118,9 +118,8 @@ test('エンペラーは、1 回だけ、HP 50% で立ち上がる。2 秒は攻
     assert.equal(e.m.takeDamage(1e5, k), true, '2 回目は倒れる'); assert.equal(e.m.active, false);
 });
 
-test('立ち上がるのは、エンペラーだけ（ほかのボスは、能力 revive があっても、まだ立ち上がらない）', () => {
-    assert.deepEqual(Object.keys(defs).filter((id) => defs[id].revive), ['dragon_emperor']);
-    const m = new Monster('no_life_king', 0, 0, tex, { ...defs.no_life_king, id: 'no_life_king' }); assert.equal(m.takeDamage(1e6, { x: 0, z: 1 }), true);
+test('立ち上がるのは、エンペラーとノーライフキング 2 体だけ（ほかのボスは、能力 revive があっても、立ち上がらない）', () => {
+    assert.deepEqual(Object.keys(defs).filter((id) => defs[id].revive).sort(), ['dragon_emperor', 'no_life_king', 'no_life_king_f']);
 });
 
 test('竜のボス 6 体: 気づいたあとは、離れても近づいてくる。見失うのは 10 マス（40）より遠くで 4 秒。気づく距離は変わらない', () => {

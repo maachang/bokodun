@@ -1,5 +1,5 @@
-// 倒れたボスが、1 回だけ立ち上がる（enemies.json の revive。いまはドラゴンエンペラーだけ。docs/enemy-spec.md）
-//   revive: { hp: 戻る HP の割合, sec: 立ち上がるまでの秒（この間は、攻撃を受けず、何もしない）, text: 知らせの文 }
+// 倒れたボスが、1 回だけ立ち上がる（enemies.json の revive。ドラゴンエンペラー・ノーライフキング 2 体。docs/enemy-spec.md）
+//   revive: { hp: 戻る HP の割合, sec: 立ち上がるまでの秒（この間は、攻撃を受けず、何もしない）, text: 知らせの文, dark: true なら、紫に光る（なければ金色） }
 //   attacks の revived: true は、立ち上がったあとだけ使う（monster/bossAttacks.js）
 import { endBossAttack } from '/js/monster/bossAttacks.js';
 
@@ -32,7 +32,7 @@ export function updateRevive(m, dt) {
     m.spriteMat.rotation = Math.PI / 2 * fall * fall * (1 - rise * rise);
     const f = rise * (0.5 + 0.5 * Math.sin(k * 60));
     m.spriteMat.opacity = 1; m.sprite.visible = true;
-    m.spriteMat.color.setRGB(1 + 1.2 * f, 1 + 0.9 * f, 1 + 0.1 * f);
+    if (m.profile.revive.dark) m.spriteMat.color.setRGB(1 + 0.8 * f, 1 + 0.1 * f, 1 + 1.3 * f); else m.spriteMat.color.setRGB(1 + 1.2 * f, 1 + 0.9 * f, 1 + 0.1 * f);
     m.sprite.scale.set(m.baseScaleX, m.baseScaleY, 1);
     m.sprite.position.set(m.x, m.baseY + m.floorY, m.z);
     if (m.reviveT > 0) return;
