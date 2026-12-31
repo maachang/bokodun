@@ -195,7 +195,7 @@ export function makeTrident(size) {
     return spear;
 }
 
-// 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）・光の柱（ゴールデンドラゴン）
+// 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）・光の柱（ゴールデンドラゴン）・結晶（ダイヤモンドゴーレム）
 export function makeFalling(kind, radius) {
     if (kind === 'arrows') return makeFallingArrows(radius);
     if (kind === 'hands') return [0, 1, 2].map((i) => {   // 床から出る。真ん中は空ける（足元に出ると、画面をふさぐ）
@@ -210,6 +210,12 @@ export function makeFalling(kind, radius) {
             const t = i * 2.1, r = i ? radius * 0.6 : 0, h = i ? 1.7 : 2.6, geo = new THREE.ConeGeometry(h * 0.17, h, 6);
             geo.rotateX(-Math.PI / 2);   // 先が、下
             add(geo, new THREE.MeshLambertMaterial({ color: 0xc8f1ff, emissive: 0x2f8fd0, flatShading: true }), Math.cos(t) * r, Math.sin(t) * r, h / 2);
+        }
+    } else if (kind === 'crystal') {   // 結晶（ダイヤモンドゴーレム）: 両端のとがった、大きさの違う結晶
+        for (let i = 0; i < 4; i++) {
+            const t = i * 2.1 + 0.6, r = i ? radius * 0.6 : 0, h = i ? 0.8 : 1.3, geo = new THREE.OctahedronGeometry(h, 0);
+            geo.scale(0.38, 0.38, 1); geo.rotateZ(i * 0.7);
+            add(geo, new THREE.MeshLambertMaterial({ color: 0xf1f5f9, emissive: 0x5b7f9c, flatShading: true }), Math.cos(t) * r, Math.sin(t) * r, h);
         }
     } else if (kind === 'light') {
         for (let i = 0; i < 5; i++) for (const [r, color, opacity] of [[0.07, 0xffffff, 0.95], [0.16, 0xfde047, 0.4]]) {   // 細い柱を、輪に沿って 5 本。真ん中には落とさない（足元に落ちると、画面が真っ白になる）

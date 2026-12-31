@@ -3419,6 +3419,14 @@
       "barrier",
       "reflect"
     ],
+    "slam": false,
+    "attacks": [
+      { "id": "jet", "kind": "charge", "element": "fire", "name": "噴射突進", "below": 0.5, "first": true, "range": 20, "windup": 1.1, "lock": 0.3, "dash": 20, "speed": 16, "radius": 1.8, "width": 3.6, "mult": 1.5, "knock": 2.4, "cool": 11, "rest": 1.4, "open": true, "wallRest": 2.5, "wallVulnerable": 1.3, "wallOpen": true },
+      { "id": "fists", "kind": "combo", "name": "拳の連打", "range": 5, "steps": ["fist", "fist"], "windup": 0.7, "stepWindup": 0.5, "cool": 5, "rest": 0.9, "vulnerable": 1 },
+      { "id": "fist", "kind": "fan", "step": true, "name": "拳の連打", "range": 5, "windup": 0.7, "radius": 5.2, "arc": 100, "mult": 0.8, "knock": 0.8, "cool": 1, "rest": 1 },
+      { "id": "iron", "kind": "line", "name": "鉄拳", "range": 8, "windup": 1, "length": 10, "width": 2.8, "mult": 1.4, "knock": 2, "cool": 5, "rest": 1.5, "open": true },
+      { "id": "shock", "kind": "stomp", "name": "衝撃波", "range": 7, "windup": 1.1, "radius": 8, "mult": 1, "knock": 1.8, "regenDelay": 6, "cool": 8, "rest": 1.2, "open": true }
+    ],
     "stats": {
       "level": 80,
       "hp": 728,
@@ -3453,8 +3461,14 @@
     "abilities": [
       "armorBreak",
       "barrier",
-      "reflect",
-      "regen"
+      "reflect"
+    ],
+    "slam": false,
+    "attacks": [
+      { "id": "repair", "kind": "drink", "repair": true, "element": "ice", "name": "自己修復", "below": 0.5, "first": true, "range": 40, "windup": 3, "heal": 0.1, "break": 0.04, "open": true, "cool": 24, "rest": 0.8, "failRest": 3, "failVulnerable": 1.3 },
+      { "id": "crystal", "kind": "slam", "name": "結晶の拳", "range": 7, "windup": 1.2, "radius": 3.6, "mult": 1.5, "knock": 1.5, "cool": 5, "rest": 1.8, "open": true },
+      { "id": "quake", "kind": "line", "name": "地割れ", "range": 14, "windup": 1.2, "length": 16, "width": 3.4, "mult": 1.2, "knock": 1.5, "staminaLoss": 0.25, "cool": 8, "rest": 1.2, "open": true },
+      { "id": "rain", "kind": "slam", "fall": "crystal", "name": "結晶の雨", "range": 20, "windup": 1.4, "radius": 3.2, "more": {"n": 3, "gap": 7}, "mult": 1, "knock": 0.8, "cool": 11, "rest": 0.9 }
     ],
     "stats": {
       "level": 99,

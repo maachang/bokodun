@@ -9,7 +9,7 @@ export const bossBarMethods = {
         const base = this.bgmDef?.bossRange ?? 30, p = this.player;
         const shown = this._bossShown ?? new Set(), now = new Set(), list = [];
         for (const m of this.monsters ?? []) {
-            if (!m.active || !m.isBoss || !(m.hp > 0)) continue;
+            if (!m.active || !m.isBoss || m.sealed || !(m.hp > 0)) continue;
             const d = Math.hypot(m.x - p.x, m.z - p.z);
             if (d < base * (shown.has(m) ? 1.3 : 1)) { now.add(m); list.push({ m, d }); }
         }

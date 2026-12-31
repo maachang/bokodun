@@ -166,6 +166,11 @@ export class Monster {
         if (!this.active) return;
 
         this.updateStatus(dt);
+        if (this.sealed) {   // 封印の結界の中（js/game/deepBoss.js）: 動かず、気づかない。姿は見える
+            this.state = 'unaware'; this.appearAlpha = this.spriteMat.opacity = 1; this.sprite.visible = true;
+            this.sprite.position.set(this.x, this.baseY + this.floorY, this.z);
+            return;
+        }
         if (this.reviveT > 0) { updateRevive(this, dt); return; }
         this.updateWard(dt);   // バリア（js/monster/ward.js）
         this.updateSparkle(dt);   // レアのきらめき（js/monster/rareSparkle.js）

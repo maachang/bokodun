@@ -23,6 +23,7 @@
 //   needWard: { rest, vulnerable }（stomp だけ。ゴールデンドラゴンの裁きの光）: 結界（js/monster/ward.js）を張っている間だけ使う。予備動作の間に結界を破られると、失敗して、rest 秒の隙。使えるときに結界がなければ、先に張り直す。張れたら、ほかの攻撃より先に使う
 //   group: seq の順番を、別に数える組の名前（空中と地上で、別々に順番を回す） / revived: true は、立ち上がったあとだけ使う（js/monster/bossRevive.js） / from: 投げる高さ（rock だけ。飛んでいる竜が、体の下から出す） / drain は、line（吸命の牙）でも使える
 //     drink（薬を飲む。森の魔女）: 予備動作を終えると、最大 HP の heal 倍を回復する。その間に、最大 HP の break 倍のダメージを受けると、瓶が割れて失敗し、failRest 秒の隙（failVulnerable 倍）
+//     repair: true（drink だけ。ダイヤモンドゴーレムの自己修復）: 瓶は出さない。open なら、予備動作の間も、正面の守りが開く。バリアを張っている間は使わない（殴って止められないため）
 //   fall: 'hands'（床から出る骨の手）・'bottle_poison'・'bottle_fire'・'bottle_ice'（ボスの手元から飛んでくる薬の瓶）/ inflict は、一覧（配列）にもできる
 //   pull（stomp だけ。デーモンロードの奈落の引力）: 予備動作の間、プレイヤーを、この速さ（毎秒）で引き寄せる。動かすのは、ゲーム側（bossPullHook）。miss を付けると、範囲の外へ逃げられたとき、大きな隙
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
@@ -79,8 +80,8 @@ export function updateBossAttack(m, t) {
             rest(m, st, a.failRest, a.failVulnerable);
         } else if (a.kind === 'drink' && st.hp0 - m.hp >= m.maxHp * a.break) {   // 殴られて、瓶が割れた: 失敗
             m.clearSlam();
-            m.bossNoteHook?.(m, 'drinkBroken');
-            rest(m, st, a.failRest, a.failVulnerable);
+            m.bossNoteHook?.(m, a.repair ? 'repairBroken' : 'drinkBroken');
+            rest(m, st, a.failRest, a.failVulnerable, a.open);
         } else if (a.needWard && m.wardState !== 'up') {   // 結界を破られた: 失敗
             m.clearSlam();
             m.bossNoteHook?.(m, 'wardBroken');
@@ -170,7 +171,7 @@ function phaseOf(m, dist) {
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer, waiting) {
     const phase = m.profile.landing ? phaseOf(m, dist) : undefined;
-    const usable = m.profile.attacks.filter((a) => !a.step && (phase === undefined || (a.phase ?? 'ground') === phase) && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && !(a.needWard && m.wardState !== 'up') && !(a.revived && !m.revived) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === ((a.group ? st.seqs?.[a.group] : st.seq) ?? 0)));
+    const usable = m.profile.attacks.filter((a) => !a.step && (phase === undefined || (a.phase ?? 'ground') === phase) && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && !(a.needWard && m.wardState !== 'up') && !(a.repair && m.wardState === 'up') && !(a.revived && !m.revived) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === ((a.group ? st.seqs?.[a.group] : st.seq) ?? 0)));
     const must = usable.find((a) => a.needWard || (a.first && !st.used[a.id]));   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)) && (a.back == null || -Math.cos(toPlayer - m.facing) >= Math.cos(a.back * Math.PI / 360)));
@@ -261,14 +262,14 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
     if (a.needWard) m.bossNoteHook?.(m, 'needWard');
     if (a.pull) m.bossNoteHook?.(m, 'pull');
-    if (a.kind === 'drink') { st.hp0 = m.hp; m.bossNoteHook?.(m, 'drink'); }
+    if (a.kind === 'drink') { st.hp0 = m.hp; m.guardDown = !!a.open; m.bossNoteHook?.(m, a.repair ? 'repair' : 'drink'); }
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
         core.add(glow); scene.add(core); m.orbMesh = core;
         placeOrb(m, 0);
     }
-    if (a.kind === 'devour' || a.kind === 'doom') return;
+    if (a.kind === 'devour' || a.kind === 'doom' || a.repair) return;
     let mesh;
     if (a.kind === 'drink') {   // 頭の上に掲げた、薬の瓶
         mesh = makeBottle('drink', 0.55);

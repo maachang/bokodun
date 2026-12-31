@@ -214,7 +214,7 @@ export const combatMethods = {
         this.sound.playSpellHit(spell.sound);
         const cast = {};
         for (const m of this.monsters) {
-            if (!m.active) continue;
+            if (!m.active || m.sealed) continue;   // sealed: 封印の結界の中
             const dx = m.x - x, dz = m.z - z, dist = Math.hypot(dx, dz);
             if (dist > spell.blastRadius + m.radius) continue;
             const nx = dist > 0.001 ? dx / dist : 0, nz = dist > 0.001 ? dz / dist : 1;
@@ -240,7 +240,7 @@ export const combatMethods = {
 
         const cast = {};
         for (const m of this.monsters) {
-            if (!m.active) continue;
+            if (!m.active || m.sealed) continue;   // sealed: 封印の結界の中
             const dx = m.x - x;
             const dz = m.z - z;
             const dist = Math.hypot(dx, dz);
@@ -407,6 +407,7 @@ export const combatMethods = {
     },
 
     updateCombat(dt) {
+        this.updateBossSeal?.(dt);   // 最終 30 階の、封印の結界（js/game/deepBoss.js）
         // 群れ（pack）: 仲間の 1 体が、プレイヤーを見つけたら、近くの仲間も、すぐ追ってくる
         this.packTimer = (this.packTimer ?? 0) - dt;
         if (this.packTimer <= 0) {

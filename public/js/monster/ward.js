@@ -14,6 +14,16 @@ function wardTexture() {
     return (texture = new THREE.CanvasTexture(c));
 }
 
+// 封印の結界の絵（最終 30 階のデーモンロード。js/game/deepBoss.js）: ボスを包む、光る多面体。敵の絵の子にする（敵と一緒に消える）
+export function makeSeal(m) {
+    const r = m.baseScaleY * 0.62, geo = new THREE.IcosahedronGeometry(r, 1);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.2, depthWrite: false }));
+    mesh.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.7, wireframe: true, depthWrite: false })));
+    mesh.scale.set(1 / m.baseScaleX, 1 / m.baseScaleY, 1); mesh.position.set(0, 0.5, 0);
+    mesh.renderOrder = mesh.children[0].renderOrder = 2;
+    return mesh;
+}
+
 export const wardMethods = {
     updateWard(dt) {
         const W = this.ward;
