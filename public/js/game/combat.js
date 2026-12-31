@@ -144,7 +144,7 @@ export const combatMethods = {
         }
         const raw = isArrow ? this.arrowHitDamage?.(p, p.damage) ?? p.damage : this.spellHitDamage?.(p.cast, p.element, p.damage) ?? p.damage;   // 三つ首の弓: 3 本目・三色の杖: 属性替え（js/game/bossGear.js）
         const dmg = this.wildDealt?.(m, raw) ?? raw;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
-        const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow });
+        const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow, element: p.element });
         if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.cast?.shift ? '三色 ' : ''}${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
@@ -223,7 +223,7 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const raw = this.spellHitDamage?.(cast, spell.element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
+            const raw = this.spellHitDamage?.(cast, spell.element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element: spell.element });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
             if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
@@ -252,7 +252,7 @@ export const combatMethods = {
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const raw = this.spellHitDamage?.(cast, element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true });
+            const raw = this.spellHitDamage?.(cast, element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
             if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}爆発! -${dmg}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);

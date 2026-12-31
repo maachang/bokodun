@@ -1,7 +1,7 @@
 // ボスの専用の攻撃を、プレイヤーに当てる（動きと予告は js/monster/bossAttacks.js）。GameEngine のメソッド（this は GameEngine）
 import * as THREE from '/js/three.module.js';
 import { Projectile } from '/js/projectile.js';
-import { BREATH_COLORS } from '/js/monster/bossAttacks.js';
+import { BREATH_COLORS, rayAngles } from '/js/monster/bossAttacks.js';
 
 // (dx, dz): 帯の根元から見た、プレイヤーの位置。帯（向き dir・長さ length・幅 width）の中か
 export function inBand(dx, dz, dir, { length, width }) {
@@ -61,10 +61,11 @@ export const bossAttackMethods = {
             return;
         }
         if (a.kind === 'line' || a.kind === 'fan') {
-            const mid = (a.length ?? a.radius) * 0.6, inside = a.kind === 'line' ? inBand : inFan;
+            const mid = (a.length ?? a.radius) * 0.6, inside = a.kind === 'fan' ? inFan : (dx, dz) => rays.some((r) => inBand(dx, dz, r, a));
+            const rays = rayAngles(a).map((t) => ({ x: dir.x * Math.cos(t) + dir.z * Math.sin(t), z: dir.z * Math.cos(t) - dir.x * Math.sin(t) }));   // 五つ首の炎は 5 本
             this.shakeCamera(0.14, 0.3);
             this.sound.playBigExplosion?.();
-            if (a.breath) this.spawnBreath(pos, dir, a);
+            if (a.breath) for (const r of rays) this.spawnBreath(pos, r, a);
             else if (a.element === 'thunder') this.spawnThunder(pos, dir, a);
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
             const before = p.hp, hit = !p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders));
@@ -122,7 +123,7 @@ export const bossAttackMethods = {
         const heal = Math.min(owner.maxHp - owner.hp, Math.round(owner.maxHp * a.heal));
         owner.hp += heal;
         this.particles.spawnBurst(owner.x, owner.floorY + 1.4, owner.z, 0x4ade80, 24, 3);
-        this.addPopup(`${a.repair ? '体を修復した！' : '薬を飲んだ！'} 敵の HP +${heal}`, '#4ade80', owner.x, owner.z);
+        this.addPopup(`${a.notes?.done ?? (a.repair ? '体を修復した！' : '薬を飲んだ！')} 敵の HP +${heal}`, '#4ade80', owner.x, owner.z);
     },
 
     // 動きの知らせ: pull=引き寄せ始めた / drink=薬を飲み始めた / drinkBroken=瓶を割って止めた / repair・repairBroken=自己修復 / parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
@@ -134,8 +135,8 @@ export const bossAttackMethods = {
         else if (what === 'wardBroken') this.addPopup('結界を破って止めた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'pull') this.addPopup('引き寄せられる！ 離れろ！', '#f5d0fe', undefined, undefined, 1, 1600);
         else if (what === 'drink') this.addPopup('薬を飲もうとしている！ 殴って止めろ！', '#4ade80', undefined, undefined, 1, 1800);
-        else if (what === 'repair') this.addPopup('体を直している！ 殴って止めろ！', '#7dd3fc', undefined, undefined, 1, 2000);
-        else if (what === 'repairBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, 0xe2f1ff, 24, 4); this.addPopup('修復を止めた！ 今だ！', '#fde68a', owner.x, owner.z); }
+        else if (what === 'repair') this.addPopup(owner.bossAtk?.atk?.notes?.start ?? '体を直している！ 殴って止めろ！', '#7dd3fc', undefined, undefined, 1, 2000);
+        else if (what === 'repairBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, 0xe2f1ff, 24, 4); this.addPopup(owner.bossAtk?.atk?.notes?.broken ?? '修復を止めた！ 今だ！', '#fde68a', owner.x, owner.z); }
         else if (what === 'drinkBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 3, owner.z, 0x4ade80, 20, 4); this.addPopup('瓶を割った！ 今だ！', '#fde68a', owner.x, owner.z); }
         else if (what === 'revive') { this.shakeCamera(0.2, 0.4); this.sound.playBigExplosion?.(); this.addPopup(owner.profile.revive.text, '#fbbf24', undefined, undefined, 1, 2000); }
         else if (what === 'revived') { this.shakeCamera(0.25, 0.5); this.sound.playBigExplosion?.(); this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, owner.profile.revive.dark ? 0xa855f7 : 0xfbbf24, 40, 7); }

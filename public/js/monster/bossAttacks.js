@@ -24,6 +24,8 @@
 //   group: seq の順番を、別に数える組の名前（空中と地上で、別々に順番を回す） / revived: true は、立ち上がったあとだけ使う（js/monster/bossRevive.js） / from: 投げる高さ（rock だけ。飛んでいる竜が、体の下から出す） / drain は、line（吸命の牙）でも使える
 //     drink（薬を飲む。森の魔女）: 予備動作を終えると、最大 HP の heal 倍を回復する。その間に、最大 HP の break 倍のダメージを受けると、瓶が割れて失敗し、failRest 秒の隙（failVulnerable 倍）
 //     repair: true（drink だけ。ダイヤモンドゴーレムの自己修復）: 瓶は出さない。open なら、予備動作の間も、正面の守りが開く。バリアを張っている間は使わない（殴って止められないため）
+//     stopBy: 'fire'（drink だけ。キングヒドラの首の再生）: 予備動作の間に、この属性の魔法が当たると、量に関係なく失敗する / notes: { start, broken, done }: 知らせの文を替える
+//   rays: { n, gap }（line だけ。五つ首の炎）: 同じ帯を、gap 度ずつ開いて n 本、扇の形に出す（帯と帯の間は、安全）
 //   fall: 'hands'（床から出る骨の手）・'bottle_poison'・'bottle_fire'・'bottle_ice'（ボスの手元から飛んでくる薬の瓶）/ inflict は、一覧（配列）にもできる
 //   pull（stomp だけ。デーモンロードの奈落の引力）: 予備動作の間、プレイヤーを、この速さ（毎秒）で引き寄せる。動かすのは、ゲーム側（bossPullHook）。miss を付けると、範囲の外へ逃げられたとき、大きな隙
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
@@ -78,7 +80,7 @@ export function updateBossAttack(m, t) {
             m.clearSlam();
             m.bossAttackHook?.(m, { ...a, phase: 'fail' }, st.pos, st.dir, dist);
             rest(m, st, a.failRest, a.failVulnerable);
-        } else if (a.kind === 'drink' && st.hp0 - m.hp >= m.maxHp * a.break) {   // 殴られて、瓶が割れた: 失敗
+        } else if (a.kind === 'drink' && (st.hp0 - m.hp >= m.maxHp * a.break || (a.stopBy && m.lastElement === a.stopBy))) {   // 殴られて、瓶が割れた: 失敗
             m.clearSlam();
             m.bossNoteHook?.(m, a.repair ? 'repairBroken' : 'drinkBroken');
             rest(m, st, a.failRest, a.failVulnerable, a.open);
@@ -262,7 +264,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
     if (a.needWard) m.bossNoteHook?.(m, 'needWard');
     if (a.pull) m.bossNoteHook?.(m, 'pull');
-    if (a.kind === 'drink') { st.hp0 = m.hp; m.guardDown = !!a.open; m.bossNoteHook?.(m, a.repair ? 'repair' : 'drink'); }
+    if (a.kind === 'drink') { st.hp0 = m.hp; m.lastElement = null; m.guardDown = !!a.open; m.bossNoteHook?.(m, a.repair ? 'repair' : 'drink'); }
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
@@ -283,6 +285,7 @@ function windUp(m, st, a, sec, player, scene) {
         mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: a.kind === 'parry' ? 0x38bdf8 : 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
         mesh.renderOrder = -1;
+        for (const t of rayAngles(a)) if (t) { const ray = new THREE.Mesh(bandShape(a.width, a.length), mesh.material); ray.rotation.y = t; ray.renderOrder = -1; ray.userData.ray = true; mesh.add(ray); }
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
         for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎・冷気（pose が、大きくする）
             for (const orb of glowOrbs(BREATH_COLORS[a.breath].orb)) {
@@ -320,6 +323,11 @@ export function ringMesh(a, pos) {
     }
     mesh.rotation.x = -Math.PI / 2;
     return mesh;
+}
+
+// 帯の、狙った向きからのずれ（ラジアン）。rays がなければ、まっすぐ 1 本だけ
+export function rayAngles({ rays }) {
+    return rays ? Array.from({ length: rays.n }, (_, i) => (i - (rays.n - 1) / 2) * rays.gap * Math.PI / 180) : [0];
 }
 
 // 予告の形（ボスの足元が原点で、+z へ向く。rotation.y で、狙った向きへ回す）。band: まっすぐな帯 / fan: 扇（arc は度）
@@ -365,7 +373,7 @@ function pose(m, a, k) {
     if (m.orbMesh) placeOrb(m, k);
     if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.rise || o.userData.toss) moveProp(m, o); else if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
     if (a.pull) for (const o of m.slamMesh?.children ?? []) if (o.userData.swirl) swirl(o, m.aiTimer);
-    if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
+    if (a.heads) for (const orb of m.slamMesh?.children ?? []) if (!orb.userData.ray) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = m.standY ?? 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる
         m.sprite.scale.set(m.baseScaleX * (1 - 0.08 * k), m.baseScaleY * (1 + 0.15 * k), 1);

@@ -101,6 +101,7 @@ export const monsterStatusMethods = {
         if (this.lastHard && raw * pierce > 1) { this.lastHard = false; amount = this.lastPierced = raw * pierce; }
         if (this.lastHard) amount = 1;
         amount = this.absorbByWard(amount);   // バリア（js/monster/ward.js）
+        if (knockDir?.element) this.lastElement = knockDir.element;   // 首の再生（js/monster/bossAttacks.js の stopBy）
         this.hp -= amount;
         this.hitTimer = HIT_FLASH_TIME;
         this.provokedTimer = 8;   // 攻撃されたら、縄張りの外へ逃げられても、しばらく追う

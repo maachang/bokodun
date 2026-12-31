@@ -4672,14 +4672,23 @@
     "rank": 10,
     "boss": true,
     "abilities": [
-      "regen",
-      "breath",
       "enrage",
       "venom"
     ],
+    "inflict": [],
+    "hunt": { "range": 40, "far": 12, "speed": 1.5 },
+    "attacks": [
+      { "id": "fiveflames", "kind": "line", "breath": "fire", "heads": [[0, 0.79], [-0.25, 0.78], [0.24, 0.78], [-0.43, 0.67], [0.44, 0.68]], "rays": {"n": 5, "gap": 32}, "name": "五つ首の炎", "below": 0.5, "first": true, "range": 12, "windup": 1.8, "length": 15, "width": 1.8, "mult": 1.5, "knock": 0.5, "regenDelay": 5, "inflict": {"type": "burn", "chance": 0.5, "t": 4, "dps": 4}, "cool": 13, "rest": 2.5, "vulnerable": 1.4 },
+      { "id": "regrow", "kind": "drink", "repair": true, "stopBy": "fire", "element": "poison", "name": "首の再生", "below": 0.5, "first": true, "range": 40, "windup": 3, "heal": 0.1, "break": 0.04, "cool": 24, "rest": 0.8, "failRest": 3, "failVulnerable": 1.3, "notes": {"start": "首が再生している！ 殴るか、火で焼け！", "broken": "再生を止めた！ 今だ！", "done": "首が再生した！"} },
+      { "id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.8, "length": 9, "width": 3, "mult": 1.3, "knock": 1, "inflict": {"type": "venom", "chance": 0.4, "t": 12, "dps": 6}, "cool": 4, "rest": 0.9 },
+      { "id": "snaps", "kind": "combo", "name": "首の連撃", "range": 8, "steps": ["snap", "snap", "snap"], "windup": 0.9, "stepWindup": 0.6, "cool": 9, "rest": 2, "vulnerable": 1.3 },
+      { "id": "snap", "kind": "line", "step": true, "name": "首の連撃", "range": 8, "windup": 0.6, "length": 9, "width": 2.6, "mult": 0.8, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.4, "t": 12, "dps": 6}, "cool": 1, "rest": 1 },
+      { "id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1, "knock": 2.5, "cool": 5, "rest": 0.8 },
+      { "id": "venombreath", "kind": "fan", "breath": "poison", "heads": [[0, 0.79], [-0.25, 0.78], [0.24, 0.78]], "name": "毒の息", "range": 12, "windup": 1.4, "radius": 14, "arc": 90, "mult": 1, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.6, "t": 12, "dps": 6}, "pool": {"t": 5, "dps": 6, "radius": 4, "kind": "poison"}, "cool": 10, "rest": 1.3, "vulnerable": 1.3 }
+    ],
     "stats": {
       "level": 99,
-      "hp": 1434,
+      "hp": 2867,
       "attack": {
         "weight": 23,
         "dice": {
@@ -4690,7 +4699,7 @@
         "expected": 33.0
       },
       "exp": 50000,
-      "hpMul": 8
+      "hpMul": 16
     }
   },
   "water_dragon": {
