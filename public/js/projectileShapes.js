@@ -138,6 +138,23 @@ export function makeFallingArrows(radius, count = 9) {
     return out;
 }
 
+// 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）
+export function makeFalling(kind, radius) {
+    if (kind === 'arrows') return makeFallingArrows(radius);
+    const out = [], add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, 8); o.userData.fall = z; o.visible = false; out.push(o); };
+    if (kind === 'icicle') {
+        for (let i = 0; i < 4; i++) {
+            const t = i * 2.1, r = i ? radius * 0.6 : 0, h = i ? 1.7 : 2.6, geo = new THREE.ConeGeometry(h * 0.17, h, 6);
+            geo.rotateX(-Math.PI / 2);   // 先が、下
+            add(geo, new THREE.MeshLambertMaterial({ color: 0xc8f1ff, emissive: 0x2f8fd0, flatShading: true }), Math.cos(t) * r, Math.sin(t) * r, h / 2);
+        }
+    } else {
+        add(new THREE.IcosahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }), 0, 0, 0.5);
+        add(new THREE.IcosahedronGeometry(0.95, 1), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.6, depthWrite: false }), 0, 0, 0.5);
+    }
+    return out;
+}
+
 // 魔法弾（アークメイジ）: 紫に光る玉。明るい芯と、まわりの光
 export function makeOrb(size) {
     const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.6, 1), new THREE.MeshBasicMaterial({ color: 0xf5e8ff }));

@@ -2,6 +2,13 @@
 import * as THREE from '/js/three.module.js';
 import { buildLightning, buildArcs, makeThrown } from '/js/projectileShapes.js';
 
+// 竜の息の弾: 炎（レッドなど）・冷気（ホワイト）・毒（グリーン）。形と動きは同じで、色と、当たったときの知らせだけが違う
+export const BREATH_SHOTS = {
+    breath_fire: { color: 0xff6a00, trail: 0xffb347, shell: 0xff7a1a, core: 0xffe08a, name: '炎のブレス', text: '#fb923c' },
+    breath_ice: { color: 0x67d4ff, trail: 0xc8f1ff, shell: 0x8fdcff, core: 0xffffff, name: '氷のブレス', text: '#7dd3fc' },
+    breath_venom: { color: 0x65a30d, trail: 0xa3e635, shell: 0x84cc16, core: 0xf0fdc4, name: '毒のブレス', text: '#a3e635' }
+};
+
 export class Projectile {
     constructor(x, z, dirX, dirZ, isPlayer = false, speed = 9, damage = 10, options = {}) {
         this.x = x;
@@ -88,16 +95,17 @@ export class Projectile {
             const mistMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true });
             this.aura = new THREE.Mesh(mistGeo, mistMat);
             this.mesh.add(this.aura);
-        } else if (this.type === 'breath_fire') {
+        } else if (BREATH_SHOTS[this.type]) {
             // 炎のブレス（ドラゴン・ドラゴンフライなど）: 赤橙の炎の塊
-            this.color = 0xff6a00;
-            this.trailColor = 0xffb347;
+            const look = BREATH_SHOTS[this.type];
+            this.color = look.color;
+            this.trailColor = look.trail;
             this.lifeTime = 1.4;
             const fireGeo = new THREE.DodecahedronGeometry(0.5, 1);
-            const fireMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, wireframe: true });
+            const fireMat = new THREE.MeshBasicMaterial({ color: look.shell, wireframe: true });
             this.aura = new THREE.Mesh(fireGeo, fireMat);
             this.mesh.add(this.aura);
-            this.mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a })));
+            this.mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshBasicMaterial({ color: look.core })));
         } else if (this.type === 'fire_bolt') {
             // 火の連射（ガーゴイルなど）: 小さめの火の玉。遠くまで飛ぶ
             this.color = 0xff5a10;

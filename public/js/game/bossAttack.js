@@ -68,6 +68,7 @@ export const bossAttackMethods = {
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
             const hit = !p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders));
             if (hit) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (a.pool) this.breathPool(owner, pos, dir, a);
             return hit;
         }
         this.shakeCamera(a.kind === 'stomp' ? 0.2 : 0.14, 0.3);
@@ -77,7 +78,20 @@ export const bossAttackMethods = {
         if (a.hold && !this.isFloating() && Math.hypot(this.player.x - at.x, this.player.z - at.z) <= a.radius) this.startGrab(owner, a);   // 巻きつき（js/game/krakenRaid.js）
         if (a.pool) for (const o of spots) if (o === pos || !this.isInsideWall(o.x, o.z)) this.spawnBossPool(owner, o.x, o.z, a.radius, a.pool);
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
+        if (a.fall === 'fireball') for (const o of spots) this.spawnFlamePillar(o, a.radius);
+        if (a.fall === 'icicle') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0x8fdcff, 14, 4);
+        if (a.kind === 'stomp' && a.breath) this.spawnBreath(pos, dir, { ...a, arc: 360 });   // 吹雪: まわり全部
         if (a.rally) this.rallyMinions(owner, a.rally);
+    },
+
+    // 吐いた息の跡に、霧・炎が残る。扇の真ん中あたりに置く。壁の中・壁の向こうになるときは、手前へ寄せる
+    breathPool(owner, pos, dir, a) {
+        for (const k of [0.5, 0.3]) {
+            const at = { x: pos.x + dir.x * a.radius * k, z: pos.z + dir.z * a.radius * k };
+            if (this.isInsideWall(at.x, at.z) || wallBetween(pos, at, this.colliders)) continue;
+            this.spawnBossPool(owner, at.x, at.z, a.pool.radius, a.pool);
+            return;
+        }
     },
 
     // 吸血の牙: 与えたダメージの rate 倍を回復する（体当たりと同じ吸血〔profile.lifesteal〕の分を含めて、rate 倍）
@@ -124,16 +138,20 @@ export const bossAttackMethods = {
         }
     },
 
-    // 吐いた炎・冷気: 扇の中へ、15 度ごと・距離 2 ごとに、粒を散らす。壁の向こうには出さない
-    spawnBreath(pos, dir, { radius, arc, breath }) {
-        const floor = this.player.floorY ?? 0, base = Math.atan2(dir.x, dir.z), n = Math.round(arc / 15), colors = BREATH_COLORS[breath].puff;
+    // 吐いた炎・冷気: 扇の中へ、15 度ごと・距離 2 ごとに、粒を散らす。壁の向こうには出さない。帯（length）なら、まっすぐ。inner の内側には出さない
+    spawnBreath(pos, dir, { length, width = 0, radius = length, arc = 0, breath, inner = 2 }) {
+        if (width) {   // 帯: 左右に 3 列
+            for (const k of [-0.35, 0, 0.35]) this.spawnBreath({ x: pos.x + dir.z * width * k, z: pos.z - dir.x * width * k }, dir, { length, breath });
+            return;
+        }
+        const floor = this.player.floorY ?? 0, base = Math.atan2(dir.x, dir.z), n = Math.round(arc / (arc > 180 ? 30 : 15)), colors = BREATH_COLORS[breath].puff;
         for (let i = 0; i <= n; i++) {
-            const t = base + (i / n - 0.5) * arc * Math.PI / 180;
-            for (let d = 2; d < radius; d += 2) {
+            const t = base + (n ? i / n - 0.5 : 0) * arc * Math.PI / 180;
+            for (let d = inner; d < radius; d += 2) {
                 const at = { x: pos.x + Math.sin(t) * d, z: pos.z + Math.cos(t) * d };
                 if (wallBetween(pos, at, this.colliders)) break;
                 if (Math.hypot(at.x - this.player.x, at.z - this.player.z) < 2.5) continue;   // 目の前の粒は、大きな箱に見えて、画面をふさぐ
-                this.particles.spawnBurst(at.x, floor + 0.4 + Math.random() * 1.2, at.z, colors[(i + d / 2) % 3], 6, 3, 1.3 + d * 0.06);
+                this.particles.spawnBurst(at.x, floor + 0.4 + Math.random() * 1.2, at.z, colors[(i + Math.round(d / 2)) % 3], 6, 3, 1.3 + d * 0.06);
             }
         }
     },

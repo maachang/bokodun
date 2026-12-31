@@ -263,6 +263,7 @@ export const movementMethods = {
 
     // 急降下で襲う飛ぶ敵（flying_dive）が、急降下していない（頭上の旋回・上昇中）。この間は、触れても体当たりのダメージを受けない（docs/enemy-behavior-spec.md 5.7）
     isHoveringDiver(m) {
+        if (m.profile?.landing?.strike && (m.landing?.state === 'wind' || m.landing?.state === 'dive')) return true;   // 床の輪で予告する急降下（竜）は、当たりは輪だけ
         return m.aiType === 'flying_dive' && m.diveState !== 'dive';
     },
 

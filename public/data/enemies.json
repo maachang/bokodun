@@ -2962,6 +2962,15 @@
       "enrage",
       "armorBreak"
     ],
+    "turn": 2.2,
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}}},
+    "attacks": [
+      {"id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.7, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 4, "rest": 0.9},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "firebreath", "kind": "fan", "breath": "fire", "heads": [[0, 0.8]], "name": "炎ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.5, "knock": 0.5, "regenDelay": 6, "inflict": {"type": "burn", "chance": 0.5, "t": 4, "dps": 6}, "cool": 10, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "firerain", "kind": "slam", "phase": "air", "fall": "fireball", "name": "火球の雨", "range": 20, "windup": 1.3, "radius": 3.5, "more": {"n": 2, "gap": 7.5}, "mult": 1.0, "knock": 0.8, "pool": {"t": 3, "dps": 8, "kind": "fire"}, "cool": 7, "rest": 0.6},
+      {"id": "scorch", "kind": "line", "phase": "air", "breath": "fire", "heads": [[0, 0.8]], "name": "焼き払い", "below": 0.5, "first": true, "range": 20, "windup": 1.5, "length": 24, "width": 5, "mult": 1.6, "knock": 0.8, "regenDelay": 6, "inflict": {"type": "burn", "chance": 0.5, "t": 4, "dps": 6}, "cool": 14, "rest": 0.8}
+    ],
     "stats": {
       "level": 80,
       "hp": 1242,
@@ -2998,6 +3007,15 @@
       "fly",
       "enrage"
     ],
+    "turn": 2.2,
+    "shoot": {"type": "breath_venom", "range": 12, "cooldown": 3.4, "speed": 9, "mult": 0.9},
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}, "again": {"below": 0.5, "windup": 0.7, "name": "二連急降下", "mult": 1.4, "staminaLoss": 0.2}}},
+    "attacks": [
+      {"id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.7, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 4, "rest": 0.9},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "venombreath", "kind": "fan", "breath": "poison", "heads": [[0, 0.8]], "name": "毒ブレス", "range": 12, "windup": 1.4, "radius": 14, "arc": 70, "mult": 0.9, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.6, "t": 8, "dps": 6}, "pool": {"t": 6, "dps": 6, "radius": 4.5, "kind": "poison"}, "cool": 10, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "flap", "kind": "stomp", "name": "羽ばたき", "range": 8, "windup": 1.0, "radius": 10, "mult": 0.5, "knock": 6, "cool": 9, "rest": 0.8}
+    ],
     "stats": {
       "level": 80,
       "hp": 1242,
@@ -3033,6 +3051,16 @@
       "breath",
       "fly",
       "slow"
+    ],
+    "turn": 2.2,
+    "shoot": {"type": "breath_ice", "range": 12, "cooldown": 3.4, "speed": 9, "mult": 0.9},
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}}},
+    "attacks": [
+      {"id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.7, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 4, "rest": 0.9},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "icebreath", "kind": "fan", "breath": "ice", "heads": [[0, 0.8]], "name": "氷ブレス", "range": 12, "windup": 1.4, "radius": 14, "arc": 90, "mult": 1.1, "knock": 0.5, "regenDelay": 6, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "cool": 10, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "icicle", "kind": "slam", "phase": "air", "fall": "icicle", "name": "つらら落とし", "range": 20, "windup": 1.3, "radius": 3.2, "more": {"n": 3, "gap": 7}, "mult": 1.0, "knock": 0.8, "inflict": {"type": "slow", "chance": 0.5, "t": 4, "scale": 0.55}, "cool": 7, "rest": 0.6},
+      {"id": "blizzard", "kind": "stomp", "breath": "ice", "name": "吹雪", "below": 0.5, "first": true, "range": 20, "windup": 1.8, "radius": 20, "inner": 4.8, "mult": 1.4, "knock": 0.8, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "cool": 16, "rest": 2, "vulnerable": 1.4}
     ],
     "stats": {
       "level": 80,
@@ -3143,6 +3171,13 @@
       "breath",
       "armorBreak",
       "knockback"
+    ],
+    "shoot": false,
+    "attacks": [
+      {"id": "horn", "kind": "line", "name": "角突き", "range": 7, "windup": 0.8, "length": 8, "width": 3.2, "mult": 1.5, "knock": 2, "cool": 4, "rest": 0.9},
+      {"id": "rush", "kind": "charge", "name": "突進", "min": 5, "range": 22, "windup": 0.9, "lock": 0.25, "dash": 20, "speed": 18, "radius": 1.8, "width": 3.6, "mult": 1.6, "knock": 2.5, "cool": 8, "rest": 0.8, "wallRest": 2.5, "wallVulnerable": 1.5, "repeat": {"below": 0.5, "windup": 0.6}},
+      {"id": "quake", "kind": "stomp", "name": "地割れ", "range": 14, "windup": 1.4, "radius": 14, "inner": 4.8, "mult": 1.1, "knock": 0.8, "staminaLoss": 0.25, "cool": 10, "rest": 1.2},
+      {"id": "rockbreath", "kind": "rock", "name": "岩の息", "min": 8, "range": 22, "windup": 0.9, "radius": 0.6, "speed": 14, "count": 3, "spread": 14, "mult": 0.8, "cool": 6, "rest": 0.8}
     ],
     "stats": {
       "level": 80,

@@ -223,7 +223,7 @@ export class Monster {
         // Distinct Movement AI Patterns
         // =========================================================================
         const behave = aiBehaviors[this.aiType] ?? aiBehaviors.walk_chase;
-        if (behave) behave.call(this, { colliders, dirX, dirZ, dist, dt, player });
+        if (behave) behave.call(this, { colliders, dirX, dirZ, dist, dt, player, scene });
 
         // Apply vertical position (hopping / leaping height)
         this.sprite.position.y = this.baseY + this.floorY;

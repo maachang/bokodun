@@ -19,16 +19,17 @@
 //   front: 自分の正面の、この角度（度）の中にプレイヤーがいるときだけ使う（盾持ち用）
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
 //   盾持ち（profile.guard）は、攻撃の間は、向きを変えない（js/monster/monsterSenses.js）
+//   phase: 'air'・'ground'（飛ぶ竜だけ。なければ ground）: 飛んでいる間・地上にいる間だけ使う（js/monster/dragonLanding.js。急降下そのものは landing.strike） / fall: 'icicle'（つらら）・'fireball'（火球）も、輪の中へ降ってくる / pool.kind: 'fire'（燃える床）・'poison'（毒の霧）
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
-import { makeHeld, makeFallingArrows } from '/js/projectileShapes.js';
+import { makeHeld, makeFalling } from '/js/projectileShapes.js';
 import { startGuard, updateGuard } from '/js/monster/bossParry.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
-export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
+export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, poison: { orb: [0xf0fdc4, 0x65a30d], puff: [0xa3e635, 0x65a30d, 0x4d7c0f] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
@@ -38,6 +39,7 @@ export function updateBossAttack(m, t) {
     st.walls = t.colliders;
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
     watchMinions(m, st);
+    if (st.state !== 'idle' && m.landing) m.landing.timer -= dt;   // 飛ぶ竜: 攻撃の間も、空中・地上にいる時間は進む
     if (st.state === 'idle') {
         st.gap -= dt;
         if (st.stagger) {   // 手下を失って、ひるむ
@@ -86,7 +88,7 @@ export function updateBossAttack(m, t) {
         if (end) rest(m, st, end.sec, end.vulnerable);
     } else {
         if (m.thrown?.active) st.timer = Math.max(st.timer, a.rest);   // 投げた物が戻るまで、動けない
-        m.baseY = 0;
+        m.baseY = m.standY ?? 0;
         m.sprite.scale.set(m.baseScaleX * 1.05, m.baseScaleY * 0.92, 1);   // 隙: うなだれる
         if (m.flipped) m.spriteMat.rotation = Math.PI + Math.sin(m.aiTimer * 14) * 0.06;   // ひっくり返って、もがく
         if (st.timer <= 0) endBossAttack(m);
@@ -122,7 +124,7 @@ export function endBossAttack(m) {
     if (!st || st.state === 'idle') return;
     if (st.atk?.shadow) reveal(m);
     st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null; st.combo = null;
-    m.damageTakenScale = 1; m.baseY = 0; m.guardDown = false;
+    m.damageTakenScale = 1; m.baseY = m.standY ?? 0; m.guardDown = false;
     flipBoss(m, false);
     m.sprite.scale.set(m.baseScaleX, m.baseScaleY, 1);
 }
@@ -135,9 +137,18 @@ export function flipBoss(m, on) {
     m.spriteMat.rotation = on ? Math.PI : 0;
 }
 
+// 飛ぶ竜が、いま使える攻撃の種類（'air'・'ground'）。急降下・飛び立つ途中と、その直前は null
+function phaseOf(m, dist) {
+    const L = m.landing;
+    if (!L) return 'air';
+    if (L.timer <= 0 && (L.state !== 'air' || dist <= m.profile.landing.range)) return null;
+    return L.state === 'air' || L.state === 'ground' ? L.state : null;
+}
+
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer, waiting) {
-    const usable = m.profile.attacks.filter((a) => !a.step && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
+    const phase = m.profile.landing ? phaseOf(m, dist) : undefined;
+    const usable = m.profile.attacks.filter((a) => !a.step && (phase === undefined || (a.phase ?? 'ground') === phase) && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
     const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)) && (a.back == null || -Math.cos(toPlayer - m.facing) >= Math.cos(a.back * Math.PI / 360)));
@@ -148,6 +159,14 @@ function choose(m, st, dist, toPlayer, waiting) {
 function rest(m, st, sec, vulnerable = 1, open = false) {
     st.state = 'rest'; st.timer = sec;
     m.damageTakenScale = vulnerable; m.guardDown = !!open;
+}
+
+// 急降下（js/monster/dragonLanding.js）で地面に降りたあとの隙。外すと、大きな隙
+export function restAfterDive(m, a, hit) {
+    const st = m.bossAtk;
+    st.atk = a; m.standY = m.baseY;
+    if (!hit) m.bossNoteHook?.(m, 'stuck');
+    if (hit) rest(m, st, a.rest); else rest(m, st, a.miss.sec, a.miss.vulnerable);
 }
 
 // 突進: 決めた向きへ、まっすぐ走る。当たるのは 1 回だけ。壁に当たると止まり、大きな隙ができる
@@ -175,6 +194,7 @@ function dash(m, st, a, { dt, player, colliders, scene }) {
 
 function start(m, st, a, player, scene) {
     st.atk = a; st.used[a.id] = true;
+    m.standY = m.profile.landing ? m.baseY : 0;   // 飛ぶ竜は、いまの高さのまま攻撃する
     st.cools[a.id] = a.cool * (m.enraged ? ENRAGE_COOL_SCALE : 1);
     st.again = !!a.repeat && m.hp < m.maxHp * a.repeat.below;
     if (a.seq != null) st.seq = (a.seq + 1) % m.profile.attacks.filter((x) => x.seq != null).length;
@@ -234,29 +254,39 @@ function windUp(m, st, a, sec, player, scene) {
         mesh.position.set(m.x, m.floorY + 0.08, m.z);
         for (const [x, y] of a.heads ?? []) {   // 口元にたまる炎・冷気（pose が、大きくする）
             for (const orb of glowOrbs(BREATH_COLORS[a.breath].orb)) {
-                orb.position.set(x * m.baseScaleX, y * m.baseScaleY, 0.7); orb.scale.setScalar(0.1);
+                orb.position.set(x * m.baseScaleX, y * m.baseScaleY + (m.standY ?? 0), 0.7); orb.scale.setScalar(0.1);
                 mesh.add(orb);
             }
         }
     } else {
-        mesh = new THREE.Mesh(new THREE.RingGeometry(a.radius * 0.92, a.radius, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
-        // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
-        mesh.add(new THREE.Mesh(a.inner ? new THREE.RingGeometry(a.inner, a.radius * 0.92, 48) : new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
-        mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
-        if (a.inner) {   // 内側は安全: 塗らずに、境目の線だけを引く
-            mesh.children[0].material.opacity = 0.45;
-            const edge = new THREE.Mesh(new THREE.RingGeometry(a.inner, a.inner + 0.25, 48), mesh.material); edge.renderOrder = -1; mesh.add(edge);
-        }
-        if (a.shadow) { mesh.material.color.set(0xdc2626); mesh.children[0].material.color.set(0x05000a); mesh.children[0].material.opacity = 0.85; }   // 黒い影。ふちだけ赤
-        for (const o of st.pos.more ?? []) for (const src of [mesh, mesh.children[0]]) {   // まわりの輪（輪は寝かせてあるので、y が -z）
-            const c = new THREE.Mesh(src.geometry.clone(), src.material.clone());
-            c.position.set(o.x - st.pos.x, -(o.z - st.pos.z), 0); c.renderOrder = -1; mesh.add(c);
-        }
-        if (a.fall === 'arrows') mesh.add(...makeFallingArrows(a.radius));
-        mesh.rotation.x = -Math.PI / 2;
+        mesh = ringMesh(a, st.pos);
         mesh.position.set(st.pos.x, (a.kind === 'slam' ? (player.floorY ?? m.floorY) : m.floorY) + 0.08, st.pos.z);
     }
     scene.add(mesh); m.slamMesh = mesh;   // 倒れたとき・マップを移るときに、clearSlam が消す
+}
+
+// 床の赤い輪（slam・stomp・竜の急降下）。pos.more: まわりの輪の位置
+export function ringMesh(a, pos) {
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(a.radius * 0.92, a.radius, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+    // 内側の床も、薄く赤くする（殴れる距離まで近づくと、輪だけでは、足元の後ろや、ボスの奥に隠れて見えない）
+    mesh.add(new THREE.Mesh(a.inner ? new THREE.RingGeometry(a.inner, a.radius * 0.92, 48) : new THREE.CircleGeometry(a.radius * 0.92, 48), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })));
+    mesh.renderOrder = mesh.children[0].renderOrder = -1;   // ボスの絵より先に描く（あとに描くと、絵の透明な部分に、四角く隠される）
+    if (a.inner) {   // 内側は安全: 塗らずに、境目の線だけを引く
+        mesh.children[0].material.opacity = 0.45;
+        const edge = new THREE.Mesh(new THREE.RingGeometry(a.inner, a.inner + 0.25, 48), mesh.material); edge.renderOrder = -1; mesh.add(edge);
+    }
+    if (a.shadow) { mesh.material.color.set(0xdc2626); mesh.children[0].material.color.set(0x05000a); mesh.children[0].material.opacity = 0.85; }   // 黒い影。ふちだけ赤
+    const fill = mesh.children[0], falling = (x, y) => { if (a.fall) for (const o of makeFalling(a.fall, a.radius)) { o.position.x += x; o.position.y += y; mesh.add(o); } };
+    falling(0, 0);
+    for (const o of pos.more ?? []) {   // まわりの輪（輪は寝かせてあるので、y が -z）
+        for (const src of [mesh, fill]) {
+            const c = new THREE.Mesh(src.geometry.clone(), src.material.clone());
+            c.position.set(o.x - pos.x, -(o.z - pos.z), 0); c.renderOrder = -1; mesh.add(c);
+        }
+        falling(o.x - pos.x, -(o.z - pos.z));
+    }
+    mesh.rotation.x = -Math.PI / 2;
+    return mesh;
 }
 
 // 予告の形（ボスの足元が原点で、+z へ向く。rotation.y で、狙った向きへ回す）。band: まっすぐな帯 / fan: 扇（arc は度）
@@ -285,13 +315,13 @@ function pose(m, a, k) {
     if (m.orbMesh) placeOrb(m, k);
     if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
     if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
-    m.baseY = 0;
+    m.baseY = m.standY ?? 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる
         m.sprite.scale.set(m.baseScaleX * (1 - 0.08 * k), m.baseScaleY * (1 + 0.15 * k), 1);
     } else if (a.kind === 'stomp') {   // 沈み込んで、最後に小さく跳ぶ
         const hop = k > 0.8 ? Math.sin((k - 0.8) / 0.2 * Math.PI) : 0;
         m.sprite.scale.set(m.baseScaleX * (1 + 0.1 * k), m.baseScaleY * (1 - 0.18 * k * (1 - hop)), 1);
-        m.baseY = hop * 0.7;
+        m.baseY += hop * 0.7;
     } else {   // 岩・突進・口笛: 止まって、力をためて震える
         m.shakeX = Math.sin(m.aiTimer * 45) * 0.06 * k;
         m.sprite.scale.set(m.baseScaleX * (1 - 0.05 * k), m.baseScaleY * (1 + 0.05 * k), 1);

@@ -16,7 +16,7 @@
 //     territory     { radius, mode, leash } 縄張り（guard=縄張りに入ると攻撃 / patrol=範囲を巡回、入ると攻撃 / roam=住民のようにうろつき、攻撃されたときだけ追う）
 //     shoot         { type, range, cooldown, speed, damage, mult } 遠距離攻撃（mult: 近接の攻撃（敵の攻撃のダイス）に対する威力の倍率。撃つたびに、攻撃を振って mult を掛ける。damage だけを指定すると、固定の威力。ダイスのない敵は、damage（attackPower × mult）を使う）
 //     turret        true で固定砲台（動かない・待ち伏せしない・ノックバックしない。向きだけプレイヤーへ回り、射程に入ると撃ち続ける）。能力 turret でも同じ
-//     landing       { first, every, range, windup, rise, dive, maxSpeed, stay, climb } 飛ぶ竜のボス: ときどき急降下して、地上で戦う（false で、降りない）
+//     landing       { first, every, range, windup, rise, dive, maxSpeed, stay, climb, strike } 飛ぶ竜のボス: ときどき急降下して、地上で戦う（false で、降りない）。strike: 急降下を、床の輪で予告する攻撃にする（monster/dragonLanding.js）
 //     immune        魔法（弾・爆発）の、効かない属性の配列（fire / ice / holy / ... と、全属性を表す 'elemental'）。無属性（none）の魔法と、物理攻撃（剣・矢など）は、効く
 
 // 能力から決まる、遠距離攻撃の種類

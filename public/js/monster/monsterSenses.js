@@ -31,7 +31,9 @@ export const monsterSenseMethods = {
         // 飛ぶ敵: 上空から見下ろすので、壁や視野角に関係なく、感知距離（の 1.3 倍）に入れば気づく
         if (this.flying) {
             if (dist <= range * 1.3 || (this.state === 'chase' && dist <= keepRange)) {
-                this.state = 'chase'; this.lostTimer = 0; this.facing = toPlayer;
+                this.state = 'chase'; this.lostTimer = 0;
+                if (this.landing?.state === 'ground' && this.profile.turn) this.turnToward(toPlayer, this.profile.turn, dt);   // 地上に降りた竜は、向きを変えるのが遅い（背後に回り込める）
+                else this.facing = toPlayer;
             } else if (this.state === 'chase') {
                 this.lostTimer += dt;
                 if (this.lostTimer >= LOST_TIME) this.state = 'unaware';
@@ -61,14 +63,8 @@ export const monsterSenseMethods = {
         } else {
             // chase: 視線が通り感知圏内にいる間は発見済みを維持。見失って一定時間で未発見に戻る
             const gd = this.profile?.guard ?? (this.profile?.turn ? { turn: this.profile.turn } : null);   // turn: 盾はないが、向きを変えるのが遅い（馬に乗ったデュラハン）
-            if (gd && this.bossAtk && this.bossAtk.state !== 'idle') {
-                // ボスの専用の攻撃の間（予備動作・突進・隙）は、向きを変えない
-            } else if (gd) {   // 盾持ちは、向きを変えるのが遅い（横や背後へ回り込めば、盾で防がれない）
-                let d = toPlayer - this.facing;
-                d = Math.atan2(Math.sin(d), Math.cos(d));
-                const maxTurn = gd.turn * dt;
-                this.facing += Math.max(-maxTurn, Math.min(maxTurn, d));
-            } else this.facing = toPlayer;
+            if (gd) this.turnToward(toPlayer, gd.turn, dt);   // 盾持ちは、向きを変えるのが遅い（横や背後へ回り込めば、盾で防がれない）
+            else this.facing = toPlayer;
             if (keepSight) {
                 this.lostTimer = 0;
             } else {
@@ -76,6 +72,13 @@ export const monsterSenseMethods = {
                 if (this.lostTimer >= LOST_TIME) this.state = 'unaware';
             }
         }
+    },
+
+    // 決まった速さ（turn ラジアン/秒）で、向きを変える。ボスの専用の攻撃の間（予備動作・突進・隙）は、変えない
+    turnToward(angle, turn, dt) {
+        if (this.bossAtk && this.bossAtk.state !== 'idle') return;
+        const d = Math.atan2(Math.sin(angle - this.facing), Math.cos(angle - this.facing)), max = turn * dt;
+        this.facing += Math.max(-max, Math.min(max, d));
     },
 
     checkWallCollision(x, z, colliders) {

@@ -26,7 +26,7 @@ test('敵の特徴: 全 enemies.json の敵に、動き方（aiType）が決ま�
         if (p.charge) charge++;
         if (p.hop) hop++;
         if (p.shoot) { assert.ok(p.shoot.range > 0 && p.shoot.cooldown > 0, `${id}: 遠距離攻撃の定義`); shoot++; }
-        for (const a of d.abilities || []) if (a === 'ranged' || a === 'breath') assert.ok(p.shoot, `${id}: ${a} の敵は撃つ`);
+        for (const a of d.abilities || []) if (a === 'ranged' || a === 'breath') assert.ok(p.shoot || d.attacks?.some((x) => x.breath || x.kind === 'rock'), `${id}: ${a} の敵は撃つ`);   // 専用の攻撃で撃つボスもいる（アースドラゴンの岩の息など）
     }
     assert.ok(fly >= 20 && charge >= 7 && hop >= 2 && shoot >= 15, `fly ${fly} charge ${charge} hop ${hop} shoot ${shoot}`);
     // 個別の例
@@ -566,6 +566,6 @@ test('飛ぶ竜のボス: 予備動作のあと急降下し、しばらく地上
         assert.deepEqual(seq.slice(0, 6), ['air', 'wind', 'dive', 'ground', 'climb', 'air'], `${id}: 動きの順 ${seq}`);
         assert.ok(low / total > 0.2 && low / total < 0.6, `${id}: 近接が届く時間の割合 ${low / total}`);
         assert.equal(shotsLow, 0, `${id}: 地上ではブレスを吐かない`);
-        assert.ok(projs.length >= 2, `${id}: 飛んでいる間は、ブレスを吐く（${projs.length}）`);
+        assert.ok(projs.length >= (defs[id].attacks?.some((a) => a.phase === 'air') ? 1 : 2), `${id}: 飛んでいる間は、ブレスを吐く（${projs.length}）`);   // 空中の専用の攻撃がある竜は、その間は吐かない
     }
 });

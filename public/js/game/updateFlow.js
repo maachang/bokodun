@@ -1,6 +1,7 @@
 // 水面のアニメーションと、飛び道具の毎フレームの更新。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は public/js/game/updateWorld.js（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
+import { BREATH_SHOTS } from '/js/projectile.js';
 
 export const updateFlowMethods = {
     updateLiquidSurfaces(dt) {
@@ -127,10 +128,11 @@ export const updateFlowMethods = {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0x84cc16, 20, 3.5);
                         this.addPopup(`猛毒ブレス被弾! -${p.damage}`, '#a3e635');
-                    } else if (p.type === 'breath_fire') {
+                    } else if (BREATH_SHOTS[p.type]) {
+                        const look = BREATH_SHOTS[p.type];
                         this.sound.playExplosion();
-                        this.particles.spawnBurst(p.x, p.y, p.z, 0xff6a00, 20, 3.5);
-                        this.addPopup(`炎のブレス被弾! -${p.damage}`, '#fb923c');
+                        this.particles.spawnBurst(p.x, p.y, p.z, look.color, 20, 3.5);
+                        this.addPopup(`${look.name}被弾! -${p.damage}`, look.text);
                     } else if (p.type === 'fire_bolt') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xff6a00, 12, 3.0);
