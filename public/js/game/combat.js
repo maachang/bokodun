@@ -280,7 +280,7 @@ export const combatMethods = {
         m.summonHook = (owner, type, max) => this.summonMinion(owner, type, max);
         m.slamHook = (owner, pos, radius, mult) => this.slamAttack(owner, pos, radius, mult);
         m.bossAttackHook = (owner, a, pos, dir, dist) => this.bossAttackLand(owner, a, pos, dir, dist);   // ボスの専用の攻撃（js/game/bossAttack.js）
-        m.minionCountHook = (owner) => this.monsters.filter((x) => x.active && x.minionOf === owner).length;
+        m.minionCountHook = (owner) => this.monsters.filter((x) => x.active && x.minionOf === owner).length + (this.eggCount?.(owner) ?? 0);   // かえる前の卵も数える
         m.bossWallHook = (owner, a) => this.bossHitsWall(owner, a);
         m.bossNoteHook = (owner, what) => this.bossNote(owner, what);
         m.bossPullHook = (owner, a, dt) => this.bossPull(owner, a, dt);
@@ -288,15 +288,16 @@ export const combatMethods = {
     },
 
     // 召喚: 敵（owner）が、仲間（type）を 1 体、近くに呼ぶ。呼んだ数（生きている手下）が max 以上なら、呼ばない
-    summonMinion(owner, type, max) {
+    //   egg: { x, z }（js/game/bossEggs.js）: 卵がかえって、その場所に出る
+    summonMinion(owner, type, max, egg = null) {
         const alive = this.monsters.filter(x => x.active && x.minionOf === owner).length;
         if (alive >= max) return null;
         const def = this.enemyDefinitions?.[type];
         if (!def) return null;
         for (let i = 0; i < 8; i++) {
             const a = Math.random() * Math.PI * 2, r = 2.2 + Math.random() * 1.2;
-            const x = owner.x + Math.cos(a) * r, z = owner.z + Math.sin(a) * r;
-            if (this.isInsideWall(x, z) || this.monsterTerrainBlocked({ x: owner.x, z: owner.z }, x, z)) continue;
+            const x = egg?.x ?? owner.x + Math.cos(a) * r, z = egg?.z ?? owner.z + Math.sin(a) * r;
+            if (!egg && (this.isInsideWall(x, z) || this.monsterTerrainBlocked({ x: owner.x, z: owner.z }, x, z))) continue;
             const m = new Monster(type, x, z, this.textures, { ...def, id: type });
             if (owner.wildLevel) this.applyWildPower(m);   // 外の敵の手下も、外の敵の強さ（js/game/wildSpawn.js）
             m.noChest = true;   // 召喚された手下は、宝箱を落とさない（稼ぎ続けられないように）
@@ -308,7 +309,7 @@ export const combatMethods = {
             this.monsters.push(m);
             this.scene.add(m.sprite);
             this.particles.spawnBurst(x, m.floorY + 1.0, z, 0xa855f7, 12, 3.0);
-            this.addPopup(`${owner.name}が、仲間を呼んだ！`, '#c084fc', owner.x, owner.z);
+            this.addPopup(egg ? '卵がかえった！' : `${owner.name}が、仲間を呼んだ！`, '#c084fc', egg ? x : owner.x, egg ? z : owner.z);
             return m;
         }
         return null;

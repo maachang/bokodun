@@ -49,6 +49,7 @@ export const mapLoadMethods = {
         this.monsters = []; this.wildReset?.();   // 外のマップに湧く敵（js/game/wildSpawn.js）
         this.projectiles = [];
         this.bossDoom = null;   // 死の宣告（js/game/bossDoom.js）
+        this.bossEggs = [];   // ボスの産んだ卵（js/game/bossEggs.js）
         this.bossPools = [];   // ボスの残した沼（js/game/bossPools.js）
         this.gatherPoints = [];   // 採取ポイント（js/game/gather.js）
         this.dropItems = [];   // 落ちたドロップ（js/game/dropItems.js。出る前に stashDrops で、マップごとに覚えてある）

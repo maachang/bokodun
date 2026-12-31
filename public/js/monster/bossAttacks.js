@@ -8,6 +8,7 @@
 //     devour（魂喰い。生きている手下を全部吸い取って、1 体につき最大 HP の heal 倍を回復する。予備動作の間に手下がいなくなると失敗し、failRest 秒の隙〔受けるダメージ failVulnerable 倍〕。手下がいるときだけ使う）
 //   more: { n, gap } は、slam の輪を、まわりに n 個増やす（中心から gap 離す） / pool: { t, dps } は、輪の跡に、沼が残る（js/game/bossPools.js） / homing・life・speed: 追ってくる弾の、曲がる速さ（ラジアン/秒）・消えるまでの秒
 //     doom（死の宣告。js/game/bossDoom.js） / parry（受け流しの構え。js/monster/bossParry.js）/ shout: 呼ぶときに、攻撃の名前を叫ぶ（summon だけ）
+//   eggs（summon だけ。アント女王の産卵）: 手下の代わりに、卵を count 個産む。踏むと割れ、割らないと、かえって手下になる（js/game/bossEggs.js） / fall: 'acid'（ボスの手元から飛んでくる蟻酸）
 //   back: 真後ろの、この角度（度）の中にプレイヤーがいるときだけ使い、後ろへ向けて打つ。quick: 前の攻撃の直後でも、間を置かずに使える / boomerang: 投げた物が、この距離で折り返して、手元へ戻る。戻るまで、隙が続く
 //   shadow: true（slam だけ。影渡り）: 輪の代わりに、プレイヤーの背後の床に黒い影を出し、ボスは姿を消して（攻撃も受けない）、影から現れて打つ
 //   grab: true（charge だけ。吸血の牙）: 当たると、そこで止まる。外すと、missRest 秒の隙（missVulnerable 倍） / drain: 与えたダメージの、この割合を回復する

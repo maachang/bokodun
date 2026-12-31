@@ -54,6 +54,7 @@ export const bossAttackMethods = {
             if (a.drain) this.bossDrain(owner, a.drain, before - p.hp);
             return;
         }
+        if (a.eggs) { this.layEggs(owner, a); return; }   // 産卵（js/game/bossEggs.js）
         if (a.kind === 'summon') {
             this.sound.playBowShoot?.();
             if (a.shout) this.addPopup(a.name, '#f0abfc', owner.x, owner.z);
@@ -84,6 +85,7 @@ export const bossAttackMethods = {
         if (a.fall === 'fireball' || a.fall === 'bottle_fire') for (const o of spots) this.spawnFlamePillar(o, a.radius);
         if (a.fall === 'icicle' || a.fall === 'bottle_ice') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0x8fdcff, 14, 4);
         if (a.fall === 'bottle_poison' || a.fall === 'hands') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, a.fall === 'hands' ? 0xd6d3c4 : 0x84cc16, 14, 4);
+        if (a.fall === 'acid') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.4, o.z, 0xbef264, 14, 4);
         if (a.fall === 'crystal') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0xe2f1ff, 14, 4);
         if (a.fall === 'light') for (const o of spots) for (const y of [0.4, 1.8, 3.2]) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + y, o.z, 0xfde68a, 8, 4);
         if (a.kind === 'stomp' && a.breath) this.spawnBreath(pos, dir, { ...a, arc: 360 });   // 吹雪: まわり全部

@@ -1,12 +1,13 @@
 // 床に残る、黒い沼（リッチの「死の沼」「冥府の沼」。enemies.json の attacks の pool: { t: 残る秒, dps: 毎秒のダメージ }）と、「魂喰い」。GameEngine のメソッド（this は GameEngine）
 //   slow: 墨だまり（クラーケン）。ダメージはなく、上にいる間、足がこの倍率まで遅くなる
-//   kind: 'fire'（レッドドラゴンの燃える床）・'poison'（グリーンドラゴンの毒の霧）。色と名前だけが違う
+//   kind: 'fire'（レッドドラゴンの燃える床）・'poison'（グリーンドラゴンの毒の霧）・'acid'（アント女王の酸の沼）。色と名前だけが違う
 //   沼: 中にいる間、0.5 秒ごとにダメージ（防具では減らない）。重なっていても、1 つ分。浮遊中は受けない。沼を作った敵が倒れると、消える。数値は仮（docs/enemy-spec.md）
 import * as THREE from '/js/three.module.js';
 
 const LOOK = {   // 床の色・ふちと泡の色・知らせの名前と色
     swamp: { floor: 0x1b0730, edge: 0x9333ea, name: '黒い沼', text: '#c084fc' }, ink: { floor: 0x07070c, edge: 0x475569, bubble: 0x9333ea, name: '墨', text: '#94a3b8' },
-    fire: { floor: 0x7c1d06, edge: 0xff8a1f, name: '燃える床', text: '#fb923c' }, poison: { floor: 0x24400a, edge: 0x84cc16, name: '毒の霧', text: '#a3e635' }
+    fire: { floor: 0x7c1d06, edge: 0xff8a1f, name: '燃える床', text: '#fb923c' }, poison: { floor: 0x24400a, edge: 0x84cc16, name: '毒の霧', text: '#a3e635' },
+    acid: { floor: 0x4a5a08, edge: 0xd9f99d, name: '酸の沼', text: '#d9f99d' }
 };
 const TICK = 0.5, FADE = 1;   // ダメージの間隔・消える前に薄くなる秒数
 

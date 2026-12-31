@@ -174,6 +174,15 @@ export function makeBottle(kind, size) {
     return bottle;
 }
 
+// 卵（アント女王の産卵。js/game/bossEggs.js）: 足元が y = 0。big は、強い手下の卵（赤銅色）
+export function makeEgg(size, big = false) {
+    const geo = new THREE.SphereGeometry(size, 12, 10), glow = big ? 0x5a2a10 : 0x4a4630;
+    geo.scale(1, 1.35, 1); geo.translate(0, size * 1.3, 0);
+    const egg = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: big ? 0xd08a4e : 0xf5edd6, emissive: glow }));
+    egg.userData.glow = glow;
+    return egg;
+}
+
 // 引き寄せる渦（デーモンロードの「奈落の引力」）: 黒紫のかけら。動かすのは js/monster/bossAttacks.js の swirl
 export function makeVortex(radius, count = 18) {
     return Array.from({ length: count }, (_, i) => {
@@ -204,6 +213,11 @@ export function makeFalling(kind, radius) {
         return h;
     });
     if (kind.startsWith('bottle')) { const b = makeBottle(kind, 0.5); b.userData.toss = true; b.visible = false; return [b]; }
+    if (kind === 'acid') {   // 蟻酸（アント女王）: 手元から飛んでくる、黄緑のしずく
+        const drop = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 1), new THREE.MeshLambertMaterial({ color: 0xd9f99d, emissive: 0x4d7c0f }));
+        drop.userData.toss = true; drop.visible = false;
+        return [drop];
+    }
     const out = [], add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, 8); o.userData.fall = z; o.visible = false; out.push(o); };
     if (kind === 'icicle') {
         for (let i = 0; i < 4; i++) {
