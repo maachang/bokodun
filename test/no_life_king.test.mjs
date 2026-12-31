@@ -111,3 +111,18 @@ test('骨の手・瓶は、予備動作の終わりに動いて見え、片付�
         e.run(p, 0.2); assert.equal(e.m.slamMesh, null); assert.equal(e.scene.items.size, 0);
     }
 });
+
+test('気づいたあとは、部屋の端まで離れても見失わず、近づいてくる。暗い城・壁の向こうでも同じ。煙玉は効く。リッチは、これまでどおり', () => {
+    const go = (id, z, sec, { state = 'chase', walls = [], buffs } = {}) => {
+        const m = new Monster(id, 0, 0, tex, { ...defs[id], id }); m.state = state; m.profile.attacks = null;
+        for (let t = 0; t < sec; t += DT) m.update(DT, { ...P(0, z), buffs }, walls, [], null, { add() {}, remove() {} }, 0.7);
+        return m;
+    };
+    for (const id of [KING, WITCH]) {
+        const m = go(id, 90, 6); assert.equal(m.state, 'chase', id); assert.ok(m.z > m.speed * 1.4 * 5, `${id} ${m.z}`);
+        assert.equal(go(id, 40, 6, { walls: [{ minX: -50, maxX: 50, minZ: 20, maxZ: 21 }] }).state, 'chase', '壁の向こう');
+        assert.equal(go(id, 40, 1, { state: 'unaware' }).state, 'unaware', '気づく距離は変わらない');
+        assert.equal(go(id, 40, 1, { buffs: { smoke: { t: 9 } } }).state, 'unaware', '煙玉');
+    }
+    const lich = go('lich', 40, 6); assert.equal(lich.state, 'unaware'); assert.ok(Math.abs(lich.z) < 1);
+});

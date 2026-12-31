@@ -9,6 +9,7 @@
 //     raptor        { high, wait, glideSpeed, glideTime, recover, hitRecover, vulnerable } 猛禽: 舞い上がって、滑空で突っ込む。よけられると隙ができる
 //     inflict       [{ type, chance, t, dps / scale }] プレイヤーへの状態異常（poison・burn・slow・paralysis・silence・curse）
 //     attacks          ボスごとの専用の攻撃（js/monster/bossAttacks.js。docs/enemy-spec.md）
+//     hunt             { range, far, speed } 気づいたあと、range まで見失わない。far より離れたら、speed 倍の速さで近づく（離れて戦う敵〔ranged_maintain〕だけ）
 //     revive           { hp, sec, text } 倒れても、1 回だけ立ち上がる（js/monster/bossRevive.js。能力 revive だけでは、動かない）
 //     guard / summon / blink / burrow / slam  盾持ち・召喚・瞬間移動・潜る・範囲攻撃（上の各コメント参照）
 //     rush          { flurry, flurryScale, cool } クマ: 攻撃を始めると、近くで連打（1 回は小さく、回数が多い）
@@ -201,6 +202,7 @@ export function deriveProfile(def = {}) {
         knockback: ab.has('knockback'),
         stagger: def.stagger ?? null,   // 手下が全滅したときの、ひるみ { sec, vulnerable }（monster/bossAttacks.js）
         turn: def.turn ?? null,   // 向きを変える速さ（ラジアン/秒。なければ、いつもプレイヤーを向く）
+        hunt: def.hunt ?? null,       // 気づいたあとは、離れても見失わず、追う（monster/monsterSenses.js・aiBehaviors.js の ranged_maintain）
         revive: def.revive ?? null,   // 倒れても、1 回だけ立ち上がる（monster/bossRevive.js）
         attacks: def.attacks?.length ? def.attacks : null,   // ボスごとの専用の攻撃（monster/bossAttacks.js）
         turret: !!(def.turret || ab.has('turret')) && def.turret !== false,   // 固定砲台

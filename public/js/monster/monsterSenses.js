@@ -66,7 +66,7 @@ export const monsterSenseMethods = {
             const gd = this.profile?.guard ?? (this.profile?.turn ? { turn: this.profile.turn } : null);   // turn: 盾はないが、向きを変えるのが遅い（馬に乗ったデュラハン）
             if (gd) this.turnToward(toPlayer, gd.turn, dt);   // 盾持ちは、向きを変えるのが遅い（横や背後へ回り込めば、盾で防がれない）
             else this.facing = toPlayer;
-            if (keepSight) {
+            if (keepSight || dist <= (this.profile?.hunt?.range ?? 0)) {   // hunt: 気づいたあとは、暗い所でも、壁の向こうでも、この距離まで見失わない（ノーライフキング 2 体）
                 this.lostTimer = 0;
             } else {
                 this.lostTimer += dt;

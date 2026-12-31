@@ -12,7 +12,8 @@ export const aiBehaviors = {
         const { colliders, dirX, dirZ, dist, dt } = t;
         // Pattern 2: Archer / Mage (Maintains ideal shooting distance)
         // If player is too close (< 4.5), backs away slowly; if too far (> 11), approaches
-        if (dist < 18 && this.knockback.lengthSq() < 0.1) {
+        const hunt = this.state === 'chase' ? this.profile?.hunt : null;   // 気づいたあとは、離れても近づいてくる
+        if ((dist < 18 || (hunt && dist <= hunt.range)) && this.knockback.lengthSq() < 0.1) {
             let moveSpeed = 0;
             let targetDirX = 0;
             let targetDirZ = 0;
@@ -26,7 +27,7 @@ export const aiBehaviors = {
                 // Approach shooting range
                 targetDirX = dirX;
                 targetDirZ = dirZ;
-                moveSpeed = this.speed;
+                moveSpeed = this.speed * (hunt && dist > hunt.far ? hunt.speed : 1);
             } else {
                 // Strafe sideways slightly for evasive rhythm
                 const strafeDir = Math.sin(this.aiTimer * 1.5) > 0 ? 1 : -1;

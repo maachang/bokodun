@@ -48,7 +48,7 @@ test('3 体とも、専用の攻撃を全部使う。空中の攻撃は飛んで
     for (const id of ['golden_dragon', 'dark_dragon', 'dragon_emperor']) {
         const e = dragon(id, { hp: 0.4 }), p = P(0, 6);
         e.m.revived = true; e.m.wardState = 'up'; e.m.wardTimer = 1e9;
-        e.run(p, 260, () => { e.m.hp = e.m.maxHp * 0.4; });   // 自動回復で、半分を超えないように
+        e.run(p, 1200, () => { e.m.hp = e.m.maxHp * 0.4; });   // 自動回復で、半分を超えないように。攻撃は乱数で選ぶので、全部出るまで、長めに動かす
         for (const l of e.log) { const a = A(id, l.id); if (a && a.kind !== 'combo') assert.equal(l.state, a.phase ?? 'ground', `${id} ${l.id}`); }
         for (const a of defs[id].attacks) if (!a.back) assert.ok(e.log.some((l) => l.id === a.id), `${id}: ${a.id} を使う`);
     }

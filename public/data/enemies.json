@@ -2854,6 +2854,7 @@
       "curse"
     ],
     "aiType": "ranged_maintain",
+    "hunt": { "range": 100, "far": 12, "speed": 1.5 },
     "shoot": false,
     "slam": false,
     "revive": {"hp": 0.5, "sec": 2, "dark": true, "text": "死者の王は まだ 滅びない！"},
@@ -2905,6 +2906,7 @@
       "curse"
     ],
     "aiType": "ranged_maintain",
+    "hunt": { "range": 100, "far": 12, "speed": 1.5 },
     "shoot": false,
     "slam": false,
     "revive": {"hp": 0.5, "sec": 2, "dark": true, "text": "死者の女王は まだ 滅びない！"},
