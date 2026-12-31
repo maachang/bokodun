@@ -591,9 +591,11 @@ export const aiBehaviors = {
     walk_chase(t) {
         const { colliders, dirX, dirZ, dist, dt } = t;
         // Constant walking pursuit (Skeleton / Melee warrior)
-        if (dist < 18 && dist > 1.0 && this.knockback.lengthSq() < 0.1) {
-            const nextX = this.x + dirX * this.speed * dt;
-            const nextZ = this.z + dirZ * this.speed * dt;
+        const hunt = this.state === 'chase' ? this.profile?.hunt : null;   // 気づいたあとは、離れても近づいてくる（アーチデビル）
+        if ((dist < 18 || (hunt && dist <= hunt.range)) && dist > 1.0 && this.knockback.lengthSq() < 0.1) {
+            const step = this.speed * (hunt && dist > hunt.far ? hunt.speed : 1) * dt;
+            const nextX = this.x + dirX * step;
+            const nextZ = this.z + dirZ * step;
 
             if (!this.checkWallCollision(nextX, this.z, colliders)) this.x = nextX;
             if (!this.checkWallCollision(this.x, nextZ, colliders)) this.z = nextZ;

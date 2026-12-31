@@ -3869,6 +3869,17 @@
       "lifesteal",
       "summon"
     ],
+    "hunt": { "range": 100, "far": 12, "speed": 1.5 },
+    "slam": false,
+    "summon": false,
+    "attacks": [
+      { "id": "charge", "kind": "charge", "element": "fire", "name": "炎の突進", "below": 0.5, "first": true, "range": 20, "windup": 1, "lock": 0.3, "dash": 18, "speed": 17, "radius": 1.7, "width": 3.4, "mult": 1.5, "knock": 2.4, "inflict": {"type": "burn", "chance": 0.4, "t": 4, "dps": 5}, "cool": 10, "rest": 1.4, "vulnerable": 1.3, "wallRest": 2.2, "wallVulnerable": 1.4, "repeat": {"below": 0.5, "windup": 0.7} },
+      { "id": "thrust", "kind": "line", "name": "三叉槍の突き", "range": 8, "windup": 0.9, "length": 10, "width": 2.6, "mult": 1.4, "knock": 1.6, "cool": 4, "rest": 0.9, "miss": {"sec": 1.8, "vulnerable": 1.4, "weapon": "槍"} },
+      { "id": "sweep", "kind": "fan", "name": "槍のなぎ払い", "range": 5.5, "windup": 0.8, "radius": 7, "arc": 180, "mult": 1.1, "knock": 1.8, "cool": 5, "rest": 0.9 },
+      { "id": "throw", "kind": "rock", "shape": "trident", "name": "槍投げ", "min": 7, "range": 20, "windup": 1, "radius": 0.6, "speed": 13, "life": 8, "boomerang": 18, "mult": 1, "cool": 9, "rest": 0.4, "vulnerable": 1.3 },
+      { "id": "hellfire", "kind": "slam", "element": "fire", "fall": "fireball", "name": "業火", "range": 20, "windup": 1.3, "radius": 3.4, "more": {"n": 2, "gap": 7.5}, "mult": 1, "knock": 0.8, "pool": {"t": 3, "dps": 8, "kind": "fire"}, "cool": 9, "rest": 0.9 },
+      { "id": "summon", "kind": "summon", "name": "悪魔召喚", "delay": 6, "range": 40, "windup": 1.3, "minions": ["lesser_demon"], "count": 2, "max": 2, "cool": 20, "rest": 0.8 }
+    ],
     "stats": {
       "level": 80,
       "hp": 1188,
@@ -3905,6 +3916,21 @@
       "summon",
       "lifesteal",
       "curse"
+    ],
+    "hunt": { "range": 100, "far": 12, "speed": 1.5 },
+    "slam": false,
+    "summon": false,
+    "attacks": [
+      { "id": "end", "kind": "combo", "below": 0.5, "first": true, "name": "終焉", "range": 16, "steps": ["end_pull", "end_ring", "end_abyss"], "windup": 2, "stepWindup": [1.4, 1.2], "cool": 30, "rest": 3, "vulnerable": 1.5 },
+      { "id": "end_pull", "kind": "stomp", "step": true, "element": "dark", "breath": "dark", "name": "終焉・引力", "range": 16, "windup": 2, "radius": 8, "pull": 2.5, "mult": 1.1, "knock": 0.5, "cool": 1, "rest": 1 },
+      { "id": "end_ring", "kind": "stomp", "step": true, "element": "dark", "breath": "dark", "name": "終焉・闇の輪", "range": 16, "windup": 1.4, "radius": 15, "inner": 5, "mult": 1, "knock": 0.5, "cool": 1, "rest": 1 },
+      { "id": "end_abyss", "kind": "slam", "step": true, "element": "dark", "name": "終焉・奈落", "range": 20, "windup": 1.2, "radius": 3.4, "more": {"n": 3, "gap": 7}, "mult": 1, "knock": 0.8, "pool": {"t": 5, "dps": 4}, "cool": 1, "rest": 1 },
+      { "id": "wave", "kind": "fan", "breath": "dark", "heads": [[0.03, 0.78]], "name": "闇の波動", "range": 12, "windup": 1.2, "radius": 14, "arc": 90, "mult": 1.1, "knock": 1, "regenDelay": 8, "inflict": {"type": "curse", "chance": 0.6, "t": 8, "scale": 0.7}, "cool": 11, "rest": 1.1, "vulnerable": 1.3 },
+      { "id": "abyss", "kind": "slam", "element": "dark", "name": "奈落の炎", "range": 20, "windup": 1.3, "radius": 3.4, "more": {"n": 3, "gap": 7}, "mult": 1, "knock": 0.8, "pool": {"t": 5, "dps": 4}, "cool": 14, "rest": 1.2 },
+      { "id": "claws", "kind": "combo", "name": "魔王の爪", "range": 5, "steps": ["claw", "claw"], "windup": 0.8, "stepWindup": 0.7, "cool": 5, "rest": 1, "vulnerable": 1.3 },
+      { "id": "claw", "kind": "fan", "step": true, "name": "魔王の爪", "range": 5, "windup": 0.7, "radius": 5.2, "arc": 120, "mult": 0.8, "knock": 0.5, "drain": 1, "cool": 1, "rest": 1 },
+      { "id": "pull", "kind": "stomp", "element": "dark", "breath": "dark", "name": "奈落の引力", "range": 16, "windup": 2, "radius": 8, "pull": 2.5, "mult": 1.3, "knock": 2, "cool": 16, "rest": 1, "miss": {"sec": 1.5, "vulnerable": 1.4, "note": "引力から逃れた！ 今だ！"} },
+      { "id": "summon", "kind": "summon", "name": "悪魔召喚", "delay": 6, "range": 40, "windup": 1.3, "minions": ["lesser_demon"], "count": 2, "max": 2, "cool": 28, "rest": 0.8 }
     ],
     "stats": {
       "level": 99,

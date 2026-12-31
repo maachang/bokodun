@@ -86,6 +86,7 @@ export const bossAttackMethods = {
         if (a.fall === 'light') for (const o of spots) for (const y of [0.4, 1.8, 3.2]) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + y, o.z, 0xfde68a, 8, 4);
         if (a.kind === 'stomp' && a.breath) this.spawnBreath(pos, dir, { ...a, arc: 360 });   // 吹雪: まわり全部
         if (a.rally) this.rallyMinions(owner, a.rally);
+        if (a.miss) return dist <= a.radius;   // 引力の外へ逃げられたら、大きな隙
     },
 
     // 吐いた息の跡に、霧・炎が残る。扇の真ん中あたりに置く。壁の中・壁の向こうになるときは、手前へ寄せる
@@ -107,6 +108,14 @@ export const bossAttackMethods = {
         this.addPopup(`${owner.profile?.landing ? '命' : '血'}を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
     },
 
+    // 奈落の引力: 予備動作の間、プレイヤーを、ボスのほうへ引き寄せる（壁・段差の決まりは、歩くときと同じ）。浮遊中は、引かれない
+    bossPull(owner, a, dt) {
+        const p = this.player, dx = owner.x - p.x, dz = owner.z - p.z, d = Math.hypot(dx, dz);
+        if (d < 1.5 || d > a.radius * 2.5 || p.isFalling || p.dying || p.hp <= 0 || this.isFloating()) return;
+        const step = Math.min(a.pull * dt, d - 1.5) / d;
+        this.movePlayer(dx * step, dz * step);
+    },
+
     // 薬を飲み終えた（森の魔女）: 最大 HP の heal 倍を回復する
     bossDrinks(owner, a) {
         const heal = Math.min(owner.maxHp - owner.hp, Math.round(owner.maxHp * a.heal));
@@ -115,13 +124,14 @@ export const bossAttackMethods = {
         this.addPopup(`薬を飲んだ！ 敵の HP +${heal}`, '#4ade80', owner.x, owner.z);
     },
 
-    // 動きの知らせ: drink=薬を飲み始めた / drinkBroken=瓶を割って止めた / parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    // 動きの知らせ: pull=引き寄せ始めた / drink=薬を飲み始めた / drinkBroken=瓶を割って止めた / parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'stuck') this.addPopup(owner.bossAtk?.atk?.miss?.note ?? `${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
         else if (what === 'parry') this.addPopup('構えた！ 手を止めろ！', '#38bdf8', undefined, undefined, 1, 1000);
         else if (what === 'needWard') this.addPopup('結界の力をためている！ 破れ！', '#fde047', undefined, undefined, 1, 1800);
         else if (what === 'wardBroken') this.addPopup('結界を破って止めた！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'pull') this.addPopup('引き寄せられる！ 離れろ！', '#f5d0fe', undefined, undefined, 1, 1600);
         else if (what === 'drink') this.addPopup('薬を飲もうとしている！ 殴って止めろ！', '#4ade80', undefined, undefined, 1, 1800);
         else if (what === 'drinkBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 3, owner.z, 0x4ade80, 20, 4); this.addPopup('瓶を割った！ 今だ！', '#fde68a', owner.x, owner.z); }
         else if (what === 'revive') { this.shakeCamera(0.2, 0.4); this.sound.playBigExplosion?.(); this.addPopup(owner.profile.revive.text, '#fbbf24', undefined, undefined, 1, 2000); }

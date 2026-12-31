@@ -386,7 +386,7 @@ test('個性（能力から自動）: 状態異常・盾持ち・召喚・瞬間
     assert.ok(pf('archmage').blink && pf('wraith').blink, '瞬間移動');
     assert.ok(pf('assassin_centipede').burrow && pf('sand_rat').burrow, '潜る');
     assert.ok(pf('serial_killer').ambushHide, '待ち伏せ');
-    assert.ok(pf('wizard').slam && pf('arch_devil').slam, '範囲攻撃');
+    assert.ok(pf('wizard').slam && !pf('arch_devil').slam && !pf('demon_lord').summon, '範囲攻撃');
     assert.ok(pf('thief').steal && pf('bandit_grunt').steal, '盗む');
     assert.ok(!pf('slime').guard && !pf('slime').summon, '無関係の敵には付かない');
 });

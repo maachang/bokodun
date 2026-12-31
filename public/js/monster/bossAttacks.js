@@ -24,10 +24,11 @@
 //   group: seq の順番を、別に数える組の名前（空中と地上で、別々に順番を回す） / revived: true は、立ち上がったあとだけ使う（js/monster/bossRevive.js） / from: 投げる高さ（rock だけ。飛んでいる竜が、体の下から出す） / drain は、line（吸命の牙）でも使える
 //     drink（薬を飲む。森の魔女）: 予備動作を終えると、最大 HP の heal 倍を回復する。その間に、最大 HP の break 倍のダメージを受けると、瓶が割れて失敗し、failRest 秒の隙（failVulnerable 倍）
 //   fall: 'hands'（床から出る骨の手）・'bottle_poison'・'bottle_fire'・'bottle_ice'（ボスの手元から飛んでくる薬の瓶）/ inflict は、一覧（配列）にもできる
+//   pull（stomp だけ。デーモンロードの奈落の引力）: 予備動作の間、プレイヤーを、この速さ（毎秒）で引き寄せる。動かすのは、ゲーム側（bossPullHook）。miss を付けると、範囲の外へ逃げられたとき、大きな隙
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
-import { makeHeld, makeFalling, makeBottle } from '/js/projectileShapes.js';
+import { makeHeld, makeFalling, makeBottle, makeVortex } from '/js/projectileShapes.js';
 import { startGuard, updateGuard } from '/js/monster/bossParry.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
@@ -67,6 +68,7 @@ export function updateBossAttack(m, t) {
         if (a.kind === 'charge' && st.timer > a.lock) { st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ); }   // 突進は、走り出す少し前まで、狙い続ける
         if (a.shadow && st.windup - st.timer > SHADOW_HIDE) m.cloaked = m.untouchable = true;   // 影に沈む
         if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
+        if (a.pull) m.bossPullHook?.(m, a, dt);
         if (m.slamMesh && FOLLOW.has(a.kind)) {
             m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
             if (a.kind === 'charge') m.slamMesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
@@ -258,6 +260,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.shadow) m.bossNoteHook?.(m, 'shadow');
     if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
     if (a.needWard) m.bossNoteHook?.(m, 'needWard');
+    if (a.pull) m.bossNoteHook?.(m, 'pull');
     if (a.kind === 'drink') { st.hp0 = m.hp; m.bossNoteHook?.(m, 'drink'); }
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
@@ -303,6 +306,7 @@ export function ringMesh(a, pos) {
         mesh.children[0].material.opacity = 0.45;
         const edge = new THREE.Mesh(new THREE.RingGeometry(a.inner, a.inner + 0.25, 48), mesh.material); edge.renderOrder = -1; mesh.add(edge);
     }
+    if (a.pull) mesh.add(...makeVortex(a.radius));
     if (a.shadow) { mesh.material.color.set(0xdc2626); mesh.children[0].material.color.set(0x05000a); mesh.children[0].material.opacity = 0.85; }   // 黒い影。ふちだけ赤
     const fill = mesh.children[0], falling = (x, y) => { if (a.fall) for (const o of makeFalling(a.fall, a.radius)) { o.position.x += x; o.position.y += y; mesh.add(o); } };
     falling(0, 0);
@@ -345,6 +349,13 @@ function moveProp(m, o) {
     o.rotation.x = k * 9; o.visible = left < 0.65;
 }
 
+// 引き寄せる渦のかけらを、外から中心へ、回しながら吸い込む（z が上）
+function swirl(o, t) {
+    const u = o.userData.swirl, k = (t * 0.8 + u.phase) % 1, r = u.radius * (1 - k * 0.85), a = u.angle + k * 3.5;
+    o.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.25 + u.high * (1 - k) + k * 1.2);
+    o.rotation.set(t * 5 + u.phase * 6, t * 4, a); o.scale.setScalar(1.2 - 0.7 * k);
+}
+
 // 予備動作の姿勢。k: 0（始め）〜 1（攻撃の瞬間）
 function pose(m, a, k) {
     // 体を、橙色に点滅させる（殴れる距離では、足元の予告が、視界の下に隠れるため）。被弾の色を優先する
@@ -352,6 +363,7 @@ function pose(m, a, k) {
     if (m.slamMesh && a.kind !== 'rock' && a.kind !== 'drink') m.slamMesh.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(m.aiTimer * 14));
     if (m.orbMesh) placeOrb(m, k);
     if (a.fall) for (const o of m.slamMesh?.children ?? []) if (o.userData.rise || o.userData.toss) moveProp(m, o); else if (o.userData.fall != null) { o.position.z = o.userData.fall + Math.max(0, m.bossAtk.timer) * 9; o.visible = m.bossAtk.timer < 0.65; }   // 天井より下に入ってから見せる（輪は寝かせてあるので、z が上）
+    if (a.pull) for (const o of m.slamMesh?.children ?? []) if (o.userData.swirl) swirl(o, m.aiTimer);
     if (a.heads) for (const orb of m.slamMesh?.children ?? []) orb.scale.setScalar(Math.max(0.1, k * (0.9 + 0.2 * Math.sin(m.aiTimer * 30))));
     m.baseY = m.standY ?? 0;
     if (a.kind === 'slam' || a.kind === 'line' || a.kind === 'fan') {   // 体を反らして、伸び上がる

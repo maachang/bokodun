@@ -174,6 +174,27 @@ export function makeBottle(kind, size) {
     return bottle;
 }
 
+// 引き寄せる渦（デーモンロードの「奈落の引力」）: 黒紫のかけら。動かすのは js/monster/bossAttacks.js の swirl
+export function makeVortex(radius, count = 18) {
+    return Array.from({ length: count }, (_, i) => {
+        const geo = new THREE.OctahedronGeometry(0.28, 0); geo.scale(1, 2.6, 0.7);
+        const o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: i % 3 ? 0x7e22ce : 0xc084fc, emissive: i % 3 ? 0x3b0764 : 0x6b21a8, flatShading: true }));
+        o.userData.swirl = { radius: radius * 1.5, angle: i * 2.4, phase: (i * 0.618) % 1, high: (i % 4) * 0.5 };
+        return o;
+    });
+}
+
+// 三叉の槍（アーチデビルの槍投げ）: +z へ向く。柄と、3 本の穂先
+export function makeTrident(size) {
+    const geos = [], put = (g, x, z) => { g.rotateX(Math.PI / 2); g.translate(x, 0, z); geos.push(g); };
+    const cross = new THREE.BoxGeometry(size * 1.5, size * 0.2, size * 0.2); cross.translate(0, 0, size * 1.2); geos.push(cross);
+    for (const x of [-0.68, 0, 0.68]) { put(new THREE.CylinderGeometry(size * 0.09, size * 0.09, size * 0.8, 6), x * size, size * 1.6); put(new THREE.ConeGeometry(size * 0.22, size * (x ? 0.7 : 1), 5), x * size, size * (x ? 2.3 : 2.45)); }
+    const pole = new THREE.CylinderGeometry(size * 0.09, size * 0.09, size * 3.4, 6); pole.rotateX(Math.PI / 2); pole.translate(0, 0, -size * 0.5);
+    const spear = new THREE.Mesh(joinGeos(geos), new THREE.MeshLambertMaterial({ color: 0xd5dce6, emissive: 0x6b1a10, flatShading: true }));
+    spear.add(new THREE.Mesh(pole, new THREE.MeshLambertMaterial({ color: 0x57413a, emissive: 0x241510, flatShading: true })));
+    return spear;
+}
+
 // 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）・光の柱（ゴールデンドラゴン）
 export function makeFalling(kind, radius) {
     if (kind === 'arrows') return makeFallingArrows(radius);
@@ -238,13 +259,13 @@ export function makeHelm(size) {
 }
 
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade, knife: makeKnife };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade, knife: makeKnife, trident: makeTrident };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）
 export function makeHeld({ shape, radius, count = 1 }) {
     const held = makeThrown(shape, radius);
-    if (shape === 'needle' || shape === 'ice') { held.rotation.order = 'YXZ'; held.rotation.x = -1.1; }
+    if (shape === 'needle' || shape === 'ice' || shape === 'trident') { held.rotation.order = 'YXZ'; held.rotation.x = -1.1; }
     for (let i = 1; i < count; i++) {
         const one = makeThrown(shape, radius), side = (i % 2 ? 1 : -1) * Math.ceil(i / 2);
         one.position.x = side * radius * 2.2; one.rotation.y = side * 0.35;

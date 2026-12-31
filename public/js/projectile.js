@@ -30,7 +30,7 @@ export class Projectile {
         this.status = options.status || null;        // 命中した敵に与える状態異常（燃焼・鈍足）
         this.label = options.label || null;          // 命中時のポップアップに出す名前
         this.soundKind = options.soundKind || null;  // 命中時の効果音の種類（fire / ice / bolt）
-        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark・helm・blood・knife。なければ岩）
+        this.shape = options.shape || null;          // ボスが投げる物の形（axe・needle・ice・orb・dark・helm・blood・knife・trident。なければ岩）
         this.inflict = options.inflict || null;      // 当たったときの状態異常 { type, chance, t, dps }
         this.regenDelay = options.regenDelay || 0;   // 当たったとき、スタミナの自然回復を止める秒数
         this.volley = options.volley || null;        // 一緒に投げた物どうしで共有する印（当たるのは、1 つまで）
@@ -128,6 +128,7 @@ export class Projectile {
             if (this.shape === 'axe' || this.shape === 'knife') { this.color = this.trailColor = 0xaab2bd; this.mesh.rotation.y = Math.atan2(-this.dirX, -this.dirZ); }
             if (this.shape === 'needle') { this.color = 0xa3e635; this.trailColor = 0x84cc16; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'blood') { this.color = 0xdc2626; this.trailColor = 0x991b1b; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
+            if (this.shape === 'trident') { this.color = 0xd5dce6; this.trailColor = 0xf97316; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'helm') { this.color = 0x38bdf8; this.trailColor = 0x60a5fa; }
             if (this.shape === 'dark') { this.color = 0x9333ea; this.trailColor = 0x7e22ce; }
             if (this.shape === 'orb') { this.color = 0xa855f7; this.trailColor = 0xd8b4fe; }
