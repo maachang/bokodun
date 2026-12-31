@@ -3099,6 +3099,16 @@
       "regen",
       "barrier"
     ],
+    "turn": 2.2,
+    "shoot": {"type": "breath_holy", "range": 12, "cooldown": 3.4, "speed": 9, "mult": 0.9},
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}}},
+    "attacks": [
+      {"id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.7, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 4, "rest": 0.9},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "holybreath", "kind": "fan", "breath": "holy", "heads": [[0, 0.6]], "name": "聖ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.5, "knock": 0.5, "regenDelay": 8, "cool": 10, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "pillar", "kind": "slam", "phase": "air", "fall": "light", "name": "光の柱", "range": 20, "windup": 1.3, "radius": 3.2, "more": {"n": 3, "gap": 7}, "mult": 1.0, "knock": 0.8, "cool": 7, "rest": 0.6},
+      {"id": "judgement", "kind": "stomp", "breath": "holy", "element": "holy", "name": "裁きの光", "below": 0.5, "needWard": {"rest": 3, "vulnerable": 1.5}, "range": 20, "windup": 2.5, "radius": 20, "inner": 4.8, "mult": 1.8, "knock": 1.5, "cool": 14, "rest": 1.5}
+    ],
     "stats": {
       "level": 99,
       "hp": 1434,
@@ -3135,6 +3145,15 @@
       "curse",
       "lifesteal",
       "fly"
+    ],
+    "turn": 2.2,
+    "shoot": {"type": "breath_dark", "range": 12, "cooldown": 3.4, "speed": 9, "mult": 0.9},
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}, "late": {"below": 0.5, "shadow": true, "windup": 1.2, "name": "影の急降下", "mult": 1.6}}},
+    "attacks": [
+      {"id": "lifebite", "kind": "line", "name": "吸命の牙", "drain": 2, "range": 7, "windup": 0.8, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 5, "rest": 0.9, "miss": {"sec": 1.8, "vulnerable": 1.4, "note": "牙をよけた！ 今だ！"}},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "darkbreath", "kind": "fan", "breath": "dark", "heads": [[0, 0.72]], "name": "闇ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.3, "knock": 0.5, "regenDelay": 15, "inflict": {"type": "curse", "chance": 0.7, "t": 8, "scale": 0.7}, "cool": 10, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "darkorbs", "kind": "rock", "phase": "air", "shape": "dark", "name": "闇の玉", "from": 3.4, "range": 20, "windup": 1.0, "radius": 0.6, "speed": 6, "count": 3, "spread": 30, "homing": 1.2, "life": 4, "mult": 1.0, "inflict": {"type": "curse", "chance": 0.4, "t": 8, "scale": 0.7}, "cool": 7, "rest": 0.6}
     ],
     "stats": {
       "level": 99,
@@ -3215,6 +3234,23 @@
       "fly",
       "revive",
       "enrage"
+    ],
+    "turn": 2.2,
+    "landing": {"windup": 1.0, "stay": 8, "strike": {"name": "急降下", "radius": 4, "mult": 1.6, "knock": 1.5, "rest": 0.6, "miss": {"sec": 2, "vulnerable": 1.3, "note": "急降下をよけた！ 今だ！"}, "again": {"below": 0.5, "n": 2, "windup": 0.7, "name": "三連急降下", "mult": 1.4, "miss": {"sec": 3, "vulnerable": 1.5, "note": "三連急降下をよけきった！ 今だ！"}}}},
+    "revive": {"hp": 0.5, "sec": 2, "text": "帝王は まだ 倒れない！"},
+    "attacks": [
+      {"id": "bite", "kind": "line", "name": "噛みつき", "range": 7, "windup": 0.7, "length": 8, "width": 4, "mult": 1.3, "knock": 1, "cool": 4, "rest": 0.9},
+      {"id": "tail", "kind": "fan", "name": "尻尾払い", "back": 140, "quick": true, "range": 7, "windup": 0.8, "radius": 8, "arc": 140, "mult": 1.0, "knock": 3, "cool": 5, "rest": 0.8},
+      {"id": "firebreath", "kind": "fan", "breath": "fire", "heads": [[0, 0.75]], "seq": 0, "name": "炎ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.5, "knock": 0.5, "inflict": {"type": "burn", "chance": 0.5, "t": 4, "dps": 6}, "cool": 7, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "icebreath", "kind": "fan", "breath": "ice", "heads": [[0, 0.75]], "seq": 1, "name": "氷ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.1, "knock": 0.5, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "cool": 7, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "venombreath", "kind": "fan", "breath": "poison", "heads": [[0, 0.75]], "seq": 2, "name": "毒ブレス", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 0.9, "knock": 0.5, "inflict": {"type": "venom", "chance": 0.6, "t": 8, "dps": 6}, "pool": {"t": 6, "dps": 6, "radius": 4.5, "kind": "poison"}, "cool": 7, "rest": 1.5, "vulnerable": 1.3},
+      {"id": "roar", "kind": "stomp", "name": "帝王の咆哮", "range": 8, "windup": 1.3, "radius": 10, "mult": 0.6, "knock": 5, "staminaLoss": 0.3, "cool": 14, "rest": 1.0},
+      {"id": "firerain", "kind": "slam", "phase": "air", "group": "air", "seq": 0, "fall": "fireball", "name": "火球の雨", "range": 20, "windup": 1.3, "radius": 3.5, "more": {"n": 2, "gap": 7.5}, "mult": 1.0, "knock": 0.8, "pool": {"t": 3, "dps": 8, "kind": "fire"}, "cool": 4, "rest": 0.6},
+      {"id": "icicle", "kind": "slam", "phase": "air", "group": "air", "seq": 1, "fall": "icicle", "name": "つらら落とし", "range": 20, "windup": 1.3, "radius": 3.2, "more": {"n": 3, "gap": 7}, "mult": 1.0, "knock": 0.8, "inflict": {"type": "slow", "chance": 0.5, "t": 4, "scale": 0.55}, "cool": 4, "rest": 0.6},
+      {"id": "imperial", "kind": "combo", "revived": true, "first": true, "name": "帝王の息吹", "range": 14, "steps": ["imp_fire", "imp_ice", "imp_venom"], "windup": 1.4, "stepWindup": 1.0, "cool": 16, "rest": 3, "vulnerable": 1.5},
+      {"id": "imp_fire", "kind": "fan", "breath": "fire", "heads": [[0, 0.75]], "name": "帝王の息吹・炎", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.4, "knock": 0.5, "regenDelay": 20, "inflict": {"type": "burn", "chance": 0.5, "t": 4, "dps": 6}, "step": true, "cool": 1, "rest": 1},
+      {"id": "imp_ice", "kind": "fan", "breath": "ice", "heads": [[0, 0.75]], "name": "帝王の息吹・氷", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 1.1, "knock": 0.5, "regenDelay": 20, "inflict": {"type": "slow", "chance": 0.7, "t": 4, "scale": 0.55}, "step": true, "cool": 1, "rest": 1},
+      {"id": "imp_venom", "kind": "fan", "breath": "poison", "heads": [[0, 0.75]], "name": "帝王の息吹・毒", "range": 14, "windup": 1.4, "radius": 16, "arc": 70, "mult": 0.9, "knock": 0.5, "regenDelay": 20, "inflict": {"type": "venom", "chance": 0.6, "t": 8, "dps": 6}, "pool": {"t": 6, "dps": 6, "radius": 4.5, "kind": "poison"}, "step": true, "cool": 1, "rest": 1}
     ],
     "stats": {
       "level": 99,

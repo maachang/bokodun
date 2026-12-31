@@ -3,6 +3,7 @@
 import { parryBlocks } from '/js/monster/bossParry.js';
 import { flipBoss } from '/js/monster/bossAttacks.js';
 import { HIT_FLASH_TIME, DEATH_FLASH_TIME, DEATH_FALL_END, DEATH_DURATION } from '/js/monster/constants.js';
+import { tryRevive } from '/js/monster/bossRevive.js';
 
 export const monsterStatusMethods = {
     // 状態異常をかける。新しくかかったとき true（すでにかかっている場合は持続時間を延長するだけ）
@@ -80,6 +81,7 @@ export const monsterStatusMethods = {
 
     // knockScale: ノックバックの強さの倍率（既定 1.0。大剣・メイスなどが大きくする）
     takeDamage(amount, knockDir, knockScale = 1.0) {
+        if (this.reviveT > 0) return false;   // 立ち上がっている間は、攻撃を受けない（js/monster/bossRevive.js）
         amount = amount * (this.damageTakenScale ?? 1);
         const raw = amount;   // 盾で減る前の 1 発（硬質の判定に使う）
         // 盾持ち: 正面からの近接・矢は、防ぐ（ダメージが減る）。魔法（knockDir.magic）は、magicReduction がある敵（ビートルキング）だけ、防ぐ
@@ -108,7 +110,7 @@ export const monsterStatusMethods = {
         if (knockDir && !this.profile?.turret) {   // 固定砲台（石像）は、ノックバックしない
             this.knockback.set(knockDir.x * 12 * knockScale, 0, knockDir.z * 12 * knockScale);
         }
-        if (this.hp <= 0) {
+        if (this.hp <= 0 && !tryRevive(this)) {
             this.active = false;
             this.spriteMat.opacity = 1; // 隠密の透明度を引きずらない（死亡演出のフェードは updateDeath が行う）
             // 横倒しの向きは、撃たれた方向（ノックバック）の左右成分で決める。無ければランダム

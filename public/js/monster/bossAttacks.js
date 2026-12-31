@@ -20,6 +20,8 @@
 //   open・wallOpen: 隙の間（wallOpen は、壁に当たったとき）、盾持ちの正面の守りがなくなる / wallFlip: 壁に当たると、ひっくり返る
 //   盾持ち（profile.guard）は、攻撃の間は、向きを変えない（js/monster/monsterSenses.js）
 //   phase: 'air'・'ground'（飛ぶ竜だけ。なければ ground）: 飛んでいる間・地上にいる間だけ使う（js/monster/dragonLanding.js。急降下そのものは landing.strike） / fall: 'icicle'（つらら）・'fireball'（火球）も、輪の中へ降ってくる / pool.kind: 'fire'（燃える床）・'poison'（毒の霧）
+//   needWard: { rest, vulnerable }（stomp だけ。ゴールデンドラゴンの裁きの光）: 結界（js/monster/ward.js）を張っている間だけ使う。予備動作の間に結界を破られると、失敗して、rest 秒の隙。使えるときに結界がなければ、先に張り直す。張れたら、ほかの攻撃より先に使う
+//   group: seq の順番を、別に数える組の名前（空中と地上で、別々に順番を回す） / revived: true は、立ち上がったあとだけ使う（js/monster/bossRevive.js） / from: 投げる高さ（rock だけ。飛んでいる竜が、体の下から出す） / drain は、line（吸命の牙）でも使える
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
@@ -29,7 +31,7 @@ import { startGuard, updateGuard } from '/js/monster/bossParry.js';
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
 const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
-export const BREATH_COLORS = { fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, poison: { orb: [0xf0fdc4, 0x65a30d], puff: [0xa3e635, 0x65a30d, 0x4d7c0f] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
+export const BREATH_COLORS = { holy: { orb: [0xffffff, 0xfde047], puff: [0xfffbeb, 0xfde68a, 0xfacc15] }, fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, poison: { orb: [0xf0fdc4, 0x65a30d], puff: [0xa3e635, 0x65a30d, 0x4d7c0f] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
 // ボスを 1 コマ動かす。攻撃の途中（歩かない）は true、何もしていない（ふつうに歩く）ときは false を返す
@@ -37,6 +39,7 @@ export function updateBossAttack(m, t) {
     const { dt, dist, dirX, dirZ, player, scene } = t;
     const st = m.bossAtk ??= { state: 'idle', timer: 0, gap: ATTACK_GAP, cools: Object.fromEntries(m.profile.attacks.filter((a) => a.delay).map((a) => [a.id, a.delay])), used: {}, atk: null, pos: null, dir: null };
     st.walls = t.colliders;
+    if (st.state === 'idle') renewWard(m, st, dist);
     for (const k of Object.keys(st.cools)) st.cools[k] -= dt;
     watchMinions(m, st);
     if (st.state !== 'idle' && m.landing) m.landing.timer -= dt;   // 飛ぶ竜: 攻撃の間も、空中・地上にいる時間は進む
@@ -70,6 +73,10 @@ export function updateBossAttack(m, t) {
             m.clearSlam();
             m.bossAttackHook?.(m, { ...a, phase: 'fail' }, st.pos, st.dir, dist);
             rest(m, st, a.failRest, a.failVulnerable);
+        } else if (a.needWard && m.wardState !== 'up') {   // 結界を破られた: 失敗
+            m.clearSlam();
+            m.bossNoteHook?.(m, 'wardBroken');
+            rest(m, st, a.needWard.rest, a.needWard.vulnerable);
         } else if (st.timer <= 0 && a.kind === 'parry') startGuard(st, a);
         else if (st.timer <= 0) {
             m.clearSlam();
@@ -105,11 +112,18 @@ function watchMinions(m, st) {
     else if (st.hadMinions) { st.hadMinions = false; st.stagger = m.profile.stagger; }
 }
 
+// 結界が要る攻撃（needWard）を使えるのに、結界がなければ、すぐに張り直しを始める（予兆の 1.5 秒は、いつもどおり）
+function renewWard(m, st, dist) {
+    if (m.wardState !== 'cool' || m.state !== 'chase') return;
+    const a = m.profile.attacks.find((x) => x.needWard);
+    if (a && !(st.cools[a.id] > 0) && m.hp < m.maxHp * a.below && (!m.profile.landing || phaseOf(m, dist) === (a.phase ?? 'ground'))) m.wardTimer = 0;
+}
+
 // 影から出て、姿を見せる
 function reveal(m) { m.cloaked = m.untouchable = false; }
 
 // 影の中心: プレイヤーの背後。壁の中なら、壁の手前（プレイヤーに近いほう）へ寄せる
-function behindPlayer(m, player, colliders) {
+export function behindPlayer(m, player, colliders) {
     const a = player.angle ?? 0;
     for (const d of [SHADOW_BEHIND, SHADOW_BEHIND / 2]) {
         const x = player.x + Math.sin(a) * d, z = player.z + Math.cos(a) * d;
@@ -148,8 +162,8 @@ function phaseOf(m, dist) {
 // 次に出す攻撃を選ぶ（出せるものがなければ null）
 function choose(m, st, dist, toPlayer, waiting) {
     const phase = m.profile.landing ? phaseOf(m, dist) : undefined;
-    const usable = m.profile.attacks.filter((a) => !a.step && (phase === undefined || (a.phase ?? 'ground') === phase) && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === (st.seq ?? 0)));
-    const must = usable.find((a) => a.first && !st.used[a.id]);   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
+    const usable = m.profile.attacks.filter((a) => !a.step && (phase === undefined || (a.phase ?? 'ground') === phase) && !(waiting && !a.quick) && !(a.once && st.used[a.id]) && !(a.minions && (m.minionCountHook?.(m) ?? 0) + a.count > a.max) && !(a.kind === 'devour' && !(m.minionCountHook?.(m) > 0)) && !(st.cools[a.id] > 0) && !(a.needWard && m.wardState !== 'up') && !(a.revived && !m.revived) && (a.below == null || m.hp < m.maxHp * a.below) && (a.seq == null || a.seq === ((a.group ? st.seqs?.[a.group] : st.seq) ?? 0)));
+    const must = usable.find((a) => a.needWard || (a.first && !st.used[a.id]));   // 後半に入った合図の攻撃は、距離に関係なく、先に出す
     if (must) return must;
     const ready = usable.filter((a) => dist >= (a.min ?? 0) && dist <= a.range && (a.front == null || Math.cos(toPlayer - m.facing) >= Math.cos(a.front * Math.PI / 360)) && (a.back == null || -Math.cos(toPlayer - m.facing) >= Math.cos(a.back * Math.PI / 360)));
     return ready[Math.floor(Math.random() * ready.length)] ?? null;
@@ -197,7 +211,10 @@ function start(m, st, a, player, scene) {
     m.standY = m.profile.landing ? m.baseY : 0;   // 飛ぶ竜は、いまの高さのまま攻撃する
     st.cools[a.id] = a.cool * (m.enraged ? ENRAGE_COOL_SCALE : 1);
     st.again = !!a.repeat && m.hp < m.maxHp * a.repeat.below;
-    if (a.seq != null) st.seq = (a.seq + 1) % m.profile.attacks.filter((x) => x.seq != null).length;
+    if (a.seq != null) {
+        const n = (a.seq + 1) % m.profile.attacks.filter((x) => x.seq != null && x.group === a.group).length;
+        if (a.group) (st.seqs ??= {})[a.group] = n; else st.seq = n;
+    }
     if (a.kind === 'combo') {
         st.combo = { a, i: 0 };
         m.bossAttackHook?.(m, a, { x: m.x, z: m.z }, st.dir, 0);   // 名前を知らせる
@@ -234,6 +251,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.kind === 'devour') m.bossAttackHook?.(m, { ...a, phase: 'start' }, st.pos, st.dir, 0);
     if (a.shadow) m.bossNoteHook?.(m, 'shadow');
     if (a.kind === 'parry') m.bossNoteHook?.(m, 'parry');
+    if (a.needWard) m.bossNoteHook?.(m, 'needWard');
     if (!scene || a.kind === 'summon') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
@@ -245,7 +263,7 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.kind === 'rock') {
         mesh = makeHeld(a);   // 頭の上に、岩・斧・針・氷を持ち上げる（輪が出ないので、これが予告になる）
         mesh.rotation.y = Math.atan2(st.dir.x, st.dir.z);
-        mesh.position.set(m.x, m.floorY + m.baseScaleY + a.radius * (a.shape === 'knife' ? 2.7 : 0.6), m.z);   // ナイフは縦に長いので、頭に重ならない高さへ
+        mesh.position.set(m.x, m.floorY + (a.from ?? m.baseScaleY) + a.radius * (a.shape === 'knife' ? 2.7 : 0.6), m.z);   // ナイフは縦に長いので、頭に重ならない高さへ
     } else if (a.kind === 'line' || a.kind === 'charge' || a.kind === 'fan' || a.kind === 'parry') {
         const geo = a.kind === 'fan' || a.kind === 'parry' ? fanShape(a) : bandShape(a.width, a.kind === 'line' ? a.length : a.dash);
         mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: a.kind === 'parry' ? 0x38bdf8 : 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));

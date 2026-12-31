@@ -138,7 +138,7 @@ export function makeFallingArrows(radius, count = 9) {
     return out;
 }
 
-// 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）
+// 輪の中へ降ってくる物（enemies.json の attacks の fall）。矢・つらら（ホワイトドラゴン）・火球（レッドドラゴン）・光の柱（ゴールデンドラゴン）
 export function makeFalling(kind, radius) {
     if (kind === 'arrows') return makeFallingArrows(radius);
     const out = [], add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, 8); o.userData.fall = z; o.visible = false; out.push(o); };
@@ -147,6 +147,12 @@ export function makeFalling(kind, radius) {
             const t = i * 2.1, r = i ? radius * 0.6 : 0, h = i ? 1.7 : 2.6, geo = new THREE.ConeGeometry(h * 0.17, h, 6);
             geo.rotateX(-Math.PI / 2);   // 先が、下
             add(geo, new THREE.MeshLambertMaterial({ color: 0xc8f1ff, emissive: 0x2f8fd0, flatShading: true }), Math.cos(t) * r, Math.sin(t) * r, h / 2);
+        }
+    } else if (kind === 'light') {
+        for (let i = 0; i < 5; i++) for (const [r, color, opacity] of [[0.07, 0xffffff, 0.95], [0.16, 0xfde047, 0.4]]) {   // 細い柱を、輪に沿って 5 本。真ん中には落とさない（足元に落ちると、画面が真っ白になる）
+            const t = i * Math.PI * 0.4, geo = new THREE.CylinderGeometry(radius * r, radius * r, 7, 10, 1, true);
+            geo.rotateX(-Math.PI / 2);
+            add(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }), Math.cos(t) * radius * 0.75, Math.sin(t) * radius * 0.75, 3.5);
         }
     } else {
         add(new THREE.IcosahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }), 0, 0, 0.5);

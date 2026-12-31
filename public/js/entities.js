@@ -5,6 +5,7 @@ import { monsterStageMethods } from '/js/monster/monsterStages.js';
 import { monsterInitMethods } from '/js/monster/monsterInit.js';
 import { monsterSenseMethods } from '/js/monster/monsterSenses.js';
 import { monsterStatusMethods } from '/js/monster/monsterStatus.js';
+import { updateRevive } from '/js/monster/bossRevive.js';
 import { wardMethods } from '/js/monster/ward.js';
 import { rareSparkleMethods } from '/js/monster/rareSparkle.js';
 
@@ -165,6 +166,7 @@ export class Monster {
         if (!this.active) return;
 
         this.updateStatus(dt);
+        if (this.reviveT > 0) { updateRevive(this, dt); return; }
         this.updateWard(dt);   // バリア（js/monster/ward.js）
         this.updateSparkle(dt);   // レアのきらめき（js/monster/rareSparkle.js）
 

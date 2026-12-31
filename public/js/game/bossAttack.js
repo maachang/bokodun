@@ -66,8 +66,9 @@ export const bossAttackMethods = {
             if (a.breath) this.spawnBreath(pos, dir, a);
             else if (a.element === 'thunder') this.spawnThunder(pos, dir, a);
             else this.particles.spawnBurst(pos.x + dir.x * mid, (p.floorY ?? 0) + 0.3, pos.z + dir.z * mid, 0xef4444, 24, 5.0);
-            const hit = !p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders));
+            const before = p.hp, hit = !p.isFalling && inside(p.x - pos.x, p.z - pos.z, dir, a) && !((a.breath || a.element) && wallBetween(pos, p, this.colliders));
             if (hit) this.dealSlam(owner, a.mult, v(dir.x, dir.z), opt);
+            if (hit && a.drain) this.bossDrain(owner, a.drain, before - p.hp);
             if (a.pool) this.breathPool(owner, pos, dir, a);
             return hit;
         }
@@ -80,6 +81,7 @@ export const bossAttackMethods = {
         if (a.element === 'fire') this.spawnFlamePillar(pos, a.radius);
         if (a.fall === 'fireball') for (const o of spots) this.spawnFlamePillar(o, a.radius);
         if (a.fall === 'icicle') for (const o of spots) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + 0.5, o.z, 0x8fdcff, 14, 4);
+        if (a.fall === 'light') for (const o of spots) for (const y of [0.4, 1.8, 3.2]) this.particles.spawnBurst(o.x, (this.player.floorY ?? 0) + y, o.z, 0xfde68a, 8, 4);
         if (a.kind === 'stomp' && a.breath) this.spawnBreath(pos, dir, { ...a, arc: 360 });   // 吹雪: まわり全部
         if (a.rally) this.rallyMinions(owner, a.rally);
     },
@@ -100,14 +102,18 @@ export const bossAttackMethods = {
         if (!(heal > 0) || owner.hp <= 0) return;
         owner.hp += heal;
         this.particles.spawnBurst(owner.x, owner.floorY + 1.4, owner.z, 0xdc2626, 24, 3);
-        this.addPopup(`血を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
+        this.addPopup(`${owner.profile?.landing ? '命' : '血'}を吸われた！ 敵の HP +${heal}`, '#f87171', owner.x, owner.z);
     },
 
-    // 動きの知らせ: parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
+    // 動きの知らせ: parry=受け流しの構え / parryEnd=構えが、何も殴られずに終わった / stuck=武器が床に刺さった / miss=牙を外した（大きな隙ができる） / needWard=結界の力をためている / wardBroken=結界を破られて失敗した / revive=倒れたあと立ち上がる / shadow=背後に影が出た（前を向いていると、影が足元に隠れて見えにくいため、文字でも知らせる）
     bossNote(owner, what) {
         if (what === 'miss') this.addPopup('牙をよけた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'stuck') this.addPopup(owner.bossAtk?.atk?.miss?.note ?? `${owner.bossAtk?.atk?.miss?.weapon ?? '武器'}が床に刺さった！ 今だ！`, '#fde68a', owner.x, owner.z);
         else if (what === 'parry') this.addPopup('構えた！ 手を止めろ！', '#38bdf8', undefined, undefined, 1, 1000);
+        else if (what === 'needWard') this.addPopup('結界の力をためている！ 破れ！', '#fde047', undefined, undefined, 1, 1800);
+        else if (what === 'wardBroken') this.addPopup('結界を破って止めた！ 今だ！', '#fde68a', owner.x, owner.z);
+        else if (what === 'revive') { this.shakeCamera(0.2, 0.4); this.sound.playBigExplosion?.(); this.addPopup(owner.profile.revive.text, '#fbbf24', undefined, undefined, 1, 2000); }
+        else if (what === 'revived') { this.shakeCamera(0.25, 0.5); this.sound.playBigExplosion?.(); this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, 0xfbbf24, 40, 7); }
         else if (what === 'parryEnd') this.addPopup('構えが解けた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
@@ -167,7 +173,7 @@ export const bossAttackMethods = {
     // 岩投げ・斧投げ・毒針・氷のつぶて・投げナイフ: 投げる瞬間の、プレイヤーの方向へ、まっすぐ飛ぶ（途中で曲がらない）。壁・柱に当たると、砕ける
     throwBossRock(owner, a, dir, dist) {
         const dmg = Math.max(1, Math.floor(this.monsterAttackValue(owner) * a.mult));
-        const from = owner.floorY + owner.baseScaleY * 0.7, to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 || a.boomerang ? { hit: false } : null;
+        const from = owner.floorY + (a.from ?? owner.baseScaleY * 0.7), to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 || a.boomerang ? { hit: false } : null;
         for (let i = 0; i < n; i++) {   // count 個を、狙った向きを中心に、spread 度ずつ開く
             const t = Math.atan2(dir.x, dir.z) + (i - (n - 1) / 2) * (a.spread ?? 0) * Math.PI / 180;
             const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, regenDelay: a.regenDelay, homing: a.homing, life: a.life, boomerang: a.boomerang, volley, sourceMonster: owner });

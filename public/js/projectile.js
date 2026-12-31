@@ -2,11 +2,13 @@
 import * as THREE from '/js/three.module.js';
 import { buildLightning, buildArcs, makeThrown } from '/js/projectileShapes.js';
 
-// 竜の息の弾: 炎（レッドなど）・冷気（ホワイト）・毒（グリーン）。形と動きは同じで、色と、当たったときの知らせだけが違う
+// 竜の息の弾: 炎（レッドなど）・冷気（ホワイト）・毒（グリーン）・光（ゴールデン）・闇（ダーク）。形と動きは同じで、色と、当たったときの知らせだけが違う
 export const BREATH_SHOTS = {
     breath_fire: { color: 0xff6a00, trail: 0xffb347, shell: 0xff7a1a, core: 0xffe08a, name: '炎のブレス', text: '#fb923c' },
     breath_ice: { color: 0x67d4ff, trail: 0xc8f1ff, shell: 0x8fdcff, core: 0xffffff, name: '氷のブレス', text: '#7dd3fc' },
-    breath_venom: { color: 0x65a30d, trail: 0xa3e635, shell: 0x84cc16, core: 0xf0fdc4, name: '毒のブレス', text: '#a3e635' }
+    breath_venom: { color: 0x65a30d, trail: 0xa3e635, shell: 0x84cc16, core: 0xf0fdc4, name: '毒のブレス', text: '#a3e635' },
+    breath_holy: { color: 0xfde047, trail: 0xfef9c3, shell: 0xfacc15, core: 0xffffff, name: '聖なるブレス', text: '#fde68a' },
+    breath_dark: { color: 0x9333ea, trail: 0xc084fc, shell: 0x6b21a8, core: 0x1b0730, name: '闇のブレス', text: '#c084fc' }
 };
 
 export class Projectile {
