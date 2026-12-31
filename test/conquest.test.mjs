@@ -18,7 +18,7 @@ test('印の要る場所は、最終ダンジョン以外の、ボスのいる�
     const withBoss = fs.readdirSync('public/data/maps').filter((f) => !/^(w_|final_)/.test(f)).filter((f) => {
         const m = D(`maps/${f}`);
         return Object.entries(m.enemies ?? {}).some(([ch, id]) => enemies[id]?.boss && m.layout.some((r) => r.includes(ch)));
-    }).map((f) => f.replace('.json', ''));
+    }).map((f) => f.replace('.json', '')).filter((id) => id !== 'volcano_cave_b2');   // 火山の洞窟の続き（ダークドラゴン）。印は、1 階のレッドドラゴンだけで付く
     assert.deepEqual(Object.keys(SEAL).sort(), withBoss.sort());
     assert.equal(withBoss.length, 19);
 });

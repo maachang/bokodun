@@ -217,7 +217,8 @@ export const aiBehaviors = {
         if (this.profile?.landing && updateDragonLanding(this, t)) return;   // 竜のボス: ときどき急降下して、地上で戦う（dragonLanding.js）
         // Pattern 7: Flying Ranged Moth (Poison Moth)
         // Glides gracefully high in the air (Y: 1.5m ~ 2.2m), maintains medium distance, casts poison spores
-        if (dist < 20 && this.knockback.lengthSq() < 0.1) {
+        const hunt = this.state === 'chase' ? this.profile?.landing?.chase : null;   // 竜のボス: 気づいたあとは、離れても近づいてくる
+        if (dist < (hunt?.range ?? 20) && this.knockback.lengthSq() < 0.1) {
             // Slow majestic wing flap
             const flap = 1.0 + Math.sin(this.aiTimer * 7.0) * 0.18;
             this.sprite.scale.set(this.baseScaleX * flap, this.baseScaleY * (2.0 - flap), 1);
@@ -239,7 +240,7 @@ export const aiBehaviors = {
                 // Close in
                 targetX = dirX;
                 targetZ = dirZ;
-                moveSpeed = this.speed;
+                moveSpeed = this.speed * (hunt && dist > hunt.far ? hunt.speed : 1);
             } else {
                 // Circling / strafing orbit
                 const circleDir = (Math.sin(this.aiTimer * 0.8) > 0) ? 1 : -1;

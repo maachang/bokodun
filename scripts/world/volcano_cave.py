@@ -1,4 +1,4 @@
-"""火山の洞窟 1 階（`public/data/maps/volcano_cave.json`）を作る。
+"""火山の洞窟 1 階（`public/data/maps/volcano_cave.json`）を作る。地下 2 階は volcano_cave_b2.py。
 ユーザー決定 2026-12-14: 火山の洞窟は、入口＋小さな洞窟 1 階。続けて「洞窟の奥のボス」を選択（2026-12-14）: 溶岩の間の北にボス部屋を足し、レッドドラゴンを置く。
 形・敵・数値はすべて草案（仮）。動かして調整する。入口は 3-11（w_02_10）の火口の南の岩壁の扉（world_volcano.py）。
 使い方: python3 scripts/world/volcano_cave.py
@@ -43,6 +43,7 @@ g[6][28] = '^'
 g[3][16] = 'R'   # ボス: レッドドラゴン
 g[1][12] = 'C'; g[1][21] = 'C'   # ボス部屋の奥の宝箱 2 つ（仮）
 for x, y in ((12, 5), (21, 5)): g[y][x] = 'f'
+g[0][19] = 'D'   # ボス部屋の奥の扉 → 地下 2 階（ダークドラゴン。2026-12-31）
 
 layout = [''.join(r) for r in g]
 m = {
@@ -51,8 +52,9 @@ m = {
     'environment': {'floorType': 'ash', 'hasCeiling': True, 'ceilingTexture': 'cliffDark', 'footstep': 'cave',
                     'ambientLight': 0xa8643c, 'directionalLight': 0xffa060, 'fogColor': 0x3a1a0c, 'fogNear': 14, 'fogFar': 60,
                     'visibility': 0.7, 'skyColor': 0x2a1008},
-    'legend': {'1': 'cliff_volcanic_wall', 'L': 'lava', 'E': 'volcano_cave_exit', 'f': 'cave_torch', 'C': 'treasure_chest', 'F': 'fire_jet_trap', '^': 'spike_trap'},
+    'legend': {'1': 'cliff_volcanic_wall', 'L': 'lava', 'E': 'volcano_cave_exit', 'D': 'volcano_cave_inner_door', 'f': 'cave_torch', 'C': 'treasure_chest', 'F': 'fire_jet_trap', '^': 'spike_trap'},
     'enemies': {'s': 'salamander', 'g': 'iron_golem', 'k': 'cerberus', 'R': 'red_dragon'},
+    'links': {'19,0': {'nextMap': 'volcano_cave_b2', 'message': '地下 2 階へ降りる', 'spawn': {'x': 20, 'z': 31, 'angle': 0}}},
     'layout': layout,
 }
 json.dump(m, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

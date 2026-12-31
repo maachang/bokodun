@@ -855,6 +855,16 @@
     "message": "外に出る",
     "description": "ピラミッドの内側の出口"
   },
+  "volcano_cave_inner_door": {
+    "type": "door",
+    "texture": "door",
+    "frameTexture": "cliffDark",
+    "floorTexture": "cliffDark",
+    "ceilingTexture": "cliffDark",
+    "solid": true,
+    "interactionDistance": 2.2,
+    "description": "火山の洞窟の、階をつなぐ扉（1 階のボス部屋 ⇔ 地下 2 階）。行き先は map の links"
+  },
   "volcano_cave_exit": {
     "type": "door",
     "texture": "door",

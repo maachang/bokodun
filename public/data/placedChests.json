@@ -33,6 +33,7 @@
     "ice_cave": {"rank": "gold", "days": 7, "roll": true, "best": {"x": 12, "z": 1, "rank": "gold"}, "hidden": {"x": 10, "z": 16, "rank": "gold"}},
     "snow_tower": {"rank": "gold", "days": 14, "roll": true, "best": {"x": 17, "z": 2, "rank": "gold"}, "hidden": {"x": 10, "z": 19, "rank": "gold"}},
     "volcano_cave": {"rank": "gold", "days": 14, "roll": true, "best": {"x": 12, "z": 1, "rank": "gold"}},
+    "volcano_cave_b2": {"rank": "gold", "days": 14, "roll": true, "best": {"x": 13, "z": 2, "rank": "gold"}, "hidden": {"x": 3, "z": 15, "rank": "gold"}},
     "dragon_valley": {"rank": "gold", "days": 14, "roll": true, "best": {"x": 32, "z": 4, "rank": "gold"}},
     "mansion_chairman_e": {"rank": "wood", "days": 3},
     "mansion_chairman_e_2f": {"rank": "wood", "days": 3},

@@ -30,7 +30,8 @@ export const monsterSenseMethods = {
         const toPlayer = Math.atan2(dx, dz);
         // 飛ぶ敵: 上空から見下ろすので、壁や視野角に関係なく、感知距離（の 1.3 倍）に入れば気づく
         if (this.flying) {
-            if (dist <= range * 1.3 || (this.state === 'chase' && dist <= keepRange)) {
+            const far = this.profile?.landing?.chase.range ?? 0;   // 竜のボス: 気づいたあとは、暗い所でも、この距離まで見失わない（気づく距離は変えない）
+            if (dist <= range * 1.3 || (this.state === 'chase' && dist <= Math.max(keepRange, far))) {
                 this.state = 'chase'; this.lostTimer = 0;
                 if (this.landing?.state === 'ground' && this.profile.turn) this.turnToward(toPlayer, this.profile.turn, dt);   // 地上に降りた竜は、向きを変えるのが遅い（背後に回り込める）
                 else this.facing = toPlayer;

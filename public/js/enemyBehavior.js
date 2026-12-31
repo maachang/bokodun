@@ -17,7 +17,7 @@
 //     territory     { radius, mode, leash } 縄張り（guard=縄張りに入ると攻撃 / patrol=範囲を巡回、入ると攻撃 / roam=住民のようにうろつき、攻撃されたときだけ追う）
 //     shoot         { type, range, cooldown, speed, damage, mult } 遠距離攻撃（mult: 近接の攻撃（敵の攻撃のダイス）に対する威力の倍率。撃つたびに、攻撃を振って mult を掛ける。damage だけを指定すると、固定の威力。ダイスのない敵は、damage（attackPower × mult）を使う）
 //     turret        true で固定砲台（動かない・待ち伏せしない・ノックバックしない。向きだけプレイヤーへ回り、射程に入ると撃ち続ける）。能力 turret でも同じ
-//     landing       { first, every, range, windup, rise, dive, maxSpeed, stay, climb, strike } 飛ぶ竜のボス: ときどき急降下して、地上で戦う（false で、降りない）。strike: 急降下を、床の輪で予告する攻撃にする（monster/dragonLanding.js）
+//     landing       { first, every, range, windup, rise, dive, maxSpeed, stay, climb, chase, strike } 飛ぶ竜のボス: ときどき急降下して、地上で戦う（false で、降りない）。strike: 急降下を、床の輪で予告する攻撃にする（monster/dragonLanding.js）
 //     immune        魔法（弾・爆発）の、効かない属性の配列（fire / ice / holy / ... と、全属性を表す 'elemental'）。無属性（none）の魔法と、物理攻撃（剣・矢など）は、効く
 
 // 能力から決まる、遠距離攻撃の種類
@@ -172,11 +172,12 @@ function deriveAerial(def, p, id) {
 
 // 飛びながらブレスを吐く竜のボス: ときどき急降下して、しばらく地上で噛みつき、また飛ぶ（ずっと飛んでいると、近接が 1 度も届かないため。動きは monster/dragonLanding.js）
 //   first: 最初に降りるまで、every: 飛び立ってから次に降りるまで、range: 降り始める距離、windup / rise: 予備動作の時間と舞い上がる高さ、
+//   chase: 気づいたあとの追い方 { range: 近づき続け、見失わない距離, far: これより離れたら速く飛ぶ, speed: その倍率 }
 //   dive / maxSpeed: 急降下の時間と速さの上限、stay: 地上にいる時間、climb: 飛び立つ時間（秒。すべて仮）
 function deriveLanding(def, p) {
     if (p.aiType !== 'flying_ranged' || def.landing === false) return;
     if (def.landing || (def.boss && def.family === 'dragon')) {
-        p.landing = { first: 4, every: 8, range: 14, windup: 0.8, rise: 0.8, dive: 0.7, maxSpeed: 16, stay: 5, climb: 1.2, ...(def.landing || {}) };
+        p.landing = { first: 4, every: 8, range: 14, windup: 0.8, rise: 0.8, dive: 0.7, maxSpeed: 16, stay: 5, climb: 1.2, chase: { range: 40, far: 12, speed: 1.5 }, ...(def.landing || {}) };
     }
 }
 

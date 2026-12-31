@@ -31,7 +31,7 @@ test('置いてある宝箱の表: 箱のある全マップが載る（見本・
             assert.equal(RANKS.indexOf(p.best.rank), Math.min(4, RANKS.indexOf(p.rank) + 1), m.id);
         }
     }
-    assert.equal(n, 189);
+    assert.equal(n, 193);
     for (const r of RANKS) assert.ok(objects[`treasure_chest_${r}`]?.dropImage);
 });
 
@@ -73,7 +73,7 @@ test('ふつうの箱: 出入り・時間だけでは変わらない。最初に
     const other = game(100, 'lake_ruin'); other.characterCreatedAt = 'B'; assert.notEqual(other.look(), a, '冒険者ごとに違う');
 });
 
-test('ふつうの箱の抽選: 全 31 マップで、出る数・ランクの割合・位置が、決まりどおり', () => {
+test('ふつうの箱の抽選: 全 32 マップで、出る数・ランクの割合・位置が、決まりどおり', () => {
     const conf = read('placedChests.json').roll, R = ['wood', 'copper', 'iron', 'silver', 'gold'];
     let maps = 0, slots = 0, hidden = 0;
     const cnt = { near: {}, deep: {} }; let shown = 0, tries = 0, mimic = 0;
@@ -99,7 +99,7 @@ test('ふつうの箱の抽選: 全 31 マップで、出る数・ランクの�
         }
         if (n) assert.ok(places.size >= 15, `${id}: 位置 ${places.size} 通り`);
     }
-    assert.deepEqual([maps, hidden], [31, 21]);
+    assert.deepEqual([maps, hidden], [32, 22]);
     console.log('ふつうの箱', slots, JSON.stringify(cnt), shown / tries);
     assert.ok(Math.abs(shown / tries - 0.7) < 0.03);
     assert.ok(cnt.near.n / (cnt.near.n + cnt.deep.n) > 0.2, '手前にも出る');

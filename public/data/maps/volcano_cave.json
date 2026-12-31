@@ -26,6 +26,7 @@
   "1": "cliff_volcanic_wall",
   "L": "lava",
   "E": "volcano_cave_exit",
+  "D": "volcano_cave_inner_door",
   "f": "cave_torch",
   "C": "treasure_chest",
   "F": "fire_jet_trap",
@@ -37,8 +38,19 @@
   "k": "cerberus",
   "R": "red_dragon"
  },
+ "links": {
+  "19,0": {
+   "nextMap": "volcano_cave_b2",
+   "message": "地下 2 階へ降りる",
+   "spawn": {
+    "x": 20,
+    "z": 31,
+    "angle": 0
+   }
+  }
+ },
  "layout": [
-  "111111111111111111111111111111111111",
+  "1111111111111111111D1111111111111111",
   "111111111111C00000000C11000000000011",
   "11000000001100000000001100000000C011",
   "110C000000110000R00000110000g0000011",

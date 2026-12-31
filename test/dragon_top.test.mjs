@@ -122,3 +122,13 @@ test('立ち上がるのは、エンペラーだけ（ほかのボスは、能�
     assert.deepEqual(Object.keys(defs).filter((id) => defs[id].revive), ['dragon_emperor']);
     const m = new Monster('no_life_king', 0, 0, tex, { ...defs.no_life_king, id: 'no_life_king' }); assert.equal(m.takeDamage(1e6, { x: 0, z: 1 }), true);
 });
+
+test('竜のボス 6 体: 気づいたあとは、離れても近づいてくる。見失うのは 10 マス（40）より遠くで 4 秒。気づく距離は変わらない', () => {
+    for (const id of ['red_dragon', 'green_dragon', 'white_dragon', 'golden_dragon', 'dark_dragon', 'dragon_emperor']) {
+        const go = (z, state, sec) => { const m = new Monster(id, 0, 0, tex, { ...defs[id], id }); m.state = state; m.landing = { state: 'air', timer: 99, from: 0 }; m.profile.attacks = null; m.shootTimer = 99; for (let t = 0; t < sec; t += DT) m.update(DT, P(0, z), [], [], null, { add() {}, remove() {} }, 0.7); return m; };
+        const m = go(35, 'chase', 6); assert.equal(m.state, 'chase', id); assert.ok(m.z > m.speed * 1.4 * 5, `${id} ${m.z}`);
+        const far = go(45, 'chase', 5); assert.equal(far.state, 'unaware'); assert.ok(Math.abs(far.z) < 0.5, '遠すぎれば追わない');
+        assert.equal(go(12, 'unaware', 1).state, 'unaware');
+    }
+    const moth = new Monster('poison_moth', 0, 0, tex, { ...defs.poison_moth, id: 'poison_moth' }); assert.ok(!moth.profile.landing, '雑魚の飛ぶ敵は、これまでどおり');
+});
