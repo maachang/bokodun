@@ -60,6 +60,15 @@ test('断る: 罰はなく、間が空いたあと、別の依頼が来る。あ
     g.quest.done.push(...Object.keys(Q.directQuests).filter((x) => x !== id)); assert.equal(visit(g).qid, id, 'ほかになければ、断ったものが、また来る');
 });
 
+test('断り続けると、来られる依頼が全部 1 回ずつ来て、そのあと、前に断った順に、また来る', () => {
+    for (const rank of ['C', 'B', 'A', 'S']) {
+        const g = engine(rank, { quest: { current: null, done: Object.keys(Q.forcedQuests), events: ['clear_volcano_cave'] } }), seen = [], order = 'CBAS';
+        const all = Object.keys(Q.directQuests).filter((i) => order.indexOf(Q.directQuests[i].rank) <= order.indexOf(rank));
+        for (let i = 0; i < all.length * 2; i++) { const m = visit(g); seen.push(m.qid); pick(g, m, '断る'); g.now += Q.direct.restDays * 1440; }
+        assert.deepEqual([...seen.slice(0, all.length)].sort(), [...all].sort(), rank); assert.deepEqual(seen.slice(all.length), seen.slice(0, all.length), rank);
+    }
+});
+
 test('流れ（討伐）: 引き受ける → 話を聞く前は進まない → 話を聞く → 倒す → 報告。次まで間が空く', () => {
     const g = engine('C'); g.quest.done.push('direct_lion_letter');
     const m = visit(g); pick(g, m, '引き受ける');
@@ -80,7 +89,7 @@ test('流れ（使者）: 話を聞く前に届け先へ行っても進まない
 test('キャンセルできる（ランクは、2 つ下がらない）。期限切れは、通常の依頼と同じ', () => {
     const g = engine('B', { advContribution: 9000 }); pick(g, visit(g), '引き受ける'); const id = g.quest.current.id;
     assert.ok(g.guildChoices({ screen: 'top' }).some((c) => c.label === '依頼をキャンセルする'));
-    assert.equal(g.cancelQuest().ok, true); assert.equal(g.advRank, 'B'); assert.equal(g.quest.directLast, id);
+    assert.equal(g.cancelQuest().ok, true); assert.equal(g.advRank, 'B'); assert.deepEqual(g.quest.directSkip, [id]);
     g.acceptQuest(id); g.now = g.questTiming(g.quest.current, g.questDef(id)).hard + 1;
     assert.equal(g.questCheckExpire(), true); assert.equal(g.advRank, 'B'); assert.equal(g.quest.current, null); assert.equal(g.guildVisit('adventurer_guild'), null);
 });

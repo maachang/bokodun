@@ -3,7 +3,7 @@
 //   流れ: C ランク以上で、ほかの依頼を受けていないときに、冒険者ギルドの受付に話すと来る（強制依頼が先）→ 引き受ける・断る・あとで考える
 //        → 依頼主（meet）に、城・屋敷・神殿の中で会って話を聞く（強制依頼と同じ仕組み。js/game/forcedQuest.js）→ 討伐・調達・使者 → 冒険者ギルドの受付に報告。
 //   断っても、罰はない。キャンセル・期限切れは、通常の依頼と同じ（貢献度が下がるだけで、ランクの 2 段階下げはない）。
-//   状態: this.quest.directNext（次の直接依頼が来る、ゲーム内の分）・directLast（最後に断った・キャンセルした依頼。次は、なるべく別の依頼を出す）。
+//   状態: this.quest.directNext（次の直接依頼が来る、ゲーム内の分）・directSkip（断った・キャンセルした依頼の一覧。古い順。まだ断っていない依頼を、先に出す）。
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -19,21 +19,22 @@ export const directQuestMethods = {
         return qid ? { screen: 'direct', qid, index: 0 } : null;
     },
 
-    // いま来る直接依頼の ID（なければ null）。今のランク以下のうち、ランクの高いものから。needEvent（先に要る印。制覇の印など）がある依頼は、それが付くまで来ない。最後に断ったものは、ほかになければ出す
+    // いま来る直接依頼の ID（なければ null）。今のランク以下のうち、ランクの高いものから。needEvent（先に要る印。制覇の印など）がある依頼は、それが付くまで来ない。まだ断っていないものが先で、全部断っていれば、いちばん前に断ったものから、また出す
     nextDirectQuest() {
         const st = this.questState(), d = this.rankDefs?.(), Q = this.questDefs, all = Q?.directQuests;
         if (!all || !d || st.current || Math.floor(this.gameMinutes?.() ?? 0) < (st.directNext ?? 0)) return null;
         const idx = (r) => d.ranks.findIndex((x) => x.id === r), mine = idx(this.advRankId());
         if (mine < idx(Q.direct.minRank)) return null;
         const list = Object.keys(all).filter((id) => !st.done.includes(id) && idx(all[id].rank) <= mine && (!all[id].needEvent || (st.events ?? []).includes(all[id].needEvent))).sort((a, b) => idx(all[b].rank) - idx(all[a].rank));   // 同じランクは、定義の順
-        return list.find((id) => id !== st.directLast) ?? list[0] ?? null;
+        const skip = st.directSkip ?? [];
+        return list.find((id) => !skip.includes(id)) ?? skip.find((id) => list.includes(id)) ?? null;
     },
 
-    // 次の直接依頼までの間を空ける（達成・期限切れ・キャンセル・断ったとき）。skip: 次は、なるべく出さない依頼（断った・キャンセルした依頼）
+    // 次の直接依頼までの間を空ける（達成・期限切れ・キャンセル・断ったとき）。skip: 断った・キャンセルした依頼（一覧の最後に入れる）
     directRest(skip) {
         const st = this.questState();
         st.directNext = Math.floor(this.gameMinutes?.() ?? 0) + (this.questDefs?.direct?.restDays ?? 0) * 1440;
-        if (skip) st.directLast = skip; else delete st.directLast;
+        if (skip) st.directSkip = [...(st.directSkip ?? []).filter((id) => id !== skip), skip];
     },
 
     directChoices(m) {

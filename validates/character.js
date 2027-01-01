@@ -218,7 +218,7 @@ const sections = {
     },
     quest(v) {
         if (!isObj(v)) return 'quest: オブジェクトで指定してください';
-        const e = only(v, ['current', 'done', 'forcedNext', 'directNext', 'directLast', 'events'], 'quest'); if (e) return e;
+        const e = only(v, ['current', 'done', 'forcedNext', 'directNext', 'directLast', 'directSkip', 'events'], 'quest'); if (e) return e;
         const c = v.current;
         if (c !== null && c !== undefined) {   // 受注中は、同時に 1 つだけ
             if (!isObj(c) || only(c, ['id', 'acceptedAt', 'place', 'progress', 'met'], 'quest.current')) return 'quest.current: 形式が不正です';
@@ -230,7 +230,8 @@ const sections = {
         }
         if (v.forcedNext !== undefined && !isInt(v.forcedNext, 0, Number.MAX_SAFE_INTEGER)) return 'quest.forcedNext: 時刻が不正です';
         if (v.directNext !== undefined && !isInt(v.directNext, 0, Number.MAX_SAFE_INTEGER)) return 'quest.directNext: 時刻が不正です';   // 断れる直接依頼
-        if (v.directLast !== undefined && (typeof v.directLast !== 'string' || !KEY_PATTERN.test(v.directLast))) return 'quest.directLast: ID が不正です';
+        if (v.directLast !== undefined && (typeof v.directLast !== 'string' || !KEY_PATTERN.test(v.directLast))) return 'quest.directLast: ID が不正です';   // 前の形（最後に断った 1 件）
+        if (v.directSkip !== undefined && (!Array.isArray(v.directSkip) || v.directSkip.length > MAX_ENTRIES || !v.directSkip.every(x => typeof x === 'string' && KEY_PATTERN.test(x)))) return 'quest.directSkip: 断った依頼の ID が不正です';
         if (v.events !== undefined && (!Array.isArray(v.events) || v.events.length > MAX_ENTRIES || !v.events.every(x => typeof x === 'string' && KEY_PATTERN.test(x)))) return 'quest.events: 見たイベントの ID が不正です';
         if (v.done !== undefined && (!Array.isArray(v.done) || v.done.length > MAX_ENTRIES || !v.done.every(x => typeof x === 'string' && KEY_PATTERN.test(x)))) return 'quest.done: 達成済みの ID が不正です';
         return null;

@@ -146,15 +146,16 @@ test('強制依頼の保存: 依頼主に会ったか（met）と、次に来る
     assert.equal(check({ ...data.quest, current: { ...data.quest.current, met: 'yes' } }).valid, false);
 });
 
-test('直接依頼の保存: 次に来る時刻（directNext）と、最後に断った依頼（directLast）を保存し、読み込みで戻す。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
+test('直接依頼の保存: 次に来る時刻（directNext）と、断った依頼の一覧（directSkip）を保存し、読み込みで戻す。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
     const validate = require(validatePath), schema = require('../validates/character.js');
     const g = await engine(); g.questDefs = D('quests.json');
-    g.quest = { current: { id: 'direct_lich', acceptedAt: 10, place: 'ギルド', progress: 0, met: true }, done: [], directNext: 9000, directLast: 'direct_hydra' };
+    g.quest = { current: { id: 'direct_lich', acceptedAt: 10, place: 'ギルド', progress: 0, met: true }, done: [], directNext: 9000, directSkip: ['direct_hydra', 'direct_orc_king'] };
     const data = g.buildSaveData(), check = (quest) => validate.check({ name: 'テスト', status: 'confirmed', rev: 1, data: { ...data, quest } }, schema);
     assert.deepEqual(check(data.quest).errors ?? [], []);
     const g2 = await engine(); g2.questDefs = D('quests.json'); g2.applySaveData(data);
     assert.deepEqual(g2.questState(), g.quest);
-    assert.equal(check({ ...data.quest, directNext: -1 }).valid, false); assert.equal(check({ ...data.quest, directLast: '<x>' }).valid, false);
+    assert.equal(check({ ...data.quest, directNext: -1 }).valid, false); assert.equal(check({ ...data.quest, directSkip: ['<x>'] }).valid, false); assert.equal(check({ ...data.quest, directSkip: 'direct_hydra' }).valid, false); assert.equal(check({ ...data.quest, directLast: 'direct_hydra' }).valid, true, '前の形も受け付ける');
+    const g3 = await engine(); g3.questDefs = D('quests.json'); g3.applySaveData({ ...data, quest: { current: null, done: [], directNext: 9000, directLast: 'direct_hydra' } }); assert.deepEqual(g3.quest.directSkip, ['direct_hydra'], '前の形は、一覧に直して読む');
 });
 
 test('見たイベントの保存（quest.events。魔女の正体など）: 保存し、読み込みで戻す。サーバーの検証も通る', { skip: !hasValidate && 'validate.js が見つからない' }, async () => {
