@@ -7,6 +7,7 @@
  },
  "rules": [
   {"id": ["ship_raid", "ship_kraken"], "track": "coast"},
+  {"id": ["coach_raid"], "track": "forest"},
   {
    "id": [
     "w_12_02",

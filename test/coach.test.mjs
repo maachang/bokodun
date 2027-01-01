@@ -13,7 +13,7 @@ const stops = Object.entries(shops).filter(([, s]) => s.coach), town = (id) => r
 function mk(events = [], gold = 300, shopId = 'coach_d') {
     const log = [], g = Object.assign(Object.create(GameEngine.prototype), {
         shops, currentMapId: shops[shopId].coach, quest: { current: null, done: [], events }, player: { gold }, sound: { playCarriage: () => log.push('音') }, shopMenu: { shopId, screen: 'top', index: 0, note: '' },
-        closeShopMenu() { this.shopMenu = null; }, playTravelEvent(ev, go) { assert.ok(fs.existsSync(path.join(process.cwd(), 'public', ev.image)), ev.image); log.push(ev.caption); go(); }, enterMap(id, link) { log.push([id, link.spawn]); } });
+        rollCoachRaid: () => false, closeShopMenu() { this.shopMenu = null; }, playTravelEvent(ev, go) { assert.ok(fs.existsSync(path.join(process.cwd(), 'public', ev.image)), ev.image); log.push(ev.caption); go(); }, enterMap(id, link) { log.push([id, link.spawn]); } });
     return Object.assign(g, { log });
 }
 const pick = (g, re) => g.shopMenuChoices().find((c) => re.test(c.label)).act();

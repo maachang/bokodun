@@ -30,7 +30,8 @@ export const coachMethods = {
         p.gold = gold - route.price;
         this.closeShopMenu();
         this.sound?.playCarriage?.();
-        this.playTravelEvent({ ...BOARD, caption: `${shop.place} → ${route.name}` }, () => this.playTravelEvent(ROAD, () => this.enterMap(route.nextMap, { spawn: route.spawn })));
+        const raid = this.rollCoachRaid?.(), go = () => (raid ? this.startCoachRaid(route) : this.playTravelEvent(ROAD, () => this.enterMap(route.nextMap, { spawn: route.spawn })));   // 山賊の襲撃（js/game/coachRaid.js）
+        this.playTravelEvent({ ...BOARD, caption: `${shop.place} → ${route.name}` }, go);
         return '';
     }
 };

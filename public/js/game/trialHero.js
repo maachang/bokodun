@@ -36,7 +36,7 @@ export const trialHeroMethods = {
         await this.loadTrialDefs(); await this.loadDeepDefs();
         const p = this.player;
         if (!this.trialDefs.jobs[id]) return { ok: false, message: 'この職業は、試せません' };
-        if (p.dying || p.isFalling || this.nav.busy || this.shipRaid) return { ok: false, message: '今は、入れ替えられません' };
+        if (p.dying || p.isFalling || this.nav.busy || this.shipRaid || this.coachRaid) return { ok: false, message: '今は、入れ替えられません' };
         if (!this.trial) {
             const ts = this.currentTileSize || 4;
             this.stashDrops(this.currentMapId);   // 足元の落とし物は、元の冒険者の分として覚えておく
