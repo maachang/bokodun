@@ -15,24 +15,25 @@ export const conquestMethods = {
 
     // 敵を倒したときに呼ぶ。その場所のボスが残っていなければ、制覇の印を付ける。付けたら true
     conquestOnKill(m) {
-        this.featOnKill(m);
+        const feat = this.featOnKill(m);
         const F = this.deepDefs?.final, last = !!F && this.currentMapId === F.fixed[F.floors].map, name = last ? F.name : F?.seal?.[this.currentMapId], st = this.questState(), mark = markOf(this.currentMapId);
         if (!name || !m.isBoss || (st.events ?? []).includes(mark)) return false;
         if ((this.monsters ?? []).some((o) => o !== m && o.isBoss && o.active !== false && o.hp > 0)) return false;
         st.events = [...(st.events ?? []), mark];
         if (last) return true;   // 最下層: このあと、エンディング（js/game/ending.js の updateEnding）
         const v = this.conquestView();
-        this.conquestSay(1500, `「${name}」を制覇！　制覇の印 ${v.have} / ${v.need}`, '#fbbf24');
-        if (!v.left.length) this.conquestSay(4000, 'すべての印がそろった。北の雪山の奥で、封印が解けた', '#a78bfa');
+        this.conquestSay(feat ? 3000 : 1500, `「${name}」を制覇！　制覇の印 ${v.have} / ${v.need}`, '#fbbf24');   // 討伐の証と同時なら、証のあとに出す
+        if (!v.left.length) this.conquestSay(feat ? 5000 : 4000, 'すべての印がそろった。北の雪山の奥で、封印が解けた', '#a78bfa');
         return true;
     },
 
-    // 討伐の証: 決めた場所で、決めた敵を倒すと、1 回だけ付く（依頼を受けていなくても付く）
+    // 討伐の証: 決めた場所で、決めた敵を倒すと、1 回だけ付く（依頼を受けていなくても付く）。付けたら true
     featOnKill(m) {
         const f = this.deepDefs?.final?.feats?.[m.type], st = this.questState(), mark = featOf(m.type);
-        if (!f || f.map !== this.currentMapId || (st.events ?? []).includes(mark)) return;
+        if (!f || f.map !== this.currentMapId || (st.events ?? []).includes(mark)) return false;
         st.events = [...(st.events ?? []), mark];
         this.conquestSay(1500, `${f.say}　「${f.name}」を得た`, '#fbbf24');
+        return true;
     },
 
     // 少し遅らせて知らせる（倒した直後の、経験値・宝箱の表示と重ならないように）

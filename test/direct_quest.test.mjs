@@ -62,7 +62,7 @@ test('断る: 罰はなく、間が空いたあと、別の依頼が来る。あ
 
 test('断り続けると、来られる依頼が全部 1 回ずつ来て、そのあと、前に断った順に、また来る', () => {
     for (const rank of ['C', 'B', 'A', 'S']) {
-        const g = engine(rank, { quest: { current: null, done: Object.keys(Q.forcedQuests), events: ['clear_volcano_cave'] } }), seen = [], order = 'CBAS';
+        const g = engine(rank, { quest: { current: null, done: Object.keys(Q.forcedQuests), events: ['clear_volcano_cave', 'feat_golden_dragon'] } }), seen = [], order = 'CBAS';
         const all = Object.keys(Q.directQuests).filter((i) => order.indexOf(Q.directQuests[i].rank) <= order.indexOf(rank));
         for (let i = 0; i < all.length * 2; i++) { const m = visit(g); seen.push(m.qid); pick(g, m, '断る'); g.now += Q.direct.restDays * 1440; }
         assert.deepEqual([...seen.slice(0, all.length)].sort(), [...all].sort(), rank); assert.deepEqual(seen.slice(all.length), seen.slice(0, all.length), rank);
@@ -100,4 +100,17 @@ test('ダークドラゴンの依頼: 火山の洞窟の制覇の印が付くま
     const g = at('S', ['clear_volcano_cave']), m = visit(g); assert.equal(m.qid, id); pick(g, m, '引き受ける');
     goto(g, g.questDef(id).meet); g.onEnemyDefeated({ type: 'dark_dragon', exp: 0 }); assert.equal(g.reportQuest().ok, true); assert.equal(g.player.gold, 70000);
     assert.equal(Q.directQuests[id].needEvent, 'clear_volcano_cave'); assert.ok(J('public/data/deepDungeons.json').final.seal.volcano_cave);
+});
+
+test('竜の谷の 2 件: ゴールデンドラゴンは S ランクで来る。ドラゴンエンペラーは、ゴールデンドラゴンを倒した証が付いてから来る', () => {
+    const G = 'direct_golden_dragon', E = 'direct_dragon_emperor', rest = Object.keys(Q.directQuests).filter((x) => x !== G && x !== E);
+    const at = (rank, done, events) => engine(rank, { currentMapId: 'x', deepDefs: J('public/data/deepDungeons.json'), conquestSay() {}, conquestOnKill: GameEngine.prototype.conquestOnKill, quest: { current: null, done: [...Object.keys(Q.forcedQuests), ...rest, ...done], events } });
+    assert.equal(at('A', [], ['feat_golden_dragon']).guildVisit('adventurer_guild'), null, 'S だけ');
+    assert.equal(at('S', [G], ['clear_volcano_cave']).guildVisit('adventurer_guild'), null, '証がなければ来ない');
+    const g = at('S', [], []);
+    for (const [id, enemy] of [[G, 'golden_dragon'], [E, 'dragon_emperor']]) {
+        g.now += Q.direct.restDays * 1440; const m = visit(g), gold = g.player.gold; assert.equal(m.qid, id); pick(g, m, '引き受ける');
+        goto(g, g.questDef(id).meet); g.currentMapId = 'dragon_valley'; g.onEnemyDefeated({ type: enemy, exp: 0 });
+        assert.equal(g.reportQuest().ok, true); assert.equal(g.player.gold - gold, Q.directQuests[id].reward.gold); assert.ok(g.quest.events.includes(`feat_${enemy}`));
+    }
 });

@@ -49,7 +49,16 @@ test('黒竜討伐の証: 火山の洞窟の地下 2 階でダークドラゴン
     g.onEnemyDefeated(k); assert.deepEqual(g.quest.events, ['feat_dark_dragon']); assert.match(g.log.at(-1), /黒き竜を討ち取った/); assert.match(g.conquestNote(), /0 \/ 19.*黒竜討伐の証/);
     g.onEnemyDefeated(k); assert.equal(g.quest.events.length, 1); assert.equal(g.log.length, 1);
     const o = engine({ currentMapId: 'dragon_valley', monsters: [k, boss({ hp: 9 })] }); o.onEnemyDefeated(k); assert.equal(o.quest.events, undefined, 'ほかの場所では付かない');
-    for (const [id, f] of Object.entries(defs.final.feats)) assert.ok(Object.values(D(`maps/${f.map}.json`).enemies).includes(id) && !SEAL[f.map], id);
+    for (const [id, f] of Object.entries(defs.final.feats)) assert.ok(Object.values(D(`maps/${f.map}.json`).enemies).includes(id), id);
+});
+
+test('金竜・竜帝討伐の証: 竜の谷で倒すと、1 体ごとに付く。制覇の印は、3 体を全部倒したときだけで、知らせは証のあとに出る', () => {
+    const e = boss({ type: 'earth_dragon', hp: 9 }), k = boss({ type: 'golden_dragon', hp: 9 }), m = boss({ type: 'dragon_emperor', hp: 9 }), says = [];
+    const g = engine({ currentMapId: 'dragon_valley', monsters: [e, k, m], conquestSay: (ms, s) => says.push([ms, s]) }), kill = (o) => { o.hp = 0; g.onEnemyDefeated(o); };
+    kill(k); assert.deepEqual(g.quest.events, ['feat_golden_dragon']); assert.match(g.conquestNote(), /0 \/ 19.*金竜討伐の証/); assert.doesNotMatch(g.conquestNote(), /竜帝/);
+    kill(e); assert.equal(g.quest.events.length, 1, 'アースドラゴンの証はない');
+    kill(m); assert.deepEqual(g.quest.events, ['feat_golden_dragon', 'feat_dragon_emperor', 'clear_dragon_valley']);
+    const [a, b] = says.slice(-2); assert.match(a[1], /竜帝討伐の証/); assert.match(b[1], /竜の谷.*1 \/ 19/); assert.ok(b[0] >= a[0] + 800, '知らせが重ならない');
 });
 
 test('印は、保存データの決まり（ID の形・項目）に合う', async () => {
