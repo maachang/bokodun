@@ -127,8 +127,8 @@ test('アースドラゴンの依頼: S ランクで、ほかの条件なしに�
     assert.ok(Object.values(J('public/data/maps/dragon_valley.json').enemies).includes('earth_dragon'));
 });
 
-test('報酬の装備: 直接依頼は、売値の下限を付けて選ぶ。強制依頼には付けない', () => {
+test('報酬の装備: 直接依頼も強制依頼も、それぞれの売値の下限を付けて選ぶ', () => {
     const got = [], g = engine('B', { giveChestGear: (r, rnd, min) => { got.push([r, min]); return ''; } });
     g.forcedRewardGear(g.questDef('direct_kraken_escort')); g.forcedRewardGear(g.questDef('forced_bandit_fort'));
-    assert.deepEqual(got, [['', Q.direct.gearMinSell], ['', 0]]); assert.ok(Q.direct.gearMinSell > 0);
+    assert.deepEqual(got, [['', Q.direct.gearMinSell], ['', Q.forced.gearMinSell]]); assert.ok(Q.direct.gearMinSell > 0 && Q.forced.gearMinSell > 0);
 });
