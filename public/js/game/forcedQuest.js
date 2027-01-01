@@ -61,6 +61,8 @@ export const forcedQuestMethods = {
     // 報酬の装備・アクセサリ 1 つ（宝箱と同じ配り方。js/game/enemyChest.js。持っていれば、お金になる）。安い武器・防具は除く（quests.json の forced・direct の gearMinSell）
     forcedRewardGear(def) {
         if (def.reward?.gear === undefined) return '';
+        const spell = this.giveQuestSpell?.(def);   // 魔法職は、装備の代わりに魔法（js/game/questSpell.js）
+        if (spell) return spell;
         const direct = Object.values(this.questDefs?.directQuests ?? {}).includes(def);
         return this.giveChestGear(def.reward.gear, Math.random, this.questDefs[direct ? 'direct' : 'forced']?.gearMinSell);
     },

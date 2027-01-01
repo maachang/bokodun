@@ -1009,6 +1009,17 @@
     "forced_red_dragon": {"name": "火山の赤き竜", "rank": "S", "client": "グリーン王国の王", "place": "火山の洞窟", "detail": "火山の洞窟のレッドドラゴンを倒し、ギルドの受付に報告する。〔文章・数値は仮〕", "meet": {"npc": "king_d", "map": "castle", "label": "グリーン王国の王城で、王の話を聞く", "talk": "火山の竜、レッドドラゴンが動きだした。国々の王が、そなたの名を挙げた。頼めるのは、そなただけじゃ。"}, "objective": {"type": "defeat", "enemy": "red_dragon", "count": 1, "label": "レッドドラゴンを倒す"}, "reward": {"gold": 80000, "items": {"high_potion": 5, "revive_potion": 5}, "gear": "SS"}},
     "forced_white_dragon": {"name": "氷結の白き竜", "rank": "S", "client": "グリーン王国の王", "place": "氷結の洞", "detail": "氷結の洞のホワイトドラゴンを倒し、ギルドの受付に報告する。〔文章・数値は仮〕", "meet": {"npc": "king_d", "map": "castle", "label": "グリーン王国の王城で、王の話を聞く", "talk": "氷結の洞のホワイトドラゴンが、北の街道を凍らせておる。このままでは、北の民が冬を越せぬ。討伐を頼む。"}, "objective": {"type": "defeat", "enemy": "white_dragon", "count": 1, "label": "ホワイトドラゴンを倒す"}, "reward": {"gold": 80000, "items": {"high_potion": 5, "revive_potion": 5}, "gear": "SS"}}
   },
+  "spellReward": {
+    "_note": "魔法職の、依頼の報酬（今までの「装備 1 つ」の代わり。2027-01-01。js/game/questSpell.js）。reward.gear が空（C・B）の強制依頼・直接依頼で、報告したときの第一職業の表から、まだ覚えていない魔法を 1 つ渡す。B の依頼は C の魔法も候補。全部覚えていれば、持っていない B のアクセサリ。ここにない職業は、装備のまま。割り当ては仮",
+    "ranks": ["C", "B"],
+    "jobs": {
+      "sorcerer": {"C": ["air_cutter"], "B": ["thunder_bolt", "ice_javelin"]},
+      "wizard": {"C": ["air_cutter"], "B": ["thunderfall", "flare"]},
+      "priest": {"C": ["turn_undead"], "B": ["purification"]},
+      "bishop": {"C": ["turn_undead"], "B": ["purification", "holy"]},
+      "mystic": {"C": ["air_cutter", "turn_undead"], "B": ["thunderfall", "flare", "purification", "holy"]}
+    }
+  },
   "direct": {"_note": "断れる直接依頼（名指しの依頼。docs/guild-economy-spec.md 3 章。js/game/directQuest.js）。minRank: 来るようになる冒険者ランク（ユーザー決定）、restDays: 達成・キャンセル・断ったあと、次が来るまでのゲーム内の日数、color: 金色。依頼は directQuests（形は forcedQuests と同じ。meet の依頼主に、先に会う。needEvent: この印〔quest.events〕が付くまで来ない）。数値・色・文章・報酬は草案・仮（2026-12-26）。gearMinSell: 報酬の gear が空（C・B）のとき、売値がこの額より安い武器・防具は選ばない（2027-01-01。仮）", "minRank": "C", "restDays": 2, "gearMinSell": 100, "color": "#fbbf24"},
   "directQuests": {
     "direct_lion_letter": {"name": "獣王の親書", "rank": "C", "client": "獣王", "place": "ライアン獣王国〜デイラミ精霊国", "detail": "獣王の親書を、デイラミ精霊国の女王に届け、ギルドの受付に報告する。〔文章・数値は仮〕", "meet": {"npc": "lion_king", "map": "castle_f", "label": "ライアン獣王国の獣王の城で、獣王の話を聞く", "talk": "エルフの女王に、我が親書を届けてほしい。兵を行かせれば、森が騒ぐ。名のある冒険者が、ちょうどよいのだ。"}, "objective": {"type": "visit", "npc": "elf_queen", "map": "castle_g", "talk": "獣王からの親書ですね。……ふふ、あの方らしい、力強い字です。確かに、受け取りました。", "label": "デイラミ精霊国の女王の城で、女王に親書を渡す"}, "reward": {"gold": 3600, "items": {"high_potion": 2}, "gear": ""}},
