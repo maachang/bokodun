@@ -380,7 +380,8 @@ test('個性（能力から自動）: 状態異常・盾持ち・召喚・瞬間
     assert.ok(pf('hobgoblin_female').inflict.some(f => f.type === 'slow'), '鈍足');
     assert.ok(pf('vampire').lifesteal > 0, '生命力を吸う');
     assert.ok(pf('stone_golem').guard && pf('guard_elite').guard && pf('snapping_turtle').guard, '盾持ち');
-    assert.equal(pf('slime_emperor').summon.type, 'slime');
+    assert.equal(pf('arch_demon').summon.type, 'lesser_demon');
+    assert.ok(!pf('slime_emperor').summon && pf('slime_emperor').attacks.some(a => a.kind === 'summon'), 'スライムエンペラーは、専用の攻撃で呼ぶ');
     assert.ok(!pf('ant_queen').summon && pf('ant_queen').attacks.some(a => a.eggs), 'アント女王は、卵を産む');
     assert.ok(!pf('goblin_king').summon && pf('goblin_king').attacks.some(a => a.kind === 'summon'), 'ゴブリンキングは、専用の攻撃で呼ぶ');
     assert.ok(pf('archmage').blink && pf('wraith').blink, '瞬間移動');
@@ -413,15 +414,15 @@ test('盾持ち: 正面からの近接・矢は防ぐ（ダメージ 1/4）。�
 
 test('召喚: 追跡中に、一定の間隔で、仲間を呼ぶ（最大数まで）', async () => {
     const { Monster } = await load();
-    const m = new Monster('slime_emperor', 0, 0, tex, { ...defs.slime_emperor, id: 'slime_emperor' });
+    const m = new Monster('arch_demon', 0, 0, tex, { ...defs.arch_demon, id: 'arch_demon' });
     m.state = 'chase'; m.summonTimer = 0; m.speed = 0;
     const calls = [];
     m.summonHook = (owner, type, max) => calls.push([type, max]);
     for (let t = 0; t < 30; t += 0.05) m.update(0.05, P(8, 0), [], [], null, null, 1.0);
     assert.ok(calls.length >= 2, `30 秒で ${calls.length} 回呼ぶ`);
-    assert.equal(calls[0][0], 'slime');
+    assert.equal(calls[0][0], 'lesser_demon');
     assert.ok(calls[0][1] >= 2);
-    const idle = new Monster('slime_emperor', 0, 0, tex, { ...defs.slime_emperor, id: 'slime_emperor' });
+    const idle = new Monster('arch_demon', 0, 0, tex, { ...defs.arch_demon, id: 'arch_demon' });
     const c2 = []; idle.summonHook = (...a) => c2.push(a); idle.summonTimer = 0;
     for (let t = 0; t < 5; t += 0.05) idle.update(0.05, P(80, 0), [], [], null, null, 1.0);
     assert.equal(c2.length, 0, '気づいていない間は、呼ばない');

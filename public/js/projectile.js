@@ -131,6 +131,7 @@ export class Projectile {
             if (this.shape === 'trident') { this.color = 0xd5dce6; this.trailColor = 0xf97316; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'helm') { this.color = 0x38bdf8; this.trailColor = 0x60a5fa; }
             if (this.shape === 'dark') { this.color = 0x9333ea; this.trailColor = 0x7e22ce; }
+            if (this.shape === 'slime') { this.color = 0x3b9bff; this.trailColor = 0x93c5fd; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
             if (this.shape === 'orb') { this.color = 0xa855f7; this.trailColor = 0xd8b4fe; }
             if (this.shape === 'ice') { this.color = 0x8fdcff; this.trailColor = 0xc8f1ff; this.noSpin = true; this.mesh.rotation.y = Math.atan2(this.dirX, this.dirZ); }
         } else {

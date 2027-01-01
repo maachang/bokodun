@@ -251,6 +251,19 @@ export function makeOrb(size) {
     return orb;
 }
 
+// 粘液の弾（スライムエンペラー）: 青い、いびつなしずく。後ろに、小さなしずくが付く
+export function makeSlimeBall(size) {
+    const mat = new THREE.MeshLambertMaterial({ color: 0x3b9bff, emissive: 0x0f4fa8, transparent: true, opacity: 0.9 });
+    const geo = new THREE.SphereGeometry(size, 10, 8);
+    geo.scale(1.1, 0.9, 1.1);
+    const ball = new THREE.Mesh(geo, mat);
+    for (const [x, y, z, r] of [[0.3, 0.45, 0.45, 0.3], [-0.55, -0.2, -0.9, 0.5], [0.45, 0.25, -1.1, 0.35]]) {
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(size * r, 8, 6), z > 0 ? new THREE.MeshBasicMaterial({ color: 0xe0f2ff }) : mat);
+        drop.position.set(x * size, y * size, z * size); ball.add(drop);
+    }
+    return ball;
+}
+
 // 闇弾（リッチ）: 黒紫の大きな玉。暗い芯を、紫の光と、とげが包む
 export function makeDark(size) {
     const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(size * 0.7, 1), new THREE.MeshBasicMaterial({ color: 0x1b0730 }));
@@ -279,7 +292,7 @@ export function makeHelm(size) {
 }
 
 // ボスが投げる物（enemies.json の attacks の shape。なければ岩）
-const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade, knife: makeKnife, trident: makeTrident };
+const THROWN = { axe: makeAxe, needle: makeNeedle, ice: makeIce, orb: makeOrb, dark: makeDark, helm: makeHelm, blood: makeBloodBlade, knife: makeKnife, trident: makeTrident, slime: makeSlimeBall };
 export const makeThrown = (shape, radius) => (THROWN[shape] ?? makeRock)(radius);
 
 // 投げる前に、頭の上に掲げる物。count 個を横に並べる。針は、先を斜め上へ向ける（まっすぐ向けると、正面からは点に見える）

@@ -29,15 +29,18 @@
 //   rays: { n, gap }（line だけ。五つ首の炎）: 同じ帯を、gap 度ずつ開いて n 本、扇の形に出す（帯と帯の間は、安全）
 //   fall: 'hands'（床から出る骨の手）・'bottle_poison'・'bottle_fire'・'bottle_ice'（ボスの手元から飛んでくる薬の瓶）/ inflict は、一覧（配列）にもできる
 //   pull（stomp だけ。デーモンロードの奈落の引力）: 予備動作の間、プレイヤーを、この速さ（毎秒）で引き寄せる。動かすのは、ゲーム側（bossPullHook）。miss を付けると、範囲の外へ逃げられたとき、大きな隙
+//   leap: true（slam だけ。スライムエンペラーののしかかり）: 予備動作の終わりに、輪の中心へ跳んで、落ちる（js/monster/bossLeapSplit.js） / flat: 隙の間、体が潰れて広がる
+//     split（分裂。1 回だけ）: pieces { type, count, scale } に分かれて、t 秒、姿を消す（攻撃も受けない）。全部倒すと failRest 秒の隙（failVulnerable 倍）。残すと、1 体につき最大 HP の heal 倍を回復して戻る（js/game/bossSplit.js）
 //   below: HP がこの割合より少ないときだけ使う / first: 使えるようになったら、次の攻撃で、必ず 1 回使う
 //   数値は enemies.json の attacks（docs/enemy-spec.md「ボスの専用の攻撃」。すべて仮）。当てる処理は、ゲーム側（js/game/bossAttack.js）が bossAttackHook に入れる
 import * as THREE from '/js/three.module.js';
 import { makeHeld, makeFalling, makeBottle, makeVortex } from '/js/projectileShapes.js';
 import { startGuard, updateGuard } from '/js/monster/bossParry.js';
+import { leapSpot, leapMove, startSplit, updateSplit } from '/js/monster/bossLeapSplit.js';
 
 export const ATTACK_GAP = 1.5;          // 攻撃が終わってから、次の攻撃を始めるまでの、最低の間（秒）
 const SHADOW_HIDE = 0.25, SHADOW_BEHIND = 1;   // 影渡り: 予備動作を始めてから、姿を消すまでの秒・影の中心の、背後への距離
-const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry', 'drink']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
+const FOLLOW = new Set(['stomp', 'rock', 'charge', 'summon', 'fan', 'line', 'devour', 'doom', 'parry', 'drink', 'split']);   // 予告が、ボスに付いて動く攻撃（扇・帯は、向きは変えない。場所を固定すると、殴って押しただけで、背後に回った扱いになる）
 export const BREATH_COLORS = { holy: { orb: [0xffffff, 0xfde047], puff: [0xfffbeb, 0xfde68a, 0xfacc15] }, fire: { orb: [0xfff1a8, 0xff7a1a], puff: [0xff4d00, 0xff8a1f, 0xffc14d] }, poison: { orb: [0xf0fdc4, 0x65a30d], puff: [0xa3e635, 0x65a30d, 0x4d7c0f] }, ice: { orb: [0xffffff, 0x67d4ff], puff: [0xe0f7ff, 0x8fdcff, 0x4fb3f0] }, thunder: { orb: [0xffffff, 0xfacc15], puff: [0xfffbd0, 0xfde047, 0xfacc15] }, dark: { orb: [0xe9d5ff, 0x7e22ce], puff: [0xc084fc, 0x9333ea, 0x581c87] } };   // 口元・頭の上にたまる玉（芯・まわり）と、粒の色
 export const ENRAGE_COOL_SCALE = 0.7;   // 怒り（HP が半分未満）のときの、同じ攻撃を次に使うまでの時間の倍率。予備動作は短くしない
 
@@ -72,6 +75,7 @@ export function updateBossAttack(m, t) {
         if (a.kind === 'charge' && st.timer > a.lock) { st.dir = { x: dirX, z: dirZ }; m.facing = Math.atan2(dirX, dirZ); }   // 突進は、走り出す少し前まで、狙い続ける
         if (a.shadow && st.windup - st.timer > SHADOW_HIDE) m.cloaked = m.untouchable = true;   // 影に沈む
         if (FOLLOW.has(a.kind)) st.pos = { x: m.x, z: m.z };
+        if (a.leap) leapMove(m, st);
         if (a.pull) m.bossPullHook?.(m, a, dt);
         if (m.slamMesh && FOLLOW.has(a.kind)) {
             m.slamMesh.position.x = m.x; m.slamMesh.position.z = m.z;
@@ -90,6 +94,7 @@ export function updateBossAttack(m, t) {
             m.bossNoteHook?.(m, 'wardBroken');
             rest(m, st, a.needWard.rest, a.needWard.vulnerable);
         } else if (st.timer <= 0 && a.kind === 'parry') startGuard(st, a);
+        else if (st.timer <= 0 && a.kind === 'split') startSplit(m, st, a);
         else if (st.timer <= 0) {
             m.clearSlam();
             if (a.shadow) { reveal(m); m.x = st.pos.x; m.z = st.pos.z; m.facing = Math.atan2(player.x - m.x, player.z - m.z); }
@@ -101,6 +106,9 @@ export function updateBossAttack(m, t) {
         }
     } else if (st.state === 'dash') {
         dash(m, st, a, t);
+    } else if (st.state === 'split') {
+        const end = updateSplit(m, st, a);
+        if (end) rest(m, st, end.sec, end.vulnerable);
     } else if (st.state === 'guard') {
         pose(m, a, 0);
         const end = updateGuard(m, st, a, { x: dirX, z: dirZ }, dist);
@@ -108,7 +116,7 @@ export function updateBossAttack(m, t) {
     } else {
         if (m.thrown?.active) st.timer = Math.max(st.timer, a.rest);   // 投げた物が戻るまで、動けない
         m.baseY = m.standY ?? 0;
-        m.sprite.scale.set(m.baseScaleX * 1.05, m.baseScaleY * 0.92, 1);   // 隙: うなだれる
+        m.sprite.scale.set(m.baseScaleX * (a?.flat ? 1.35 : 1.05), m.baseScaleY * (a?.flat ? 0.6 : 0.92), 1);   // 隙: うなだれる（flat は、潰れて広がる）
         if (m.flipped) m.spriteMat.rotation = Math.PI + Math.sin(m.aiTimer * 14) * 0.06;   // ひっくり返って、もがく
         if (st.timer <= 0) endBossAttack(m);
     }
@@ -132,7 +140,7 @@ function renewWard(m, st, dist) {
 }
 
 // 影から出て、姿を見せる
-function reveal(m) { m.cloaked = m.untouchable = false; }
+function reveal(m) { m.cloaked = m.untouchable = m.splitApart = false; }
 
 // 影の中心: プレイヤーの背後。壁の中なら、壁の手前（プレイヤーに近いほう）へ寄せる
 export function behindPlayer(m, player, colliders) {
@@ -148,7 +156,7 @@ export function behindPlayer(m, player, colliders) {
 export function endBossAttack(m) {
     const st = m.bossAtk;
     if (!st || st.state === 'idle') return;
-    if (st.atk?.shadow) reveal(m);
+    if (st.atk?.shadow || st.state === 'split') reveal(m);
     st.state = 'idle'; st.gap = ATTACK_GAP; st.atk = null; st.combo = null;
     m.damageTakenScale = 1; m.baseY = m.standY ?? 0; m.guardDown = false;
     flipBoss(m, false);
@@ -254,7 +262,7 @@ function glowOrbs(colors) {
 // 予備動作（sec 秒）に入り、予告を出す
 function windUp(m, st, a, sec, player, scene) {
     st.state = 'wind'; st.timer = st.windup = sec;
-    st.pos = a.shadow ? behindPlayer(m, player, st.walls) : a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
+    st.pos = a.shadow ? behindPlayer(m, player, st.walls) : a.leap ? leapSpot(m, player, st.walls) : a.kind === 'slam' ? { x: player.x, z: player.z } : { x: m.x, z: m.z };
     if (a.more) {   // まわりの輪（等間隔。向きは毎回変わる）
         const t0 = Math.random() * Math.PI * 2;
         st.pos.more = Array.from({ length: a.more.n }, (_, i) => { const t = t0 + i * Math.PI * 2 / a.more.n; return { x: player.x + Math.cos(t) * a.more.gap, z: player.z + Math.sin(t) * a.more.gap }; });
@@ -266,7 +274,9 @@ function windUp(m, st, a, sec, player, scene) {
     if (a.needWard) m.bossNoteHook?.(m, 'needWard');
     if (a.pull) m.bossNoteHook?.(m, 'pull');
     if (a.kind === 'drink') { st.hp0 = m.hp; m.lastElement = null; m.guardDown = !!a.open; m.bossNoteHook?.(m, a.repair ? 'repair' : 'drink'); }
-    if (!scene || a.kind === 'summon') return;
+    if (a.leap) st.from = { x: m.x, z: m.z };
+    if (a.kind === 'split') m.bossNoteHook?.(m, 'split');
+    if (!scene || a.kind === 'summon' || a.kind === 'split') return;
     if (a.element) {   // 次に来る属性を、頭の上の玉の色で知らせる
         const [core, glow] = glowOrbs(BREATH_COLORS[a.element].orb);
         core.add(glow); scene.add(core); m.orbMesh = core;
@@ -383,7 +393,7 @@ function pose(m, a, k) {
         m.sprite.scale.set(m.baseScaleX * (1 + 0.1 * k), m.baseScaleY * (1 - 0.18 * k * (1 - hop)), 1);
         m.baseY += hop * 0.7;
     } else {   // 岩・突進・口笛: 止まって、力をためて震える
-        m.shakeX = Math.sin(m.aiTimer * 45) * 0.06 * k;
+        m.shakeX = Math.sin(m.aiTimer * 45) * (a.kind === 'split' ? 0.2 : 0.06) * k;
         m.sprite.scale.set(m.baseScaleX * (1 - 0.05 * k), m.baseScaleY * (1 + 0.05 * k), 1);
     }
 }

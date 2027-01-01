@@ -35,9 +35,10 @@ test('サイクロプス: 3 つの攻撃があり、突進はしない。数値�
     assert.equal(m.profile.charge, null);
     assert.equal(m.aiType, 'walk_chase');
     for (const d of Object.values(defs)) for (const a of d.attacks ?? []) {
-        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom', 'parry', 'drink'].includes(a.kind) && a.name, a.id);
-        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom', 'drink'].includes(a.kind) ? [] : ['mult']), ...({ drink: ['heal', 'break', 'failRest', 'failVulnerable'], parry: ['hold', 'open', 'vulnerable', 'reach', 'radius', 'arc'], fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok([a[k]].flat().every((n) => n > 0), `${d.id} ${a.id} ${k}`);
+        assert.ok(['slam', 'rock', 'stomp', 'line', 'charge', 'fan', 'summon', 'combo', 'devour', 'doom', 'parry', 'drink', 'split'].includes(a.kind) && a.name, a.id);
+        for (const k of ['range', 'windup', 'cool', 'rest', ...(['summon', 'combo', 'devour', 'doom', 'drink', 'split'].includes(a.kind) ? [] : ['mult']), ...({ split: ['t', 'heal', 'failRest', 'failVulnerable'], drink: ['heal', 'break', 'failRest', 'failVulnerable'], parry: ['hold', 'open', 'vulnerable', 'reach', 'radius', 'arc'], fan: ['radius', 'arc'], summon: ['count', 'max'], devour: ['heal', 'failRest', 'failVulnerable'], doom: ['t', 'cut', 'dmg', 'failRest', 'failVulnerable'], combo: ['stepWindup', 'vulnerable'], line: ['length', 'width'], charge: ['radius', 'dash', 'speed', 'lock', 'width', 'wallRest', 'wallVulnerable'] }[a.kind] ?? ['radius'])]) assert.ok([a[k]].flat().every((n) => n > 0), `${d.id} ${a.id} ${k}`);
         if (a.kind === 'rock') assert.ok(a.speed > 0);
+        if (a.kind === 'split') assert.ok(defs[a.pieces.type] && a.pieces.count > 0 && a.pieces.scale > 0 && a.pieces.far > 0, a.id);
         for (const id of a.minions ?? (a.minion ? [a.minion] : [])) assert.ok(defs[id], id);
         for (const id of a.steps ?? []) assert.ok(d.attacks.some((x) => x.id === id), id);
     }

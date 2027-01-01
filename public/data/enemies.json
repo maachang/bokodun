@@ -582,9 +582,14 @@
     "rank": 6,
     "boss": true,
     "abilities": [
-      "split",
-      "regen",
-      "summon"
+      "split"
+    ],
+    "attacks": [
+      { "id": "split", "kind": "split", "name": "分裂", "below": 0.25, "once": true, "first": true, "range": 40, "windup": 1.5, "t": 10, "pieces": {"type": "slime", "count": 3, "scale": 0.5, "far": 3.5}, "heal": 0.08, "failRest": 4, "failVulnerable": 1.5, "cool": 1, "rest": 1 },
+      { "id": "press", "kind": "slam", "leap": true, "flat": true, "name": "のしかかり", "min": 4, "range": 16, "windup": 1, "radius": 4, "mult": 1.5, "knock": 2, "cool": 6, "rest": 1.5, "vulnerable": 1.3 },
+      { "id": "wobble", "kind": "stomp", "name": "ぷるぷる波", "range": 6, "windup": 0.9, "radius": 7, "mult": 1, "knock": 2.5, "cool": 8, "rest": 1 },
+      { "id": "spit", "kind": "rock", "shape": "slime", "name": "粘液飛ばし", "min": 8, "range": 24, "windup": 0.8, "radius": 0.45, "speed": 12, "count": 3, "spread": 16, "mult": 0.8, "inflict": {"type": "slow", "chance": 1, "t": 3}, "cool": 7, "rest": 0.8 },
+      { "id": "call", "kind": "summon", "name": "スライム召喚", "range": 40, "windup": 1.2, "minions": ["slime"], "count": 2, "max": 2, "cool": 20, "rest": 1 }
     ],
     "stats": {
       "level": 40,

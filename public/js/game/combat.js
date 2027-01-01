@@ -214,7 +214,7 @@ export const combatMethods = {
         this.sound.playSpellHit(spell.sound);
         const cast = {};
         for (const m of this.monsters) {
-            if (!m.active || m.sealed) continue;   // sealed: 封印の結界の中
+            if (!m.active || m.sealed || m.splitApart) continue;   // sealed: 封印の結界の中 / splitApart: 分裂して、姿がない
             const dx = m.x - x, dz = m.z - z, dist = Math.hypot(dx, dz);
             if (dist > spell.blastRadius + m.radius) continue;
             const nx = dist > 0.001 ? dx / dist : 0, nz = dist > 0.001 ? dz / dist : 1;
@@ -240,7 +240,7 @@ export const combatMethods = {
 
         const cast = {};
         for (const m of this.monsters) {
-            if (!m.active || m.sealed) continue;   // sealed: 封印の結界の中
+            if (!m.active || m.sealed || m.splitApart) continue;   // sealed: 封印の結界の中 / splitApart: 分裂して、姿がない
             const dx = m.x - x;
             const dz = m.z - z;
             const dist = Math.hypot(dx, dz);
@@ -281,6 +281,7 @@ export const combatMethods = {
         m.slamHook = (owner, pos, radius, mult) => this.slamAttack(owner, pos, radius, mult);
         m.bossAttackHook = (owner, a, pos, dir, dist) => this.bossAttackLand(owner, a, pos, dir, dist);   // ボスの専用の攻撃（js/game/bossAttack.js）
         m.minionCountHook = (owner) => this.monsters.filter((x) => x.active && x.minionOf === owner).length + (this.eggCount?.(owner) ?? 0);   // かえる前の卵も数える
+        m.splitCountHook = (owner) => this.splitPieces?.(owner).length ?? 0;   // 分裂した体（js/game/bossSplit.js）
         m.bossWallHook = (owner, a) => this.bossHitsWall(owner, a);
         m.bossNoteHook = (owner, what) => this.bossNote(owner, what);
         m.bossPullHook = (owner, a, dt) => this.bossPull(owner, a, dt);

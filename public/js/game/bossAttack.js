@@ -37,6 +37,7 @@ export const bossAttackMethods = {
         }
         if (a.kind === 'doom') { this.startDoom(owner, a); return; }
         if (a.kind === 'devour') { this.devourMinions(owner, a); return; }
+        if (a.kind === 'split') { this.bossSplits(owner, a); return; }   // 分裂・合体（js/game/bossSplit.js）
         if (a.kind === 'drink') { this.bossDrinks(owner, a); return; }
         if (a.kind === 'parry') {   // 構えを殴られて、斬り返す
             this.shakeCamera(0.14, 0.3);
@@ -142,6 +143,7 @@ export const bossAttackMethods = {
         else if (what === 'drinkBroken') { this.particles.spawnBurst(owner.x, owner.floorY + 3, owner.z, 0x4ade80, 20, 4); this.addPopup('瓶を割った！ 今だ！', '#fde68a', owner.x, owner.z); }
         else if (what === 'revive') { this.shakeCamera(0.2, 0.4); this.sound.playBigExplosion?.(); this.addPopup(owner.profile.revive.text, '#fbbf24', undefined, undefined, 1, 2000); }
         else if (what === 'revived') { this.shakeCamera(0.25, 0.5); this.sound.playBigExplosion?.(); this.particles.spawnBurst(owner.x, owner.floorY + 2, owner.z, owner.profile.revive.dark ? 0xa855f7 : 0xfbbf24, 40, 7); }
+        else if (what === 'split') this.addPopup('体が激しく震えている！', '#93c5fd', undefined, undefined, 1, 1000);
         else if (what === 'parryEnd') this.addPopup('構えが解けた！ 今だ！', '#fde68a', owner.x, owner.z);
         else if (what === 'shadow') this.addPopup('背後に影！ 前へ走れ！', '#f87171', undefined, undefined, 1, 1000);
     },
