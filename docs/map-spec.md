@@ -2566,7 +2566,7 @@ Sources:
   | フランケル聖国 ⇔ ライアン獣王国 | 339 | 70G |
 
 - **行かない国**: キュラビッド帝国（雪の山道でしか行けない）・デイラミ精霊国（街道が大森林の手前で終わる）・マカヒキ国（島。船で渡る）。
-- **御者**: `npcs.json` の `coachman`（絵は、旅の男と同じ `villager_man.png` を仮に使う）。夜・雨の日も立っている。置く場所は `scripts/world/town_npc_extra.py` の `COACH`。
+- **御者**: `npcs.json` の `coachman`（絵は、sdServer の ID 721。`public/images/npcs/coachman.png`。2027-01-02 に仮の絵から差し替え）。夜・雨の日も立っている。置く場所は `scripts/world/town_npc_extra.py` の `COACH`。
 - **数値・コード**: `shops.json` の `coach_*`、`public/js/game/coach.js`。テストは `test/coach.test.mjs`。
 
 ### 山賊の襲撃（馬車の 2 段階目。2027-01-01。ユーザー了承。数値・文章はすべて仮）
