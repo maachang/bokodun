@@ -225,3 +225,21 @@ test('E キーのメニュー: 選ぶ項目は中央（#shopMenu）、結果と�
         assert.match(els.talk.innerHTML, /宝箱[\s\S]*鍵を使う/); assert.equal(els.shopMenu.style.display, 'none'); assert.ok(!cls.has('shopping'));
     } finally { globalThis.document = orig; }
 });
+
+test('メニューを開いたままでも、左のパネルの GOLD・HP が、すぐ変わる（依頼の報告・訓練所のレベル上げ）', async () => {
+    const g = await engine(); for (const k of ['renderShopMenu', 'closeShopMenu', 'updateUI']) delete g[k];
+    const mk = () => ({ style: {}, innerHTML: '', innerText: '', classList: { add() {}, remove() {}, toggle() {} }, querySelector: () => null, querySelectorAll: () => [], lastElementChild: null });
+    const els = {}, orig = globalThis.document, p = g.player; globalThis.document = { getElementById: (id) => (els[id] ??= mk()) };
+    const key = (re) => { g.shopMenu.index = g.shopMenuChoices().findIndex((c) => re.test(c.label)); assert.ok(g.shopMenu.index >= 0, String(re)); g.shopMenuKey({ code: 'Enter', preventDefault() {} }); };
+    try {
+        Object.assign(g, { keys: {}, monsters: [], npcs: [], activeEnemyCards: [] });
+        p.jobs = { primary: 'fighter', sub: null, levels: { fighter: 1 }, expStock: 5000 }; p.job = 'fighter'; g.recomputeStats(true); p.gold = 300;
+        g.questDefs = { quests: { q: { name: '依頼', rank: 'G', objective: { type: 'defeat', enemy: 'x', count: 1 }, reward: { gold: 700 } } } };
+        g.quest = { current: { id: 'q', progress: 1 }, done: [] };
+        g.openShopMenu('adventurer_guild'); assert.equal(els.goldText.innerText, '300 G'); key(/報告/);
+        assert.ok(g.shopMenu); assert.equal(p.gold, 1000); assert.equal(els.goldText.innerText, '1000 G');
+        g.closeShopMenu(); const hp = p.maxHp;
+        g.openShopMenu(Object.keys(g.shops).find((k) => g.shops[k].training)); key(/レベル/); for (let i = 0; i < 3; i++) key(/（第一）/);
+        assert.ok(g.shopMenu && p.maxHp > hp); assert.equal(els.hpText.innerText, `${Math.ceil(p.hp)}/${p.maxHp}`); assert.equal(els.expText.innerText, `${p.jobs.expStock}`);
+    } finally { globalThis.document = orig; }
+});

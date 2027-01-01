@@ -315,6 +315,7 @@ export const interactMethods = {
         // 宝箱の装置の画面: 新しいメッセージが出たときだけ、最下部のメッセージまでスクロールして見せる（枠が小さく、隠れるため）
         if (m.live && m.note && m.note !== m.noteShown) this.shopMenuEl.lastElementChild?.scrollIntoView({ block: 'nearest' });
         m.noteShown = m.note;
+        if (!m.live) this.updateUI?.();   // メニューの間はゲームが止まり、左のパネル（GOLD・HP など）も止まるので、ここで書き直す
         this.shopMenuEl.querySelectorAll('[data-i]').forEach(d => {
             d.onclick = () => { m.index = Number(d.dataset.i); this.sound?.playUiSelect?.(); this.shopMenuChoices()[m.index].act(); this.renderShopMenu(); };
         });
