@@ -8,7 +8,7 @@ import { KrakenLeg, makeKrakenBody } from '/js/game/krakenVisual.js';
 const EMERGE = 0.9, INSIDE = 1.2, BODY_Y = -6, OTHERS_WAIT = 0.6;   // 足が出てくる秒・足の当たり判定の、手すりからの距離・本体の足元の高さ・ほかの足が攻撃を始めたあと、次の足が待つ秒
 
 export const krakenRaidMethods = {
-    krakenDef() { return this.shipRaidDef()?.kraken; },
+    krakenDef() { const D = this.shipRaidDef(); return this.shipRaid?.escort ? { ...D.kraken, ...D.krakenEscort.kraken } : D?.kraken; },   // 護衛の依頼では、足の数・体力が増える
 
     // 足の敵の定義（クラーケンの定義から作る。素材・経験値・宝箱は、退散したときにまとめて出すので、足からは出ない）
     krakenLegDef() {
@@ -21,12 +21,14 @@ export const krakenRaidMethods = {
         if (R.cleared && !R.kraken) return;
         if (!R.kraken) { R.wait -= dt; if (R.wait > 0) return; this.startKraken(); }
         const K = R.kraken;
-        K.legs = K.legs.filter((L) => { if (!L.view.update(dt, this.grab?.m === L.m, p)) return true; L.view.dispose(); return false; });
+        K.legs = K.legs.filter((L) => { const vip = this.vipHeldBy?.(L.m); if (!L.view.update(dt, !!vip || this.grab?.m === L.m, vip ?? p)) return true; L.view.dispose(); return false; });
         this.moveKrakenBody(K, dt);
         if (p.dying) { this.grab = null; return; }
         const alive = K.legs.filter((L) => L.m.active);
         const left = D.legs - K.out + alive.length;
         if (left === 0 && !K.leave) { K.leave = 0.001; this.grab = null; this.addPopup('クラーケン「こりゃ駄目だ……」', '#93c5fd', undefined, undefined, undefined, 3000); }
+        this.updateKrakenVip?.(alive, !!K.leave, dt);   // 護衛の依頼: 商人を狙う足（js/game/krakenEscort.js）
+        if (R.failed) return;
         if (K.leave) { if (!R.cleared && (K.leave += dt) > 3) this.winKraken(); return; }
         K.next -= dt; K.ink -= dt;
         if (alive.length < D.up && K.out < D.legs && K.next <= 0) { this.spawnKrakenLeg(K); K.next = D.nextLeg; }
@@ -36,17 +38,17 @@ export const krakenRaidMethods = {
 
     startKraken() {
         const R = this.shipRaid, [x, z] = this.krakenDef().body, ts = this.currentTileSize || 4;
-        this.enemyDefinitions.kraken_leg ??= this.krakenLegDef();
+        this.enemyDefinitions.kraken_leg = this.krakenLegDef();
         R.kraken = { legs: [], out: 0, next: 0, ink: 0, leave: 0, body: null, at: [x * ts, z * ts], t: 0, told: 0 };
         this.addPopup('クラーケンだ！ 足を狙え！', '#f87171', undefined, undefined, undefined, 2500);
     },
 
     // 次の足: プレイヤーに近い場所のうち、近すぎない・空いている所から選ぶ
     spawnKrakenLeg(K, rnd = Math.random) {
-        const D = this.krakenDef(), ts = this.currentTileSize || 4, p = this.player, [w, e] = this.mapData.ship[0].cols;
+        const D = this.krakenDef(), ts = this.currentTileSize || 4, p = this.player, f = this.krakenFocus?.(K) ?? p, [w, e] = this.mapData.ship[0].cols;
         const all = D.rows.flatMap((r) => [{ x: w * ts + INSIDE, z: (r + 0.5) * ts, i: 1, c: w, r }, { x: (e + 1) * ts - INSIDE, z: (r + 0.5) * ts, i: -1, c: e, r }]);
         const d = (s) => Math.hypot(s.x - p.x, s.z - p.z), free = all.filter((s) => !K.legs.some((L) => Math.hypot(L.m.x - s.x, L.m.z - s.z) < 7));
-        const far = free.filter((s) => d(s) > 6), near = (far.length ? far : free).sort((a, b) => d(a) - d(b)).slice(0, 3), s = near[Math.floor(rnd() * near.length)];
+        const far = free.filter((s) => d(s) > 6), near = (far.length ? far : free).sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z)).slice(0, 3), s = near[Math.floor(rnd() * near.length)];
         const m = this.placeEnemy('kraken_leg', s.r, s.c, ts);
         K.out++;
         Object.assign(m, { x: s.x, z: s.z, homeX: s.x, homeZ: s.z, exp: 0, noChest: true, alwaysAware: true, state: 'chase', untouchable: true, emerge: EMERGE });

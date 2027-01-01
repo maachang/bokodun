@@ -5,17 +5,19 @@
 //   数値は public/data/shops.json の ship_deck.deck.escort（すべて仮）。依頼は quests.json の目標 type: 'escort'。仕様は docs/map-spec.md「船のイベント」
 import * as THREE from '/js/three.module.js';
 
-const BAR_W = 1.6, BAR_H = 0.16, MARK_COLOR = 0xff3b30, CRY = 3;   // 体力バーの大きさ・商人を狙う海賊の印の色・「襲われている」を出す間隔（秒）
+const BAR_W = 1.6, BAR_H = 0.16, CRY = 3;   // 体力バーの大きさ・商人を狙う海賊の印の色・「襲われている」を出す間隔（秒）
 
-// 壁や人に隠れない、単色の板（体力バー・印）
-function plate(color, order) {
+export const MARK_COLOR = 0xff3b30;
+
+// 壁や人に隠れない、単色の板（体力バー・印。js/game/krakenEscort.js も使う）
+export function plate(color, order) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false, depthWrite: false, fog: false, transparent: true }));
     s.renderOrder = order;
     return s;
 }
 
 export const shipEscortMethods = {
-    shipEscortDef() { return this.shipRaidDef()?.escort; },
+    shipEscortDef() { const D = this.shipRaidDef(); return this.shipRaid?.kind === 'kraken' ? D?.krakenEscort : D?.escort; },
 
     // この渡し場（店の ID）から出る、護衛の依頼の目標（受けていない・依頼主の話を聞く前・もう送り届けた、は null）
     escortQuest(shopId) {
@@ -25,7 +27,8 @@ export const shipEscortMethods = {
 
     // 渡し場の行き先の一覧の、先頭に足す選択肢（なければ空）
     escortChoices(shopId, routes) {
-        return this.escortQuest(shopId) ? [{ label: `護衛の船に乗る（${routes[0].name}へ）`, act: () => this.boardEscort(routes[0]) }] : [];
+        const o = this.escortQuest(shopId);
+        return o ? [{ label: `護衛の船に乗る（${routes[0].name}へ）`, act: () => (o.foe === 'kraken' ? this.boardKrakenEscort(routes[0]) : this.boardEscort(routes[0])) }] : [];
     },
 
     boardEscort(route) {
@@ -103,7 +106,7 @@ export const shipEscortMethods = {
     failEscort() {
         const R = this.shipRaid, E = this.shipEscortDef(), back = this.shops[E.backShop].routes[0];
         if (R.failed || this.player.dying) return;
-        R.failed = true;
+        R.failed = true; this.grab = null;
         this.playTravelEvent({ ...back.event, caption: E.failText }, () => this.enterMap(back.nextMap, back));
     },
 

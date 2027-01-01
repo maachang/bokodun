@@ -46,7 +46,8 @@ export const shipRaidMethods = {
         if (this.currentMapId === KRAKEN_MAP) {
             if (R.kind !== 'kraken') Object.assign(R, { kind: 'kraken', cleared: false });   // 確認用に直接開いたとき
             this.shipSpeech(['クラーケンだ！ 足を全部やっつけてくれ！', '甲板の真ん中なら、足が届きにくいぞ！']);
-            return this.updateKraken(dt);
+            this.updateEscort?.(dt);   // 護衛の依頼の商人（js/game/krakenEscort.js）
+            return R.failed ? undefined : this.updateKraken(dt);
         }
         this.updateEscort?.(dt);   // 護衛の依頼の商人（js/game/shipEscort.js）
         this.guideBoarders(dt);

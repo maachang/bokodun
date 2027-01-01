@@ -30,6 +30,7 @@ test('定義: 依頼主・届け先が屋内にいる・目標を達成できる
         assert.ok(!Q.quests[id] && !Q.forcedQuests[id], id); assert.ok(inside(q.meet) && q.meet.talk && q.meet.label, id);
         if (o.type === 'visit') assert.ok(inside(o) && o.talk, id);
         else if (o.type === 'defeat') assert.ok(en[o.enemy] && placed(o.enemy), id);
+        else if (o.type === 'escort') assert.ok(J('public/data/shops.json')[o.shop]?.routes.length && o.foe === 'kraken', id);
         else assert.ok(mat.materials[o.item] && Object.entries(mat.drops).some(([e, d]) => d.rare === o.item && placed(e)), id);
         for (const i of Object.keys(q.reward.items)) assert.ok((items.items ?? items)[i], `${id}: 報酬 ${i}`);
     }

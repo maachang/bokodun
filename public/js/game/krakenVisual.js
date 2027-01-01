@@ -46,8 +46,8 @@ export class KrakenLeg {
         }
         if (a?.id === 'grab' && (st.state === 'wind' || st.state === 'rest') && st.pos) {
             const q = new THREE.Vector3(st.pos.x, 0, st.pos.z).sub(this.at).setY(0), d = q.length() || 1; q.divideScalar(d);
-            const up = st.state === 'wind' ? 5.2 : 0.4;
-            return [[B, this.on(i, -1.7, 3.2), this.on(q, d * 0.4, 3 + up * 0.7), this.on(q, d * 0.8, 1.2 + up), this.on(q, d, up)], st.state === 'wind' ? 5 : 20];
+            const wind = st.state === 'wind' || this.m.vipReach, up = wind ? 5.2 : 0.4;   // vipReach: 護衛の商人へ伸びている（js/game/krakenEscort.js）
+            return [[B, this.on(i, -1.7, 3.2), this.on(q, d * 0.4, 3 + up * 0.7), this.on(q, d * 0.8, 1.2 + up), this.on(q, d, up)], wind ? 5 : 20];
         }
         return [[B, this.on(i, -1.9, 2.8), this.on(i, -0.9 + w * 0.3, 5.2 + v * 0.3).addScaledVector(this.s, w * 0.6), this.on(i, 1.3, 5 + w * 0.5).addScaledVector(this.s, v * 1.2), this.on(i, 1.6 + v * 0.5, 2.9 + w * 0.4).addScaledVector(this.s, v * 1.9)], 4];
     }
