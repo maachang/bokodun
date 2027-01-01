@@ -58,8 +58,12 @@ export const forcedQuestMethods = {
         return to.name;
     },
 
-    // 報酬の装備・アクセサリ 1 つ（宝箱と同じ配り方。js/game/enemyChest.js。持っていれば、お金になる）
-    forcedRewardGear(def) { return def.reward?.gear !== undefined ? this.giveChestGear(def.reward.gear, Math.random) : ''; },
+    // 報酬の装備・アクセサリ 1 つ（宝箱と同じ配り方。js/game/enemyChest.js。持っていれば、お金になる）。直接依頼は、安い武器・防具を除く（quests.json の direct.gearMinSell）
+    forcedRewardGear(def) {
+        if (def.reward?.gear === undefined) return '';
+        const direct = Object.values(this.questDefs?.directQuests ?? {}).includes(def);
+        return this.giveChestGear(def.reward.gear, Math.random, direct ? this.questDefs.direct.gearMinSell : 0);
+    },
 
     // 受付のメニューの上に出す、強制依頼の案内（通常の依頼と区別できる色）
     forcedInfo() {

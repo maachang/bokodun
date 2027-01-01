@@ -87,3 +87,10 @@ test('落ちる画像: 装備・道具・鍵のアイコンが、すべてある
     assert.equal(gear.some((id) => accs[id] || CHEST_ITEMS.rainbow.includes(id)), false);
     assert.deepEqual(dropMark('ruby', false, true), { color: 0xfbbf24, beam: true }); assert.equal(dropMark('citrine').beam, false);
 });
+
+test('報酬の装備の下限（minSell）: 売値がそれより安い武器・防具は選ばない。アクセサリは残り、省略すれば、今までどおり全部から選ぶ', async () => {
+    const { g, accs } = await looter(), N = 2000, all = (min) => new Set(Array.from({ length: N }, (_, i) => g.pickChestGear('', () => i / N, min)));
+    const sell = (id) => g.equipSellBase(id, g.defaultBuyWeight(id)), free = all(), rich = all(100);
+    assert.ok([...free].some((id) => !accs[id] && sell(id) < 100));
+    assert.ok([...rich].every((id) => accs[id] || sell(id) >= 100)); assert.ok([...rich].some((id) => accs[id])); assert.ok([...rich].some((id) => !accs[id]));
+});

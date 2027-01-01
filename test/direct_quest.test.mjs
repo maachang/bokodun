@@ -126,3 +126,9 @@ test('アースドラゴンの依頼: S ランクで、ほかの条件なしに�
     const E = J('public/data/enemies.json').earth_dragon, rush = E.attacks.find((a) => a.kind === 'charge'); assert.ok(rush.wallRest > 0 && rush.wallVulnerable > 1, '女王の助言（壁にぶつかると動けない）が、実際の攻撃と合う');
     assert.ok(Object.values(J('public/data/maps/dragon_valley.json').enemies).includes('earth_dragon'));
 });
+
+test('報酬の装備: 直接依頼は、売値の下限を付けて選ぶ。強制依頼には付けない', () => {
+    const got = [], g = engine('B', { giveChestGear: (r, rnd, min) => { got.push([r, min]); return ''; } });
+    g.forcedRewardGear(g.questDef('direct_kraken_escort')); g.forcedRewardGear(g.questDef('forced_bandit_fort'));
+    assert.deepEqual(got, [['', Q.direct.gearMinSell], ['', 0]]); assert.ok(Q.direct.gearMinSell > 0);
+});

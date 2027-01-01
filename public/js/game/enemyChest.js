@@ -147,15 +147,16 @@ export const enemyChestMethods = {
     },
 
     // 装備・アクセサリを 1 つ選ぶ（ID。なければ null）。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）
-    pickChestGear(grade, rnd) {
+    //   minSell: 売値がこれより安い武器・防具は選ばない（直接依頼の報酬。省略は 0＝全部）
+    pickChestGear(grade, rnd, minSell = 0) {
         const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B')).map((a) => a.id);
-        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss);   // ボス専用の装備は、宝箱から出ない
+        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss && (!minSell || this.equipSellBase(id, this.defaultBuyWeight(id)) >= minSell));   // ボス専用の装備は、宝箱から出ない
         return pickOne([...gear, ...accs], rnd) ?? null;
     },
 
     // 装備・アクセサリを 1 つ選んで、すぐ渡す（強制依頼の報酬。js/game/forcedQuest.js）。画面に出す文字を返す
-    giveChestGear(grade, rnd) {
-        const id = this.pickChestGear(grade, rnd);
+    giveChestGear(grade, rnd, minSell = 0) {
+        const id = this.pickChestGear(grade, rnd, minSell);
         return id ? this.takeGear(id) : '';
     },
 
