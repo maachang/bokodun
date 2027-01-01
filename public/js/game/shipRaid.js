@@ -2,7 +2,7 @@
 //   渡し船に乗ると、確率で、船の上のマップ（ship_raid）での戦いになる。海賊は、隣の海賊船から、渡し板を通って攻め込む。
 //   全部倒すと、海賊船に宝箱が出て、船頭に話すと、目的の港へ着く。負けたとき・帰還の石は、ふつうのマップと同じ。
 //   数値は public/data/shops.json の ship_deck.deck（すべて仮）。仕様は docs/map-spec.md「船のイベント」
-const MAP = 'ship_raid', KRAKEN_MAP = 'ship_kraken', REST = 'ship_rest_', LANE = 0.7, INSIDE = 1.5, NEAR = 15;   // NEAR: これより遠いと、走って近づく（ふつうの敵は、18 より遠い相手を追わない）。INSIDE: 縁からこれだけ甲板の内側に入るまでは、渡っている途中とみなす（渡り切った直後に、手すりの角へ引っかからないように）。REST: 次に襲われるまでの残りの乗船回数（quest.events に「ship_rest_3」の形で保存する）
+const MAP = 'ship_raid', KRAKEN_MAP = 'ship_kraken', REST = 'ship_rest_', LANE = 0.7, INSIDE = 1.5, NEAR = 15, MAST_GAP = 0.8;   // MAST_GAP: 帆柱から、これだけ（＋敵の半径）離れて回り込む。 NEAR: これより遠いと、走って近づく（ふつうの敵は、18 より遠い相手を追わない）。INSIDE: 縁からこれだけ甲板の内側に入るまでは、渡っている途中とみなす（渡り切った直後に、手すりの角へ引っかからないように）。REST: 次に襲われるまでの残りの乗船回数（quest.events に「ship_rest_3」の形で保存する）
 
 export const shipRaidMethods = {
     shipRaidDef() { return this.shops?.ship_deck?.deck; },
@@ -55,6 +55,7 @@ export const shipRaidMethods = {
             const [c, r] = D.spots[i % D.spots.length], m = this.placeEnemy(type, r, c, this.currentTileSize || 4);
             if (!m) return;
             m.state = 'chase'; m.lostTimer = 0; m.provokedTimer = 9999;   // はじめから、プレイヤーを追う
+            m.fleeing = false;   // レアの個体（js/game/enemyVariant.js）も、船の上では逃げない（全員倒さないと、先へ進めないため）
             list.push(m);
         });
         this.assignRaiders?.(list);   // 護衛の依頼: 商人を狙う海賊
@@ -101,7 +102,9 @@ export const shipRaidMethods = {
             const ms = this.shipSide(m.x, INSIDE);
             if (m.active && m.state !== 'chase') { m.state = 'chase'; m.lostTimer = 0; }   // 見失わない
             if (!m.active || (m.bossAtk?.state ?? 'idle') !== 'idle') continue;
-            if (vip && ms === ps) { if (!this.strikeVip(m, vip, dt)) this.walkBoarder(m, vip, dt); continue; }
+            if (vip && ms === ps) { if (!this.strikeVip(m, vip, dt)) this.walkBoarder(m, this.aroundMast(m, vip) ?? vip, dt); continue; }
+            const side = ms === ps && !m.isBoss ? this.aroundMast(m, p) : null;   // 船長は、自分の攻撃の動きに任せる
+            if (side) { this.walkBoarder(m, side, dt, Math.hypot(p.x - m.x, p.z - m.z) > NEAR ? undefined : m.speed); continue; }   // 帆柱の向こう: 回り込む
             if (ms === ps) { if (Math.hypot(p.x - m.x, p.z - m.z) > NEAR) this.walkBoarder(m, p, dt); continue; }
             const lanes = this.mapData.planks.map((r) => (r + 0.5) * ts), far = (z) => Math.abs(m.z - z) + Math.abs(p.z - z);
             const z = ms === 'gap' ? lanes.reduce((q, l) => (Math.abs(m.z - l) < Math.abs(m.z - q) ? l : q)) : lanes.reduce((q, l) => (far(l) < far(q) ? l : q));
@@ -113,9 +116,23 @@ export const shipRaidMethods = {
         }
     },
 
+    // 相手までの間に帆柱があれば、その横を通る点（なければ null）。左右は、はじめに決めて、通り過ぎるまで変えない（毎回選ぶと、柱の前で行き来して止まる）
+    aroundMast(m, to) {
+        const ts = this.currentTileSize || 4, dx = to.x - m.x, dz = to.z - m.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, wide = MAST_GAP + (m.radius ?? 0.5);
+        for (const [c, r] of this.mapData.ship.flatMap((s) => s.mast)) {
+            const x = (c + 0.5) * ts - m.x, z = (r + 0.5) * ts - m.z, along = x * ux + z * uz, off = x * uz - z * ux;   // along: 相手の向きに測った柱までの距離・off: 道筋から柱までの、横のずれ
+            if (along <= 0 || along >= d || Math.abs(off) >= wide) continue;
+            if (m.mastSide?.key !== `${c},${r}`) m.mastSide = { key: `${c},${r}`, side: off > 0 ? -1 : 1 };
+            const s = m.mastSide.side * (wide + 0.4);
+            return { x: m.x + x + uz * s, z: m.z + z - ux * s };
+        }
+        m.mastSide = null;
+        return null;
+    },
+
     // 渡し板を渡る間は、boardSpeed（ふつうの追う速さより速い）で走る
-    walkBoarder(m, to, dt) {
-        const dx = to.x - m.x, dz = to.z - m.z, d = Math.hypot(dx, dz), step = Math.min(d, Math.max(m.speed, this.shipRaidDef().boardSpeed) * (m.slowTimer > 0 ? m.slowScale : 1) * dt);
+    walkBoarder(m, to, dt, speed = Math.max(m.speed, this.shipRaidDef().boardSpeed)) {
+        const dx = to.x - m.x, dz = to.z - m.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * (m.slowTimer > 0 ? m.slowScale : 1) * dt);
         m.state = 'chase'; m.lostTimer = 0;
         if (!(m.stunTimer > 0.06)) {   // 本当のスタンの間は、歩かない
             m.stunTimer = 0.05;        // 自分の判断では動かないようにする

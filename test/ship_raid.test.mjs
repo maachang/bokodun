@@ -61,6 +61,22 @@ test('海賊は、渡し板を通って、プレイヤーのいる船へ来る�
     const m = g.monsters[0]; m.bossAtk = { state: 'dash' }; const x = m.x; g.run(1); assert.equal(m.x, x, '攻撃の途中は、触らない');
 });
 
+test('レアの個体も、船の上では逃げない', () => {
+    const g = mk(20), put = g.placeEnemy; g.placeEnemy = function (...a) { return Object.assign(put.apply(this, a), { variant: 'rare', fleeing: true }); };
+    g.startShipRaid(route); g.run(2); assert.equal(g.monsters.length, 3); for (const m of g.monsters) { assert.equal(m.fleeing, false); assert.equal(m.variant, 'rare'); }
+});
+
+test('帆柱を挟んで一直線に並んでも、回り込んで来る（プレイヤーも、護衛の商人を狙うときも）', () => {
+    const R = 0.42 + 0.5, hit = (x, z) => map.ship[0].mast.some(([c, r]) => Math.abs(x - (c + 0.5) * 4) < R && Math.abs(z - (r + 0.5) * 4) < R);
+    for (const [c, r] of map.ship[0].mast) for (const [dx, dz] of [[0, 9], [0, -9], [9, 0], [-9, 0], [0.3, 9], [-0.3, -9]]) {
+        const g = mk(20); g.startShipRaid(route); g.run(1.6); g.monsters.length = 1; const m = g.monsters[0], x = (c + 0.5) * 4, z = (r + 0.5) * 4;
+        m.radius = 0.5; m.checkWallCollision = hit; m.x = x + dx; m.z = z + dz; g.player.x = x - dx; g.player.z = z - dz;
+        const own = (t) => { if (m.stunTimer > 0) return; const ex = g.player.x - m.x, ez = g.player.z - m.z, d = Math.hypot(ex, ez), nx = m.x + ex / d * m.speed * t, nz = m.z + ez / d * m.speed * t; if (!hit(nx, m.z)) m.x = nx; if (!hit(m.x, nz)) m.z = nz; };   // ふつうの追う動き（walk_chase）
+        let t = 0; for (; t < 25 && Math.hypot(m.x - g.player.x, m.z - g.player.z) > 1.5; t += 0.05) { g.run(0.04); own(0.05); }
+        assert.ok(t < 25, `柱 ${c},${r} 向き ${dx},${dz}: ${m.x.toFixed(1)},${m.z.toFixed(1)}`);
+    }
+});
+
 test('マップ: 物・敵・宝箱・渡し板は、甲板の上。甲板は海より 2 段高い。名前は、全部定義にある', () => {
     const at = (c, r) => map.layout[r][c];
     for (const v of Object.values(map.legend)) assert.ok(objects[v], v);
