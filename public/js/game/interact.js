@@ -257,7 +257,7 @@ export const interactMethods = {
             m.page = Math.min(m.page ?? 0, pages - 1);
             const goods = all.slice(m.page * SHOP_PAGE_SIZE, (m.page + 1) * SHOP_PAGE_SIZE)
                 .map(g => g.equipId
-                    ? { icon: g.equipId, label: `${this.equipDefOf(g.equipId).def.name}　重さ ${this.equipDefOf(g.equipId).range[0]}〜${this.equipDefOf(g.equipId).range[1]}${this.isOwned(g.equipId) ? '（持っている）' : ''}`, act: () => { m.screen = 'weight'; m.good = g; m.weight = this.defaultBuyWeight(g.equipId); m.index = 0; m.note = ''; } }   // 武器・防具は、重さを選んで買う（equipShop.js）
+                    ? { icon: g.equipId, label: `${this.equipDefOf(g.equipId).def.name}　重さ ${this.equipDefOf(g.equipId).range[0]}〜${this.equipDefOf(g.equipId).range[1]}${this.isOwned(g.equipId) ? '（持っている）' : ''}`, act: () => { m.screen = 'weight'; m.good = g; m.weight = this.jobBuyWeight(g.equipId); m.index = 0; m.note = ''; } }   // 武器・防具は、重さを選んで買う（equipShop.js）
                     : g.spellId
                     ? { icon: g.spellId, label: `${g.name}　${g.price}G${this.isSpellLearned(g.spellId) ? '（覚えた）' : this.spellBuyBlock(g, shop) ? `（${shop.groupNames?.[g.requires.group] ?? '特定'}の職業のみ）` : ''}`, act: () => { m.note = this.buySpell(g, shop).message; } }   // 魔法は、買って覚える
                     : g.itemId

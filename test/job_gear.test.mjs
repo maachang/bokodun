@@ -59,3 +59,14 @@ test('作ったばかりの冒険者: どの職業・筋力でも、条件に合
         assert.ok(g.canCarry(w), `${job} 筋力${str} ${w.id} は持てる`); for (const k of ['armor', 'helm', 'shield']) assert.equal(g.jobGearBlock(k, g.gearDef(k, g.player.equip[k]) ?? { category: '布' }) && g.player.equip[k], k === 'shield' && job === 'sorcerer' ? null : '', `${job} ${k}`);
     }
 });
+
+test('もらう武器・武器屋で最初に出る重さ: シーフ系の武器だけ、得意な重さまで軽くする', () => {
+    const w = (job, id, str) => mk(job, str).jobBuyWeight(id);
+    assert.deepEqual([w('thief', 'dagger'), w('ninja', 'short_sword'), w('assassin', 'dagger', 20)], [7, 7, 8]);
+    assert.equal(w('thief', 'claymore'), items.claymore.weight[0], '軽くしても重すぎれば、いちばん軽い重さ');
+    for (const id of ['leather_armor', 'iron_helm']) assert.equal(w('thief', id), mk('thief').defaultBuyWeight(id), '防具は変えない');
+    for (const job of ['fighter', 'sorcerer', 'priest', 'mystic']) for (const id of ['dagger', 'long_sword', 'mace']) assert.equal(w(job, id), mk(job).defaultBuyWeight(id), `${job} ${id}`);
+    const g = mk('thief'); g.player.owned = {}; assert.match(g.takeGear('short_sword'), /重さ 7/); assert.equal(g.player.owned.short_sword, 7);
+    assert.equal(g.jobAttack(items.short_sword).rate, 1);
+    const gold = g.player.gold; g.takeGear('short_sword'); assert.equal(g.player.gold - gold, g.equipSellBase('short_sword', g.defaultBuyWeight('short_sword')), '持っているときの金額は、変えない');
+});

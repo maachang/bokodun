@@ -49,6 +49,13 @@ export const jobGearMethods = {
         return a.rate < 1 ? `この職業では攻撃 ${Math.round(a.rate * 100)}%（${a.why}）` : '';
     },
 
+    // もらう武器・防具の重さと、武器屋で最初に出る重さ: 持てる最大（gear.js の defaultBuyWeight）。シーフ系の武器だけは、得意な重さ（筋力の半分以下）まで軽くする（いちばん軽くしても重すぎれば、いちばん軽い重さ）
+    jobBuyWeight(id) {
+        const w = this.defaultBuyWeight(id), e = this.equipDefOf(id), S = this.jobStyle();
+        if (e.kind !== 'weapon' || !S || S.weapons) return w;
+        return Math.max(e.range[0], Math.min(w, Math.floor(this.effAbilities().str * this.rules.combat.lightWeaponMaxRatio)));
+    },
+
     // 職業が変わって、着けられなくなった防具を外す（持ち物には残る）。外したものの名前
     dropJobGear() {
         const p = this.player, out = [];
@@ -68,6 +75,6 @@ export const jobGearMethods = {
         const at = (id) => { const i = p.stock.indexOf(id); return i < 0 ? null : i; };
         if (S.melee) p.selMelee = at(S.melee);
         if (S.focus && this.canCarry({ ...this.items[S.focus], id: '' })) p.selFocus = at(S.focus);   // いちばん軽くしても持てない筋力なら、選ばない（重さは、このあと fitStartWeapons が合わせる）
-        if (S.light) p.owned[S.melee] = Math.max(this.equipDefOf(S.melee).range[0], Math.min(p.owned[S.melee], Math.floor(this.effAbilities().str * this.rules.combat.lightWeaponMaxRatio)));   // シーフ: 得意になる重さまで軽くする
+        if (S.light) p.owned[S.melee] = Math.min(p.owned[S.melee], this.jobBuyWeight(S.melee));   // シーフ: 得意になる重さまで軽くする
     }
 };

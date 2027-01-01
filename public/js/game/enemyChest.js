@@ -168,8 +168,9 @@ export const enemyChestMethods = {
             (this.player.accessories ??= []).push(id);
             return name;
         }
-        const name = this.equipDefOf(id).def.name, weight = this.defaultBuyWeight(id);
-        if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, weight));
+        const name = this.equipDefOf(id).def.name;
+        if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, this.defaultBuyWeight(id)));
+        const weight = this.jobBuyWeight?.(id) ?? this.defaultBuyWeight(id);   // シーフ系の武器は、得意な重さ（js/game/jobGear.js）
         this.player.owned[id] = weight;
         return `${name}（重さ ${weight}）`;
     },
