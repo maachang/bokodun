@@ -114,3 +114,14 @@ test('竜の谷の 2 件: ゴールデンドラゴンは S ランクで来る。
         assert.equal(g.reportQuest().ok, true); assert.equal(g.player.gold - gold, Q.directQuests[id].reward.gold); assert.ok(g.quest.events.includes(`feat_${enemy}`));
     }
 });
+
+test('アースドラゴンの依頼: S ランクで、ほかの条件なしに来る。女王に会ってから倒すと達成。討伐の証は付かない', () => {
+    const id = 'direct_earth_dragon', rest = Object.keys(Q.directQuests).filter((x) => x !== id);
+    const at = (rank) => engine(rank, { currentMapId: 'x', deepDefs: J('public/data/deepDungeons.json'), conquestSay() {}, conquestOnKill: GameEngine.prototype.conquestOnKill, quest: { current: null, done: [...Object.keys(Q.forcedQuests), ...rest], events: [] } });
+    assert.equal(at('A').guildVisit('adventurer_guild'), null, 'S だけ');
+    const g = at('S'), m = visit(g); assert.equal(m.qid, id); pick(g, m, '引き受ける');
+    goto(g, g.questDef(id).meet); g.currentMapId = 'dragon_valley'; g.onEnemyDefeated({ type: 'golden_dragon', exp: 0 }); assert.equal(g.reportQuest().ok, false, '別の竜では、達成にならない');
+    g.onEnemyDefeated({ type: 'earth_dragon', exp: 0 }); assert.equal(g.reportQuest().ok, true); assert.equal(g.player.gold, 55000); assert.ok(!g.quest.events.includes('feat_earth_dragon'));
+    const E = J('public/data/enemies.json').earth_dragon, rush = E.attacks.find((a) => a.kind === 'charge'); assert.ok(rush.wallRest > 0 && rush.wallVulnerable > 1, '女王の助言（壁にぶつかると動けない）が、実際の攻撃と合う');
+    assert.ok(Object.values(J('public/data/maps/dragon_valley.json').enemies).includes('earth_dragon'));
+});
