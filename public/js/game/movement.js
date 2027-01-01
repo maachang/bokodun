@@ -284,8 +284,8 @@ export const movementMethods = {
 
     resolveYsBump(monster, dx, dz, dist) {
         // 装備中の近接武器（未装備なら素手）のクラスが、突進攻撃のダメージ・間隔・ノックバック・スタン・エフェクトを決める
-        const weapon = this.getMeleeItem();
-        const cls = (weapon && this.weaponClasses[weapon.weaponClass]) || null;
+        const weapon = this.getBumpWeapon?.() ?? this.getMeleeItem();   // 杖で殴る職業は、杖（js/game/jobGear.js）
+        const kind = (weapon && this.weaponClasses[weapon.weaponClass]) || null, cls = kind?.bump ?? kind;
         // Vector to monster
         const nx = dx / (dist || 0.001);
         const nz = dz / (dist || 0.001);

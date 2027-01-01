@@ -109,6 +109,7 @@ export const gearMethods = {
     // 作ったばかりの冒険者: 最初の防具が筋力で持てない重さなら、持てる重さまで軽くする（その防具のいちばん軽い重さでも持てなければ、そのまま。着けられない）
     fitStartGear() {
         const p = this.player;
+        this.applyStartGear();
         for (const k of GEAR_KINDS) {
             const id = p.equip?.[k];
             if (id && this.gearDef(k, id) && this.isOwned(id)) p.owned = { ...p.owned, [id]: Math.min(p.owned[id], this.defaultBuyWeight(id)) };
@@ -141,6 +142,8 @@ export const gearMethods = {
             const def = this.gearDef(kind, id);
             if (!def) { console.warn(`未定義の${GEAR_NAMES[kind]}です: ${id}`); return false; }
             if (!this.isOwned(id)) { this.addPopup('まだ持っていません', '#f87171'); return false; }   // 持っている防具だけ着けられる
+            const block = this.jobGearBlock(kind, def);
+            if (block) { this.addPopup(block, '#f87171'); return false; }   // 職業の装備の条件（js/game/jobGear.js）
             if (!this.canWear(def)) { this.addPopup('重すぎて装備できない', '#f87171'); return false; }
             if (kind === 'shield' && this.getMeleeItem()?.twoHanded) { this.addPopup('両手武器は、盾と同時に装備できない', '#f87171'); return false; }
         }

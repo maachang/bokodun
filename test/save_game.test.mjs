@@ -50,7 +50,7 @@ test('保存して読み込むと、冒険者が元に戻る（能力値・職�
     a.player.abilities.str = 30; a.player.abilities.intel = 22;
     a.player.jobs = { primary: 'sorcerer', sub: 'fighter', levels: { fighter: 12, sorcerer: 8, apothecary: 4 }, expStock: 123 };
     a.syncJob();
-    a.player.equip = { armor: 'chain_mail', helm: 'iron_helm', shield: null };
+    a.player.equip = { armor: 'robe', helm: 'iron_helm', shield: null };   // ソーサラーが着られる鎧は、布だけ（js/game/jobGear.js）
     a.player.magics.push('high_heal');
     a.setStockSlot(1, 'high_heal');
     a.recomputeStats(true);
@@ -65,7 +65,7 @@ test('保存して読み込むと、冒険者が元に戻る（能力値・職�
     assert.deepEqual(b.player.jobs, a.player.jobs);
     assert.equal(b.player.job, 'sorcerer');
     assert.equal(b.player.level, 8);
-    assert.deepEqual(b.player.equip, { armor: 'chain_mail', helm: 'iron_helm', shield: null, accessory: null });
+    assert.deepEqual(b.player.equip, { armor: 'robe', helm: 'iron_helm', shield: null, accessory: null });
     assert.equal(b.player.stock[1], 'high_heal');
     assert.equal(b.player.maxHp, a.player.maxHp);
     assert.equal(b.player.hp, 9);

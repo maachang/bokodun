@@ -86,12 +86,14 @@
   "staff": {
     "name": "杖",
     "attack": "cast",
-    "cooldownScale": 1.0
+    "cooldownScale": 1.0,
+    "bump": { "range": 2.4, "arcDeg": 60, "cooldown": 0.6, "knockback": 1.0, "stun": 0, "sound": "light", "effect": { "shape": "smash", "color": "#c4b5fd", "size": 0.9, "duration": 0.25 } }
   },
   "magic_rod": {
     "name": "マジックロッド",
     "attack": "cast",
-    "cooldownScale": 0.8
+    "cooldownScale": 0.8,
+    "bump": { "range": 2.4, "arcDeg": 60, "cooldown": 0.45, "knockback": 1.0, "stun": 0, "sound": "light", "effect": { "shape": "smash", "color": "#c4b5fd", "size": 0.9, "duration": 0.25 } }
   },
   "bow": {
     "name": "弓矢",

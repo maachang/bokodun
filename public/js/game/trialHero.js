@@ -18,17 +18,18 @@ export const trialHeroMethods = {
         for (const r of this.rules.jobs[id].requires ?? []) levels[r.job] = r.level;   // 上位職の条件の基本職
         return {
             profile: { name: `お試し（${this.jobName(id)}）`, race: 'human' }, abilities: { ...J.abilities }, jobs: { primary: id, sub: null, levels, expStock: 0 },
-            gold: D.gold, inventory: { ...D.inventory, ...J.inventory }, owned: this.trialWeights(ids, J.abilities.str), equipment: { ...J.equip }, accessories: [], plus: {}, autoUse: {},
+            gold: D.gold, inventory: { ...D.inventory, ...J.inventory }, owned: this.trialWeights(ids, J.abilities.str, this.jobStyle(id) && !this.jobStyle(id).weapons), equipment: { ...J.equip }, accessories: [], plus: {}, autoUse: {},
             magics: J.stock.filter((x) => this.items[x].kind === 'spell'), stock: { slots, melee: at(J.melee), focus: at(J.focus), magic: at(J.magic) },
             quest: { current: null, done: [], events: Object.keys(this.deepDefs?.final?.seal ?? {}).map((m) => `clear_${m}`) }   // 最終ダンジョンの封印は、解けている
         };
     },
 
     // 装備の重さ: その筋力で持てる最大（武器屋の初期値と同じ決め方）
-    trialWeights(ids, str) {
+    //   light: シーフ系は、武器を、得意になる重さ（筋力の半分）までにする
+    trialWeights(ids, str, light = false) {
         const p = this.player, ab = p.abilities, eq = p.equip;
         p.abilities = { ...ab, str }; p.equip = { ...eq, accessory: null };
-        try { return Object.fromEntries(ids.map((x) => [x, this.defaultBuyWeight(x)])); } finally { p.abilities = ab; p.equip = eq; }
+        try { return Object.fromEntries(ids.map((x) => { const w = this.defaultBuyWeight(x), e = this.equipDefOf(x); return [x, light && e.kind === 'weapon' ? Math.max(e.range[0], Math.min(w, Math.floor(str * this.rules.combat.lightWeaponMaxRatio))) : w]; })); } finally { p.abilities = ab; p.equip = eq; }
     },
 
     // 始める・別の職業に替える（元の冒険者の控えは、最初の 1 回だけ取る）。{ ok, message }

@@ -63,8 +63,9 @@ export const jobMethods = {
         if (j.sub === id) j.sub = null;   // サブと同じになるときは、サブを外す
         j.primary = id;
         this.syncJob();
+        const off = this.dropJobGear?.() ?? [];   // 新しい職業で着けられない防具は、外れる（js/game/jobGear.js）
         this.recomputeStats(false);
-        return { ok: true, message: `第一職業を、${this.jobName(id)}（Lv.${j.levels[id]}）にしました` };
+        return { ok: true, message: `第一職業を、${this.jobName(id)}（Lv.${j.levels[id]}）にしました${off.length ? `。装備できない${off.join('・')}を外しました` : ''}` };
     },
 
     // サブ職業を決める（覚えた職業のうち、第一職業でないもの。null で外す）。効果は未決なので、まだない

@@ -191,9 +191,10 @@ function initBodies(S) {
             + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`;
     };
     // 防具（鎧・兜・盾）。いま着けているものと、重量（積載）を出す。クリックで、選ぶ画面
-    const gearInfo = (def) => raw(html`防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　<b style="color:#fde68a">重さ ${game.gearWeight(def)}</b>${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}${effectLine(game, def)}`);
+    const blockOf = (def) => game.jobGearBlock(game.equipDefOf(def.id).kind, def);   // 職業の装備の条件（js/game/jobGear.js）
+    const gearInfo = (def) => raw(html`防御 ${def.dice.n}d${def.dice.m}${def.dice.k ? '+' + def.dice.k : ''}　<b style="color:#fde68a">重さ ${game.gearWeight(def)}</b>${def.heavy ? '　重装備' : ''}${game.canWear(def) ? '' : '　（筋力が足りず、装備できない）'}${blockOf(def) ? `　（${blockOf(def)}）` : ''}${effectLine(game, def)}`);
     const equipBody = () => {
-        const p = game.player, weapon = game.getMeleeItem(), limit = Math.round(game.rules ? game.totalWeight() / (game.loadRatio() || 1) : 0);
+        const p = game.player, weapon = game.getBumpWeapon(), limit = Math.round(game.rules ? game.totalWeight() / (game.loadRatio() || 1) : 0);
         return '<p class="legend">鎧・兜・盾・アクセサリを選びます（武器・魔法は「ストック」）。積載の限界を超えると、動きが遅くなります。</p>'
             + (weapon ? html`<div class="cols" style="--c:4em 1fr 19em"><span class="k">武器</span><span>${raw(iconTag(game, weapon.id, 40))}${game.itemLabel(weapon)}</span><small>${itemDetail(game, weapon)}</small></div>` : '')
             + GEAR_KINDS.map(k => { const def = game.gearDef(k, p.equip?.[k]); return html`<div class="pick cols" style="--c:4em 1fr 19em" data-gk="${k}"><span class="k">${GEAR_NAMES[k]}</span><span style="text-align:left">${def ? raw(iconTag(game, def.id, 40)) : raw(iconTag(game, null, 40))}${def ? game.itemLabel(def) : '（なし）'}</span><small>${def ? gearInfo(def) : ''}</small></div>`; }).join('')
@@ -207,7 +208,7 @@ function initBodies(S) {
             return html`<p>アクセサリを選びます</p><div class="pick cols" style="--c:1fr 5em 19em" data-gset="accessory" data-gid=""><span>外す</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.accessoryList().filter(a => game.hasAccessory(a.id)).map(row).join('');
         }
         const cur = game.player.equip?.[kind];
-        const row = (def) => html`<div class="pick cols ${game.canWear(def) ? '' : 'dis'}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid="${def.id}"><span style="text-align:left">${raw(iconTag(game, def.id, 32))}${game.itemLabel(def)}</span><small>${def.id === cur ? '着けています' : ''}</small><small>${gearInfo(def)}</small></div>`;
+        const row = (def) => html`<div class="pick cols ${game.canWear(def) && !blockOf(def) ? '' : 'dis'}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid="${def.id}"><span style="text-align:left">${raw(iconTag(game, def.id, 32))}${game.itemLabel(def)}</span><small>${def.id === cur ? '着けています' : ''}</small><small>${gearInfo(def)}</small></div>`;
         return html`<p>${GEAR_NAMES[kind]}を選びます</p><div class="pick cols" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid=""><span>外す</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.gearList(kind).filter(def => game.isOwned(def.id)).map(row).join('');   // 持っている防具だけ（武器屋で買う）
     };
     const helpBody = () => '<p class="legend">操作の説明</p>' + jhtml.$('instructions').innerHTML + (jhtml.$('panel-hints') ? '<div style="margin-top:10px">' + jhtml.$('panel-hints').innerHTML + '</div>' : '');

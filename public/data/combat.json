@@ -26,6 +26,13 @@
     "heavyThiefPenaltyFactor": 0.5,
     "_note": "シーフ系は軽い武器（重さ ≤ 筋力 × lightWeaponMaxRatio）のときだけ thiefFamily。重い武器は normal × heavyThiefPenaltyFactor。鈍器は全職業 blunt。"
   },
+  "jobGear": {
+    "_note": "職業ごとの装備の条件（ユーザー決定 2026-12-01。実装 2027-01-01。js/game/jobGear.js）。区分は jobs.json の gearStyle。rate: 条件を外れたときの攻撃の倍率、critBlunt: 外れたとき、クリティカル率も鈍器と同じ、weapons: 使える武器（staff 杖・blunt 鈍器。ないのは、重さ〔筋力 × lightWeaponMaxRatio 以下〕と盾・金属の防具で決まるシーフ系）、noShield・armorCategories: 盾不可・着られる鎧の種類（布だけは仮）。mystic は mage と priest のゆるい方",
+    "thief": { "rate": 0.5, "critBlunt": true },
+    "mage": { "rate": 0.25, "critBlunt": true, "weapons": ["staff"], "weaponNote": "杖ではない", "noShield": true, "armorCategories": ["布"] },
+    "priest": { "rate": 0.5, "weapons": ["blunt"], "weaponNote": "鈍器ではない" },
+    "mystic": { "rate": 0.5, "weapons": ["staff", "blunt"], "weaponNote": "杖でも鈍器でもない" }
+  },
   "lightWeaponMaxRatio": 0.5,
   "critDamageMultiplier": 1.5,
   "critRetryDrop": 10,

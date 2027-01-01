@@ -188,14 +188,14 @@ test('クリティカル率と「軽い武器」の表示: 実際の判定と同
     for (const [slot, id, light] of [[0, 'dagger', true], [1, 'long_sword', false]]) {
         p.selMelee = slot;
         const c = g.weaponCritInfo(g.items[id]);
-        assert.equal(c.rate, Math.round(R.critRate(g.rules, g.rules.jobs.thief, g.items[id], g.weaponWeight(g.items[id]), g.effAbilities().str, g.loadRatio(), p.level, 0)), `${id}: 判定と同じ`);
+        assert.equal(c.rate, Math.round(R.critRate(g.rules, g.rules.jobs.thief, { ...g.items[id], blunt: !light }, g.weaponWeight(g.items[id]), g.effAbilities().str, g.loadRatio(), p.level, 0)), `${id}: 判定と同じ（重い武器は、鈍器と同じ率。js/game/jobGear.js）`);
         assert.equal(c.light, light); assert.equal(c.limit, 10.5);
     }
     p.selMelee = 1;
     const dagger = g.weaponCritInfo(g.items.dagger).rate;
     p.selMelee = 0;
     assert.equal(g.weaponCritInfo(g.items.dagger).rate, dagger, '選んでいない武器も、持ち替えたときの積載で計算する');
-    assert.match(g.weaponCritText(g.items.dagger), /^クリティカル \d+%　軽い（/); assert.match(g.weaponCritText(g.items.long_sword), /重い（10\.5 以下で得意）$/);
+    assert.match(g.weaponCritText(g.items.dagger), /^クリティカル \d+%　軽い（/); assert.match(g.weaponCritText(g.items.long_sword), /重い（10\.5 以下で得意）　この職業では攻撃 50%（武器が重い）$/);
     assert.equal(g.weaponCritInfo(g.items.mace).light, null, '鈍器は、軽い武器の対象外');
     assert.equal(g.weaponCritText(g.items.magic_staff), '', '杖には出さない');
     assert.match(g.equipShopInfo({ good: { equipId: 'long_sword' }, weight: 10 }), /重さ 10 のとき: クリティカル \d+%　軽い（/);

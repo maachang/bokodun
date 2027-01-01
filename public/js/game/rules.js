@@ -170,7 +170,7 @@ export function resolveAttack(defs, ctx, { forceCrit = false, noMiss = false, no
     const dw = weight + (weapon.blunt ? plus * (defs.combat.plusBluntWeight ?? 3) : 0);
     const first = rollAttack(defs, weapon, dw, lv, job, rng);
     if (first.fumble) return { kind: 'fumble', damage: first.damage };
-    const p = critRate(defs, job, weapon, weight, str, loadRatio, lv, plus);   // 上限（critCap）を掛ける前の率。リトライは、この値から引く
+    const p = critRate(defs, job, ctx.critBlunt ? { ...weapon, blunt: true } : weapon, weight, str, loadRatio, lv, plus);   // critBlunt: 職業の装備の条件を外れた（js/game/jobGear.js）。上限（critCap）を掛ける前の率。リトライは、この値から引く
     const cap = defs.combat.critCap ?? 100;
     if (noCrit || (!forceCrit && rng() * 100 >= Math.min(cap, p))) return { kind: 'normal', damage: first.damage };
     const mult = defs.combat.critDamageMultiplier;

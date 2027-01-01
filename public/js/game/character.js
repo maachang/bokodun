@@ -20,6 +20,7 @@ export const characterMethods = {
         p.equip = { armor: null, helm: null, shield: null, accessory: null, ...def.equip };   // 防具（鎧・兜・盾）とアクセサリ
         p.owned = { ...(def.owned ?? {}) };   // 持っている武器・防具: ID → 購入時に決めた重さ（gear.js）
         p.accessories = [...(def.accessories ?? [])];   // 持っているアクセサリの ID（accessory.js）
+        this.startGearDefs = def.startGear;   // 第一職業ごとの最初の装備（js/game/jobGear.js）
         p.gold = def.gold ?? 0;   // 最初の所持金（player.json。保存データに所持金があれば、そちらが優先）
         p.inventory = { ...(def.inventory ?? {}) };   // 所持品（道具）: ID → 個数（inventory.js）
         p.magics = [...(def.magics ?? [])];   // 覚えている魔法（呪文の ID）。ストックに入れられるのは、覚えた呪文だけ
@@ -85,18 +86,21 @@ export const characterMethods = {
         if (!d || !p.abilities || !item?.dice || (attack !== 'melee' && attack !== 'shoot')) return null;
         const job = d.jobs[p.job], str = this.effAbilities().str, limit = str * d.combat.lightWeaponMaxRatio;
         const load = attack === 'melee' ? (this.gearParts().reduce((s, g) => s + g.weight, 0) + weight) / R.loadLimit(d, str, p.level) : this.loadRatio();
-        const rate = Math.min(d.combat.critCap ?? 100, R.critRate(d, job, item, weight, str, load, p.level, this.weaponPlus(item.id)));
+        const ja = this.jobAttack(item, weight);
+        const rate = Math.min(d.combat.critCap ?? 100, R.critRate(d, job, ja.critBlunt ? { ...item, blunt: true } : item, weight, str, load, p.level, this.weaponPlus(item.id)));
         return { rate: Math.round(rate), light: job?.thiefFamily && !item.blunt ? weight <= limit : null, limit: Math.floor(limit * 10) / 10 };
     },
     weaponCritText(item, weight) {
         const c = this.weaponCritInfo(item, weight);
-        if (!c) return '';
-        return `クリティカル ${c.rate}%` + (c.light === null ? '' : c.light ? '　軽い（シーフ系の得意）' : `　重い（${c.limit} 以下で得意）`);
+        const note = this.jobWeaponNote(item, weight);   // 職業の装備の条件
+        if (!c) return note;
+        return `クリティカル ${c.rate}%` + (c.light === null ? '' : c.light ? '　軽い（シーフ系の得意）' : `　重い（${c.limit} 以下で得意）`) + (note ? `　${note}` : '');
     },
 
     rollWeaponAttack(weapon, opt = {}) {
-        const p = this.player, d = this.rules, ab = this.effAbilities();
-        const r = R.resolveAttack(d, { weapon, weight: this.weaponWeight(weapon), lv: p.level, job: d.jobs[p.job], str: ab.str, dex: ab.dex, loadRatio: this.loadRatio(), plus: this.weaponPlus(weapon.id) }, opt);   // lv は ctx に入っている
+        const p = this.player, d = this.rules, ab = this.effAbilities(), ja = this.jobAttack(weapon);   // ja: 職業の装備の条件（js/game/jobGear.js）
+        const r = R.resolveAttack(d, { weapon, critBlunt: ja.critBlunt, weight: this.weaponWeight(weapon), lv: p.level, job: d.jobs[p.job], str: ab.str, dex: ab.dex, loadRatio: this.loadRatio(), plus: this.weaponPlus(weapon.id) }, opt);   // lv は ctx に入っている
+        if (ja.rate < 1 && r.kind !== 'miss') r.damage = Math.max(1, Math.floor(r.damage * ja.rate));
         const c = p.status?.curse;
         if (c?.t > 0) r.damage = Math.floor(r.damage * (c.scale ?? 0.7));
         const up = p.buffs?.attackRate;   // エンチャント: 武器の攻撃が強くなる（武器だけ）

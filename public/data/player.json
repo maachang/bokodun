@@ -52,5 +52,11 @@
     "magic_staff": 14,
     "leather_armor": 14,
     "leather_cap": 8
+  },
+  "startGear": {
+    "_note": "作ったばかりの冒険者の、第一職業ごとの最初の装備（js/game/jobGear.js の applyStartGear。仮）。ない職業は、上のまま",
+    "thief": { "melee": "dagger", "light": true },
+    "priest": { "melee": "mace" },
+    "sorcerer": { "focus": "magic_staff", "owned": { "robe": 6 }, "equip": { "armor": "robe" } }
   }
 }
