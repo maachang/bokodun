@@ -211,3 +211,14 @@ test('素材も、持ち物と預かりに残る。持ち物に入る種類（�
     const kinds = Object.fromEntries(Object.values(g.items).filter((i) => !['weapon', 'spell'].includes(i.kind)).map((i) => [i.kind, i.id]));   // 種類ごとに 1 つ
     for (const [kind, id] of Object.entries(kinds)) { const h = await engine(); h.applySaveData({ ...data, inventory: { [id]: 1 } }); assert.deepEqual(h.player.inventory, { [id]: 1 }, kind); }
 });
+
+test('作ったばかりの冒険者の武器: 持てる重さまで軽くする。持てる武器を手に持って始まり、セーブして再開しても、素手にならない', async () => {
+    const start = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/player.json'), 'utf8'));
+    for (const [str, id, w] of [[25, 'long_sword', 14], [14, 'long_sword', 14], [13, 'long_sword', 13], [10, 'long_sword', 10], [9, 'dagger', 8], [5, 'dagger', 5], [4, 'dagger', 4], [1, 'dagger', 1]]) {
+        const g = await engine(); g.applyCharacterDef(start); g.player.stock = [...start.stock]; g.player.selMelee = start.selMelee;
+        g.applySaveData({ profile: { name: 'a', race: 'human' }, abilities: { ...start.abilities, str }, jobs: { primary: 'fighter', sub: null, levels: { fighter: 1 }, expStock: 0 } });
+        const now = () => { const it = g.getMeleeItem(); return [it.id, g.player.owned[it.id], g.canCarry(it)]; };
+        assert.deepEqual(now(), [id, w, true], `筋力 ${str}`); assert.ok(Object.keys(start.owned).every((k) => g.player.owned[k] <= start.owned[k]), '元より重くしない');
+        g.applySaveData(JSON.parse(JSON.stringify(g.buildSaveData()))); assert.deepEqual(now(), [id, w, true], `筋力 ${str}・再開`);
+    }
+});

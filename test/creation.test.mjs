@@ -57,3 +57,9 @@ test('ゲームの入口: 冒険者が未作成なら、作成の画面へ。作
     assert.ok(read('public/js/game/saveLoad.js').includes("status: 'confirmed'"), '作成後の保存は、確定済み');
     for (const [k, v] of [['MEASURE_MIN', 1], ['MEASURE_MAX', 12.5]]) assert.ok(new RegExp(`${k} = ${v}`).test(read('public/js/game/rules.js')), k);
 });
+
+test('作成の画面: 最大 HP・MP と、種族の平均を、確定の前に出す。職業・種族・割り振りで変わる', () => {
+    const s = read('public/create.html');
+    assert.ok(s.includes('id="vitals"') && s.includes('R.maxHpMp(') && s.includes("'combat'"));
+    assert.ok(s.includes("on($('job'), 'change', render)"));
+});

@@ -25,6 +25,7 @@
     <h2>2. ボーナスを割り振る</h2>
     <p id="bonusLine" class="dim" style="margin:0 0 6px;font-size:13px">4 つの計測値を止めると、ボーナス値（1〜9。止められません）が決まります。</p>
     <div id="abilities"></div>
+    <p id="vitals" class="num" style="margin:10px 0 0" aria-live="polite"></p>
 
     <div class="acts">
         <button id="reroll" class="sub" type="button">振り直す</button>
@@ -71,7 +72,15 @@
             return `<div class="row a"><span>${label}</span><span class="dim">${x}+${y}</span><span class="dim">最大 ${max}</span>` +
                 (ready ? `<button type="button" data-sub="${k}" ${(st.alloc[k] ?? 0) <= 0 ? 'disabled' : ''}>−</button><span class="big num">${v}</span><button type="button" data-add="${k}" ${(used() >= st.bonus || v >= max) ? 'disabled' : ''}>＋</button>` : '<span></span><span class="big num dim">—</span><span></span>') + '</div>';
         }).join('');
+        $('vitals').textContent = ready ? vitalsText(b) : '最大HP・最大MPは、4 つの計測値を止めると出ます。';
         $('confirm').disabled = !ready || !$('name').value.trim();
+    }
+
+    // Lv1 の最大 HP・MP と、その種族の平均（計測値がすべて真ん中で、ボーナスなしのとき）。割り振ると、その場で変わる
+    function vitalsText(b) {
+        const vit = (ab) => R.maxHpMp(defs, race(), ab, 1, jobs[$('job').value]), mid = (R.MEASURE_MIN + R.MEASURE_MAX) / 2;
+        const v = vit(Object.fromEntries(ABIL.map(([k]) => [k, b[k] + (st.alloc[k] ?? 0)]))), m = vit(R.makeAbilities(defs, race(), mid, mid, mid, mid, 0));
+        return `最大HP ${v.hp}（平均 ${m.hp}）　最大MP ${Math.floor(v.mp)}（平均 ${Math.floor(m.mp)}）　※最大HPは、筋力と生命力で決まります`;
     }
 
     // 計測値のちらちら（止めるまで、変わり続ける）
@@ -88,6 +97,7 @@
     on($('reroll'), 'click', () => { $('err').textContent = ''; reroll(); });
     on($('race'), 'change', () => { st.alloc = {}; render(); });   // 種族が変わると、上限が変わるので、割り振りは、やり直し
     on($('name'), 'input', render);
+    on($('job'), 'change', render);
 
     on($('confirm'), 'click', async () => {
         const err = $('err'); err.textContent = '';
@@ -114,9 +124,9 @@
         csrf = me.csrfToken;
         const ch = await api.get('/api/character');
         if (ch.character && ch.character.status === 'confirmed') { location.replace('/'); return; }   // 作成済み
-        const [r, j] = await Promise.all([fetch('/data/races.json').then((x) => x.json()), fetch('/data/jobs.json').then((x) => x.json())]);
+        const [r, j, combat] = await Promise.all(['races', 'jobs', 'combat'].map((f) => fetch(`/data/${f}.json`).then((x) => x.json())));
         races = r.races; jobs = j.jobs;
-        defs = { combat: {}, table: [], jobs, races };
+        defs = { combat, table: [], jobs, races };
         $('race').innerHTML = Object.entries(races).map(([id, v]) => `<option value="${id}">${v.name}</option>`).join('');
         $('job').innerHTML = R.CREATION_JOBS.map((id) => `<option value="${id}">${jobs[id].name}</option>`).join('');
         reroll();

@@ -7,6 +7,7 @@ import { effectText } from '/js/game/accessory.js';
 
 export const GEAR_KINDS = ['armor', 'helm', 'shield'];
 export const GEAR_NAMES = { armor: '鎧', helm: '兜', shield: '盾' };
+const START_WEAPONS = ['long_sword', 'dagger'];   // 最初に手に持つ武器の候補（前から順に。仮）。軽くしたショートソードは、ダガーより弱いので、選ばない
 const LIST_KEY = { armor: 'armors', helm: 'helms', shield: 'shields' };
 
 export const gearMethods = {
@@ -112,6 +113,17 @@ export const gearMethods = {
             const id = p.equip?.[k];
             if (id && this.gearDef(k, id) && this.isOwned(id)) p.owned = { ...p.owned, [id]: Math.min(p.owned[id], this.defaultBuyWeight(id)) };
         }
+        this.fitStartWeapons();
+    },
+
+    // 最初の武器も、持てる重さまで軽くする。選んである武器（ロングソード）が、いちばん軽くしても持てないときは、START_WEAPONS の順に、持てるものを選ぶ（持てない武器のままだと、次の再開で外れて、素手になるため）
+    fitStartWeapons() {
+        const p = this.player, stock = p.stock ?? [];
+        for (const id of stock) if (this.items[id]?.kind === 'weapon' && p.owned?.[id] !== undefined) p.owned = { ...p.owned, [id]: Math.min(p.owned[id], this.defaultBuyWeight(id)) };
+        const ok = (id) => stock.includes(id) && this.isOwned(id) && this.canCarry(this.items[id]);
+        if (ok(stock[p.selMelee])) return;
+        const id = START_WEAPONS.find(ok);
+        p.selMelee = id ? stock.indexOf(id) : null;
     },
 
     // デバッグ・テスト用: 定義済みの武器・防具を、全部持っている状態にする（重さは、筋力で持てる最大）
