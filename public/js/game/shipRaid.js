@@ -40,8 +40,9 @@ export const shipRaidMethods = {
             this.shipSpeech(['クラーケンだ！ 足を全部やっつけてくれ！', '甲板の真ん中なら、足が届きにくいぞ！']);
             return this.updateKraken(dt);
         }
+        this.updateEscort?.(dt);   // 護衛の依頼の商人（js/game/shipEscort.js）
         this.guideBoarders(dt);
-        if (R.cleared || this.player.dying || this.monsters.some((m) => m.active)) return;
+        if (R.cleared || R.failed || this.player.dying || this.monsters.some((m) => m.active)) return;
         R.wait -= dt;
         if (R.wait > 0) return;
         if (R.next < R.waves.length) { this.spawnBoarders(R.waves[R.next]); R.next++; R.wait = this.shipRaidDef().wait; } else this.winShipRaid();
@@ -49,11 +50,14 @@ export const shipRaidMethods = {
 
     spawnBoarders(types) {
         const D = this.shipRaidDef(), first = this.shipRaid.next === 0, boss = types.some((t) => this.enemyDefinitions?.[t]?.boss);
+        const list = [];
         types.forEach((type, i) => {
             const [c, r] = D.spots[i % D.spots.length], m = this.placeEnemy(type, r, c, this.currentTileSize || 4);
             if (!m) return;
             m.state = 'chase'; m.lostTimer = 0; m.provokedTimer = 9999;   // はじめから、プレイヤーを追う
+            list.push(m);
         });
+        this.assignRaiders?.(list);   // 護衛の依頼: 商人を狙う海賊
         this.addPopup(boss ? '海賊船長が出てきた！' : first ? '海賊船だ！ 海賊が渡ってくるぞ！' : '海賊が、また渡ってくるぞ！', '#f87171', undefined, undefined, undefined, 2500);
     },
 
@@ -79,6 +83,7 @@ export const shipRaidMethods = {
 
     // 船を離れた: 記録を消す（船に残した物は、次の襲撃の船には残らない）
     endShipRaid() {
+        this.clearEscort?.();
         this.shipRaid = this.grab = null;
         for (const id of [MAP, KRAKEN_MAP]) { delete this.dropStore?.[id]; delete this.chestStore?.[id]; }
     },
@@ -89,12 +94,14 @@ export const shipRaidMethods = {
 
     // 海賊とプレイヤーが、別の船にいる間は、近い渡し板を通って、プレイヤーの船へ歩かせる（まっすぐ追うと、手すりに引っかかるため）。攻撃の途中は、触らない
     guideBoarders(dt) {
-        const p = this.player, ts = this.currentTileSize || 4, [a, b] = this.mapData.ship, ps = this.shipSide(p.x);
-        if (p.buffs?.smoke?.t > 0) return;   // 煙玉: 見失う
+        const ts = this.currentTileSize || 4, [a, b] = this.mapData.ship, smoke = this.player.buffs?.smoke?.t > 0;
         for (const m of this.monsters) {
+            const vip = this.raidTarget?.(m), p = vip ?? this.player, ps = this.shipSide(p.x);   // vip: この海賊が狙う、護衛の依頼の商人
+            if (smoke && !vip) continue;   // 煙玉: 見失う
             const ms = this.shipSide(m.x, INSIDE);
             if (m.active && m.state !== 'chase') { m.state = 'chase'; m.lostTimer = 0; }   // 見失わない
             if (!m.active || (m.bossAtk?.state ?? 'idle') !== 'idle') continue;
+            if (vip && ms === ps) { if (!this.strikeVip(m, vip, dt)) this.walkBoarder(m, vip, dt); continue; }
             if (ms === ps) { if (Math.hypot(p.x - m.x, p.z - m.z) > NEAR) this.walkBoarder(m, p, dt); continue; }
             const lanes = this.mapData.planks.map((r) => (r + 0.5) * ts), far = (z) => Math.abs(m.z - z) + Math.abs(p.z - z);
             const z = ms === 'gap' ? lanes.reduce((q, l) => (Math.abs(m.z - l) < Math.abs(m.z - q) ? l : q)) : lanes.reduce((q, l) => (far(l) < far(q) ? l : q));
@@ -125,6 +132,6 @@ export const shipRaidMethods = {
     shipDeckChoices() {
         const R = this.shipRaid, close = { label: 'やめる', act: () => this.closeShopMenu() };
         if (!R?.cleared || !R.route) return [close];
-        return [{ label: `${R.route.name}へ向かう`, act: () => { this.closeShopMenu(); this.sound.playShipBoard?.(); this.enterMap(R.route.nextMap, R.route); } }, { ...close, label: 'まだ船に残る' }];
+        return [{ label: `${R.route.name}へ向かう`, act: () => { this.closeShopMenu(); this.sound.playShipBoard?.(); this.escortArrived?.(); this.enterMap(R.route.nextMap, R.route); } }, { ...close, label: 'まだ船に残る' }];
     },
 };

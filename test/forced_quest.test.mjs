@@ -34,6 +34,7 @@ test('定義: 依頼主がそのマップの中（屋内）にいる・ボスが
         assert.ok(map.npcs.some((n) => n.id === q.meet.npc), `${id}: 依頼主がいる`);
         assert.ok(q.meet.talk && q.meet.label);
         if (o.type === 'defeat') assert.ok(en[o.enemy] && placed(o.enemy), `${id}: 倒す敵がいる`);
+        else if (o.type === 'escort') assert.ok(readJson('public/data/shops.json')[o.shop].routes.length, `${id}: 護衛の船が出る渡し場`);   // 中身は test/ship_escort.test.mjs
         else assert.ok(mat.materials[o.item] && Object.entries(mat.drops).some(([e, d]) => d.rare === o.item && placed(e)), `${id}: 素材が手に入る`);
         for (const i of Object.keys(q.reward.items)) assert.ok((items.items ?? items)[i], `${id}: 報酬 ${i}`);
     }

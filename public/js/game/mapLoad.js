@@ -323,29 +323,35 @@ export const mapLoadMethods = {
         return m;
     },
 
+    // 村人を 1 人置く（n: マップの npcs の 1 件・shop: 入った店の種類）。置いた人を返す（定義がなければ null）
+    addNpc(n, tileSize, shop = null) {
+        const npcId = n.id === '$shopkeeper' ? (shop?.keeper ?? 'merchant_man') : n.id;   // '$shopkeeper' は店ごとの店主に置き換える
+        const npcDef = this.npcDefinitions?.[npcId];
+        if (!npcDef) return null;
+        if (!this.npcTextures[npcId]) {
+            const tex = new THREE.TextureLoader().load(npcDef.texture);
+            tex.colorSpace = THREE.SRGBColorSpace;   // 写実的な絵なので、色をそのまま出す
+            this.npcTextures[npcId] = tex;
+        }
+        // マップごとに、speed / wanderRadius（歩き回り）を上書きできる（神殿の司祭を、像の前で動かさない、など）
+        const hasShop = (n.id === '$shopkeeper' && !!shop) || (!!n.shopId && !!this.shops?.[n.shopId]) || (!!npcDef.shopId && !!this.shops?.[npcDef.shopId]);
+        const def = { ...npcDef, ...(n.speed !== undefined && { speed: n.speed }), wanderRadius: npcWanderRadius(npcDef, n, hasShop) };   // カウンターの中の人（店主・受付・宿屋の主人）は、動かさない（npc.js の npcWanderRadius）
+        // ox / oz: マスの中心からのずれ（マス単位。カウンターのそばに立たせるなど。省略は 0）
+        const npc = new Npc(npcId, (n.x + (n.ox ?? 0)) * tileSize + tileSize / 2, (n.z + (n.oz ?? 0)) * tileSize + tileSize / 2, this.npcTextures[npcId], def);
+        if (n.id === '$shopkeeper' && shop) npc.shopId = this.mapParams.shopId;   // 話しかけて（Eキー）売買のメニューを開ける店主
+        else if (n.shopId && this.shops?.[n.shopId]) npc.shopId = n.shopId;      // マップに直接置く店主（神殿の司祭など。店の種類は shops.json の ID）
+        else if (npcDef.shopId && this.shops?.[npcDef.shopId]) npc.shopId = npcDef.shopId;   // 定義に店の種類がある人（宿屋の主人など）
+        this.npcs.push(npc);
+        this.lifeRegisterNpc?.(npc, npcId, n);
+        this.scene.add(npc.sprite);
+        return npc;
+    },
+
     spawnNpcs(mapData, tileSize) {
         const shop = this.shops?.[this.mapParams.shopId];   // 汎用の店マップ: 入った店の種類（店名・店主）
         this.lifeBuildLamps?.(mapData, tileSize);   // 夜に灯る街灯（js/game/life.js）
         for (const n of [...(mapData.npcs || []), ...(this.lifeExtraNpcs?.(mapData, tileSize) ?? [])]) {   // 夜に増える客・扉の前の人も、続けて置く
-            const npcId = n.id === '$shopkeeper' ? (shop?.keeper ?? 'merchant_man') : n.id;   // '$shopkeeper' は店ごとの店主に置き換える
-            const npcDef = this.npcDefinitions?.[npcId];
-            if (!npcDef) continue;
-            if (!this.npcTextures[npcId]) {
-                const tex = new THREE.TextureLoader().load(npcDef.texture);
-                tex.colorSpace = THREE.SRGBColorSpace;   // 写実的な絵なので、色をそのまま出す
-                this.npcTextures[npcId] = tex;
-            }
-            // マップごとに、speed / wanderRadius（歩き回り）を上書きできる（神殿の司祭を、像の前で動かさない、など）
-            const hasShop = (n.id === '$shopkeeper' && !!shop) || (!!n.shopId && !!this.shops?.[n.shopId]) || (!!npcDef.shopId && !!this.shops?.[npcDef.shopId]);
-            const def = { ...npcDef, ...(n.speed !== undefined && { speed: n.speed }), wanderRadius: npcWanderRadius(npcDef, n, hasShop) };   // カウンターの中の人（店主・受付・宿屋の主人）は、動かさない（npc.js の npcWanderRadius）
-            // ox / oz: マスの中心からのずれ（マス単位。カウンターのそばに立たせるなど。省略は 0）
-            const npc = new Npc(npcId, (n.x + (n.ox ?? 0)) * tileSize + tileSize / 2, (n.z + (n.oz ?? 0)) * tileSize + tileSize / 2, this.npcTextures[npcId], def);
-            if (n.id === '$shopkeeper' && shop) npc.shopId = this.mapParams.shopId;   // 話しかけて（Eキー）売買のメニューを開ける店主
-            else if (n.shopId && this.shops?.[n.shopId]) npc.shopId = n.shopId;      // マップに直接置く店主（神殿の司祭など。店の種類は shops.json の ID）
-            else if (npcDef.shopId && this.shops?.[npcDef.shopId]) npc.shopId = npcDef.shopId;   // 定義に店の種類がある人（宿屋の主人など）
-            this.npcs.push(npc);
-            this.lifeRegisterNpc?.(npc, npcId, n);
-            this.scene.add(npc.sprite);
+            this.addNpc(n, tileSize, shop);
         }
         this.lifeApplyNow?.();   // 入った・出たとき、一瞬だけ昼の人数・窓が見えるのを防ぐ（js/game/life.js）
         return { shop };

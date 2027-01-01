@@ -276,7 +276,7 @@ export const interactMethods = {
         }
         if (shop.routes) {   // 渡し場: 行き先と船賃の一覧（選ぶと、船賃を払って乗船）
             const g = this.player.gold ?? 0;
-            return [...shop.routes.map(r => ({ label: `${r.name}　${r.price}G`, act: () => { m.note = this.boardFerry(r) ? '' : `お金が足りません（船賃 ${r.price}G・所持 ${g}G）`; } })),
+            return [...(this.escortChoices?.(m.shopId, shop.routes) ?? []), ...shop.routes.map(r => ({ label: `${r.name}　${r.price}G`, act: () => { m.note = this.boardFerry(r) ? '' : `お金が足りません（船賃 ${r.price}G・所持 ${g}G）`; } })),
                 { label: 'やめる', act: () => this.closeShopMenu() }];
         }
         return [
