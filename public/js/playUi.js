@@ -188,7 +188,8 @@ function initBodies(S) {
         return `<div class="cols" style="--c:5em 1fr"><span class="k">種族</span><span>${r.races[p.race].name}</span></div><div class="title" style="margin-top:8px">職業</div>`
             + lvRow('メイン', j.primary) + (game.jobBonusText() ? `<div class="cols" style="--c:5em 1fr"><span></span><small>${game.jobBonusText()}</small></div>` : '') + lvRow('サブ', j.sub) + `<div class="cols" style="--c:5em 1fr"><span class="k">経験値</span><span>${j.expStock}（職業訓練所で、レベルに割り振る）</span></div><hr>`
             + '<div class="abil">' + abil.map(([n, k]) => `<span>${n}<b>${ab[k]}</b><i>(${Math.floor(ab[k] / 5)})</i></span>`).join('') + '</div>'
-            + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`;
+            + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`
+            + (game.sideBoostText() ? `<p class="legend">ほかの職業から：${game.sideBoostText()}</p>` : '');
     };
     // 防具（鎧・兜・盾）。いま着けているものと、重量（積載）を出す。クリックで、選ぶ画面
     const blockOf = (def) => game.jobGearBlock(game.equipDefOf(def.id).kind, def);   // 職業の装備の条件（js/game/jobGear.js）

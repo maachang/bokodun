@@ -75,7 +75,7 @@ test('職業を覚える・第一職業とサブ職業の変更', async () => {
     assert.equal(g.setPrimaryJob('knight').ok, true);
     assert.equal(g.player.job, 'knight');
     assert.equal(g.player.level, 1, '上位職は Lv1 から');
-    assert.equal(g.player.maxHp, 28 + 1 * 2, '上位職は HP +2 / Lv');
+    assert.equal(g.player.maxHp, 28 + 2 + 12, 'ナイトは HP +2.3 / Lv（四捨五入）＋ ファイター Lv20 の底上げ（20 × 1.2 の半分）');
     assert.ok(g.player.maxHp !== hp0);
     assert.equal(g.learnJob('apothecary').ok, true);
     assert.equal(g.setPrimaryJob('apothecary').ok, false, '非戦闘職は、第一職業にできない');

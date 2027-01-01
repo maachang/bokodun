@@ -5,6 +5,7 @@
 //   上位職の上乗せ（jobs.json の attackRate・defenseRate・critBonus・spellRate・healRate・spellCostRate）は、rules.js と character.js で効く。ここは説明の文だけ
 //   杖で殴る: gearStyle の職業が杖を認めていれば、選んでいる杖が突進の武器になる（手の武器が条件を満たすときは、手の武器のまま）
 import { GEAR_NAMES } from '/js/game/gear.js';
+import * as R from '/js/game/rules.js';
 
 const isStaff = (item, classes) => classes?.[item?.weaponClass]?.attack === 'cast';
 
@@ -55,6 +56,12 @@ export const jobGearMethods = {
         const J = this.rules?.jobs?.[job] ?? {}, x = (v) => `${v} 倍`;
         return [J.attackRate && `武器の攻撃 ${x(J.attackRate)}`, J.defenseRate && `防御 ${x(J.defenseRate)}`, J.critBonus && `クリティカル率 +${J.critBonus}（軽い武器）`,
             J.spellRate && `攻撃魔法 ${x(J.spellRate)}`, J.healRate && `回復魔法 ${x(J.healRate)}`, J.spellCostRate && `消費MP ${x(J.spellCostRate)}`].filter(Boolean).join('・');
+    },
+
+    // メイン以外の戦闘職の底上げ（rules.js の sideBoost）の説明。例「HP +12（ファイター）・MP +4（ファイター）」。なければ ''
+    sideBoostText() {
+        const p = this.player, side = this.rules ? R.sideBoost(this.rules, p.jobs?.levels, p.job) : {};
+        return [['HP', side.hp], ['MP', side.mp], ['スタミナ', side.stamina]].filter(([, s]) => s?.job).map(([n, s]) => `${n} +${s.add}（${this.jobName(s.job)}）`).join('・');
     },
 
     // もらう武器・防具の重さと、武器屋で最初に出る重さ: 持てる最大（gear.js の defaultBuyWeight）。シーフ系の武器だけは、得意な重さ（筋力の半分以下）まで軽くする（いちばん軽くしても重すぎれば、いちばん軽い重さ）

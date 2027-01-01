@@ -28,8 +28,8 @@ test('初期の冒険者（人間・平均・ファイター Lv1）の、最大 
     const p = g.player;
     assert.equal(p.race, 'human');
     assert.equal(p.job, 'fighter');
-    assert.equal(p.maxHp, 14 + 14 + 1);        // (筋力＋生命力) × 1 ＋ Lv × 1
-    assert.equal(p.maxMp, 14 + 14 + 0.5);      // (知力＋精神力) × 1 ＋ Lv × 0.5（端数は、そのまま持つ。表示は切り捨て）
+    assert.equal(p.maxHp, 14 + 14 + 1);        // (筋力＋生命力) × 1 ＋ Lv × 1.2（四捨五入）
+    assert.equal(p.maxMp, 14 + 14 + 0.4);      // (知力＋精神力) × 1 ＋ Lv × 0.4（端数は、そのまま持つ。表示は切り捨て）
     assert.equal(p.maxStamina, 43);            // (筋力＋持久力) × 1.5 ＋ Lv
     assert.ok(Math.abs(p.speed - 8.5) < 1e-9);
     assert.ok(Math.abs(p.runSpeed - 13.005 * 5) < 1e-9);   // ダッシュ。テスト用の倍率（5）を掛けてある
@@ -45,7 +45,7 @@ test('レベルを上げると、最大値が式どおりに増える（訓練�
     g.player.hp = 3;
     for (let i = 0; i < 9; i++) assert.equal(g.levelUpJob('fighter').ok, true);
     assert.equal(g.player.level, 10);
-    assert.equal(g.player.maxHp, 28 + 10);
+    assert.equal(g.player.maxHp, 28 + 12);   // ファイターは HP +1.2 / Lv
     assert.equal(g.player.hp, 3, 'HP は、満タンにならない');
 });
 
@@ -57,7 +57,7 @@ test('敏捷度・種族・上位職で、値が変わる', async () => {
     g.player.abilities.agi = 14; g.player.race = 'dwarf'; g.player.job = 'wizard'; g.player.level = 20;
     g.recomputeStats(true);
     const dwarf = D('races.json').races.dwarf;
-    assert.equal(g.player.maxHp, Math.round(28 * dwarf.hpRate) + 20 * 2);          // 上位職は HP +2 / Lv
+    assert.equal(g.player.maxHp, Math.round(28 * dwarf.hpRate) + 34 + 1);          // ウィザードは HP +1.7 / Lv。覚えているファイター Lv1 の底上げ +1
     assert.equal(g.player.maxMp, Math.round(28 * dwarf.mpRate) + 20 * 1.5);        // ウィザードは MP +1.5 / Lv
 });
 

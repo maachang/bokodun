@@ -36,7 +36,8 @@ export const jobMethods = {
         if (j.expStock < cost) return { ok: false, message: `経験値が足りません（必要 ${cost}・ストック ${j.expStock}）` };
         j.expStock -= cost;
         j.levels[id]++;
-        if (id === j.primary) { this.syncJob(); this.recomputeStats(false); }   // 第一職業なら、HP・MP などが変わる
+        if (id === j.primary) this.syncJob();
+        this.recomputeStats(false);   // 第一職業のほか、ほかの戦闘職でも、HP・MP・スタミナの底上げが変わる
         return { ok: true, message: `${this.jobName(id)}が、Lv.${j.levels[id]} になりました` };
     },
 
@@ -52,6 +53,7 @@ export const jobMethods = {
         if (!this.rules.jobs[id] || id in j.levels) return { ok: false, message: '覚えられません' };
         if (!R.jobRequirementsMet(this.rules, id, j.levels)) return { ok: false, message: '覚える条件を満たしていません' };
         j.levels[id] = 1;
+        this.recomputeStats(false);
         return { ok: true, message: `${this.jobName(id)}を覚えました（Lv.1）` };
     },
 

@@ -70,9 +70,26 @@ export function makeAbilities(defs, raceId, a, b, c, d, bonus = 5) {
 export function maxHpMp(defs, raceId, ab, lv, job) {
     const r = defs.races[raceId], c = defs.combat.hpMp;
     return {
-        hp: Math.round((ab.str + ab.vit) * r.hpRate) + lv * (job?.hpPerLevel ?? c.hpPerLevel),
-        mp: Math.round((ab.intel + ab.mnd) * r.mpRate) + lv * (job?.mpPerLevel ?? c.mpPerLevel)
+        hp: Math.round((ab.str + ab.vit) * r.hpRate) + Math.round(lv * (job?.hpPerLevel ?? c.hpPerLevel)),
+        mp: Math.round((ab.intel + ab.mnd) * r.mpRate) + Math.round(lv * (job?.mpPerLevel ?? c.mpPerLevel) * 100) / 100
     };
+}
+
+/** メイン以外の戦闘職の底上げ。levels = { 職業: Lv }。{ hp, mp, stamina } のそれぞれが { add: 足す値, job: その職業（なければ null） }。合計ではなく、項目ごとに、いちばん高い 1 つだけ。非戦闘職は入れない */
+export function sideBoost(defs, levels, primary) {
+    const c = defs.combat, rate = c.sideJobs?.rate ?? 0;
+    const per = { hp: (j) => j.hpPerLevel ?? c.hpMp.hpPerLevel, mp: (j) => j.mpPerLevel ?? c.hpMp.mpPerLevel, stamina: () => c.stamina.perLevel };
+    const out = {};
+    for (const k of Object.keys(per)) {
+        let best = 0, job = null;
+        for (const [id, lv] of Object.entries(levels ?? {})) {
+            const j = defs.jobs[id];
+            if (id !== primary && j?.type === 'combat' && lv * per[k](j) > best) { best = lv * per[k](j); job = id; }
+        }
+        const add = Math.round(best * rate);
+        out[k] = { add, job: add ? job : null };
+    }
+    return out;
 }
 
 /** MP の自然回復/秒（第一職業のレベルで上がる。仮 2026-12-27） */

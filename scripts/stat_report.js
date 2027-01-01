@@ -99,7 +99,7 @@ function gear(a, kind, job, out) {
 }
 function build(raceId, roll, lv, jobId) {
     const r = races[raceId], job = jobsAll[jobId], a = abilities(raceId, roll, roll, roll, roll);
-    const hp = Math.round((a.str + a.vit) * r.hpRate) + lv * (job.hpPerLevel ?? C.hpMp.hpPerLevel);
+    const hp = Math.round((a.str + a.vit) * r.hpRate) + Math.round(lv * (job.hpPerLevel ?? C.hpMp.hpPerLevel));
     const mp = Math.round((a.intel + a.mnd) * r.mpRate) + lv * (job.mpPerLevel ?? C.hpMp.mpPerLevel);
     const w = bestWeapon(a, lv, job), w2 = bestWeapon(a, lv, job, true), dodgeD = a.agi * (job.dodgeAgiCoef ?? C.dodge.agiCoef) + lv * C.dodge.levelCoef;
     const dl = gear(a, 'light', job), dh = gear(a, 'heavy', job), vr = a.vit / C.vitReductionDivisor;
