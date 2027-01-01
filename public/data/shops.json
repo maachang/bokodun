@@ -669,7 +669,7 @@
     "routes": [
       {
         "name": "コマチ港町",
-        "price": 0,
+        "price": 60,
         "nextMap": "town_k1",
         "message": "渡し船に乗る（マカヒキ島のコマチ港町へ）",
         "spawn": {
@@ -691,7 +691,7 @@
     "routes": [
       {
         "name": "ガリレオ連盟の港",
-        "price": 0,
+        "price": 60,
         "nextMap": "town_e",
         "message": "渡し船に乗る（ガリレオ連盟の港へ）",
         "spawn": {
