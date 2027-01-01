@@ -8,6 +8,7 @@
    "20": { "map": "final_20", "label": "地下 20 階", "spawn": { "x": 11, "z": 7, "angle": 0 } },
    "30": { "map": "final_30", "label": "地下 30 階", "spawn": { "x": 14, "z": 7, "angle": 0 } }
   },
+  "feats": { "dark_dragon": { "map": "volcano_cave_b2", "name": "黒竜討伐の証", "say": "黒き竜を討ち取った！" } },
   "seal": {
    "bandit_fort": "辺境の盗賊砦", "mine_cave": "辺境の鉱山洞", "spider_nest": "大蜘蛛の森", "magic_ruin": "魔導の古代遺跡",
    "island_ruin": "島の遺跡", "desert_crypt": "砂漠の地下墓所", "sand_temple": "砂に埋もれた神殿", "desert_bandit": "砂漠の盗賊団",

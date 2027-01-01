@@ -84,3 +84,11 @@ test('キャンセルできる（ランクは、2 つ下がらない）。期限
     g.acceptQuest(id); g.now = g.questTiming(g.quest.current, g.questDef(id)).hard + 1;
     assert.equal(g.questCheckExpire(), true); assert.equal(g.advRank, 'B'); assert.equal(g.quest.current, null); assert.equal(g.guildVisit('adventurer_guild'), null);
 });
+
+test('ダークドラゴンの依頼: 火山の洞窟の制覇の印が付くまで来ない。付くと、帝王の依頼として来て、達成できる', () => {
+    const id = 'direct_dark_dragon', rest = Object.keys(Q.directQuests).filter((x) => x !== id), at = (rank, events) => engine(rank, { quest: { current: null, done: [...Object.keys(Q.forcedQuests), ...rest], events } });
+    assert.equal(at('S').guildVisit('adventurer_guild'), null); assert.equal(at('S', ['clear_ice_cave']).guildVisit('adventurer_guild'), null); assert.equal(at('A', ['clear_volcano_cave']).guildVisit('adventurer_guild'), null, 'S だけ');
+    const g = at('S', ['clear_volcano_cave']), m = visit(g); assert.equal(m.qid, id); pick(g, m, '引き受ける');
+    goto(g, g.questDef(id).meet); g.onEnemyDefeated({ type: 'dark_dragon', exp: 0 }); assert.equal(g.reportQuest().ok, true); assert.equal(g.player.gold, 70000);
+    assert.equal(Q.directQuests[id].needEvent, 'clear_volcano_cave'); assert.ok(J('public/data/deepDungeons.json').final.seal.volcano_cave);
+});

@@ -43,7 +43,17 @@ test('最終ダンジョンの扉: 印がそろうまで開かない。案内と
     assert.equal(g.gateBarred({ link: { nextMap: 'cave' } }), false, 'ふつうの扉は、閉めない');
 });
 
+test('黒竜討伐の証: 火山の洞窟の地下 2 階でダークドラゴンを倒すと、1 回だけ付く。制覇の印の数・最終ダンジョンの条件は変わらない', () => {
+    const k = boss({ type: 'dark_dragon' }), g = engine({ currentMapId: 'volcano_cave_b2', monsters: [k] });
+    assert.doesNotMatch(g.conquestNote(), /黒竜/, '倒すまでは出ない');
+    g.onEnemyDefeated(k); assert.deepEqual(g.quest.events, ['feat_dark_dragon']); assert.match(g.log.at(-1), /黒き竜を討ち取った/); assert.match(g.conquestNote(), /0 \/ 19.*黒竜討伐の証/);
+    g.onEnemyDefeated(k); assert.equal(g.quest.events.length, 1); assert.equal(g.log.length, 1);
+    const o = engine({ currentMapId: 'dragon_valley', monsters: [k, boss({ hp: 9 })] }); o.onEnemyDefeated(k); assert.equal(o.quest.events, undefined, 'ほかの場所では付かない');
+    for (const [id, f] of Object.entries(defs.final.feats)) assert.ok(Object.values(D(`maps/${f.map}.json`).enemies).includes(id) && !SEAL[f.map], id);
+});
+
 test('印は、保存データの決まり（ID の形・項目）に合う', async () => {
     const src = fs.readFileSync('validates/character.js', 'utf-8'), pat = new RegExp(src.match(/KEY_PATTERN = \/(.+)\/;/)[1]);
     for (const id of Object.keys(SEAL)) assert.match(`clear_${id}`, pat);
+    for (const id of Object.keys(defs.final.feats)) assert.match(`feat_${id}`, pat);
 });

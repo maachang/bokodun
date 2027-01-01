@@ -19,13 +19,13 @@ export const directQuestMethods = {
         return qid ? { screen: 'direct', qid, index: 0 } : null;
     },
 
-    // いま来る直接依頼の ID（なければ null）。今のランク以下のうち、ランクの高いものから。最後に断ったものは、ほかになければ出す
+    // いま来る直接依頼の ID（なければ null）。今のランク以下のうち、ランクの高いものから。needEvent（先に要る印。制覇の印など）がある依頼は、それが付くまで来ない。最後に断ったものは、ほかになければ出す
     nextDirectQuest() {
         const st = this.questState(), d = this.rankDefs?.(), Q = this.questDefs, all = Q?.directQuests;
         if (!all || !d || st.current || Math.floor(this.gameMinutes?.() ?? 0) < (st.directNext ?? 0)) return null;
         const idx = (r) => d.ranks.findIndex((x) => x.id === r), mine = idx(this.advRankId());
         if (mine < idx(Q.direct.minRank)) return null;
-        const list = Object.keys(all).filter((id) => !st.done.includes(id) && idx(all[id].rank) <= mine).sort((a, b) => idx(all[b].rank) - idx(all[a].rank));   // 同じランクは、定義の順
+        const list = Object.keys(all).filter((id) => !st.done.includes(id) && idx(all[id].rank) <= mine && (!all[id].needEvent || (st.events ?? []).includes(all[id].needEvent))).sort((a, b) => idx(all[b].rank) - idx(all[a].rank));   // 同じランクは、定義の順
         return list.find((id) => id !== st.directLast) ?? list[0] ?? null;
     },
 
