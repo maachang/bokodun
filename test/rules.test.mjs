@@ -115,7 +115,7 @@ test('防御・回避・被ダメージ（仕様 8.3）', () => {
     const d = R.rollDefense(defs, parts, defs.jobs.fighter, () => 0.5);
     const want = 0.6 * R.tableValue(defs, 14, 4 + 2) + 0.2 * R.tableValue(defs, 8, 4 + 1);
     near(d.defense, want, 1e-9);
-    assert.equal(R.rollDefense(defs, parts, defs.jobs.paladin, () => 0.5).defense, want * 1.1);
+    assert.equal(R.rollDefense(defs, parts, defs.jobs.paladin, () => 0.5).defense, want * 1.2);
     // 被ダメージ ＝ 攻撃 − 防御 − 生命力 ÷ 5 − 回避。最低 1
     const base = { defense: 10, vit: 15, dodge: 8, heavy: false, heavyDodge: false };
     assert.equal(R.damageTaken(defs, 30, base, () => 0.5), 30 - 10 - 3 - 4);

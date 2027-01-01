@@ -133,7 +133,7 @@ export function rollAttack(defs, weapon, weight, lv, job, rng = Math.random) {
     return { damage: tableValue(defs, weight, r.total + weapon.dice.k + levelBonus(defs, lv, job)), fumble: false };
 }
 
-/** クリティカル率（%）。シーフ系は軽い武器（重さ ≤ 筋力 × 0.5）のとき高い。鈍器は全職業で低い。
+/** クリティカル率（%）。シーフ系は軽い武器（重さ ≤ 筋力 × 0.5）のとき高い（アサシン・ニンジャは、jobs.json の critBonus ポイントを足す）。鈍器は全職業で低い。
  *  積載（loadRatio。省略は、補正なし）: 1 を超えると全職業で減る（シーフ系は倍。下限は critLoad.floor か、元の率の小さいほう）。
  *  中央値（critLoad.light.median）より軽いと上がる（重量比 0 で +maxBonus ポイント。シーフ系は 2 倍（Lv1）〜 thiefMulMax 倍（最大レベル）。鈍器は対象外） */
 export function critRate(defs, job, weapon, weight, str, loadRatio = null, lv = 1, plus = 0) {
@@ -141,7 +141,7 @@ export function critRate(defs, job, weapon, weight, str, loadRatio = null, lv = 
     let base;
     if (weapon.blunt) base = c.blunt;
     else if (!job?.thiefFamily) base = c.normal;
-    else base = weight <= str * defs.combat.lightWeaponMaxRatio ? c.thiefFamily : c.normal * c.heavyThiefPenaltyFactor;
+    else base = weight <= str * defs.combat.lightWeaponMaxRatio ? c.thiefFamily + (job.critBonus ?? 0) : c.normal * c.heavyThiefPenaltyFactor;
     // 武器の +値（最大 +3）: 1 つにつき、クリティカル率 +5 ポイント（積載の補正のあと。鈍器は、クリティカル率ではなく別の性能に付く予定で、ここでは足さない）
     const pb = weapon.blunt ? 0 : plus * (defs.combat.plusCritBonus ?? 5);
     const L = defs.combat.critLoad;

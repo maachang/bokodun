@@ -101,6 +101,8 @@ export const characterMethods = {
         const p = this.player, d = this.rules, ab = this.effAbilities(), ja = this.jobAttack(weapon);   // ja: 職業の装備の条件（js/game/jobGear.js）
         const r = R.resolveAttack(d, { weapon, critBlunt: ja.critBlunt, weight: this.weaponWeight(weapon), lv: p.level, job: d.jobs[p.job], str: ab.str, dex: ab.dex, loadRatio: this.loadRatio(), plus: this.weaponPlus(weapon.id) }, opt);   // lv は ctx に入っている
         if (ja.rate < 1 && r.kind !== 'miss') r.damage = Math.max(1, Math.floor(r.damage * ja.rate));
+        const jr = d.jobs[p.job]?.attackRate;   // 上位職の上乗せ（ナイト系・ニンジャの攻撃。弓にも効く）
+        if (jr && r.kind !== 'miss') r.damage = Math.round(r.damage * jr);
         const c = p.status?.curse;
         if (c?.t > 0) r.damage = Math.floor(r.damage * (c.scale ?? 0.7));
         const up = p.buffs?.attackRate;   // エンチャント: 武器の攻撃が強くなる（武器だけ）
@@ -115,7 +117,8 @@ export const characterMethods = {
     },
     spellCost(spell) {
         const p = this.player;
-        return this.accSpellCost(R.magicCost(this.rules, spell, this.spellStat(spell), p.level, this.rules.jobs[p.job]));
+        const job = this.rules.jobs[p.job], cost = R.magicCost(this.rules, spell, this.spellStat(spell), p.level, job);
+        return this.accSpellCost(job?.spellCostRate ? Math.max(1, Math.round(cost * job.spellCostRate)) : cost);   // spellCostRate: 上位職の上乗せ（全部の魔法）
     },
     spellFailRate(spell) {
         const p = this.player;
@@ -125,7 +128,8 @@ export const characterMethods = {
     rollSpellPower(spell) {
         const p = this.player, focus = spell.magicKind === 'attack' ? this.getFocusItem() : null;
         const rod = focus?.dice ? R.rollDice(focus.dice.n, focus.dice.m).total : 0;
-        return this.accSpellPower(R.rollMagicPower(this.rules, spell, p.level, this.rules.jobs[p.job], rod));   // エンチャントは、武器だけ（魔法の威力は上げない。ユーザー決定 2026-11-26）
+        const job = this.rules.jobs[p.job], rate = (spell.magicKind === 'attack' ? job?.spellRate : job?.healRate) ?? 1;   // 上位職の上乗せ（攻撃魔法・回復魔法）
+        return this.accSpellPower(Math.round(R.rollMagicPower(this.rules, spell, p.level, job, rod) * rate));   // エンチャントは、武器だけ（魔法の威力は上げない。ユーザー決定 2026-11-26）
     },
 
     // 回復魔法が、使う意味のない状態（満タン）なら、その理由。使えるなら null

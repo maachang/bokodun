@@ -186,7 +186,7 @@ function initBodies(S) {
         const lvRow = (label, id) => id ? `<div class="cols" style="--c:5em 1fr 4.2em"><span>${label}</span><span>${game.jobName(id)}</span><span class="lv"><span>Lv.</span><span>${j.levels[id]}</span></span></div>` : `<div class="cols" style="--c:5em 1fr 4.2em"><span>${label}</span><span>なし</span><span></span></div>`;
         const abil = [['筋力', 'str'], ['器用度', 'dex'], ['敏捷度', 'agi'], ['知力', 'intel'], ['精神力', 'mnd'], ['生命力', 'vit'], ['持久力', 'end']];
         return `<div class="cols" style="--c:5em 1fr"><span class="k">種族</span><span>${r.races[p.race].name}</span></div><div class="title" style="margin-top:8px">職業</div>`
-            + lvRow('メイン', j.primary) + lvRow('サブ', j.sub) + `<div class="cols" style="--c:5em 1fr"><span class="k">経験値</span><span>${j.expStock}（職業訓練所で、レベルに割り振る）</span></div><hr>`
+            + lvRow('メイン', j.primary) + (game.jobBonusText() ? `<div class="cols" style="--c:5em 1fr"><span></span><small>${game.jobBonusText()}</small></div>` : '') + lvRow('サブ', j.sub) + `<div class="cols" style="--c:5em 1fr"><span class="k">経験値</span><span>${j.expStock}（職業訓練所で、レベルに割り振る）</span></div><hr>`
             + '<div class="abil">' + abil.map(([n, k]) => `<span>${n}<b>${ab[k]}</b><i>(${Math.floor(ab[k] / 5)})</i></span>`).join('') + '</div>'
             + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`;
     };
