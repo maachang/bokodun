@@ -245,6 +245,12 @@
    "id": "town_middle_woman",
    "x": 8,
    "z": 5
+  },
+  {
+   "id": "coachman",
+   "x": 23,
+   "z": 28,
+   "shopId": "coach_e"
   }
  ],
  "links": {

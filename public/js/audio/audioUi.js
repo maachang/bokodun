@@ -76,6 +76,16 @@ export const uiSounds = {
         for (let i = 0; i < 3; i++) for (const [m, lv, d] of [[1, 1, 0.9], [2.76, 0.4, 0.5]]) this._uiTone({ f0: 880 * m, at: 1.5 + i * 0.35, dur: d, gain: 0.07 * lv });
     },
 
+    // ---- 馬車に乗る
+    playCarriage() {   // 鈴が 1 回、ひづめの音（4 拍子）が、だんだん遠ざかる
+        for (const [m, lv] of [[1, 1], [2.4, 0.4]]) this._uiTone({ f0: 1400 * m, dur: 0.5, gain: 0.05 * lv });
+        for (let i = 0; i < 14; i++) {
+            const at = 0.35 + Math.floor(i / 2) * 0.34 + (i % 2) * 0.13, fade = 1 - i / 18;
+            this._uiNoise({ filter: 'bandpass', freq: i % 2 ? 900 : 700, q: 3, at, dur: 0.05, gain: 0.14 * fade });
+            this._uiTone({ type: 'triangle', f0: i % 2 ? 300 : 240, f1: 150, at, dur: 0.06, gain: 0.08 * fade });
+        }
+    },
+
     // ---- 死亡
     playPlayerDeath() {   // 下がっていく 4 音（短調）と、重い打音、長い余韻
         [67, 63, 60, 55].forEach((m, i) => this._uiTone({ type: 'triangle', f0: MIDI(m), f1: MIDI(m) * 0.97, at: i * 0.32, dur: i === 3 ? 1.8 : 0.5, gain: 0.12, attack: 0.02 }));

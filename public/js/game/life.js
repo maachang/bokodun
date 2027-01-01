@@ -10,7 +10,7 @@ const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
 const WARM = new THREE.Color('#ffd27a');   // 灯りの窓の色
 // 壁のテクスチャ（64×64）に、絵で描いてある窓の位置（px。x, y, 幅, 高さ。左上が原点）。夜は、この上に、灯りの重ね板を置く
 const PAINTED = { shopWall: [[15, 25, 34, 26]], innWall: [[12, 22, 16, 20], [36, 22, 16, 20]], shoji: [[4, 4, 56, 56]], brickWindow: [[18, 12, 28, 38]] };   // shoji（K の城の障子）: 夜は、中の灯りで、和紙が暖かく光る（営業時間なし。夜はずっと）
-const GUARD = /guard|soldier/;             // 夜も立つ人（衛兵）
+const GUARD = /guard|soldier|coachman/;    // 夜も立つ人（衛兵・馬車の御者）
 
 export const lifeMethods = {
     lifeDef() { return this.ambDef?.weather?.life ?? null; },

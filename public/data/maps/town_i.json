@@ -240,6 +240,12 @@
    "id": "elder_woman",
    "x": 19,
    "z": 15
+  },
+  {
+   "id": "coachman",
+   "x": 23,
+   "z": 28,
+   "shopId": "coach_i"
   }
  ],
  "links": {

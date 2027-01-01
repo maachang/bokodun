@@ -249,6 +249,12 @@
    "id": "adv_mage",
    "x": 17,
    "z": 13
+  },
+  {
+   "id": "coachman",
+   "x": 23,
+   "z": 28,
+   "shopId": "coach_j"
   }
  ],
  "links": {

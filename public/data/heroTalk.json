@@ -93,6 +93,7 @@
   {"who": "浪人", "npcs": ["ronin_k"], "lines": ["英雄どの、供は要らぬか。……飯さえ出れば、それでよい。"]},
   {"who": "神社", "npcs": ["kannushi_k", "miko_k"], "lines": ["ご無事のお戻り、神様も、お喜びのことでしょう。"]},
   {"who": "渡し船の船頭", "npcs": ["ferryman_k", "ferryman_k_booth", "ferryman_e_booth", "ferryman_ship"], "lines": ["英雄を乗せたとなりゃ、この船も、箔が付くねえ。"]},
+  {"who": "馬車の御者", "npcs": ["coachman"], "lines": ["英雄さまを乗せられるとは、うちの馬も、鼻が高いや。"]},
   {"who": "世捨て人の賢者", "npcs": ["hermit_sage"], "lines": ["……迷宮を越えたか。もう、わしが教えることは、少ないな。"]},
   {"who": "竜の老爺", "npcs": ["old_dragon"], "lines": ["人の子が、あの迷宮を越えたか。長く生きると、よいものが見られる。"]},
   {"who": "沼城の主", "npcs": ["no_life_king_npc"], "lines": ["……英雄か。生きた者の名声は短い。せいぜい、楽しむがいい。"]},

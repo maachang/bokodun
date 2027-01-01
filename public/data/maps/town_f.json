@@ -257,6 +257,12 @@
    "id": "dwarf_man",
    "x": 33,
    "z": 14
+  },
+  {
+   "id": "coachman",
+   "x": 23,
+   "z": 28,
+   "shopId": "coach_f"
   }
  ],
  "links": {

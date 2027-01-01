@@ -266,6 +266,12 @@
    "id": "priest_man",
    "x": 27,
    "z": 25
+  },
+  {
+   "id": "coachman",
+   "x": 27,
+   "z": 34,
+   "shopId": "coach_b"
   }
  ],
  "links": {

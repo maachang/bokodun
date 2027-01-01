@@ -170,6 +170,12 @@
    "id": "town_woman",
    "x": 2,
    "z": 21
+  },
+  {
+   "id": "coachman",
+   "x": 21,
+   "z": 24,
+   "shopId": "coach_h"
   }
  ],
  "links": {

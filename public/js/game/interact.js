@@ -57,7 +57,7 @@ export const interactMethods = {
             const brief = this.forcedBrief?.(n) ?? this.storyBrief?.(n);
             if (brief) n.currentLine = brief;   // 強制依頼の依頼主は、依頼の話をする（js/game/forcedQuest.js）。会いに行く相手・魔女のイベントは js/game/parley.js
             const s = n.speechFor(this.player, this.heroTalk?.(n));   // 離れた村人のセリフも、ここでリセットされる
-            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.deck ? '【Eキー】船頭と話す' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.smith ? '【Eキー】鍛冶屋のメニュー' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
+            if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.coach ? '【Eキー】馬車の受付' : this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.deck ? '【Eキー】船頭と話す' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.smith ? '【Eキー】鍛冶屋のメニュー' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
             this.questOnMeet?.(foundNpc);   // 会いに行く依頼（visit）: 話しかけられる距離に入った
@@ -274,6 +274,7 @@ export const interactMethods = {
             return [{ label: shop.restLabel ?? `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
                 { label: 'やめる', act: () => this.closeShopMenu() }];
         }
+        if (shop.coach) return this.coachChoices(m, shop);   // 街道の馬車（js/game/coach.js）
         if (shop.routes) {   // 渡し場: 行き先と船賃の一覧（選ぶと、船賃を払って乗船）
             const g = this.player.gold ?? 0;
             return [...(this.escortChoices?.(m.shopId, shop.routes) ?? []), ...shop.routes.map(r => ({ label: `${r.name}　${r.price}G`, act: () => { m.note = this.boardFerry(r) ? '' : `お金が足りません（船賃 ${r.price}G・所持 ${g}G）`; } })),

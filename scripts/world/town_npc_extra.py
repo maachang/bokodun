@@ -9,8 +9,14 @@ EXTRA = {
     'i': [('town_woman', 23, 3), ('town_girl', 37, 3), ('town_old_woman', 30, 5), ('town_middle_woman', 37, 17), ('child_girl', 17, 19), ('merchant_woman', 19, 6), ('junior_merchant_woman', 22, 9), ('elder_woman', 19, 15)],
 }
 
+# 街道の馬車の御者（門のそば。路線は shops.json の coach_*。js/game/coach.js。2027-01-01）
+COACH = {'d': (23, 28), 'h': (21, 24), 'e': (23, 28), 'j': (23, 28), 'c': (23, 28), 'b': (27, 34), 'i': (23, 28), 'f': (23, 28)}
+
 
 def add(town_id, npcs):
     """街の NPC 一覧（npcs）に、その街の追加分を足す（すでに同じ ID・位置があれば足さない）"""
     for nid, x, z in EXTRA.get(town_id, ()):
         if not any(n['x'] == x and n['z'] == z for n in npcs): npcs.append({'id': nid, 'x': x, 'z': z})
+    if town_id in COACH:
+        x, z = COACH[town_id]
+        if not any(n['id'] == 'coachman' for n in npcs): npcs.append({'id': 'coachman', 'x': x, 'z': z, 'shopId': f'coach_{town_id}'})

@@ -240,6 +240,12 @@
    "id": "merchant_woman",
    "x": 37,
    "z": 14
+  },
+  {
+   "id": "coachman",
+   "x": 23,
+   "z": 28,
+   "shopId": "coach_d"
   }
  ],
  "links": {
