@@ -42,7 +42,8 @@ test('「護衛の船に乗る」は、議長の話を聞いたあと、ガリ�
 });
 
 test('守りきる: 3 段階を倒す → 木の宝箱 → 船頭に話すと港に着いて達成。ふつうの襲撃の回数の記録は変えない', () => {
-    const g = mk(); g.boardEscort(route); assert.equal(g.currentMapId, 'ship_raid');
+    const g = mk(); g.boardEscort(shops.ferry_e.routes[0]); assert.equal(g.currentMapId, 'ship_raid');
+    assert.deepEqual(g.log.slice(0, 3), [shops.ferry_e.routes[0].event.caption, D.event.caption, 'map:ship_raid'], '乗船の絵 → 海賊船の絵 → 船の上');
     for (const w of E.waves) { g.run(3); const up = g.monsters.filter((m) => m.active); assert.deepEqual(up.map((m) => m.type), w); assert.equal(up.filter((m) => m.raid).length, E.raiders); for (const m of up) m.active = false; }
     g.run(3); assert.ok(g.shipRaid.cleared); assert.ok(g.log.includes('chest:wood')); assert.equal(g.quest.current.progress, 0);
     assert.deepEqual(g.npcs.at(-1).lines, E.afterLines);

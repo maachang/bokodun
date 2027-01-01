@@ -27,8 +27,16 @@ export const shipRaidMethods = {
             if (D.kraken.event) this.playTravelEvent(D.kraken.event, go); else go();
             return;
         }
-        this.shipRaid = { route, captain, waves: captain ? [...men, D.captain] : [...men], next: 0, wait: D.firstWait, cleared: false };
-        this.enterMap(MAP, { message: '海賊船だ！' });
+        this.showPirateShip(() => {
+            this.shipRaid = { route, captain, waves: captain ? [...men, D.captain] : [...men], next: 0, wait: D.firstWait, cleared: false };
+            this.enterMap(MAP, { message: '海賊船だ！' });
+        });
+    },
+
+    // 海賊船が近づいてくる絵を見せてから、船の上へ（護衛の依頼〔js/game/shipEscort.js〕も使う）
+    showPirateShip(go) {
+        const ev = this.shipRaidDef().event;
+        if (ev) this.playTravelEvent(ev, go); else go();
     },
 
     // 毎フレーム: 次の海賊を出す・渡し板へ誘導する・勝ったかを見る

@@ -17,7 +17,7 @@ function mk(level = 20, over = {}) {
     const g = Object.assign(Object.create({ ...travelMethods, ...shipRaidMethods }), {
         shops, mapData: map, currentTileSize: 4, currentMapId: 'town_e', enemyDefinitions: foes, colliders: [], monsters: [], npcs: [{ shopId: 'ship_deck', lines: ['a'] }], sound, quest: { done: [] }, nav: { stack: [{}] },
         player: { x: 30, z: 58, level, gold: 100 }, questState() { return this.quest; }, closeShopMenu() {}, addPopup: (t) => log.push(t),
-        enterMap(id) { this.currentMapId = id; log.push(`map:${id}`); }, spawnEnemyChest: (rank) => log.push(`chest:${rank}`),
+        enterMap(id) { this.currentMapId = id; log.push(`map:${id}`); }, playTravelEvent(ev, go) { log.push(`絵:${ev.image}`); assert.ok(!this.shipRaid, '絵の間は、まだ始まらない'); go(); }, spawnEnemyChest: (rank) => log.push(`chest:${rank}`),
         placeEnemy(type, r, c) { const m = { type, x: c * 4 + 2, z: r * 4 + 2, speed: 1.5, active: true, stunTimer: 0, checkWallCollision: () => false }; this.monsters.push(m); return m; }, ...over });
     g.log = log;
     g.run = (sec) => { for (let t = 0; t < sec; t += 0.05) { for (const m of g.monsters) m.stunTimer -= 0.05; g.updateShipRaid(0.05); } };
@@ -35,6 +35,12 @@ test('襲われる確率: 5 回に 1 回。襲われたあと 3 回の乗船は�
 
 test('乗船: 襲われなければ、これまでどおり目的の港へ着く。襲われると、船の上へ', () => {
     for (const [raid, to] of [[false, 'town_k1'], [true, 'ship_raid']]) { const g = mk(20, { rollShipRaid: () => raid }); assert.ok(g.boardFerry({ ...route, event: null })); assert.equal(g.currentMapId, to); assert.equal(!!g.shipRaid, raid); }
+});
+
+test('海賊船の絵: 乗船の絵のあと、船の上へ行く前に、1 回だけ出る。襲われないときは出ない。画像がある', () => {
+    const E = D.event, pics = (raid) => { const g = mk(20, { rollShipRaid: () => raid }); g.boardFerry(route); return g.log.filter((t) => /^(絵|map):/.test(t)); };
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'public', E.image))); assert.ok(E.caption && E.seconds > 0);
+    assert.deepEqual(pics(true), [`絵:${route.event.image}`, `絵:${E.image}`, 'map:ship_raid']); assert.deepEqual(pics(false), [`絵:${route.event.image}`, 'map:town_k1']);
 });
 
 test('Lv15 以上: 部下 3 人 → 3 人 → 海賊船長。全部倒すと、宝箱が出て、船頭に話すと港へ着く', () => {

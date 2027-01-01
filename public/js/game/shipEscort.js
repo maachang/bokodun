@@ -37,7 +37,8 @@ export const shipEscortMethods = {
             this.shipRaid = { route, captain: false, waves: [...E.waves], next: 0, wait: this.shipRaidDef().firstWait, cleared: false, escort: { hp: E.hp, npc: null, fx: [], cry: 0 } };
             this.enterMap('ship_raid', { message: '海賊船だ！ 商人を守れ！' });
         };
-        if (route.event?.image) this.playTravelEvent(route.event, go); else go();
+        const raid = () => this.showPirateShip(go);   // 乗船の絵 → 海賊船の絵 → 船の上
+        if (route.event?.image) this.playTravelEvent(route.event, raid); else raid();
     },
 
     // 段階ごとの海賊を出したとき（shipRaid.js の spawnBoarders）: 先頭から E.raiders 人が、商人を狙う
