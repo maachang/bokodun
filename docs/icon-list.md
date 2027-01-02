@@ -188,3 +188,11 @@
 ## アークメイジの杖と素材（2026-12-30 予約登録・画像の取り込み済み。宝珠は、地面に落ちる絵〔images/drop/・512×512〕も同じ画像から取り込む）
 - tricolor_staff 三色の杖 → sdId 718
 - archmage_orb 大魔導師の宝珠 → sdId 719
+
+## 呪いのアクセサリ（2027-01-02 追加。画像はユーザーが作成し、同じ日に取り込み済み）
+- hematite ヘマタイト → sdId 723
+- fluorite フローライト → sdId 724
+- ammolite アンモライト → sdId 725
+- black_opal ブラックオパール → sdId 726
+- pyrite パイライト → sdId 727
+- blue_diamond ブルーダイヤモンド → sdId 728

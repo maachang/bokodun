@@ -38,7 +38,7 @@ test('アクセサリの定義', () => {
     for (const a of equipment.accessories) {
         assert.ok(['B', 'A', 'S', 'SS', 'SSS'].includes(a.rank), a.id);
         assert.ok(a.effects.length > 0, a.id);
-        if (!a.cursed) assert.ok(icons[a.id], `アイコンがない: ${a.id}`);   // 呪いの 6 種は、画像ができたら、この条件を外す
+        assert.ok(icons[a.id], `アイコンがない: ${a.id}`);
         for (const e of a.effects) assert.ok(!effectText(e).includes('undefined') && effectText(e) !== e.type, `説明文がない: ${a.id}`);
     }
 });

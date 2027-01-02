@@ -76,7 +76,7 @@ test('拾う: 武器・防具・アクセサリは持ち物に入り、持って
 
 test('落ちる画像: 装備・道具・鍵のアイコンが、すべてある。素材は、これまでの画像のまま。ID は重ならない。S 以上のアクセサリは、金色と光の柱', async () => {
     const { g, accs, eq, CHEST_ITEMS, dropMark } = await looter();
-    const gear = [...eq.weapons, ...eq.armors, ...eq.helms, ...eq.shields].map((x) => x.id).filter((id) => id !== 'fists'), ids = [...new Set([...gear, ...Object.keys(accs).filter((id) => !accs[id].cursed), 'key', ...Object.values(CHEST_ITEMS).flat()])];
+    const gear = [...eq.weapons, ...eq.armors, ...eq.helms, ...eq.shields].map((x) => x.id).filter((id) => id !== 'fists'), ids = [...new Set([...gear, ...Object.keys(accs), 'key', ...Object.values(CHEST_ITEMS).flat()])];
     assert.ok(ids.length > 100);
     for (const id of ids) {
         assert.equal(g.dropImage(id), `/images/icons/${id}.png`, `${id}: 素材と ID が重なる`);
