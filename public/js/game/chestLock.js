@@ -77,6 +77,7 @@ export const chestLockMethods = {
 
     // E キー: 装置がなければ、そのまま開ける。あれば、選ぶ画面を出す。ミミックにも装置があるように見える（見た目で見分けられないように）。見破ったミミックは、すぐ戦う
     tryOpenChest(chest) {
+        if (this.askTheft?.(chest)) return;   // 人の宝箱: 開ける前に、確かめる（js/game/theft.js）
         if ((chest.isMimic && chest.inspected) || !this.chestDevices(chest).length) { this.openChest(chest); return; }
         this.openShopMenu('chest', { live: true, chest });
     },

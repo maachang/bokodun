@@ -16,7 +16,7 @@ const engine = (effects = [], over = {}) => ({ ...elementAttackMethods, enemyDef
 const sword = { id: 'sword' }, hit = (effects, type, w = sword) => { const g = engine(effects), m = foe(type); return [g.weaponDealt(m, 100, w), m.hitNote]; };
 
 test('弱点の表: 全部の敵に正しい値が入り、ほとんどの敵に弱点がある', () => {
-    const L = Object.values(E).filter((e) => e?.family); assert.equal(L.length, 137);
+    const L = Object.values(E).filter((e) => e?.family); assert.equal(L.length, 138);
     for (const e of L) for (const [el, r] of Object.entries(e.magicRates ?? {})) { assert.ok(ELEMS.includes(el), e.name); assert.ok([0, 50, 150, 200].includes(r), e.name); }
     assert.deepEqual(L.filter((e) => !e.magicRates).map((e) => e.name).sort(), ['ガーゴイル', 'ドラゴンエンペラー']);
     for (const e of L) if (e.family === 'undead') assert.ok(e.magicRates.holy >= 150 && e.magicRates.poison === 0, e.name);

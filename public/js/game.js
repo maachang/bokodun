@@ -23,6 +23,7 @@ import { saveLoadMethods } from '/js/game/saveLoad.js';
 import { characterMethods } from '/js/game/character.js';
 import { gearMethods } from '/js/game/gear.js';
 import { accessoryMethods } from '/js/game/accessory.js';
+import { theftMethods } from '/js/game/theft.js';
 import { curseMethods } from '/js/game/curse.js';
 import { elementGuardMethods } from '/js/game/elementGuard.js';
 import { elementAttackMethods } from '/js/game/elementAttack.js';
@@ -401,7 +402,7 @@ export class GameEngine {
         this.updateAmbience(dt);   // 環境音（場面で、風・波・鳥・水滴などを切り替える）
 
         // Update Monsters and Ys-style "Bump Combat"
-        this.updatePlayerStatus(dt); this.updateWild(dt); this.updateShipRaid(dt); this.updateCoachRaid(dt); this.updateAutoUse(dt);   // 状態異常の経過／外のマップに湧く敵（js/game/wildSpawn.js）／道具の自動使用（js/game/autoUse.js）
+        this.updatePlayerStatus(dt); this.updateWild(dt); this.updateShipRaid(dt); this.updateCoachRaid(dt); this.updateTheft(dt); this.updateAutoUse(dt);   // 状態異常の経過／外のマップに湧く敵（js/game/wildSpawn.js）／道具の自動使用（js/game/autoUse.js）
         this.updateCombat(dt);
 
         // 村人（歩き回る）
@@ -442,4 +443,4 @@ export class GameEngine {
 }
 
 // 部品（public/js/game/*.js）のメソッドを、GameEngine に組み込む
-Object.assign(GameEngine.prototype, supportJobMethods, highJobMethods, qualityMethods, unidentifiedMethods, merchantShopMethods, shipRaidMethods, shipEscortMethods, krakenEscortMethods, krakenRaidMethods, bossEggMethods, bossSplitMethods, shipVisualMethods, bossAttackMethods, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, forcedQuestMethods, directQuestMethods, questSpellMethods, enemyVariantMethods, dropMethods, dropItemMethods, enemyChestMethods, chestLockMethods, deepDungeonMethods, deepTrapMethods, conquestMethods, endingMethods, heroTalkMethods, deepBossMethods, enemyDefenseMethods, trialHeroMethods, gatherMethods, placedChestMethods, wildMethods, foeCarryMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, smithMethods, craftMethods, bossGearMethods, bossPoolMethods, bossDoomMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, jobGearMethods, accessoryMethods, elementGuardMethods, curseMethods, elementAttackMethods, searchMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, coachMethods, coachRaidMethods, coachVisualMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);
+Object.assign(GameEngine.prototype, supportJobMethods, highJobMethods, qualityMethods, unidentifiedMethods, merchantShopMethods, shipRaidMethods, shipEscortMethods, krakenEscortMethods, krakenRaidMethods, bossEggMethods, bossSplitMethods, shipVisualMethods, bossAttackMethods, bgmMethods, ambienceMethods, clockMethods, timeLightMethods, weatherFxMethods, skyFxMethods, groundFxMethods, bossBarMethods, guildMethods, guildStorageMethods, parleyMethods, guildRankMethods, forcedQuestMethods, directQuestMethods, questSpellMethods, enemyVariantMethods, dropMethods, dropItemMethods, enemyChestMethods, chestLockMethods, deepDungeonMethods, deepTrapMethods, conquestMethods, endingMethods, heroTalkMethods, deepBossMethods, enemyDefenseMethods, trialHeroMethods, gatherMethods, placedChestMethods, wildMethods, foeCarryMethods, autoUseMethods, questMethods, lifeMethods, innMethods, sellMethods, smithMethods, craftMethods, bossGearMethods, bossPoolMethods, bossDoomMethods, updateTrapMethods, updateObjectMethods, updateFlowMethods, updatePlayerMethods, mapTerrainMethods, mapVisualMethods, mapNeighborMethods, renderSupportMethods, movementMethods, equipmentMethods, saveLoadMethods, characterMethods, gearMethods, jobGearMethods, accessoryMethods, elementGuardMethods, curseMethods, theftMethods, elementAttackMethods, searchMethods, jobMethods, inventoryMethods, trainingMethods, equipShopMethods, combatMethods, hudMethods, interactMethods, travelMethods, coachMethods, coachRaidMethods, coachVisualMethods, controlsMethods, textureSetupMethods, mapLoadMethods, stateInitMethods);

@@ -29,7 +29,7 @@ test('敵のランク・系統・特殊能力・stats が全ての敵に揃っ�
         assert.ok(e.abilities.length <= max, `${id}: 特殊能力は最大${max}つ（${e.abilities.length}）`);
         for (const a of e.abilities) assert.ok(ABILITIES.has(a), `${id}: 未定義の能力 ${a}`);
         const s = e.stats;
-        assert.ok(s && s.hp > 0 && s.exp > 0, `${id}: stats`);
+        assert.ok(s && s.hp > 0 && (s.exp > 0 || ranks.fixed[id]?.exp === 0), `${id}: stats`);
         assert.ok(s.attack.weight >= 1 && s.attack.weight <= 50, `${id}: 攻撃の重さ`);
         assert.equal(s.level, ranks.ranks[String(e.rank)].level, `${id}: level`);
     }
@@ -51,7 +51,7 @@ test('ボスのHP倍率が仕様どおり（中ボス3 / 通常5 / 竜・エン�
 
 test('攻撃の期待値が、ランクの目標（系統補正後）に近い', () => {
     for (const [id, e] of Object.entries(enemies)) {
-        const target = ranks.ranks[String(e.rank)].attack * ranks.families[e.family].attack;
+        const target = ranks.fixed[id]?.attack ?? ranks.ranks[String(e.rank)].attack * ranks.families[e.family].attack;
         assert.ok(Math.abs(e.stats.attack.expected - target) <= 0.6, `${id}: ${e.stats.attack.expected} vs ${target}`);
     }
 });

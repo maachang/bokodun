@@ -306,14 +306,14 @@ export const mapLoadMethods = {
         });   // マスの文字を使わない敵（外のマップの山道。scripts/world/world_pass.py）
     },
 
-    // 敵を 1 体、マス (r, c) に置く。foe: { rank: このランクの強さに引き上げる, ambush: 近づくまで姿を隠して待つ }
+    // 敵を 1 体、マス (r, c) に置く。foe: { rank: このランクの強さに引き上げる, ambush: 近づくまで姿を隠して待つ, plain: 個体差を付けない }
     placeEnemy(type, r, c, tileSize, foe = {}) {
         const def = this.enemyDefinitions?.[type];
         if (!def) return;
         const m = new Monster(type, c * tileSize + tileSize / 2, r * tileSize + tileSize / 2, this.textures, def);
         this.applyDeepRank?.(m, foe.rank);   // 深い階の敵の引き上げ（js/game/deepDungeon.js）
         this.applyDeepBoss?.(m);   // 最終ダンジョンの主の強化（js/game/deepBoss.js）
-        this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
+        if (!foe.plain) this.applyEnemyVariant?.(m);   // 弱い・強い・レアの個体差（js/game/enemyVariant.js）
         if (foe.ambush) { m.profile.ambushHide = { reveal: AMBUSH_REVEAL }; m.ambushHidden = m.cloaked = true; }   // 待ち伏せ（entities.js の不意打ち）
         m.floorY = this.heightLevelAtTile(r, c) * this.heightStep;
         this.attachMonsterHooks(m);

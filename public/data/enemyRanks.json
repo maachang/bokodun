@@ -36,6 +36,10 @@
     "idScale": { "_note": "ボスごとの上乗せ。ここにあるボスは、rankScale の代わりにこの値を掛ける。自動回復・盾・吸血・手下などで、戦いが長くなりすぎた 5 体（2026-12-27）と、ランク 8 より HP が低かったランク 9 の 3 体（フェンリル・アークメイジ・アーチデビル。2026-12-28）。ユーザー了承。数値は仮。", "slime_emperor": 1, "beetle_king": 1.5, "vampire_lord": 1.25, "lich": 1.5, "goblin_emperor": 1.5, "fenrir": 2.5, "archmage": 2.5, "arch_devil": 1.75, "king_hydra": 2, "ant_queen": 4.25 },
     "topIds": ["red_dragon", "green_dragon", "white_dragon", "golden_dragon", "dark_dragon", "earth_dragon", "dragon_emperor", "goblin_emperor", "no_life_king", "no_life_king_f", "demon_lord", "king_hydra"]
   },
+  "fixed": {
+    "_note": "ランクの表ではなく、決めた値にする敵。hp・attack（攻撃の期待値の目標）・exp。royal_guard（守衛）: HP 2500・攻撃は全敵で一番高い（ユーザー 2027-01-02）。最強の敵の攻撃は 33。",
+    "royal_guard": {"hp": 2500, "attack": 36, "exp": 0}
+  },
   "attackDice": {
     "_note": "敵の攻撃は nDm+k。重さ（1〜50）と k（0〜maxK）を、ダメージ表の期待値が目標の出力に最も近くなるように、スクリプトで求める。",
     "n": 2,

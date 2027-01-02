@@ -5170,5 +5170,6 @@
       },
       "exp": 5000
     }
-  }
+  },
+  "royal_guard": {"id": "royal_guard", "noDrop": true, "chestRank": "gold", "name": "守衛", "sdId": 16, "imageFile": "human/guard_elite.png", "scale": [1.46, 2.8, 1.0], "radius": 0.5, "alwaysAware": true, "guard": false, "family": "human", "magicRates": {"poison": 150}, "rank": 9, "boss": false, "abilities": ["armorBreak", "knockback"], "attacks": [{"id": "smash", "kind": "line", "name": "重い一撃", "range": 5, "length": 5.5, "width": 2.6, "knock": 2.4, "windup": 1.0, "mult": 1.7, "cool": 4, "rest": 1.0, "vulnerable": 1.2}], "stats": {"level": 80, "hp": 2500, "attack": {"weight": 47, "dice": {"n": 2, "m": 6, "k": 0}, "expected": 36.0}, "exp": 0}}
 }

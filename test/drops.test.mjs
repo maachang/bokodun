@@ -10,7 +10,7 @@ const J = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/dat
 const mat = J('materials.json'), enemies = J('enemies.json');
 
 test('全部の敵に、ドロップの定義がある。素材は、素材の定義と、売値がある', () => {
-    for (const id of Object.keys(enemies)) assert.ok(mat.drops[id], `${id}: ドロップ`);
+    for (const id of Object.keys(enemies)) if (!enemies[id].noDrop) assert.ok(mat.drops[id], `${id}: ドロップ`);
     for (const d of Object.values(mat.drops)) for (const k of [d.material, d.rare].filter(Boolean)) assert.ok(mat.materials[k]?.price > 0, k);
     assert.equal(mat.rate.length, 10);
 });

@@ -22,7 +22,10 @@ export const updateObjectMethods = {
                     this.addPopup('扉が開いた！', '#fef08a');
                     // Disable collider while door is open
                     d.collider.disabled = true;
-                } else if (distToPlayer > 3.4 && d.isOpen) {
+                } else if (!d.isOpen && this.guardAtDoor?.(d)) {   // 守衛が通る（js/game/theft.js）
+                    d.isOpen = true; d.targetY = d.openY; d.collider.disabled = true;
+                    this.sound.playDoorOpen();
+                } else if (distToPlayer > 3.4 && d.isOpen && !this.guardAtDoor?.(d)) {
                     d.isOpen = false;
                     this.sound?.playDoorClose?.();
                     d.targetY = d.baseY;

@@ -70,6 +70,7 @@ export const guildMethods = {
     playerDie(cause = '力尽きた…') {
         const p = this.player;
         if (p.dying) return;
+        if (this.caughtByGuard?.()) return;   // 守衛に追われている間は、死なずに、捕まる（js/game/theft.js）
         if (this.tryAutoRevive?.(cause)) return;   // 蘇生の薬の自動使用が ON なら、死なずに復帰する（js/game/autoUse.js）
         p.dying = true; p.hp = 0; p.status = {};
         if (this.shopMenu?.live) this.closeShopMenu();   // 宝箱の装置の画面（時間が進む）を開いたまま倒れたとき

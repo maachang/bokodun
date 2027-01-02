@@ -139,6 +139,7 @@ export const inventoryMethods = {
             case 'return_town': {   // 帰還の石: 最後にセーブしたギルドの前へ戻る（死んだときの復活先と同じ。HP などはそのまま。草案・仮）
                 const to = this.guildRespawnId();
                 if (this.currentMapId === to) return { ok: false, message: 'ここが、戻る先です（最後にセーブしたギルド）' };
+                if (this.beingChased?.()) return { ok: false, message: '守衛に追われていて、使えません' };   // js/game/theft.js
                 if (p.isFalling || p.dying) return { ok: false, message: 'いまは使えません' };
                 this.ui?.closeWin?.();   // 道具の画面を閉じて、戻る（マップを読み込み直す）
                 this.returnToGuild(to);

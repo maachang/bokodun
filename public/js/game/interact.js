@@ -142,6 +142,7 @@ export const interactMethods = {
         this.placedChestOpened?.(chest);   // 置いてある宝箱: 開けた時刻を覚える（js/game/placedChest.js）
         chest.targetLidAngle = -Math.PI * 0.55; // Flip lid wide open!
         chest.respawnTimer = 0;
+        this.theftOpened?.(chest);   // 人の宝箱: 見られていれば、守衛が来る（js/game/theft.js）
         if (chest.lost) { this.sound.playChestOpen(); this.addPopup('中身は、壊れてしまった…', '#94a3b8'); return; }   // 装置が作動して、中身がなくなった（js/game/chestLock.js）
         if (chest.enemyDrop || (chest.rankLoot && !chest.isMimic)) { this.openEnemyChest(chest); return; }   // 敵が落とした宝箱と、置いてある宝箱・作り直す階の宝箱（箱のランクの中身。js/game/enemyChest.js）
 
@@ -218,6 +219,7 @@ export const interactMethods = {
     // 店のメニュー（「買う」「売る」→「販売一覧」）。品揃え・価格は shops.json のダミー。買う・売るは js/game/inventory.js・gear.js・sell.js
     //   extra: 追加の状態。live: true なら、開いている間も時間が進む（宝箱の装置の画面。js/game/chestLock.js）
     openShopMenu(shopId, extra = {}) {
+        if (this.beingChased?.() && !extra.chest && !extra.loot) { this.addPopup('守衛に追われていて、それどころではない！', '#f87171'); return; }   // js/game/theft.js
         this.shopMenu = { ...extra, shopId, screen: 'top', index: 0, note: '', ...this.guildVisit?.(shopId), ...this.parleyStart?.(shopId) };   // 冒険者ギルドの受付: 強制依頼・直接依頼が来ることがある（js/game/directQuest.js）
         for (const k of Object.keys(this.keys)) this.keys[k] = false;   // 押しっぱなしの移動キーを止める
         // 選ぶメニューは、画面の中央（#shopMenu）、相手の言葉・結果は、一番下の会話の枠（#talk。js/playUi.js と同じ場所）に出す（ユーザー決定 2026-12-29）
@@ -242,6 +244,7 @@ export const interactMethods = {
     shopMenuChoices() {
         const m = this.shopMenu, shop = this.shops?.[m.shopId] ?? {};
         if (m.chest) return this.chestChoices(m);   // 宝箱の装置（js/game/chestLock.js）
+        if (m.loot) return this.theftChoices(m);   // 人の宝箱を開ける前の確認（js/game/theft.js）
         if (shop.training) return this.trainingChoices(m);   // 職業訓練所（js/game/training.js）
         if (shop.board) return this.questBoardChoices(m);   // 依頼の掲示板（js/game/quest.js）
         if (shop.parley && ['top', 'fight', 'reveal'].includes(m.screen)) return this.parleyChoices(m, shop);   // 話せる相手（沼城のノーライフキング。js/game/parley.js）。取引は、下の 'buy' 画面
@@ -305,7 +308,7 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `${m.special ? '特別品' : '販売一覧'}（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil(this.shopGoods(m, shop).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : m.loot ? this.theftTitle() : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `${m.special ? '特別品' : '販売一覧'}（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil(this.shopGoods(m, shop).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || (shop.smith && this.smithTitle(m)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
         const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : m.screen === 'identify' ? this.identifyInfo() : '';
