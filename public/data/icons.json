@@ -275,5 +275,17 @@
   "fenrir_sword": { "sdId": 716 },
   "fenrir_fur": { "sdId": 717 },
   "tricolor_staff": { "sdId": 718 },
-  "archmage_orb": { "sdId": 719 }
+  "archmage_orb": { "sdId": 719 },
+  "tyrfing": { "sdId": 730 },
+  "dainsleif": { "sdId": 731 },
+  "celtchar_spear": { "sdId": 732 },
+  "gandring_kris": { "sdId": 733 },
+  "berserker_axe": { "sdId": 734 },
+  "shadow_dagger": { "sdId": 735 },
+  "dead_sword": { "sdId": 736 },
+  "witch_staff": { "sdId": 737 },
+  "nessus_shirt": { "sdId": 738 },
+  "fafnir_helm": { "sdId": 739 },
+  "bound_armor": { "sdId": 740 },
+  "greed_shield": { "sdId": 741 }
 }
