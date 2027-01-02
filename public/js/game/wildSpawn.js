@@ -24,11 +24,11 @@ export const wildHabitat = (D, name) => D.habitats[String(name ?? '').replace(/ 
 
 /** 湧く敵の候補。ranks の中で、弱い敵ほど出やすい。lowest: いちばん弱いランクだけ。half: 下半分だけ */
 export function wildPool(D, enemies, key, [lo, hi], { lowest = false, half = false } = {}) {
-    const at = (l, h) => D.pools[key].filter((t) => enemies[t] && !enemies[t].boss && enemies[t].rank >= l && enemies[t].rank <= h);
+    const at = (l, h) => (key === 'night' ? D.night.pool : D.pools[key]).filter((t) => enemies[t] && !enemies[t].boss && enemies[t].rank >= l && enemies[t].rank <= h);
     let top = half ? Math.floor((lo + hi) / 2) : hi, list = at(lo, top);
     while (!list.length && lo > 1) list = at(--lo, top);   // その強さの敵がいない地域は、いちばん近い弱い敵にする
     if (lowest && list.length) { const min = Math.min(...list.map((t) => enemies[t].rank)); list = list.filter((t) => enemies[t].rank === min); }
-    return list.map((type) => ({ type, w: (type === 'wyvern' ? D.spawn.wyvern : 1) / (1 + enemies[type].rank - lo) }));
+    return list.map((type) => ({ type, w: (type === 'wyvern' ? D.spawn.wyvern : key === 'night' && enemies[type].weaponImmunity ? D.night.immune : 1) / (1 + enemies[type].rank - lo) }));
 }
 
 const pick = (pool, rnd) => { let r = rnd() * pool.reduce((s, x) => s + x.w, 0); for (const x of pool) if ((r -= x.w) < 0) return x.type; return pool.at(-1)?.type ?? null; };
@@ -105,7 +105,9 @@ export const wildMethods = {
         const hd = W.heading, ahead = hd && rnd() < S.ahead ? spots.filter(([c, r]) => ((c - c0) * hd.x + (r - r0) * hd.z) / Math.hypot(c - c0, r - r0) > 0.4) : [];   // 歩いている先に出やすい
         const from = ahead.length ? ahead : spots, [c, r] = from[Math.floor(rnd() * from.length)];
         const at = this.wildPlace(c, r), key = at.kind === 'road' ? 'road' : at.pool;
-        const type = pick(wildPool(D, this.enemyDefinitions, key, W.band.ranks, { lowest: at.calm || at.kind === 'road', half: at.kind === 'side' }), rnd);
+        const night = this.wildIsNight(), half = at.kind === 'side';
+        const dark = night && !at.calm && at.kind !== 'road' && rnd() < D.night.share ? wildPool(D, this.enemyDefinitions, 'night', W.band.ranks, { half }) : [];   // 夜の顔ぶれ。合うランクがいなければ、昼と同じ
+        const type = pick(dark.length ? dark : wildPool(D, this.enemyDefinitions, key, W.band.ranks, { lowest: at.calm || at.kind === 'road', half }), rnd);
         const def = this.enemyDefinitions[type];
         if (!def || Math.hypot(c - c0, r - r0) * ts < this.wildSeenRange(def)) return null;   // 目に見える距離には湧かない（狼は遠くから見える）
         const n = def.abilities?.includes('pack') && at.kind !== 'road' && !at.calm ? 2 + Math.floor(rnd() * (def.rank > 1 ? 2 : 1)) : 1;   // いちばん弱いランクの群れは 2 体まで
@@ -113,6 +115,7 @@ export const wildMethods = {
         const cells = [[c, r], ...[[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => reach.has(`${a},${b}`))].slice(0, n);
         const mons = cells.map(([x, z]) => {
             const m = this.applyWildPower(this.placeEnemy(type, z, x, ts));
+            if (night) this.applyWildNight(m, this.wildNightHard(at.kind));
             const pr = m.profile ?? {};
             if (!pr.territory && !pr.ambushHide && !pr.burrow && m.aiType !== 'stationary') m.wander = { radius: S.wander * ts, mode: m.flying ? 'patrol' : 'roam' };   // うろつく（js/monster/monsterStages.js）
             return m;
@@ -131,6 +134,27 @@ export const wildMethods = {
         const a = this.wildDefs.power.atk?.[def.rank] ?? 1;
         if (a !== 1) m.atkScale = (m.atkScale ?? 1) * a;   // 強い個体の倍率に重ねる（js/game/gear.js の monsterAttackValue）
         return m;
+    },
+
+    // ---- 夜（22〜4 時）: 敵の顔ぶれ・強さ・数・もらえるものが変わる（docs/enemy-behavior-spec.md 5.8。数値は wilds.json の night）----
+    wildIsNight() { return !!this.wildDefs?.night && this.clockPhase?.() === 'night'; },
+
+    // 夜に、強く・多くする場所か。始まりの帯（いちばん弱い地域）と、街道の上は、しない
+    wildNightHard(kind) { return kind !== 'road' && this.wild.band !== this.wildDefs.bands[0]; },
+
+    applyWildNight(m, hard) {
+        const N = this.wildDefs.night;
+        if (hard) m.atkScale = (m.atkScale ?? 1) * N.atk;
+        m.exp = Math.round((m.exp ?? 0) * N.exp);
+        m.dropScale = N.drop;   // 素材の落ちる率（js/game/drops.js）
+    },
+
+    // 夜になった・明けたの知らせ。外のマップを歩いている間だけ、1 回ずつ
+    wildNightNotice() {
+        const night = this.wildIsNight();
+        if (night === (this.wildNight ?? false)) return;
+        this.wildNight = night;
+        this.addPopup?.(night ? '夜になった。魔物が活発になる' : '夜が明けた', night ? '#a5b4fc' : '#fde68a', null, null, 5, 3000);
     },
 
     // 敵のほうが、何レベル上か（同じか下なら 0）。プレイヤーは、いちばん育てた戦闘職のレベルで比べる（転職した直後に、急に弱くならないように）
@@ -184,6 +208,7 @@ export const wildMethods = {
         W.t += dt;
         if (W.t < (W.check ?? 0)) return;
         W.check = W.t + 0.5;
+        this.wildNightNotice();
         const dx = p.x - (W.px ?? p.x), dz = p.z - (W.pz ?? p.z), d = Math.hypot(dx, dz);
         if (d > 0.5) W.heading = { x: dx / d, z: dz / d };
         W.px = p.x; W.pz = p.z;
@@ -195,7 +220,8 @@ export const wildMethods = {
             return false;
         });
         if (W.off || W.t < W.next) return;   // 敵が置いてあるマップでは、湧かない（引き継いだ敵が消えるのを見るだけ）
-        const cap = D.caps[this.wildPlace(Math.floor(p.x / ts), Math.floor(p.z / ts)).kind];
+        const { kind } = this.wildPlace(Math.floor(p.x / ts), Math.floor(p.z / ts));
+        const cap = D.caps[kind] + (this.wildIsNight() && this.wildNightHard(kind) ? D.night.groups : 0);
         if (W.groups.length >= cap) return;
         W.next = W.t + D.spawn.every;
         this.spawnWildGroup();

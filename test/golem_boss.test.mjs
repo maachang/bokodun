@@ -83,7 +83,7 @@ test('30 階の封印: デーモンロードは、ゴーレム 2 体を倒すま
     a.active = false; a.hp = 0; g.run(1); assert.equal(m.sealed.t, null, '1 体では、割れない');
     b.active = false; b.hp = 0; g.run(2.8); assert.ok(m.sealed); assert.equal(m.z, 0);
     g.run(0.4); assert.equal(m.sealed, null); assert.equal(m.untouchable, false); assert.equal(m.sealMesh, null);
-    g.run(1); assert.equal(m.state, 'chase'); assert.ok(m.z > 0); assert.ok(g.bossBarChoose().includes(m));
+    g.run(1); assert.equal(m.state, 'chase'); assert.ok(Math.hypot(m.x, m.z) > 0, '動き出す（距離を保って、横へ動くこともある）'); assert.ok(g.bossBarChoose().includes(m));
 });
 test('30 階以外のデーモンロードと、ゴーレムには、封印がない', () => {
     assert.ok(!floor30([LORD], 'cathedral_crypt').monsters[0].sealed); assert.ok(!floor30([MI, DI]).monsters.some((m) => m.sealed));

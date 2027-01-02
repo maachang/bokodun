@@ -104,3 +104,29 @@ test('強さ: 同じレベルまでは、そのまま。格上には、与える
     g.player.jobs.levels = { fighter: 40, knight: 1, sage: 99 };   // 転職した直後は、いちばん育てた戦闘職で比べる
     assert.equal(g.wildGap(foe('ogre')), 0); assert.equal(g.wildGap(foe('ogre_general')), 10);
 });
+
+test('夜: 顔ぶれが替わり、強く・多くなる。始まりの帯と街道の上は、強く・多くしない。経験値と素材は 1.5 倍', () => {
+    const N = D.night; assert.deepEqual([N.exp, N.drop], [1.5, 1.5]);
+    for (const t of N.pool) assert.ok(enemies[t] && !enemies[t].boss, t);
+    for (const b of D.bands) for (const x of wildPool(D, enemies, 'night', b.ranks)) assert.ok(enemies[x.type].rank <= b.ranks[1], x.type);
+    for (const b of D.bands.slice(0, 2)) assert.ok(!wildPool(D, enemies, 'night', b.ranks).some((x) => enemies[x.type].weaponImmunity), '弱い地域に、武器の効かない敵は出ない');
+    const only = (id, phase) => {   // 昼の顔ぶれにいない敵の割合と、強さ
+        const g = engine(id), rnd = seeded(5); g.clockPhase = () => phase; g.wildSetup();
+        let dark = 0, n = 0; const day = new Set(Object.values(D.pools).flat()), foes = [];
+        for (let i = 0; i < 200; i++) { const q = g.spawnWildGroup(rnd); if (!q) continue; n++; foes.push(...q.mons); if (!day.has(q.type)) dark++; }
+        return { g, dark, n, foes };
+    };
+    const plain = ids.find((id) => wildBand(D, wildCell(world, id), wildHabitat(D, map(id).name)) === D.bands[2] && !map(id).foes?.length);
+    const d = only(plain, 'day'), k = only(plain, 'night'), start = only('w_10_08', 'night');
+    assert.equal(d.dark, 0); assert.ok(d.foes.every((m) => !m.dropScale && !m.atkScale), '昼は、そのまま');
+    assert.ok(k.dark > 0 && k.foes.every((m) => m.dropScale === N.drop)); assert.ok(k.foes.some((m) => m.atkScale === N.atk));
+    assert.ok(start.foes.every((m) => !(m.atkScale >= N.atk)), '始まりの帯は、強くしない');
+    assert.equal(k.g.wildNightHard('road'), false); assert.equal(k.g.wildNightHard('plains'), true); assert.equal(start.g.wildNightHard('plains'), false);
+});
+
+test('夜の知らせ: 夜になったとき・明けたときに、1 回ずつ', () => {
+    const g = engine('w_10_08'), say = []; let ph = 'day'; g.clockPhase = () => ph; g.addPopup = (t) => say.push(t);
+    run(g, 2); assert.equal(say.length, 0);
+    ph = 'night'; run(g, 3); ph = 'dawn'; run(g, 3);
+    assert.deepEqual(say, ['夜になった。魔物が活発になる', '夜が明けた']);
+});

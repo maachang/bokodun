@@ -44,7 +44,7 @@ export const dropMethods = {
             if (d.rare) got.materials[d.rare] = 1;
         } else {
             const rank = this.enemyDefinitions?.[m.type]?.rank ?? 1;
-            if (rnd() < (D.rate?.[rank - 1] ?? 0.5) * (this.accRate?.('materialDrop') ?? 1)) got.materials[d.material] = 1;
+            if (rnd() < (D.rate?.[rank - 1] ?? 0.5) * (this.accRate?.('materialDrop') ?? 1) * (m.dropScale ?? 1)) got.materials[d.material] = 1;
         }
         for (const x of d.extra ?? []) if (rnd() < x.p) got.materials[x.id] = (got.materials[x.id] ?? 0) + 1;   // 魔石・肉（素材とは別に判定。scripts/gen_materials.py の割り当て。草案・仮）
         for (const [id, n] of Object.entries(got.materials)) this.spawnDrop(id, n, m);
