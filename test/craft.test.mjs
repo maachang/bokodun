@@ -67,3 +67,13 @@ test('画面: 強化する・作る → 段階 → 一覧 → 重さ。←→ �
     for (const s of ['craftList', 'craft', 'top']) { key('Escape'); assert.equal(m.screen, s); assert.ok(s === 'top' || (g.smithTitle(m) && g.smithSpeech(m))); }
     key('Escape'); assert.equal(closed, 1);
 });
+
+test('「作る」で最初に出る重さは、武器屋と同じ: シーフ系の武器だけ、得意な重さまで軽くする。ほかの職業・防具は、持てる最大', () => {
+    const first = (job) => Object.fromEntries(recipes.tiers.flatMap((t, tier) => Object.keys(t.recipes).map((id, i) => {
+        const g = engine(), p = g.player; p.abilities.str = 30; p.jobs = { primary: job, sub: null, levels: { [job]: 1 }, expStock: 0 }; g.syncJob?.();
+        const m = { screen: 'craftList', tier, index: i, note: '' }; g.craftChoices(m)[i].act(); assert.equal(m.screen, 'craftMake'); assert.equal(m.weight, g.jobBuyWeight(id), `${job} ${id}`);
+        return [id, [m.weight, g.defaultBuyWeight(id), g.equipDefOf(id)]];
+    })));
+    for (const [w, max] of Object.values(first('fighter'))) assert.equal(w, max);
+    const T = first('thief'); assert.ok(T.scimitar[0] < T.scimitar[1]); for (const [w, max, e] of Object.values(T)) { if (e.kind !== 'weapon') assert.equal(w, max); assert.ok(w >= e.range[0] && w <= max); }
+});

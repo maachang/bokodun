@@ -42,7 +42,7 @@ export const craftMethods = {
             return [...Object.keys(tiers[m.tier].recipes).map((id) => {
                 const mats = this.craftMaterials(id), ok = mats.every((x) => x.have >= x.need);
                 return { icon: id, label: `${ok ? '◎ ' : ''}${this.equipDefOf(id).def.name}${this.isOwned(id) ? '（持っている）' : ''}　${mats.map((x) => `${x.name} ${x.have}/${x.need}`).join('・')}`,
-                    act: () => { m.good = { equipId: id }; m.weight = this.defaultBuyWeight(id); go('craftMake')(); } };
+                    act: () => { m.good = { equipId: id }; m.weight = this.jobBuyWeight?.(id) ?? this.defaultBuyWeight(id); go('craftMake')(); } };
             }), { label: 'もどる', act: go('craft', m.tier) }];
         }
         const id = m.good.equipId, e = this.equipDefOf(id), [lo, hi] = e.range;

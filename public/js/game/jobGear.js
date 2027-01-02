@@ -64,7 +64,7 @@ export const jobGearMethods = {
         return [['HP', side.hp], ['MP', side.mp], ['スタミナ', side.stamina]].filter(([, s]) => s?.job).map(([n, s]) => `${n} +${s.add}（${this.jobName(s.job)}）`).join('・');
     },
 
-    // もらう武器・防具の重さと、武器屋で最初に出る重さ: 持てる最大（gear.js の defaultBuyWeight）。シーフ系の武器だけは、得意な重さ（筋力の半分以下）まで軽くする（いちばん軽くしても重すぎれば、いちばん軽い重さ）
+    // もらう武器・防具の重さと、武器屋・鍛冶屋の「作る」で最初に出る重さ: 持てる最大（gear.js の defaultBuyWeight）。シーフ系の武器だけは、得意な重さ（筋力の半分以下）まで軽くする（いちばん軽くしても重すぎれば、いちばん軽い重さ）
     jobBuyWeight(id) {
         const w = this.defaultBuyWeight(id), e = this.equipDefOf(id), S = this.jobStyle();
         if (e.kind !== 'weapon' || !S || S.weapons) return w;
