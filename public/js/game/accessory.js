@@ -31,6 +31,7 @@ export function effectText(e) {
         case 'leech': return `武器で与えたダメージの ${e.pct}% だけ HP が回復`;
         case 'healHp': return e.rate === 0.5 ? '道具と魔法での HP の回復が半分' : `道具と魔法での HP の回復 ×${e.rate}`;
         case 'goldDrop': return `敵が落とすお金 ×${e.rate}`;
+        case 'materialDrop': return `敵が素材を落とす率 ×${e.rate}`;
         case 'expRate': return `もらう経験値 ×${e.rate}`;
         case 'damageTaken': return `受けるダメージ ×${e.rate}`;
         case 'search': return `周り ${e.radius} マスの敵の位置が、ミニマップに出る`;

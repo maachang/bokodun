@@ -13,7 +13,7 @@ export const curseMethods = {
         return a?.cursed ? a : null;
     },
 
-    // 効果の倍率（weaponPower・healHp・goldDrop・expRate・damageTaken・staminaUse）。なければ 1
+    // 効果の倍率（weaponPower・healHp・goldDrop・materialDrop・expRate・damageTaken・staminaUse）。なければ 1
     accRate(type) { return this.accEffectsOf(type).reduce((r, e) => r * e.rate, 1); },
 
     // 武器で与えたダメージ（実際に減った敵の HP）の一部を、HP にする。端数は、次へ持ち越す

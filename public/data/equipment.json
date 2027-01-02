@@ -124,8 +124,8 @@
     {"id": "hematite", "name": "ヘマタイト", "rank": "A", "cursed": true, "effects": [{"type": "weaponPower", "rate": 1.25}, {"type": "maxHpCut", "pct": 25}]},
     {"id": "fluorite", "name": "フローライト", "rank": "A", "cursed": true, "effects": [{"type": "spellPower", "rate": 1.25}, {"type": "spellCost", "rate": 1.5}]},
     {"id": "ammolite", "name": "アンモライト", "rank": "S", "cursed": true, "effects": [{"type": "speed", "pct": 25}, {"type": "staminaUse", "rate": 1.5}]},
-    {"id": "black_opal", "name": "ブラックオパール", "rank": "S", "cursed": true, "effects": [{"type": "leech", "pct": 5}, {"type": "healHp", "rate": 0.5}]},
-    {"id": "pyrite", "name": "パイライト", "rank": "S", "cursed": true, "effects": [{"type": "goldDrop", "rate": 1.5}, {"type": "expRate", "rate": 0.7}]},
+    {"id": "black_opal", "name": "ブラックオパール", "rank": "S", "cursed": true, "effects": [{"type": "leech", "pct": 10}, {"type": "healHp", "rate": 0.5}]},
+    {"id": "pyrite", "name": "パイライト", "rank": "S", "cursed": true, "effects": [{"type": "goldDrop", "rate": 1.5}, {"type": "materialDrop", "rate": 1.5}, {"type": "expRate", "rate": 0.7}]},
     {"id": "blue_diamond", "name": "ブルーダイヤモンド", "rank": "SS", "cursed": true, "effects": [{"type": "weaponPower", "rate": 1.4}, {"type": "spellPower", "rate": 1.4}, {"type": "damageTaken", "rate": 1.4}]}
   ]
 }

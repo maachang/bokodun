@@ -37,8 +37,9 @@ export const elementAttackMethods = {
 
     // 魔法のダメージ → 実際に与えるダメージ
     spellDealt(m, damage, element) {
-        const rate = !element || element === 'none' ? 1 : this.foeElementRate(m, element);
-        m.hitNote = this.elementNote(rate);
+        const plain = !element || element === 'none', el = plain ? 1 : this.foeElementRate(m, element);
+        m.hitNote = this.elementNote(el);
+        const rate = plain ? 1 : el * (this.enemyDefinitions?.[m.type]?.spellRate ?? 1);   // spellRate: 属性のある魔法だけが、全体に効きにくい敵（守衛）。属性を付けた武器には、掛けない
         return rate === 1 ? damage : Math.max(1, Math.round(damage * rate));
     },
 

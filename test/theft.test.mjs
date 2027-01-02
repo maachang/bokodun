@@ -148,3 +148,8 @@ test('守衛: 硬質はない（HP 2,500 では、ほとんどの攻撃が 1 に
     const { monsterStatusMethods: S } = await import(path.join(dir, 'monster/monsterStatus.js'));
     for (const steadfast of [true, false]) { const m = { steadfast, stunTimer: 0 }; S.stun.call(m, 1); assert.equal(m.stunTimer, steadfast ? 0 : 1); }
 });
+
+test('守衛: 属性のある魔法は 7 割。属性を付けた武器と、無属性の魔法には、掛からない', () => {
+    const { g } = engine(); g.enemyDefinitions = E; const m = { type: 'royal_guard' };
+    assert.equal(g.spellDealt(m, 100, 'fire'), 70); assert.equal(g.spellDealt(m, 100, 'none'), 100); assert.equal(g.foeElementRate(m, 'fire'), 1);
+});

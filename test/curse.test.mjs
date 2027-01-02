@@ -70,8 +70,8 @@ test('効果: 最大HP・速さ・スタミナ・消費MP・呪文の威力・�
 
 test('ブラックオパール: 与えたダメージの 5% を回復。端数は持ち越し、倒したときは残りの HP の分だけ。満タン・0 ダメージでは増えない', () => {
     const { g, p } = engine('black_opal'); p.maxHp = 100; p.hp = 50;
-    g.leechHp({ hp: 90 }, 100); assert.equal(p.hp, 50); g.leechHp({ hp: 90 }, 100); assert.equal(p.hp, 51);
-    g.leechHp({ hp: -500 }, 40); assert.equal(p.hp, 53); g.leechHp({ hp: 40 }, 40); assert.equal(p.hp, 53);
+    g.leechHp({ hp: 95 }, 100); assert.equal(p.hp, 50); g.leechHp({ hp: 95 }, 100); assert.equal(p.hp, 51);
+    g.leechHp({ hp: -500 }, 40); assert.equal(p.hp, 55); g.leechHp({ hp: 40 }, 40); assert.equal(p.hp, 55);
     p.hp = 100; g.leechHp({ hp: 0 }, 100); assert.equal(p.hp, 100);
     const n = engine('ruby'); n.p.maxHp = 100; n.p.hp = 50; n.g.leechHp({ hp: 0 }, 100); assert.equal(n.p.hp, 50);
 });
@@ -84,4 +84,12 @@ test('宝箱からは出る。依頼の報酬（giveChestGear）には出ない'
     }
     for (let i = 0; i < N; i++) { p.accessories = []; g.giveChestGear('S', () => i / N); assert.equal(p.accessories.some(cursed), false); }
     p.accessories = []; assert.match(g.takeGear('blue_diamond'), /^【呪い】ブルーダイヤモンド（.*受けるダメージ ×1\.4/);
+});
+
+test('パイライト: 素材の落ちる率も 1.5 倍（ボスの素材の数は、そのまま）', () => {
+    for (const [id, hit] of [['pyrite', true], ['ruby', false]]) {
+        const { g } = engine(id); g.spawnDrop = () => {}; g.rollEventDrop = () => {};
+        g.materialDefs = { rate: [0.4], drops: { a: { material: 'x' }, b: { material: 'x', count: [2, 2] } } }; g.enemyDefinitions = { a: { rank: 1 }, b: { rank: 1 } };
+        assert.equal(!!g.rollEnemyDrop({ type: 'a' }, () => 0.5), hit, id); assert.equal(g.rollEnemyDrop({ type: 'b' }, () => 0.5).materials.x, 2);
+    }
 });
