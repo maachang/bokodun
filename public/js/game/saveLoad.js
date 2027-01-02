@@ -46,6 +46,7 @@ export const saveLoadMethods = {
             equipment: { armor: p.equip?.armor ?? null, helm: p.equip?.helm ?? null, shield: p.equip?.shield ?? null, accessory: p.equip?.accessory ?? null },
             accessories: [...(p.accessories ?? [])],
             plus: { ...(p.plus ?? {}) },
+            ...(p.unknown?.length ? { unknown: p.unknown.map((u) => ({ ...u })) } : {}),   // 未鑑定の品（js/game/unidentified.js）
             stock: this.buildStockSave(),
             magics: [...p.magics],
             autoUse: { ...(p.autoUse ?? {}) },   // 道具の自動使用の ON/OFF（js/game/autoUse.js）
@@ -111,6 +112,7 @@ export const saveLoadMethods = {
         p.plus = {};   // 武器の +値（持っている武器だけ。0〜plusMax）
         if (data.plus && typeof data.plus === 'object') for (const [id, n] of Object.entries(data.plus)) if (p.owned[id] !== undefined && isInt(n, 1, this.rules.combat.plusMax ?? 3)) p.plus[id] = n;
         p.accessories = Array.isArray(data.accessories) ? [...new Set(data.accessories)].filter((id) => this.accessoryDef(id)) : [];   // 持っているアクセサリ（定義にあるものだけ）
+        p.unknown = (Array.isArray(data.unknown) ? data.unknown : []).filter((u) => u && u.id !== 'fists' && (this.accessoryDef(u.id) || this.equipDefOf(u.id))).map((u) => ({ id: u.id, ...(u.plus === 1 && !this.accessoryDef(u.id) ? { plus: 1 } : {}) }));   // 未鑑定の品
         this.applyStockSave(data.stock);
         if (!data.equipment) this.fitStartGear();
         const eq = data.equipment ?? p.equip ?? {};   // 作ったばかり（保存データに装備の項目がない）なら、最初の防具（player.json）を着けたまま始める

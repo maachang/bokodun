@@ -6,6 +6,7 @@ import * as THREE from '/js/three.module.js';
 import { DROP_LIFE, dropMark, dropVisible, isGoldDrop } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
 import { baseItemId } from '/js/game/qualityId.js';
+import { isUnknownDrop } from '/js/game/unidentified.js';
 
 const DROP_GAP = 0.8;   // 落とし物どうしを離す距離（絵の幅と同じ）〔仮〕
 const PICKUP_R = 0.9;   // 触れて取れる距離〔仮〕
@@ -21,6 +22,7 @@ export const dropItemMethods = {
     dropImage(id) { id = baseItemId(id); return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
 
     dropTexture(id) {
+        if (isUnknownDrop(id)) return this.unknownTexture(id);   // 未鑑定の品は、影絵
         const T = (this.dropTextures ??= {});
         return T[id] ??= new THREE.TextureLoader().load(this.dropImage(id));
     },
@@ -65,7 +67,7 @@ export const dropItemMethods = {
     // 位置 (x, z)・落ちてから age 秒たった状態で、ドロップを置く（マップへ戻ったときの復元にも使う）
     spawnDropAt(id, n, x, z, age, ev = false) {   // ev: イベントアイテム（消えない。js/game/drops.js）
         const y = this.getFloorHeight(x, z, this.player.heightLevel);
-        const mark = dropMark(id, ev, ['S', 'SS', 'SSS'].includes(this.accessoryDef?.(id)?.rank)), tex = this.dropMarkTextures();
+        const mark = dropMark(id, ev, ['S', 'SS', 'SSS'].includes(this.accessoryDef?.(id.replace(/^unknown:/, ''))?.rank)), tex = this.dropMarkTextures();
         const g = new THREE.Group();
         const item = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dropTexture(id), alphaTest: 0.05 }));
         item.scale.set(0.8, 0.8, 1);
@@ -87,6 +89,7 @@ export const dropItemMethods = {
     // 拾ったもの（id を n 個）を受け取り、画面に出す文字を返す
     takeDrop(id, n) {
         if (isGoldDrop(id)) { this.player.gold = (this.player.gold ?? 0) + n; this.sound?.playCoin?.(); this.updateUI?.(); return `${n}G`; }
+        if (isUnknownDrop(id)) return this.takeUnknown(id);   // 宝箱の装備（js/game/unidentified.js）
         if (this.accessoryDef?.(id) || this.equipDefOf?.(id)) return this.takeGear(id);   // 武器・防具・アクセサリ（js/game/enemyChest.js）
         const name = this.items?.[id]?.name ?? id, added = this.addItem(id, n);
         this.updateUI?.();
@@ -102,7 +105,11 @@ export const dropItemMethods = {
             d.age += dt;
             const vis = dropVisible(d.age, d.ev);
             const dx = d.x - this.player.x, dz = d.z - this.player.z;
-            if (vis !== null && dx * dx + dz * dz < PICKUP_R * PICKUP_R && Math.abs(d.y - (this.player.floorY ?? d.y) + 1.3) < 1.5) {
+            const touch = vis !== null && dx * dx + dz * dz < PICKUP_R * PICKUP_R && Math.abs(d.y - (this.player.floorY ?? d.y) + 1.3) < 1.5;
+            const full = touch && isUnknownDrop(d.id) && this.unknownFull();   // 未鑑定の品がいっぱいなら、拾わずに残す（知らせるのは、触れたときに 1 回）
+            if (full && !d.told) this.addPopup?.('未鑑定の品を、これ以上持てない', '#f87171');
+            d.told = full;
+            if (touch && !full) {
                 this.addPopup?.(`入手: ${this.takeDrop(d.id, d.n)}`, '#fde68a');
                 this.removeDrop(i);
                 continue;

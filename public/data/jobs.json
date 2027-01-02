@@ -20,10 +20,10 @@
     "sage": {
       "name": "セージ", "type": "support", "tier": "base", "expBase": 15, "requires": [],
       "unlocks": [
-        { "level": 1,  "effect": "identifyLow",   "text": "低級アイテムの鑑定" },
+        { "level": 1,  "effect": "identifyLow",   "text": "宝箱の、未鑑定の武器・防具と B ランクのアクセサリを、無料で鑑定できる" },
         { "level": 5,  "effect": "enemyName",     "text": "敵の名前表示" },
         { "level": 10, "effect": "enemyStats",    "text": "敵のHP・攻撃力表示" },
-        { "level": 30, "effect": "identifyHigh",  "text": "高級アイテムの鑑定" },
+        { "level": 30, "effect": "identifyHigh",  "text": "A ランク以上のアクセサリも鑑定できる" },
         { "level": 50, "effect": "enemyWeakness", "text": "敵の弱点・耐性表示" }
       ]
     },
@@ -101,7 +101,6 @@
     "physician":   { "name": "医術師",       "type": "support", "tier": "high", "expBase": 40, "requires": [{ "job": "apothecary", "level": 20 }, { "job": "sage", "level": 20 }], "healItemRatePerLevel": 0.005,
       "unlocks": [
         { "level": 1,  "effect": "healItemUpHigh",   "text": "回復道具の効果の上乗せ（医術師Lv × 0.5%。薬師の分と足し算。Lv99 で約 ＋50%）" },
-        { "level": 1,  "effect": "identifyMedicine", "text": "未鑑定の薬・毒薬の鑑定" },
         { "level": 10, "effect": "ailmentShort",     "text": "敵の状態異常攻撃（毒・麻痺など）の効果時間が短くなる" },
         { "level": 20, "effect": "autoHealThreshold","text": "HPが低くなったとき回復道具を自動で使う閾値を選べる（autoUsable の道具が対象）" },
         { "level": 30, "effect": "cureAll",          "text": "状態異常を治す道具のどれでも、状態異常をすべて治せる（防御低下を除く）" },

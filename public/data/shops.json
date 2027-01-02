@@ -69,6 +69,7 @@
   "item_shop": {
     "name": "道具屋",
     "keeper": "item_keeper",
+    "identify": true,
     "goods": [
       {
         "itemId": "torch",
@@ -372,6 +373,7 @@
   "item_shop_f": {
     "name": "道具屋（神殿の品も扱う）",
     "keeper": "item_keeper_f",
+    "identify": true,
     "goods": [
       {
         "itemId": "torch",
@@ -453,6 +455,7 @@
   "item_shop_g": {
     "name": "道具屋（神殿の品も扱う）",
     "keeper": "item_keeper_g",
+    "identify": true,
     "goods": [
       {
         "itemId": "torch",

@@ -176,6 +176,18 @@ const sections = {
         }
         return null;
     },
+    unknown(v) {
+        // 未鑑定の品（item-spec.md 7 章）: [{ id: 武器・防具・アクセサリ, plus（武器・防具だけ。1。省略可） }]
+        const d = loadDefs();
+        if (!Array.isArray(v) || v.length > COUNT_MAX) return 'unknown: 配列で指定してください';
+        for (const u of v) {
+            if (!isObj(u) || only(u, ['id', 'plus'], 'unknown')) return 'unknown: 形式が不正です';
+            const acc = d.equip.accessory.has(u.id);
+            if (!acc && !Object.hasOwn(d.gearRanges, u.id)) return `unknown: 定義にない ID です（${u.id}）`;
+            if (u.plus !== undefined && (acc || u.plus !== 1)) return `unknown: +値が不正です（${u.id}）`;
+        }
+        return null;
+    },
     accessories(v) {
         // 持っているアクセサリ（item-spec.md 8 章）。重さはないので、ID の配列
         const d = loadDefs();

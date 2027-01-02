@@ -251,6 +251,7 @@ function initItems(S) {
         const ids = Object.keys(game.player.inventory);
         return '<p class="legend">持ち物です。クリックで詳細と「使う」。道具は、道具屋・神殿で買えます。</p>'
             + (ids.length ? ids.map(id => html`<div class="pick cols" data-item="${id}" style="--c:1fr 4em"><span>${raw(iconTag(game, id))}${game.items[id].name}</span><span class="n">× ${game.itemCount(id)}</span></div>`).join('') : '<p style="color:#94a3b8">（持っている道具は、ありません）</p>')
+            + (game.unknownHtml?.() ?? '')
             + html`<div class="cols" style="--c:6em 1fr;margin-top:8px"><span class="k">所持金</span><span>${game.player.gold ?? 0} G</span></div>`;
     };
     const itemDetailBody = (id, note = '') => {
@@ -261,6 +262,11 @@ function initItems(S) {
             + (it.effect?.type === 'heal_hp' && game.autoHpChoices?.() ? html`<div style="margin:8px 0"><button data-auto-hp="${id}">自動で使う目安: HP ${game.player.autoHp ?? game.autoHpChoices()[0]}% 以下</button>　<small>HP を回復する道具すべてに共通</small></div>` : '') + html`<p style="color:#fbbf24;min-height:1.4em">${note}</p>`;
     };
     on(E.winBody, 'click', '.pick[data-item]', (e, t) => { S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.item)); S.setBack(() => S.openWin('item')); });
+    on(E.winBody, 'click', '[data-identify]', (e, t) => {   // セージの鑑定（js/game/unidentified.js）
+        const r = game.identifyItem(Number(t.dataset.identify));
+        S.setBody('<h3>道具</h3>' + html`<p style="color:#fbbf24">${r.message}</p>` + S.bodies.item());
+        S.setBack(() => S.openWin('item'));
+    });
     on(E.winBody, 'click', '[data-auto]', (e, t) => {   // 自動使用の ON / OFF（js/game/autoUse.js）
         game.setAutoUse(t.dataset.auto, !game.isAutoUse(t.dataset.auto));
         S.setBody('<h3>道具</h3>' + itemDetailBody(t.dataset.auto, `自動使用を ${game.isAutoUse(t.dataset.auto) ? 'ON' : 'OFF'} にしました`));

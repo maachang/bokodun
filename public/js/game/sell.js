@@ -40,8 +40,8 @@ export const sellMethods = {
     },
 
     // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。草案・仮 2026-12-21）
-    equipSellBase(id, weight) {
-        return Math.floor(this.equipPrice(id, weight) * SELL_RATE * (1 + (this.player.plus?.[id] ?? 0)));
+    equipSellBase(id, weight, plus = this.player.plus?.[id] ?? 0) {
+        return Math.floor(this.equipPrice(id, weight) * SELL_RATE * (1 + plus));
     },
 
     // 持っている武器・防具が、いま装備中（選んでいる武器・着けている防具）か

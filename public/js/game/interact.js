@@ -268,6 +268,7 @@ export const interactMethods = {
             if (m.page < pages - 1) goods.push({ label: '次のページ ▶', act: turn(1) });
             return [...goods, { label: 'もどる', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }];
         }
+        if (m.screen === 'identify') return this.identifyChoices(m);   // 鑑定（js/game/unidentified.js）
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, shop);   // 売る（js/game/sell.js）
         if (shop.inn) {   // 宿屋: 泊まる（HP・MP・スタミナの全回復。宿代は、場所で変わる）
             const price = this.innPrice(shop);
@@ -284,6 +285,7 @@ export const interactMethods = {
         return [
             { label: '買う', act: () => { m.screen = 'buy'; m.page = 0; m.index = 0; m.note = ''; } },
             { label: '売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
+            ...(shop.identify ? [{ label: `鑑定する（未鑑定の品 ${this.unknownList().length} 個）`, act: () => { m.screen = 'identify'; m.index = 0; m.note = ''; } }] : []),
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },
@@ -300,10 +302,10 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || (shop.smith && this.smithTitle(m)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
-        const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : '';
+        const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : m.screen === 'identify' ? this.identifyInfo() : '';
         const speechTop = ['top', 'reveal', 'fight'].includes(m.screen) && !shop.training;   // この画面の見出しは、相手の言葉。中央には、店の名前を出す
         const head = `<div class="who" style="flex:none">${esc(m.live ? title : speechTop ? shop.name ?? '店' : shop.training ? String(title).replace(/^何をする？/, shop.name) : title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>`;
         const list = choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('');

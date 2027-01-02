@@ -19,6 +19,7 @@ export const characterMethods = {
         this.syncJob();   // 戦闘の式が見る player.job・player.level
         p.equip = { armor: null, helm: null, shield: null, accessory: null, ...def.equip };   // 防具（鎧・兜・盾）とアクセサリ
         p.owned = { ...(def.owned ?? {}) };   // 持っている武器・防具: ID → 購入時に決めた重さ（gear.js）
+        p.unknown = [];   // 未鑑定の品（js/game/unidentified.js）
         p.accessories = [...(def.accessories ?? [])];   // 持っているアクセサリの ID（accessory.js）
         this.startGearDefs = def.startGear;   // 第一職業ごとの最初の装備（js/game/jobGear.js）
         p.gold = def.gold ?? 0;   // 最初の所持金（player.json。保存データに所持金があれば、そちらが優先）

@@ -6,6 +6,7 @@ import { tilesNature } from '/js/game/tilesNature.js';
 import { dropVisible, DROP_LIFE, goldDropId } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
 import { hasQuality, qualityId } from '/js/game/qualityId.js';
+import { unknownDropId } from '/js/game/unidentified.js';
 
 // 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）、quality: 素材 1 個ごとに品質 +1・+2・+3 が付く確率（%。残りは +0）
 export const CHEST_LOOT = {
@@ -132,9 +133,10 @@ export const enemyChestMethods = {
         this.sound.playChestOpen();
         this.sound.playItemGet();
         this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);
+        const unknown = (id) => id && unknownDropId(id);   // 装備・アクセサリは、未鑑定で出る
         for (let n = between(loot.rolls, rnd); n > 0; n--) {
             const kind = pickWeighted(loot.mix, rnd);
-            ids.push(kind === 0 ? this.rollQuality(pickOne(this.chestMaterials(chest.rank), rnd), loot.quality, rnd) : kind === 1 ? pickOne(CHEST_ITEMS[chest.rank], rnd) : this.pickChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
+            ids.push(kind === 0 ? this.rollQuality(pickOne(this.chestMaterials(chest.rank), rnd), loot.quality, rnd) : kind === 1 ? pickOne(CHEST_ITEMS[chest.rank], rnd) : unknown(this.pickChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd)));
         }
         const spots = this.chestDropSpots(chest);
         [[goldDropId(gold), gold], ...ids.filter(Boolean).map((id) => [id, 1])].forEach(([id, n], i) => { const s = spots[i % spots.length]; this.spawnDropAt(id, n, s.x, s.z, 0); });
@@ -167,18 +169,20 @@ export const enemyChestMethods = {
         return id ? this.takeGear(id) : '';
     },
 
-    // 装備・アクセサリを受け取る（拾ったとき・報酬）。持っていれば、お金にする。画面に出す文字を返す
-    takeGear(id) {
+    // 装備・アクセサリを受け取る（拾ったとき・報酬・鑑定）。plus: 「+」の数。持っていれば、お金にする（「+」が今のものより大きければ、「+」だけを付け替える）。画面に出す文字を返す
+    takeGear(id, plus = 0) {
         if (this.accessoryDef(id)) {
             const name = this.accessoryDef(id).name;
             if (this.player.accessories?.includes(id)) return this.chestSpare(name, 500);
             (this.player.accessories ??= []).push(id);
             return name;
         }
-        const name = this.equipDefOf(id).def.name;
-        if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, this.defaultBuyWeight(id)));
+        const name = `${this.equipDefOf(id).def.name}${plus ? `+${plus}` : ''}`;
+        if (this.isOwned(id) && plus > (this.player.plus?.[id] ?? 0)) { this.givePlus(id, plus); return `${name}（持っているものが、+${plus} になった）`; }
+        if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, this.defaultBuyWeight(id), plus));
         const weight = this.jobBuyWeight?.(id) ?? this.defaultBuyWeight(id);   // シーフ系の武器は、得意な重さ（js/game/jobGear.js）
         this.player.owned[id] = weight;
+        if (plus) this.givePlus(id, plus);
         return `${name}（重さ ${weight}）`;
     },
 
