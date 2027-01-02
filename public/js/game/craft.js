@@ -11,7 +11,7 @@ export const craftMethods = {
         return r ? Object.entries(r).map(([mid, need]) => ({ id: mid, name: this.items[mid]?.name ?? mid, need, have: this.itemCount(mid) })) : null;
     },
 
-    craftPrice(id, weight) { return Math.floor(this.equipPrice(id, weight) * this.recipes.fee); },
+    craftPrice(id, weight) { return Math.floor(this.equipPrice(id, weight) * this.recipes.fee * (100 - (this.highPerk?.('mastersmith', 'craft') ?? 0)) / 100); },
 
     // 作る（重さを選ぶ）。{ ok, message }。同じ装備を持っていれば、入れ替わる（武器屋の買い直しと同じ）
     craftEquipment(id, weight) {

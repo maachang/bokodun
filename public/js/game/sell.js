@@ -27,7 +27,7 @@ export const sellMethods = {
         if (!(price > 0)) return null;
         if (it.kind === 'material') return this.materialSellPrice(id, base, shop);
         // 商人ギルドのランクの上乗せ（js/game/guildRank.js）。自分が買える値段は超えない（買ってすぐ売って、もうけるのを防ぐ）
-        return Math.min(this.sellBonus?.(base) ?? base, this.shopPrice?.(price) ?? price);
+        return Math.min(this.sellBonus?.(base) ?? base, this.cheapestPrice?.(id, price) ?? this.shopPrice?.(price) ?? price);
     },
 
     // 素材の売値: そのギルドが得意な素材だけ、そのギルドのランクの割合を上乗せ
@@ -62,7 +62,7 @@ export const sellMethods = {
         if (kinds.equip.size) {
             for (const [id, weight] of Object.entries(this.player.owned ?? {})) {
                 const e = this.equipDefOf(id);
-                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: this.itemLabel?.(e.def) ?? e.def.name, weight, unit: this.sellBonus?.(this.equipSellBase(id, weight)) ?? this.equipSellBase(id, weight) });
+                if (e && kinds.equip.has(e.kind) && !this.isGearInUse(id)) out.push({ type: 'equip', id, name: this.itemLabel?.(e.def) ?? e.def.name, weight, unit: this.gearSellPrice?.(id, weight) ?? this.equipSellBase(id, weight) });
             }
         }
         return out;
@@ -85,7 +85,7 @@ export const sellMethods = {
         const p = this.player, e = this.equipDefOf(id);
         if (!e || p.owned?.[id] === undefined) return { ok: false, message: '売れません' };
         if (this.isGearInUse(id)) return { ok: false, message: `${e.def.name}は、装備しているので売れません` };
-        const base = this.equipSellBase(id, p.owned[id]), price = this.sellBonus?.(base) ?? base;
+        const price = this.gearSellPrice?.(id, p.owned[id]) ?? this.equipSellBase(id, p.owned[id]);
         delete p.owned[id];
         if (p.plus) delete p.plus[id];
         p.stock = p.stock.map((s) => (s === id ? null : s));   // 武器の枠からも外す

@@ -60,7 +60,11 @@ export const searchMethods = {
             const unknown = s.full && isUnknownFoe(m);
             return { x: m.x, z: m.z, unknown, color: !s.full ? PLAIN : unknown ? UNKNOWN : threatColor(m.stats?.level ?? p.level, p.level) };
         });
-        if (!s.full) return { foes, traps: [] };
+        if (!s.full) {
+            const near = (this.highPerk?.('explorer', 'chests') ? this.rangerSense() : 0) * (this.currentTileSize || 4);   // 探検家: いつもの探知の円で、宝箱も見つける
+            for (const c of this.chests ?? []) if (c.group.visible && Math.hypot(c.x - p.x, c.z - p.z) <= near) c.found = true;
+            return { foes, traps: [] };
+        }
         for (const c of this.chests ?? []) if (c.group.visible && inside(c)) c.found = true;
         return { foes, traps: this.searchTraps().filter(inside) };
     },

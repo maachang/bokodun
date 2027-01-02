@@ -127,7 +127,7 @@ export const gatherMethods = {
             if (d <= bd && Math.abs(p.y - (this.player.floorY ?? p.y)) < 1.5) { best = p; bd = d; }
         }
         if (!best) return false;
-        const [lo, hi] = GATHER_COUNT, n = lo + Math.floor(Math.random() * (hi - lo + 1));
+        const [lo, hi] = GATHER_COUNT, n = lo + Math.floor(Math.random() * (hi - lo + 1)) + (this.highPerk?.('explorer', 'gather') ?? 0);   // 探検家は 1 個多い（js/game/highJobs.js）
         this.addItem(best.mat, n);
         this.addPopup?.(`採取: ${this.items?.[best.mat]?.name ?? best.mat}${n > 1 ? ` ×${n}` : ''}`, '#86efac');
         const [r0, r1] = GATHER_RESPAWN;

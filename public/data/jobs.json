@@ -60,10 +60,8 @@
     "smith": {
       "name": "鍛冶", "type": "support", "tier": "base", "expBase": 18, "requires": [],
       "unlocks": [
-        { "level": 1,  "effect": "repairWeapon",  "text": "武器の修理" },
         { "level": 10, "effect": "enhanceRate",   "text": "強化の成功率 ＋2 ポイント（10 レベルごと。上限 95%。強化は、だれでも ＋3 まで）" },
         { "level": 5,  "effect": "craftBasic",    "text": "素材で武器・防具の作成（木・銅ランクの素材）" },
-        { "level": 10, "effect": "repairGear",    "text": "防具の修理" },
         { "level": 20, "effect": "craftMid",      "text": "素材で武器・防具の作成（鉄・銀ランクの素材）" },
         { "level": 40, "effect": "craftHigh",     "text": "素材で武器・防具の作成（金・漆黒ランクの素材）" },
         { "level": 50, "effect": "craftSpecial",  "text": "特殊な武器の作成" }
@@ -80,11 +78,26 @@
       ]
     },
 
-    "archsage":    { "name": "大賢者",       "type": "support", "tier": "high", "expBase": 30, "requires": [{ "job": "sage", "level": 20 }], "unlocks": [] },
-    "scoutmaster": { "name": "盗賊の頭領",   "type": "support", "tier": "high", "expBase": 30, "requires": [{ "job": "scout", "level": 20 }], "unlocks": [] },
-    "explorer":    { "name": "探検家",       "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "ranger", "level": 20 }, { "job": "sage", "level": 20 }], "unlocks": [] },
-    "tycoon":      { "name": "大商人",       "type": "support", "tier": "high", "expBase": 24, "requires": [{ "job": "merchant", "level": 20 }], "unlocks": [] },
-    "mastersmith": { "name": "名匠",         "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "smith", "level": 20 }], "unlocks": [] },
+    "archsage":    { "name": "大賢者",       "type": "support", "tier": "high", "expBase": 30, "requires": [{ "job": "sage", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "foeLoot", "text": "敵の経験値と、落とす素材が分かる" },
+        { "level": 30, "effect": "expUp", "text": "もらう経験値 ＋10%" }
+      ] },
+    "scoutmaster": { "name": "盗賊の頭領",   "type": "support", "tier": "high", "expBase": 30, "requires": [{ "job": "scout", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "chestGold", "text": "宝箱のお金 ＋20%" },
+        { "level": 30, "effect": "chestRate", "text": "敵が宝箱を落とす確率 1.5 倍" }
+      ] },
+    "explorer":    { "name": "探検家",       "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "ranger", "level": 20 }, { "job": "sage", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "chestSense", "text": "いつもの探知で、宝箱も分かる" },
+        { "level": 30, "effect": "gatherUp", "text": "採取で取れる数 ＋1" }
+      ] },
+    "tycoon":      { "name": "大商人",       "type": "support", "tier": "high", "expBase": 24, "requires": [{ "job": "merchant", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "questGold5", "text": "依頼の報酬のお金 ＋5%" },
+        { "level": 30, "effect": "questGold10", "text": "依頼の報酬のお金 ＋10%" }
+      ] },
+    "mastersmith": { "name": "名匠",         "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "smith", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "craftFee10", "text": "「作る」の代金 －10%" },
+        { "level": 30, "effect": "craftFee20", "text": "「作る」の代金 －20%" }
+      ] },
     "physician":   { "name": "医術師",       "type": "support", "tier": "high", "expBase": 40, "requires": [{ "job": "apothecary", "level": 20 }, { "job": "sage", "level": 20 }], "healItemRatePerLevel": 0.005,
       "unlocks": [
         { "level": 1,  "effect": "healItemUpHigh",   "text": "回復道具の効果の上乗せ（医術師Lv × 0.5%。薬師の分と足し算。Lv99 で約 ＋50%）" },
@@ -103,6 +116,9 @@
         { "level": 20, "effect": "combineRiskDown", "text": "合成の失敗のリスクを軽減" },
         { "level": 30, "effect": "combine5",      "text": "合成（＋5 まで）" }
       ] },
-    "broker":      { "name": "ブローカー",   "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "scout", "level": 20 }, { "job": "merchant", "level": 20 }], "unlocks": [] }
+    "broker":      { "name": "ブローカー",   "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "scout", "level": 20 }, { "job": "merchant", "level": 20 }], "unlocks": [
+        { "level": 10, "effect": "dark10", "text": "闇の店の買値 －10%" },
+        { "level": 30, "effect": "dark20", "text": "闇の店の買値 －20%" }
+      ] }
   }
 }

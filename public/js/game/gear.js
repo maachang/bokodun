@@ -82,7 +82,7 @@ export const gearMethods = {
         if (!e) return { ok: false, message: '買えません' };
         const block = this.equipReplaceBlock(id, weight);
         if (block) return { ok: false, message: block };
-        const price = this.equipPrice(id, weight);
+        const price = this.gearBuyPrice?.(id, weight) ?? this.equipPrice(id, weight);   // 闇の店の割引（js/game/highJobs.js）
         if ((p.gold ?? 0) < price) return { ok: false, message: `お金が足りません（${price}G・所持 ${p.gold ?? 0}G）` };
         p.gold -= price;
         const replaced = this.setOwnedEquipment(id, weight);

@@ -66,7 +66,7 @@ export const guildRankMethods = {
     guildPerk(kind = 'adv') { return this.guildRankView(kind)?.cur.perk ?? 0; },
 
     // 道具屋で買う値段（商人ランクの割引。%）／宿代（冒険者ランクの割引）／売値（商人ランクの上乗せ）。買値と売値には、職業「商人」の分も足す（js/game/supportJobs.js）
-    shopPrice(price) { return price > 0 ? Math.max(1, Math.round(price * (1 - (this.guildPerk('merchant') + (this.merchantPerk?.('buy') ?? 0)) / 100))) : price; },
+    shopPrice(price, dark = this.darkDiscount?.() ?? 0) { return price > 0 ? Math.max(1, Math.round(price * (1 - (this.guildPerk('merchant') + (this.merchantPerk?.('buy') ?? 0) + dark) / 100))) : price; },
     innDiscount(price) { return price > 0 ? Math.max(1, Math.round(price * (1 - this.guildPerk('adv') / 100))) : price; },
     sellBonus(price) { return Math.floor(price * (100 + this.guildPerk('merchant') + (this.merchantPerk?.('sell') ?? 0)) / 100); },
 

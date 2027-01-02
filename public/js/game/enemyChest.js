@@ -47,7 +47,7 @@ export const enemyChestMethods = {
     // 倒した敵 m が、確率で宝箱を落とす。落としたら true
     rollEnemyChest(m, rnd = Math.random) {
         const rank = this.enemyDefinitions?.[m.type]?.chestRank;
-        if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m))) return false;
+        if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m) * (1 + (this.highPerk?.('scoutmaster', 'chestRate') ?? 0) / 100))) return false;
         const at = this.enemyChestSpot(m), { x, z } = this.insideMap?.(at) ?? at;
         this.spawnEnemyChest(rank, x, z, 0);
         this.addPopup?.('宝箱が落ちた！', '#facc15');
@@ -121,7 +121,7 @@ export const enemyChestMethods = {
     },
 
     openEnemyChest(chest, rnd = Math.random) {
-        const loot = CHEST_LOOT[chest.rank], gold = between(loot.gold, rnd), ids = [];
+        const loot = CHEST_LOOT[chest.rank], roll = between(loot.gold, rnd), gold = this.chestGold?.(roll) ?? roll, ids = [];
         this.sound.playChestOpen();
         this.sound.playItemGet();
         this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);

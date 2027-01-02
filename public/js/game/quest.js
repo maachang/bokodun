@@ -120,7 +120,8 @@ export const questMethods = {
         if (p.have < p.need) return { ok: false, message: `まだ達成していません。（${def.objective.label ?? ''}　${p.have} / ${p.need}）` };
         if (def.objective.type === 'collect') this.removeItem(def.objective.item, def.objective.count);
         const r = def.reward ?? {}, got = [];
-        if (r.gold) { this.player.gold = (this.player.gold ?? 0) + r.gold; got.push(`${r.gold}G`); }
+        const pay = this.questGold?.(r.gold) ?? r.gold;   // 大商人の上乗せ（js/game/highJobs.js）
+        if (pay) { this.player.gold = (this.player.gold ?? 0) + pay; got.push(`${pay}G`); }
         for (const [item, n] of Object.entries(r.items ?? {})) { this.addItem(item, n); got.push(`${this.items?.[item]?.name ?? item} ${n} 個`); }
         const gear = this.forcedRewardGear?.(def); if (gear) got.push(gear);
         const t = this.questTiming(cur, def), late = !!t && t.now > t.soft;   // 期限を過ぎてからの達成は、貢献度が半分（キャンセル期限までなら、達成できる）
@@ -188,6 +189,6 @@ export const questMethods = {
                 { label: 'もどる', act: () => { m.screen = 'top'; m.index = 0; m.note = ''; } }];
         }
         if (this.questState().current) return [...(this.questReportHere() ? [{ label: '依頼の達成を報告する', act: () => { m.note = this.reportQuest(this.currentMapId).message; } }] : []), back];
-        return [...this.questAvailable(this.currentMapId).map((id) => ({ label: `[${this.questDef(id).rank ?? 'G'}] ${this.questDef(id).name}（報酬 ${this.questDef(id).reward?.gold ?? 0}G）`, act: () => { m.screen = 'detail'; m.qid = id; m.index = 0; m.note = ''; } })), back];
+        return [...this.questAvailable(this.currentMapId).map((id) => ({ label: `[${this.questDef(id).rank ?? 'G'}] ${this.questDef(id).name}（報酬 ${this.questGold?.(this.questDef(id).reward?.gold) ?? this.questDef(id).reward?.gold ?? 0}G）`, act: () => { m.screen = 'detail'; m.qid = id; m.index = 0; m.note = ''; } })), back];
     }
 };

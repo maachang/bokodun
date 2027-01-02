@@ -16,7 +16,7 @@ export const equipShopMethods = {
         const move = (d) => () => { m.weight = Math.max(lo, Math.min(hi, m.weight + d)); m.note = ''; };
         const carry = this.effAbilities().str * (e.def.blunt ? 1.5 : 1) >= m.weight;
         return [
-            { label: `買う　重さ ${m.weight}　${this.equipPrice(id, m.weight)}G${carry ? '' : '　（筋力が足りず、装備はできません）'}`, act: () => { m.note = this.buyEquipment(id, m.weight).message; } },
+            { label: `買う　重さ ${m.weight}　${this.gearBuyPrice?.(id, m.weight) ?? this.equipPrice(id, m.weight)}G${carry ? '' : '　（筋力が足りず、装備はできません）'}`, act: () => { m.note = this.buyEquipment(id, m.weight).message; } },
             { label: '重さを 1 増やす（→）', act: move(1) },
             { label: '重さを 1 減らす（←）', act: move(-1) },
             { label: '重さを 5 増やす', act: move(5) },

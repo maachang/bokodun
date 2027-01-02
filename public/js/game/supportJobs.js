@@ -31,7 +31,7 @@ export const supportJobMethods = {
     // 左の「敵の情報」カードに出す文。{ name, hp, attack, guard }（分からないものは ''）
     foeCardText(card) {
         const m = card.monster, stats = this.knowsFoe('stats');
-        return { name: m ? this.foeName(m) : card.name, hp: stats ? `${card.hp}/${card.maxHp}` : '', attack: stats && m?.attackPower ? `攻撃 ${Math.round(m.attackPower * monsterAttackRate(this, m))}` : '', guard: m && this.knowsFoe('guard') ? this.foeGuardText(m) : '' };
+        return { name: m ? this.foeName(m) : card.name, hp: stats ? `${card.hp}/${card.maxHp}` : '', attack: stats && m?.attackPower ? `攻撃 ${Math.round(m.attackPower * monsterAttackRate(this, m))}` : '', guard: m && this.knowsFoe('guard') ? this.foeGuardText(m) : '', loot: m ? this.foeLootText?.(m) ?? '' : '' };
     },
 
     // ---- レンジャー ----

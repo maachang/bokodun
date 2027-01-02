@@ -51,9 +51,9 @@ export const hudMethods = {
                 // Generate a key representing the state to only re-render when contents change
                 const newHtml = this.activeEnemyCards.map(c => {
                     const hpPercent = Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100));
-                    const t = this.foeCardText(c), more = [t.attack, t.guard].filter(Boolean).join('　');   // セージのレベルで、分かることが増える（js/game/supportJobs.js）
+                    const t = this.foeCardText(c), more = [t.attack, t.guard, t.guard && t.loot ? '<br>' : '', t.loot].filter(Boolean).join('　').replace('　<br>　', '<br>');   // セージのレベルで、分かることが増える（js/game/supportJobs.js）
                     return `
-                        <div class="enemy-hud-card">
+                        <div class="enemy-hud-card"${more ? ' style="padding-top:2px;padding-bottom:2px"' : ''}>
                             <img class="enemy-hud-icon" src="${c.iconUrl}" alt="${t.name}" onerror="this.src='/images/enemies/slime/slime.png'">
                             <div class="enemy-hud-details">
                                 <div class="enemy-hud-header">

@@ -194,7 +194,7 @@ export const interactMethods = {
             // Roll loot from lootTable
             const lootItem = chest.lootTable[Math.floor(Math.random() * chest.lootTable.length)];
             if (lootItem.type === 'gold') {
-                const amount = Math.floor(Math.random() * (lootItem.max - lootItem.min + 1)) + lootItem.min;
+                const roll = Math.floor(Math.random() * (lootItem.max - lootItem.min + 1)) + lootItem.min, amount = this.chestGold?.(roll) ?? roll;
                 this.player.gold = (this.player.gold || 0) + amount;
                 this.addPopup(`宝箱発見！ ${amount}G 入手！`, '#facc15');
             } else if (lootItem.type === 'heal_potion') {
