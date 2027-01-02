@@ -1,19 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { copyGameModules } from './helpers/game.mjs';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const projectRoot = process.cwd();
 async function loadNavigator() {
     // ブラウザ用の ES モジュール（.js）を、.mjs にコピーして読み込む
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nav-')), 'mapNavigator.mjs');
+    const tmp = path.join(tmpDir('nav-'), 'mapNavigator.mjs');
     fs.copyFileSync(path.join(projectRoot, 'public/js/mapNavigator.js'), tmp);
     return (await import(tmp)).MapNavigator;
 }
 async function loadStairsFacing() {
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nav-')), 'mapNavigator.mjs');
+    const tmp = path.join(tmpDir('nav-'), 'mapNavigator.mjs');
     fs.copyFileSync(path.join(projectRoot, 'public/js/mapNavigator.js'), tmp);
     return (await import(tmp)).stairsFacing;
 }

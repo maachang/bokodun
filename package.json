@@ -5,7 +5,7 @@
   "scripts": {
     "start": "maachang",
     "build": "mcbuild",
-    "test": "bun test"
+    "test": "BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 bun test"
   },
   "devDependencies": {
     "acorn": "^8.19.0"

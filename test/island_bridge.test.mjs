@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const root = process.cwd();
-const mapFormatTmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mapformat-')), 'mapFormat.mjs');
+const mapFormatTmp = path.join(tmpDir('mapformat-'), 'mapFormat.mjs');
 fs.copyFileSync(path.join(root, 'public/js/mapFormat.js'), mapFormatTmp);
 const { normalizeMap } = await import(mapFormatTmp);
 const readJson = (f) => normalizeMap(JSON.parse(fs.readFileSync(path.join(root, f), 'utf-8')));

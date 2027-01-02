@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Database } from 'bun:sqlite';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const require = createRequire(import.meta.url);
 const auth = require(path.join(process.cwd(), 'lib/userAuth.js'));
@@ -16,7 +16,7 @@ const validatePath = path.join(process.env.MAACHANG_HOME ?? '/home/maachang/proj
 const hasValidate = fs.existsSync(validatePath);
 
 test('ユーザー: 登録・ログイン照合・パスワード変更・削除', async (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'users-'));
+    const dir = tmpDir('users-');
     const db = path.join(dir, 'rpg.db');
     let id;
     await t.test('登録できる。メールアドレスは、小文字・前後の空白なしにする。パスワードは、保存しない', () => {
@@ -89,7 +89,7 @@ test('入力の検証（validates/register.js）', { skip: !hasValidate && 'vali
 });
 
 test('パスワードの再設定（キーワード）: 連続 3 回の間違いで 8 時間凍結。ログインは、凍結中もできる', async (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reset-'));
+    const dir = tmpDir('reset-');
     const db = path.join(dir, 'rpg.db');
     const HOUR = 3600 * 1000, T0 = Date.UTC(2026, 10, 18, 9, 0, 0);
     const reset = (email, kw, next, at = T0) => auth.resetPasswordWithKeyword(email, kw, next, db, at);
@@ -145,7 +145,7 @@ test('パスワードの再設定（キーワード）: 連続 3 回の間違い
 });
 
 test('ログインのロックの解除（正しいパスワード＋キーワード）', async (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unlock-'));
+    const dir = tmpDir('unlock-');
     const db = path.join(dir, 'rpg.db');
     const HOUR = 3600 * 1000, T0 = Date.UTC(2026, 10, 18, 9, 0, 0);
     const unlock = (pw, kw, at = T0) => auth.unlockWithKeyword('lock@example.com', pw, kw, db, at);

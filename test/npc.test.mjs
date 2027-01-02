@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { copyGameModules } from './helpers/game.mjs';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const projectRoot = process.cwd();
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(projectRoot, f), 'utf-8'));
@@ -13,7 +13,7 @@ const objects = readJson('public/data/objects.json');
 async function loadNpc() {
     const src = fs.readFileSync(path.join(projectRoot, 'public/js/npc.js'), 'utf-8')
         .replace("'/js/three.module.js'", JSON.stringify(path.join(projectRoot, 'public/js/three.module.js')));
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'npc-')), 'npc.mjs');
+    const tmp = path.join(tmpDir('npc-'), 'npc.mjs');
     fs.writeFileSync(tmp, src);
     return (await import(tmp)).Npc;
 }
@@ -234,7 +234,7 @@ test('村人: 話している間（hold）は、その場に立ち止まる。�
 async function loadNpcModule() {
     const src = fs.readFileSync(path.join(projectRoot, 'public/js/npc.js'), 'utf-8')
         .replace("'/js/three.module.js'", JSON.stringify(path.join(projectRoot, 'public/js/three.module.js')));
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'npcm-')), 'npc.mjs');
+    const tmp = path.join(tmpDir('npcm-'), 'npc.mjs');
     fs.writeFileSync(tmp, src);
     return import(tmp);
 }

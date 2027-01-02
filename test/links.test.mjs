@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const projectRoot = process.cwd();
 // 世界のマップ（w_*）は、物体 ID の数値の形式（layoutFormat 'ids'）。ゲームが使う 1 マス 1 文字の形にそろえてから調べる（public/js/mapFormat.js。外のマップの扉の戻る先も、調べられるように）
-const mapFormatTmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mapformat-links-')), 'mapFormat.mjs');
+const mapFormatTmp = path.join(tmpDir('mapformat-links-'), 'mapFormat.mjs');
 fs.copyFileSync(path.join(projectRoot, 'public/js/mapFormat.js'), mapFormatTmp);
 const { normalizeMap } = await import(mapFormatTmp);
 const readJson = (f) => normalizeMap(JSON.parse(fs.readFileSync(path.join(projectRoot, f), 'utf-8')));

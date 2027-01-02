@@ -4,8 +4,8 @@
 //   audioSource() / entitiesSource() … audio.js・entities.js と、それぞれの分割した部品をつなげたソース
 //   copyGameModules() … public/js 以下の全ファイルを、一時フォルダへ写し、ブラウザ向けの絶対パス import（'/js/xxx.js'）を、一時フォルダの絶対パスに読み替える（GameEngine を import して試す用）
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { tmpDir } from './tmp.mjs';
 
 const jsDir = path.join(process.cwd(), 'public/js');
 
@@ -38,7 +38,7 @@ export const audioSource = () => joinSources('audio.js', 'audio');          // a
 export const entitiesSource = () => joinSources('entities.js', 'monster');  // entities.js と、public/js/monster/*.js
 
 export function copyGameModules(prefix = 'game-') {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    const dir = tmpDir(prefix);
     for (const f of listJs()) {
         const dst = path.join(dir, f);
         fs.mkdirSync(path.dirname(dst), { recursive: true });

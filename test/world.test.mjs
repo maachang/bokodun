@@ -1,19 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { gameSource, texturesSource } from './helpers/game.mjs';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const root = process.cwd();
 // マップ JSON は、物体 ID の数値の形式（layoutFormat 'ids'）なら、ゲームが使う 1 マス 1 文字の形にそろえる（public/js/mapFormat.js）
-const mapFormatTmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mapformat-')), 'mapFormat.mjs');
+const mapFormatTmp = path.join(tmpDir('mapformat-'), 'mapFormat.mjs');
 fs.copyFileSync(path.join(root, 'public/js/mapFormat.js'), mapFormatTmp);
 const { normalizeMap } = await import(mapFormatTmp);
 const readJson = (f) => normalizeMap(JSON.parse(fs.readFileSync(path.join(root, f), 'utf-8')));
 async function loadWorldMod() {
     // ブラウザ用の ES モジュール（.js）を、.mjs にコピーして読み込む
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'world-')), 'world.mjs');
+    const tmp = path.join(tmpDir('world-'), 'world.mjs');
     fs.copyFileSync(path.join(root, 'public/js/world.js'), tmp);
     return import(tmp);
 }

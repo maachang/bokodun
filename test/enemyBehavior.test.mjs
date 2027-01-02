@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { copyGameModules } from './helpers/game.mjs';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const root = process.cwd();
 const defs = JSON.parse(fs.readFileSync(path.join(root, 'public/data/enemies.json'), 'utf-8'));
@@ -531,7 +531,7 @@ test('ガーゴイルの置き場所: 洞窟・段丘（縁と段丘）・ピラ
 function readJsonE(f) { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf-8')); }
 
 test('吊橋のマス: 動く者の高さに近い層（橋の上 deck・橋の下 under）を使う。橋の上と下は行き来できない', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-'));
+    const dir = tmpDir('bridge-');
     const f = path.join(dir, 'eb.mjs');
     fs.copyFileSync(path.join(root, 'public/js/enemyBehavior.js'), f);
     const { bridgeLayerLevel, groundStepOk } = await import(f);

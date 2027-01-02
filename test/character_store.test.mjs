@@ -2,16 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { tmpDir } from './helpers/tmp.mjs';
 
 const require = createRequire(import.meta.url);
 const store = require(path.join(process.cwd(), 'lib/characterStore.js'));
 const body = (rev, stock) => ({ name: 'テスト', status: 'creating', rev, data: { stock: stock ?? { slots: ['dagger', null, null, null, null, null, null, null, null], melee: 0 } } });
 
 test('冒険者の保存・読み込み', async (t) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rpgdb-'));
+    const dir = tmpDir('rpgdb-');
     const db = path.join(dir, 'rpg.db');
     await t.test('最初は、冒険者がいない', () => assert.equal(store.load('u1', db), null));
     await t.test('新規は rev 1 で保存でき、読み込める', () => {
