@@ -167,6 +167,9 @@
 - search_powder 探しの粉 → sdId 703
 - search_bell 探しの鈴 → sdId 704
 - search_crystal 探しの水晶 → sdId 705
+
+## エンチャントの道具（2027-01-02 追加。画像はユーザーが作成し、同じ日に取り込み済み）
+- enchant_powder エンチャントの粉 → sdId 722
 - iolite アイオライト → sdId 706
 - petit_heal プチヒール → sdId 707（2026-12-29 取り込み済み）
 

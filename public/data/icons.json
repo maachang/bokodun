@@ -252,6 +252,7 @@
   "meat_fine": { "sdId": 625 },
   "meat_dragon": { "sdId": 626 },
   "search": { "sdId": 702 },
+  "enchant_powder": { "sdId": 722 },
   "search_powder": { "sdId": 703 },
   "search_bell": { "sdId": 704 },
   "search_crystal": { "sdId": 705 },
