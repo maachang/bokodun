@@ -216,6 +216,7 @@ const sections = {
         const d = loadDefs();
         return Object.entries(v).every(([k, b]) => d.items.has(k) && typeof b === 'boolean') ? null : 'autoUse: 不正な項目があります';
     },
+    autoHp: (v) => isInt(v, 1, 99) ? null : 'autoHp: 1〜99 の整数で指定してください',   // 自動で HP を回復する目安（%）
     quest(v) {
         if (!isObj(v)) return 'quest: オブジェクトで指定してください';
         const e = only(v, ['current', 'done', 'forcedNext', 'directNext', 'directLast', 'directSkip', 'events'], 'quest'); if (e) return e;

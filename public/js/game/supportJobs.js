@@ -1,6 +1,6 @@
-// 非戦闘職の効果（セージ・商人・レンジャー）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
+// 非戦闘職の効果（セージ・商人・レンジャー・鍛冶・薬師・医術師）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   仕様: docs/character-spec.md「非戦闘職」。数値は combat.json の supportJobs（仮）。全部の非戦闘職が、同時に、そのまま効く（第一職業・サブに選ばなくてよい。ユーザー決定 2026-12-01）
-//   ほかの非戦闘職: スカウト（mimic.js・chestLock.js・deepTraps.js）・薬師と医術師（inventory.js）
+//   ほかの非戦闘職: スカウト（mimic.js・chestLock.js・deepTraps.js）・薬師と医術師の、回復量と猛毒（inventory.js）
 import { monsterAttackRate } from '/js/game/gear.js';
 
 const ABILITY_TEXT = { elemental: '属性の魔法が効かない' };
@@ -44,6 +44,48 @@ export const supportJobMethods = {
     // ---- 商人（商人ギルドのランクの割合に足す。%）----
     merchantPerk(kind) { return step(this.supportDef('merchant')?.[kind], this.supportLevel('merchant')); },
 
+    // ---- 鍛冶: 強化の成功率の上乗せ（js/game/smith.js）。0.06 なら 6 ポイント ----
+    smithRate(base) {
+        const D = this.supportDef('smith');
+        return D ? Math.max(base, Math.min(D.max, base + Math.floor(this.supportLevel('smith') / D.every) * D.add)) : base;
+    },
+
+    // ---- 薬師・医術師。そのレベルに届いていれば、効果の定義（なければ null）----
+    medicine(kind, what) {
+        const e = this.supportDef(kind)?.[what];
+        return e && this.supportLevel(kind) >= e.level ? e : null;
+    },
+
+    // 道具で治した直後の耐性（毒と猛毒は、同じものとして数える）
+    guardAfterCure(types) {
+        const g = this.medicine('apothecary', 'cureGuard');
+        if (g) for (const k of types) (this.player.cureGuard ??= {})[k === 'venom' ? 'poison' : k] = g.t;
+    },
+    resistsByCure(type) {
+        const g = this.medicine('apothecary', 'cureGuard');
+        return !!g && this.player.cureGuard?.[type === 'venom' ? 'poison' : type] > 0 && Math.random() >= g.rate;
+    },
+    tickCureGuard(dt) {
+        const c = this.player.cureGuard;
+        for (const k of Object.keys(c ?? {})) if ((c[k] -= dt) <= 0) delete c[k];
+    },
+
+    // 医術師 Lv30: 状態異常を治す道具なら、どれでも、全部治す。治した種類の一覧（何もなければ []）。まだ使えないなら null
+    cureEverything() {
+        const e = this.medicine('physician', 'cureAll');
+        if (!e) return null;
+        const st = this.player.status ?? {}, hit = e.types.filter((k) => st[k]?.t > 0);
+        for (const k of hit) delete st[k];
+        return hit;
+    },
+
+    // 自動で HP を回復する目安（%）。選べないうちは null
+    autoHpChoices() { return this.medicine('physician', 'autoHp')?.choices ?? null; },
+    cycleAutoHp() {
+        const c = this.autoHpChoices();
+        if (c) this.player.autoHp = c[(c.indexOf(this.player.autoHp ?? c[0]) + 1) % c.length];
+    },
+
     // レベルが上がって、新しく分かる・使えるようになったこと（訓練所の文に足す。なければ ''）
     supportNews(id, lv) {
         const sage = this.supportDef('sage'), ranger = this.supportDef('ranger'), merchant = this.supportDef('merchant');
@@ -53,6 +95,15 @@ export const supportJobMethods = {
         if (at('sage')) out.push(lv === sage.name && '敵の名前が分かるようになった', lv === sage.stats && '敵の HP と攻撃力が分かるようになった', lv === sage.guard && '敵の特殊な守りが分かるようになった');
         if (at('ranger')) out.push(hit(ranger.sense) && `${hit(ranger.sense)} マス以内の敵が、ミニマップに出るようになった`, lv === ranger.stealth.level && '敵に気づかれにくくなった');
         if (at('merchant')) out.push(hit(merchant.sell) && `売値が ${hit(merchant.sell)}% 上がるようになった`, hit(merchant.buy) && `道具屋の買値が ${hit(merchant.buy)}% 下がるようになった`);
+        out.push(...this.medicineNews(id, lv));
         return out.filter(Boolean).join('。');
+    },
+    medicineNews(id, lv) {
+        const D = { smith: this.supportDef('smith'), a: this.supportDef('apothecary'), p: this.supportDef('physician') }, S = D.smith;
+        if (!S || !D.a || !D.p) return [];
+        if (S.jobs.includes(id)) return [this.supportLevel('smith') === lv && lv % S.every === 0 && `強化の成功率が、${Math.round(lv / S.every * S.add * 100)} ポイント上がるようになった（上限 ${S.max * 100}%）`];
+        if (id === 'apothecary') return [lv === D.a.cureGuard.level && `道具で治した直後の ${D.a.cureGuard.t} 秒間、同じ状態異常にかかりにくくなった`, lv === D.a.autoQuick.level && '道具の自動使用の間隔が短くなった'];
+        if (id === 'physician') return [lv === D.p.ailmentShort.level && '状態異常の時間が短くなった', lv === D.p.autoHp.level && '自動で HP を回復する目安を、道具の画面で選べるようになった', lv === D.p.cureAll.level && '状態異常を治す道具で、全部の状態異常を治せるようになった', lv === D.p.revive.level && '蘇生の薬で戻る HP が増えた'];
+        return [];
     }
 };

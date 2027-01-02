@@ -37,15 +37,17 @@ export const autoUseMethods = {
             if (!id) return false;
             const r = this.useItem(id);
             if (!r.ok) return false;
-            p.autoUseCd = AUTO_COOLDOWN;
+            p.autoUseCd = this.medicine?.('apothecary', 'autoQuick')?.cooldown ?? AUTO_COOLDOWN;   // 薬師 Lv30 で短い（js/game/supportJobs.js）
             this.addPopup?.(`自動使用: ${r.message}`, '#7dd3fc');
             return true;
         };
-        const st = p.status ?? {};
+        const st = p.status ?? {}, any = this.medicine?.('physician', 'cureAll') ? ['cure_poison', 'cure_paralysis', 'cure_venom'] : [];   // 医術師 Lv30: 専用の道具がなければ、ほかの治す道具を使う
+        const hpAt = this.autoHpChoices?.() && p.autoHp ? p.autoHp / 100 : AUTO_HP_RATIO;   // 医術師 Lv20: 目安を選べる
         if (st.paralysis?.t > 0 && use(this.pickAutoItem('cure_paralysis', 0))) return;   // 麻痺は、死亡と同じ扱い（動けない）。すぐ治す
         if (st.venom?.t > 0 && (use(this.pickAutoItem('cure_venom', 0)) || use(this.pickAutoItem('cure_poison', 0)))) return;   // 毒消しは、条件を満たさない人だと効かない（useItem が断る）
         if (st.poison?.t > 0 && use(this.pickAutoItem('cure_poison', 0))) return;
-        if (p.hp <= p.maxHp * AUTO_HP_RATIO && use(this.pickAutoItem('heal_hp', p.maxHp - p.hp))) return;
+        if ((st.paralysis?.t > 0 || st.venom?.t > 0 || st.poison?.t > 0) && any.some((k) => use(this.pickAutoItem(k, 0)))) return;
+        if (p.hp <= p.maxHp * hpAt && use(this.pickAutoItem('heal_hp', p.maxHp - p.hp))) return;
         if (p.mp <= p.maxMp * AUTO_MP_RATIO && use(this.pickAutoItem('heal_mp', p.maxMp - p.mp))) return;
         if (p.staminaExhausted && use(this.pickAutoItem('heal_stamina', p.maxStamina - p.stamina))) return;
     },
@@ -55,7 +57,7 @@ export const autoUseMethods = {
         const p = this.player, id = this.pickAutoItem('revive', 0);
         if (!id || cause.includes('奈落')) return false;
         this.removeItem(id, 1);
-        p.hp = Math.max(1, Math.min(p.maxHp, this.rollHealAmount(this.items[id].effect)));
+        p.hp = Math.max(1, Math.min(p.maxHp, Math.floor(this.rollHealAmount(this.items[id].effect) * (this.medicine?.('physician', 'revive')?.rate ?? 1))));   // 医術師 Lv50 で増える
         p.status = {}; p.isInvincible = true; p.invincibleTimer = 2;
         this.addPopup?.(`自動使用: ${this.items[id].name}で、復帰した（HP ${Math.round(p.hp)}）`, '#7dd3fc');
         this.updateUI?.();

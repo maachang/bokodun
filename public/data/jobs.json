@@ -61,11 +61,10 @@
       "name": "鍛冶", "type": "support", "tier": "base", "expBase": 18, "requires": [],
       "unlocks": [
         { "level": 1,  "effect": "repairWeapon",  "text": "武器の修理" },
-        { "level": 5,  "effect": "enhance1",      "text": "武器の強化＋1（強化できる回数の上限 1）" },
+        { "level": 10, "effect": "enhanceRate",   "text": "強化の成功率 ＋2 ポイント（10 レベルごと。上限 95%。強化は、だれでも ＋3 まで）" },
         { "level": 5,  "effect": "craftBasic",    "text": "素材で武器・防具の作成（木・銅ランクの素材）" },
-        { "level": 10, "effect": "enhance3",      "text": "強化＋3（回数の上限 3）、防具の修理" },
+        { "level": 10, "effect": "repairGear",    "text": "防具の修理" },
         { "level": 20, "effect": "craftMid",      "text": "素材で武器・防具の作成（鉄・銀ランクの素材）" },
-        { "level": 30, "effect": "enhance6",      "text": "強化＋6（回数の上限 6）" },
         { "level": 40, "effect": "craftHigh",     "text": "素材で武器・防具の作成（金・漆黒ランクの素材）" },
         { "level": 50, "effect": "craftSpecial",  "text": "特殊な武器の作成" }
       ]
@@ -76,7 +75,7 @@
         { "level": 1,  "effect": "healItemUp",     "text": "回復道具（HP・MP）の効果 ＋1%（薬師Lv × 1% が、全体にかかる。Lv99 で約2倍）" },
         { "level": 10, "effect": "cureGuard",      "text": "毒消し・麻痺治しなど、状態異常を治す道具を使うと、治した直後の短い間、同じ状態異常にかかりにくくなる（耐性が付く）" },
         { "level": 20, "effect": "cureVenom",      "text": "毒消しで猛毒も治せる（薬師Lv20未満は、毒消しで猛毒は治せない）" },
-        { "level": 30, "effect": "healItemQuick",  "text": "回復道具を使ったあとの待ち時間が短くなる" },
+        { "level": 30, "effect": "healItemQuick",  "text": "道具の自動使用の間隔が短くなる（1 秒 → 0.5 秒）" },
         { "level": 50, "effect": "healItemUp50",   "text": "回復道具の効果 ＋50%（倍率の式のとおり）" }
       ]
     },
@@ -92,7 +91,7 @@
         { "level": 1,  "effect": "identifyMedicine", "text": "未鑑定の薬・毒薬の鑑定" },
         { "level": 10, "effect": "ailmentShort",     "text": "敵の状態異常攻撃（毒・麻痺など）の効果時間が短くなる" },
         { "level": 20, "effect": "autoHealThreshold","text": "HPが低くなったとき回復道具を自動で使う閾値を選べる（autoUsable の道具が対象）" },
-        { "level": 30, "effect": "cureAll",          "text": "状態異常を治す道具が、複数の状態異常をまとめて治す" },
+        { "level": 30, "effect": "cureAll",          "text": "状態異常を治す道具のどれでも、状態異常をすべて治せる（防御低下を除く）" },
         { "level": 50, "effect": "reviveUp",         "text": "蘇生の薬の効果が上がる（復帰時のHPが増える）" },
         { "level": 70, "effect": "regenUp",          "text": "歩いている間のHPの自然回復が、わずかに増える" }
       ]

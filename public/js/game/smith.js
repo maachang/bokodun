@@ -1,7 +1,7 @@
 // 鍛冶屋での強化。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。店のメニュー（interact.js）の、shops.json の smith: true の店。
 //   仕様（ユーザー決定 2026-12-30）: 武器・鎧・兜・盾の「+」を 1 つ増やす（最大 plusMax）。お金と素材がいる。失敗すると、装備・素材・お金は、すべてなくなる。代金は、武器も防具も同じで、+1 から、とても高い。
 //   結果は、成功でも失敗でも、すぐに自動でセーブする（読み込み直して、失敗をなかったことにできないように。ユーザー決定 2026-12-30）。倒れたときに戻る所（guildLastId）は、変えない
-//   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」の上乗せ・素材の品質は、まだない（docs/item-spec.md 6-2）
+//   代金・素材・成功率は combat.json の smith（すべて仮）。職業に関係なく頼める。職業「鍛冶」のレベルで、成功率が上がる。素材の品質は、まだない（docs/item-spec.md 6-2）
 //   作成（素材で、新しい武器・防具を作る）は js/game/craft.js
 //   「+」の効き目: 刃物・弓はクリティカル率、鈍器はダメージ表を引く重さ（rules.js の critRate・resolveAttack）、防具はその部位の防御（rules.js の rollDefense）
 import { GEAR_KINDS } from '/js/game/gear.js';
@@ -21,7 +21,8 @@ export const smithMethods = {
         const d = this.rules.combat, S = d.smith, now = this.weaponPlus(id);
         if (!this.canSmith(id) || now >= (d.plusMax ?? 3)) return null;
         const materials = Object.entries(S.materials[now]).map(([mid, need]) => ({ id: mid, name: this.items[mid]?.name ?? mid, need, have: this.itemCount(mid) }));
-        return { plus: now + 1, price: S.price[now], materials, rate: S.rate[now] };
+        const rate = this.smithRate?.(S.rate[now]) ?? S.rate[now];   // 職業「鍛冶」の上乗せ（js/game/supportJobs.js）
+        return { plus: now + 1, price: S.price[now], materials, rate, bonus: rate - S.rate[now] };
     },
 
     // 強化する。{ ok: 頼めたか, success: 成功したか, message }
@@ -104,7 +105,7 @@ export const smithMethods = {
         const e = this.equipDefOf(m.smithId), mats = plan.materials.map((x) => `<span style="color:${x.have >= x.need ? '#86efac' : '#f87171'}">${x.name} ${x.need} 個（所持 ${x.have}）</span>`).join('　');
         return `<div style="margin:6px 0">${e.def.boss ? '<b style="color:#f87171">【ボス専用】</b>' : ''}${this.itemLabel(e.def)} → <b style="color:#fde68a">${e.def.name}+${plan.plus}</b>　${this.smithEffectText(e)}</div>`
             + `<div style="margin:6px 0">代金 <span style="color:${(this.player.gold ?? 0) >= plan.price ? '#86efac' : '#f87171'}">${gold(plan.price)}（所持 ${gold(this.player.gold ?? 0)}）</span>　${mats}</div>`
-            + `<div style="margin:6px 0">成功率 <b style="color:#fde68a">${Math.round(plan.rate * 100)}%</b>　<span style="color:#f87171">失敗すると、${e.def.name}も、素材も、お金も、なくなる</span>　<span style="color:#94a3b8">結果は、自動でセーブされる</span></div>`;
+            + `<div style="margin:6px 0">成功率 <b style="color:#fde68a">${Math.round(plan.rate * 100)}%</b>${plan.bonus > 0 ? `（鍛冶 +${Math.round(plan.bonus * 100)}）` : ''}　<span style="color:#f87171">失敗すると、${e.def.name}も、素材も、お金も、なくなる</span>　<span style="color:#94a3b8">結果は、自動でセーブされる</span></div>`;
     },
 
     // 「+」1 つで上がるもの

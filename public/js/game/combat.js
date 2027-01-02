@@ -358,9 +358,10 @@ export const combatMethods = {
         const names = { poison: '毒', venom: '猛毒', burn: '火傷', slow: '鈍足', paralysis: '麻痺', silence: '沈黙', curse: '呪い', armorDown: '防御低下' };
         const colors = { poison: '#a3e635', venom: '#65a30d', burn: '#fb923c', slow: '#60a5fa', paralysis: '#fde047', silence: '#a78bfa', curse: '#c084fc', armorDown: '#f59e0b' };
         if (this.isStatusImmune(type === 'venom' ? 'poison' : type)) return false;   // アクセサリ・ボス専用の防具で無効（毒・麻痺・火傷・鈍足。猛毒は、毒の無効が効く。accessory.js）
+        if (this.resistsByCure?.(type)) return false;   // 薬師: 道具で治した直後の耐性（js/game/supportJobs.js）
         this.player.status ??= {};
         const cur = this.player.status[type];
-        const t = opt.t ?? 4;
+        const t = (opt.t ?? 4) * (this.medicine?.('physician', 'ailmentShort')?.rate ?? 1);   // 医術師: 時間が短い
         const fresh = !(cur?.t > 0);
         this.player.status[type] = { ...opt, t: Math.max(cur?.t ?? 0, t), tick: cur?.tick ?? 0.5 };
         if (fresh) this.addPopup(`${names[type] ?? type}！`, colors[type] ?? '#ffffff');
@@ -369,6 +370,7 @@ export const combatMethods = {
 
     // 状態異常の経過（毎フレーム）: 毒・火傷は、0.5 秒ごとに継続ダメージ。時間が切れたら、治る
     updatePlayerStatus(dt) {
+        this.tickCureGuard?.(dt);
         const st = this.player.status;
         if (!st) return;
         for (const type of Object.keys(st)) {

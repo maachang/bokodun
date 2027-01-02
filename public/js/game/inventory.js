@@ -65,6 +65,10 @@ export const inventoryMethods = {
         const it = this.items[id], p = this.player, e = it?.effect;
         if (!it || !e || this.itemCount(id) < 1) return { ok: false, message: '使えません' };
         const done = (message) => { this.removeItem(id, 1); this.updateEquipHud(); this.updateUI?.(); return { ok: true, message }; };   // 一時停止中（ダイアログ）も、HP などの表示を更新する
+        if (String(e.type).startsWith('cure_')) {   // 医術師 Lv30: どの治す道具でも、全部治る（js/game/supportJobs.js）
+            const all = this.cureEverything?.();
+            if (all) { this.guardAfterCure(all); return all.length ? done(`${it.name}を使いました（状態異常が、すべて治りました）`) : { ok: false, message: '治す状態異常がありません' }; }
+        }
         switch (e.type) {
             case 'heal_hp': {
                 if (p.hp >= p.maxHp) return { ok: false, message: 'HPは満タンです' };
@@ -117,11 +121,13 @@ export const inventoryMethods = {
                 if (venom && !canVenom && !poison) return { ok: false, message: '猛毒には、この毒消しは効きません（猛毒消しが必要です）' };
                 if (poison) delete p.status.poison;
                 if (venom && canVenom) delete p.status.venom;
+                this.guardAfterCure?.(['poison']);
                 return done(`${it.name}を使いました（${venom && !canVenom ? '毒が治りました。猛毒は残っています' : venom && poison ? '毒と猛毒が治りました' : venom ? '猛毒が治りました' : '毒が治りました'}）`);
             }
             case 'cure_paralysis':
                 if (!(p.status?.paralysis?.t > 0)) return { ok: false, message: '麻痺していません' };
                 delete p.status.paralysis;
+                this.guardAfterCure?.(['paralysis']);
                 return done(`${it.name}を使いました（麻痺が治りました）`);
             case 'revive': return { ok: false, message: '蘇生の薬は、倒れたときに使う道具です。「自動使用」を ON にしておくと、倒れたときに自動で使われます' };
             case 'return_town': {   // 帰還の石: 最後にセーブしたギルドの前へ戻る（死んだときの復活先と同じ。HP などはそのまま。草案・仮）
