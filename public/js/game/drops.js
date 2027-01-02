@@ -3,6 +3,7 @@
 //   通常の敵: 敵のランクごとの確率で素材 1 個。ボス: 必ず素材 2〜3 個＋極上素材 1 個。人間系の敵: 素材の代わりにお金。
 //   宝箱（良い素材・武器など）は js/game/enemyChest.js。
 //   人間系の敵は、お金のほかに、確率で武器・防具・鍵を、地面に落とす（お金も）（拾い方は素材と同じ。js/game/dropItems.js。ユーザー了承 2026-12-28）。武器・防具は 1 つ（combat.json の humanGear。敵のランクごとの価格の幅で、品を選ぶ。草案・仮 2026-12-23）。
+import { baseItemId } from '/js/game/qualityId.js';
 // 落ちたドロップの、目印・寿命（ユーザー決定 2026-12-07。数値は草案・仮。docs/drop-list.md 7 章）
 export const DROP_LIFE = 180;   // 落ちてから消えるまでの秒数（3 分）
 // お金の絵（public/images/drop/）。額が LARGE_GOLD 以上なら、金貨の袋（草案・仮 2026-12-28）。落とし物の個数 n が、そのまま額になる
@@ -13,7 +14,7 @@ export const DROP_BLINK = 10;   // 消える前に点滅する秒数
 // 目印の色と、光の柱の有無。極上の素材（〜_rare）は金色＋光の柱。通常の素材は白っぽい黄色（宝箱は、ランクごとの色にする予定。未実装）
 //   イベントアイテム（依頼で必要な素材。ev）は、水色＋光の柱（ユーザー決定 2026-12-08「通常の素材と色を変える」）。消えない
 //   top: S ランク以上のアクセサリ。極上の素材と同じ、金色＋光の柱（草案・仮 2026-12-28）
-export function dropMark(id, ev = false, top = false) { if (ev) return { color: 0x67e8f9, beam: true }; const rare = top || id.endsWith('_rare'); return { color: rare ? 0xfbbf24 : 0xfff3b0, beam: rare }; }
+export function dropMark(id, ev = false, top = false) { if (ev) return { color: 0x67e8f9, beam: true }; const rare = top || baseItemId(id).endsWith('_rare'); return { color: rare ? 0xfbbf24 : 0xfff3b0, beam: rare }; }
 // 落ちてから age 秒たったときの見え方: null＝消えた／true＝見える／false＝点滅の消えている間
 export function dropVisible(age, ev = false) {
     if (ev) return true;   // イベントアイテムは、消えない（点滅もしない）

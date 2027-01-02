@@ -5,6 +5,7 @@
 import * as THREE from '/js/three.module.js';
 import { DROP_LIFE, dropMark, dropVisible, isGoldDrop } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
+import { baseItemId } from '/js/game/qualityId.js';
 
 const DROP_GAP = 0.8;   // 落とし物どうしを離す距離（絵の幅と同じ）〔仮〕
 const PICKUP_R = 0.9;   // 触れて取れる距離〔仮〕
@@ -17,7 +18,7 @@ function canvasTexture(w, h, draw) {
 }
 
 export const dropItemMethods = {
-    dropImage(id) { return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
+    dropImage(id) { id = baseItemId(id); return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
 
     dropTexture(id) {
         const T = (this.dropTextures ??= {});

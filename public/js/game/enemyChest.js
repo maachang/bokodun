@@ -1,20 +1,21 @@
 // 敵が落とす宝箱。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   落とす確率: public/data/combat.json の enemyChest（草案・仮 2026-12-23）。箱のランク: enemies.json の chestRank。
 //   中身: docs/chest-spec.md 6-2 の表。お金・素材・道具・装備・アクセサリは、地面に画像で落ちる（js/game/dropItems.js。ユーザー了承 2026-12-28）。
-//   鍵・罠などの装置は js/game/chestLock.js。未実装: 素材の品質（+）・宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
+//   鍵・罠などの装置は js/game/chestLock.js。素材には、箱のランクごとの確率で品質（+1〜+3）が付く（js/game/quality.js）。未実装: 宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
 import { tilesNature } from '/js/game/tilesNature.js';
 import { dropVisible, DROP_LIFE, goldDropId } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
+import { hasQuality, qualityId } from '/js/game/qualityId.js';
 
-// 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）
+// 6-2 の表。gold: お金の幅、rolls: 抽選の回数、mix: 素材・消耗品・装備（魔法の分は除く）、grade: 装備の等級（A 未満・A・S・SS・SSS）、ranks: 素材の元の敵ランク（G=1 … SSS=10）、quality: 素材 1 個ごとに品質 +1・+2・+3 が付く確率（%。残りは +0）
 export const CHEST_LOOT = {
-    wood:    { gold: [20, 60],       rolls: [1, 1], mix: [70, 25, 5],  grade: [100, 0, 0, 0, 0],   ranks: [1, 2] },
-    copper:  { gold: [50, 150],      rolls: [1, 2], mix: [60, 25, 10], grade: [100, 0, 0, 0, 0],   ranks: [2, 4] },
-    iron:    { gold: [120, 400],     rolls: [2, 2], mix: [50, 20, 20], grade: [95, 5, 0, 0, 0],    ranks: [3, 5] },
-    silver:  { gold: [300, 1000],    rolls: [2, 3], mix: [45, 15, 25], grade: [70, 25, 5, 0, 0],   ranks: [4, 6] },
-    gold:    { gold: [800, 3000],    rolls: [3, 3], mix: [40, 10, 30], grade: [40, 40, 18, 2, 0],  ranks: [5, 7] },
-    black:   { gold: [2000, 8000],   rolls: [3, 4], mix: [35, 5, 35],  grade: [0, 35, 40, 23, 2],  ranks: [6, 8] },
-    rainbow: { gold: [5000, 20000],  rolls: [4, 4], mix: [30, 0, 40],  grade: [0, 10, 35, 45, 10], ranks: [7, 10] }
+    wood:    { gold: [20, 60],       rolls: [1, 1], mix: [70, 25, 5],  grade: [100, 0, 0, 0, 0],   ranks: [1, 2], quality: [0, 0, 0] },
+    copper:  { gold: [50, 150],      rolls: [1, 2], mix: [60, 25, 10], grade: [100, 0, 0, 0, 0],   ranks: [2, 4], quality: [1, 0, 0] },
+    iron:    { gold: [120, 400],     rolls: [2, 2], mix: [50, 20, 20], grade: [95, 5, 0, 0, 0],    ranks: [3, 5], quality: [10, 0, 0] },
+    silver:  { gold: [300, 1000],    rolls: [2, 3], mix: [45, 15, 25], grade: [70, 25, 5, 0, 0],   ranks: [4, 6], quality: [20, 0, 0] },
+    gold:    { gold: [800, 3000],    rolls: [3, 3], mix: [40, 10, 30], grade: [40, 40, 18, 2, 0],  ranks: [5, 7], quality: [40, 15, 0] },
+    black:   { gold: [2000, 8000],   rolls: [3, 4], mix: [35, 5, 35],  grade: [0, 35, 40, 23, 2],  ranks: [6, 8], quality: [60, 30, 5] },
+    rainbow: { gold: [5000, 20000],  rolls: [4, 4], mix: [30, 0, 40],  grade: [0, 10, 35, 45, 10], ranks: [7, 10], quality: [5, 80, 15] }
 };
 // 箱のランクごとの消耗品（表には「ランクが高いほど、よいもの」とだけある。品の並びは草案・仮）
 export const CHEST_ITEMS = {
@@ -120,6 +121,12 @@ export const enemyChestMethods = {
         return Object.keys(min).filter((id) => min[id] >= lo && min[id] <= hi);
     },
 
+    // 宝箱の素材に、品質を付ける（確率は箱のランクごと）。品質の付いた ID を返す
+    rollQuality(id, chances, rnd = Math.random) {
+        if (!id || !hasQuality(this.materialDefs?.materials?.[id]) || !chances.some((p) => p > 0)) return id;
+        return qualityId(id, pickWeighted([100 - chances.reduce((s, p) => s + p, 0), ...chances], rnd));
+    },
+
     openEnemyChest(chest, rnd = Math.random) {
         const loot = CHEST_LOOT[chest.rank], roll = between(loot.gold, rnd), gold = this.chestGold?.(roll) ?? roll, ids = [];
         this.sound.playChestOpen();
@@ -127,7 +134,7 @@ export const enemyChestMethods = {
         this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);
         for (let n = between(loot.rolls, rnd); n > 0; n--) {
             const kind = pickWeighted(loot.mix, rnd);
-            ids.push(kind === 0 ? pickOne(this.chestMaterials(chest.rank), rnd) : kind === 1 ? pickOne(CHEST_ITEMS[chest.rank], rnd) : this.pickChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
+            ids.push(kind === 0 ? this.rollQuality(pickOne(this.chestMaterials(chest.rank), rnd), loot.quality, rnd) : kind === 1 ? pickOne(CHEST_ITEMS[chest.rank], rnd) : this.pickChestGear(GRADES[pickWeighted(loot.grade, rnd)], rnd));
         }
         const spots = this.chestDropSpots(chest);
         [[goldDropId(gold), gold], ...ids.filter(Boolean).map((id) => [id, 1])].forEach(([id, n], i) => { const s = spots[i % spots.length]; this.spawnDropAt(id, n, s.x, s.z, 0); });

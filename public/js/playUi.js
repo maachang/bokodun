@@ -243,6 +243,7 @@ function initItems(S) {
     const effectText = (it) => {
         const e = it.effect ?? {}, dice = e.dice ? `${e.dice.n}d${e.dice.m}+${e.dice.k}` : '';
         if (e.type === 'eat') return '食べると回復する（' + [e.hp && 'HP', e.mp && 'MP', e.stamina && 'スタミナ'].filter(Boolean).join('・') + '）';
+        if (it.quality) return `品質 +${it.quality} の素材（ふつうの ${2 ** it.quality} 倍の値段で売れる${it.base.startsWith('magic_stone') ? '。鍛冶屋の強化に使うと、成功率が上がる' : ''}。依頼と、鍛冶屋の「作る」には使えない）`;
         if (!it.effect) return '素材（売る・依頼に使う物です）';
         return { heal_hp: `HP を回復する（${dice}）`, heal_mp: `MP を回復する（${dice}）`, heal_stamina: `スタミナを回復する（${dice}）。回復停止も打ち消す`, regen_boost: `${e.duration}秒間、スタミナの自然回復が ${e.rate} 倍`, cure_poison: '毒を治す', cure_venom: '毒と猛毒を治す', cure_paralysis: '麻痺を治す', revive: '戦闘不能から復帰する（HP を少し回復）', return_town: '街へ戻る（まだ使えません）', unlock_chest_lock: '宝箱の鍵を開ける' }[e.type] ?? '';
     };

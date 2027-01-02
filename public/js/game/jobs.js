@@ -37,7 +37,7 @@ export const jobMethods = {
         j.expStock -= cost;
         j.levels[id]++;
         if (id === j.primary) this.syncJob();
-        const news = [this.supportNews?.(id, j.levels[id]), this.highNews?.(id, j.levels[id])].filter(Boolean).join('。');   // 非戦闘職の、新しい効果（js/game/supportJobs.js）
+        const news = [this.supportNews?.(id, j.levels[id]), this.highNews?.(id, j.levels[id]), this.combineNews?.(id, j.levels[id])].filter(Boolean).join('。');   // 非戦闘職の、新しい効果（js/game/supportJobs.js）
         this.recomputeStats(false);   // 第一職業のほか、ほかの戦闘職でも、HP・MP・スタミナの底上げが変わる
         return { ok: true, message: `${this.jobName(id)}が、Lv.${j.levels[id]} になりました${news ? `。${news}` : ''}` };
     },

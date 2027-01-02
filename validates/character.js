@@ -30,12 +30,13 @@ function loadDefs() {
     const readJson = (f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf8'));
     const items = readJson('items.json');
     const equipment = readJson('equipment.json');
+    const materials = readJson('materials.json').materials;
     const ids = (list) => new Set((list || []).map(x => x.id));
     defs = {
         races: new Set(Object.keys(readJson('races.json').races)),
         jobs: new Set(Object.keys(readJson('jobs.json').jobs)),
         maxLevel: readJson('jobs.json').maxLevel || 99,
-        items: new Set([...Object.keys(items), ...Object.keys(readJson('materials.json').materials)]),   // 素材（敵のドロップ。materials.json）も持ち物にできる
+        items: new Set([...Object.keys(items), ...Object.keys(materials), ...Object.keys(materials).filter(k => !materials[k].eat).flatMap(k => [1, 2, 3].map(q => `${k}_q${q}`))]),   // 素材（敵のドロップ。materials.json）も持ち物にできる。_q1〜_q3 は品質つき（肉は除く。public/js/game/qualityId.js と同じ決まり）
         gearRanges: Object.fromEntries([...(equipment.weapons || []), ...(equipment.armors || []), ...(equipment.helms || []), ...(equipment.shields || [])].map(x => [x.id, x.weight])),   // 持てる武器・防具と、購入時に選べる重さの範囲
         weaponDefs: { ...Object.fromEntries(Object.values(items).filter(x => x.kind === 'weapon').map(x => [x.id, x])), ...Object.fromEntries((equipment.weapons || []).map(x => [x.id, x])) },
         classes: readJson('weaponClasses.json'),

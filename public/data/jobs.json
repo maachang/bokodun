@@ -111,10 +111,10 @@
     },
     "alchemist":   { "name": "錬金術師",     "type": "support", "tier": "high", "expBase": 40, "requires": [{ "job": "sage", "level": 20 }, { "job": "smith", "level": 20 }],
       "unlocks": [
-        { "level": 1,  "effect": "combine1",      "text": "素材の合成（＋1 まで）" },
-        { "level": 10, "effect": "combine3",      "text": "合成（＋3 まで）" },
-        { "level": 20, "effect": "combineRiskDown", "text": "合成の失敗のリスクを軽減" },
-        { "level": 30, "effect": "combine5",      "text": "合成（＋5 まで）" }
+        { "level": 1,  "effect": "combine1",      "text": "鍛冶屋で素材を合成できる（＋1 まで）" },
+        { "level": 10, "effect": "combine2",      "text": "合成（＋2 まで）" },
+        { "level": 20, "effect": "combine3",      "text": "合成（＋3 まで）" },
+        { "level": 30, "effect": "combineKeep",   "text": "合成の成功率が上がり、失敗しても素材が 1 個残る" }
       ] },
     "broker":      { "name": "ブローカー",   "type": "support", "tier": "high", "expBase": 36, "requires": [{ "job": "scout", "level": 20 }, { "job": "merchant", "level": 20 }], "unlocks": [
         { "level": 10, "effect": "dark10", "text": "闇の店の買値 －10%" },

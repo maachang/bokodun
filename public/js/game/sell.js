@@ -6,6 +6,7 @@
 //   魔法ギルド・宿・渡し場・訓練所は、買い取らない。装備している防具・選んでいる武器は、売れない（外せば売れる）。
 // 「+」付き武器の上乗せ: 売値 = 買値の半額 ×（1 + 「+」の数字）（草案・仮 2026-12-21）。素材の売値が未決の分は、docs/pending/items-chest.md。
 import { GATHER_RULES } from '/js/game/gather.js';
+import { QUALITY_PRICE } from '/js/game/qualityId.js';
 
 const SELL_RATE = 0.5;   // 売値 ÷ 買値（仮）
 // 商人ギルドが得意な素材: 採取で取れるもの（鉱石・薬草・加工素材）と、敵も落とす鉱物・木材（分け方は草案・仮）。ほかの素材は、冒険者ギルドが得意
@@ -25,6 +26,7 @@ export const sellMethods = {
         const it = this.items[id], price = it?.price;
         const base = it?.kind === 'material' ? price : Math.floor(price * SELL_RATE);   // 素材の price は「売値」そのもの（docs/guild-economy-spec.md。半額にしない。2026-12-22）
         if (!(price > 0)) return null;
+        if (it.quality) return this.itemSellPrice(it.base, shop) * QUALITY_PRICE[it.quality];   // 品質つきの素材: 元の素材の売値の 2・4・8 倍（端数で、合成がもうからないように、元の売値に掛ける）
         if (it.kind === 'material') return this.materialSellPrice(id, base, shop);
         // 商人ギルドのランクの上乗せ（js/game/guildRank.js）。自分が買える値段は超えない（買ってすぐ売って、もうけるのを防ぐ）
         return Math.min(this.sellBonus?.(base) ?? base, this.cheapestPrice?.(id, price) ?? this.shopPrice?.(price) ?? price);
