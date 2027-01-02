@@ -135,7 +135,7 @@ export const combatMethods = {
         const hitColor = isArrow ? 0xd4d4d8 : new THREE.Color(p.visual?.hit ?? '#ff5500').getHex();
         this.particles.spawnBurst(p.x, p.y, p.z, hitColor, isArrow ? 8 : 16, isArrow ? 2.5 : 5.0);
 
-        if (!isArrow && m.isImmuneTo(p.element)) {
+        if (!isArrow && (this.spellUseless?.(m, p.element) ?? m.isImmuneTo(p.element))) {
             // 魔法が効かない敵（ガーゴイルなど）: ダメージ 0・状態異常なし。弾は消える（貫通しない）
             this.addPopup('魔法は効かない!', '#94a3b8', m.x, m.z);
             this.notifyEnemyEngaged(m);
@@ -144,9 +144,11 @@ export const combatMethods = {
             return true;
         }
         const raw = isArrow ? this.arrowHitDamage?.(p, p.damage) ?? p.damage : this.spellHitDamage?.(p.cast, p.element, p.damage) ?? p.damage;   // 三つ首の弓: 3 本目・三色の杖: 属性替え（js/game/bossGear.js）
-        const dmg = this.wildDealt?.(m, raw) ?? raw;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
+        const felt = (isArrow ? this.weaponDealt?.(m, raw, p.weapon) : this.spellDealt?.(m, raw, p.element)) ?? raw;   // 敵の弱点（js/game/elementAttack.js）
+        if (felt <= 0) { this.weaponUselessNotice(m); this.notifyEnemyEngaged(m); p.hitMonsters.add(m); p.active = false; return true; }   // ゴーストに、ふつうの矢
+        const dmg = this.wildDealt?.(m, felt) ?? felt;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
         const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow, element: p.element });
-        if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.cast?.shift ? '三色 ' : ''}${p.label || 'ファイア'}! -${dmg}`, '#f97316', m.x, m.z);
+        if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.cast?.shift ? '三色 ' : ''}${p.label || 'ファイア'}! -${dmg}${m.hitNote ?? ''}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
         }
@@ -219,14 +221,14 @@ export const combatMethods = {
             const dx = m.x - x, dz = m.z - z, dist = Math.hypot(dx, dz);
             if (dist > spell.blastRadius + m.radius) continue;
             const nx = dist > 0.001 ? dx / dist : 0, nz = dist > 0.001 ? dz / dist : 1;
-            if (m.isImmuneTo(spell.element)) {
+            if (this.spellUseless?.(m, spell.element) ?? m.isImmuneTo(spell.element)) {
                 this.addPopup('魔法は効かない!', '#94a3b8', m.x, m.z);
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const raw = this.spellHitDamage?.(cast, spell.element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element: spell.element });
+            const raw = this.spellHitDamage?.(cast, spell.element, damage) ?? damage, felt = this.spellDealt?.(m, raw, spell.element) ?? raw, dmg = this.wildDealt?.(m, felt) ?? felt, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element: spell.element });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}${spell.name} -${dmg}`, spell.popupColor ?? '#fde68a', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}${spell.name} -${dmg}${m.hitNote ?? ''}`, spell.popupColor ?? '#fde68a', m.x, m.z);
             if (spell.status && !isDead && m.applyStatus(spell.status)) this.addPopup('鈍足!', '#7dd3fc', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
@@ -248,14 +250,14 @@ export const combatMethods = {
             if (dist > radius + m.radius) continue;
             const nx = dist > 0.001 ? dx / dist : 0;
             const nz = dist > 0.001 ? dz / dist : 1;
-            if (m.isImmuneTo(element)) {   // 魔法が効かない敵: ダメージ 0
+            if (this.spellUseless?.(m, element) ?? m.isImmuneTo(element)) {   // 魔法が効かない敵: ダメージ 0
                 this.addPopup('魔法は効かない!', '#94a3b8', m.x, m.z);
                 this.notifyEnemyEngaged(m);
                 continue;
             }
-            const raw = this.spellHitDamage?.(cast, element, damage) ?? damage, dmg = this.wildDealt?.(m, raw) ?? raw, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element });
+            const raw = this.spellHitDamage?.(cast, element, damage) ?? damage, felt = this.spellDealt?.(m, raw, element) ?? raw, dmg = this.wildDealt?.(m, felt) ?? felt, isDead = m.takeDamage(dmg, { x: nx, z: nz, magic: true, element });
             this.requestHitStop(HIT_FEEDBACK.hitStop.blast);
-            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}爆発! -${dmg}`, '#f97316', m.x, m.z);
+            if (!this.defenseFeedback?.(m, dmg, true)) this.addPopup(`${cast.shift ? '三色 ' : ''}爆発! -${dmg}${m.hitNote ?? ''}`, '#f97316', m.x, m.z);
             this.notifyEnemyEngaged(m);
             if (isDead) this.onEnemyDefeated(m);   // 経験値と、倒す依頼の数え（js/game/quest.js）
         }

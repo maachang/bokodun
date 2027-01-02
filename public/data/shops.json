@@ -128,6 +128,11 @@
         "price": 120
       },
       {
+        "itemId": "enchant_powder",
+        "name": "エンチャントの粉",
+        "price": 100
+      },
+      {
         "itemId": "search_powder",
         "name": "探しの粉",
         "price": 60
@@ -433,6 +438,11 @@
         "price": 120
       },
       {
+        "itemId": "enchant_powder",
+        "name": "エンチャントの粉",
+        "price": 100
+      },
+      {
         "itemId": "search_powder",
         "name": "探しの粉",
         "price": 60
@@ -514,6 +524,11 @@
         "itemId": "rest_incense",
         "name": "疲労回復の香",
         "price": 120
+      },
+      {
+        "itemId": "enchant_powder",
+        "name": "エンチャントの粉",
+        "price": 100
       },
       {
         "itemId": "search_powder",

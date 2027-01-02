@@ -25,7 +25,7 @@ export const supportJobMethods = {
     // 特殊な守り（なければ ''）
     foeGuardText(m) {
         const immune = [...(m.profile?.immune ?? [])].map((k) => ABILITY_TEXT[k]).filter(Boolean);
-        return [m.hardLimit && '弱い攻撃が通らない', m.ward && '結界を張る', m.reflectRate && '魔法を跳ね返す', m.profile?.guard && '正面は盾で防ぐ', ...immune].filter(Boolean).join('・');
+        return [m.hardLimit && '弱い攻撃が通らない', m.ward && '結界を張る', m.reflectRate && '魔法を跳ね返す', m.profile?.guard && '正面は盾で防ぐ', this.resistsMundane?.(m) && 'ふつうの武器が効かない', ...immune, this.foeWeakText?.(m)].filter(Boolean).join('・');
     },
 
     // 左の「敵の情報」カードに出す文。{ name, hp, attack, guard }（分からないものは ''）

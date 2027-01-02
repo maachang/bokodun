@@ -2,7 +2,7 @@
 //   仕様: docs/item-spec.md 8 章。定義は equipment.json の accessories（石の名前だけ・ランク・effects）。
 //   player.equip.accessory = ID または null。player.accessories = 持っているアクセサリの ID の配列（重さはない）。
 //   入手（店・宝箱）は未決。いまは giveAllAccessories（デバッグ用）で持つ。
-//   効果（effects）の働きは、段階的に実装する。属性の守り・無効は elementGuard.js。攻撃の属性（attackElement）は、まだ働かない。
+//   効果（effects）の働きは、段階的に実装する。属性の守り・無効は elementGuard.js。攻撃の属性（attackElement）は elementAttack.js。
 
 const STAT_NAMES = { dex: '器用度', agi: '敏捷度', str: '筋力', vit: '生命力', intel: '知力', mnd: '精神力', end: '持久力' };
 const ELEM_NAMES = { fire: '炎', ice: '氷', thunder: '雷', holy: '聖', dark: '闇', poison: '毒' };
@@ -16,7 +16,7 @@ export function effectText(e) {
         case 'immuneStatus': return `${STATUS_NAMES[e.status]}を無効`;
         case 'regen': return `${e.intervalSec}秒ごとに最大HP ${e.hpPct}%${e.mpPct ? `・最大MP ${e.mpPct}%` : ''}回復`;
         case 'speed': return `歩く速さ +${e.pct}%`;
-        case 'attackElement': return `攻撃に${el()}が付く`;
+        case 'attackElement': return `武器のダメージの半分が${el()}になる${e.elements.length > 1 ? '（いちばん効くもの）' : ''}`;
         case 'guardElement': return `${el()}のダメージ -${e.reducePct}%`;
         case 'nullElement': return `${el()}のダメージを無効${{ fire: '・火傷を防ぐ', poison: '・毒を防ぐ' }[e.elements[0]] ?? ''}（物理の分は受ける）`;
         case 'maxMp': return `最大MP +${e.pct}%`;

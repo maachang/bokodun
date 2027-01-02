@@ -157,7 +157,7 @@ export const characterMethods = {
         const e = spell.effect;
         switch (e?.type) {
             case 'staminaCostRate': return `${this.supportSeconds(spell)}秒間 スタミナ消費 ×${e.rate}`;
-            case 'attackRate': return `${this.supportSeconds(spell)}秒間 武器のダメージ ×${e.rate}`;
+            case 'attackRate': return `${this.supportSeconds(spell)}秒間 武器のダメージ ×${e.rate}・ゴーストにも効く`;
             case 'defenseRate': return `${this.supportSeconds(spell)}秒間 防御 ×${e.rate}`;
             case 'moveSpeedRate': return `${this.supportSeconds(spell)}秒間 移動の速さ ×${e.rate}`;
             case 'fly': return `${this.supportSeconds(spell)}秒間 空中に浮く`;

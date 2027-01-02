@@ -106,6 +106,9 @@ export const inventoryMethods = {
             case 'smoke':   // 煙玉（盗賊の道具）: 一定時間、敵がこちらを見失う（追ってくる敵も、見失って未発見に戻る。攻撃されると、また気づく。ボス・常に気づく敵には効かない。草案・仮）
                 p.buffs = { ...p.buffs, smoke: { t: e.duration } };
                 return done(`${it.name}を投げました（${e.duration}秒間、敵に見つかりにくくなります）`);
+            case 'enchant':   // エンチャントの粉: 一定時間、武器に魔法の力が宿り、ゴーストなどに効く（攻撃力は上がらない。js/game/elementAttack.js。数値は仮）
+                p.buffs = { ...p.buffs, enchant: { t: e.duration } };
+                return done(`${it.name}を使いました（${e.duration}秒間、武器がゴーストなどに効きます）`);
             case 'light':   // たいまつ: 一定時間、暗さ（夜・暗い洞窟）で悪くなった視界を戻す（魔法のライトと同じ効果。js/game/timeLight.js）
                 p.buffs = { ...p.buffs, light: { t: e.duration, restore: e.restore, minFar: e.minFar } };
                 return done(`${it.name}をともしました（${e.duration}秒間、明るくなります）`);

@@ -721,6 +721,7 @@
   "smoke_bomb": { "id": "smoke_bomb", "name": "煙玉", "kind": "consumable", "effect": { "type": "smoke", "duration": 12 }, "price": 90 },
   "torch": { "id": "torch", "name": "たいまつ", "kind": "consumable", "effect": { "type": "light", "duration": 90, "restore": 0.9, "minFar": 32 }, "price": 40 },
   "search": { "id": "search", "element": "none", "name": "サーチ", "kind": "spell", "type": "support", "cooldown": 0.9, "sound": "enchant", "color": "#7dd3fc", "style": "refresh", "speed": 1, "scale": 1 },
+  "enchant_powder": { "id": "enchant_powder", "name": "エンチャントの粉", "kind": "consumable", "effect": { "type": "enchant", "duration": 120 }, "price": 100 },
   "search_powder": { "id": "search_powder", "name": "探しの粉", "kind": "consumable", "effect": { "type": "search", "radius": 8, "duration": 60 }, "price": 60 },
   "search_bell": { "id": "search_bell", "name": "探しの鈴", "kind": "consumable", "effect": { "type": "search", "radius": 12, "duration": 90 }, "price": 180 },
   "search_crystal": { "id": "search_crystal", "name": "探しの水晶", "kind": "consumable", "effect": { "type": "search", "radius": 16, "duration": 120 }, "price": 400 }

@@ -315,6 +315,8 @@ export const movementMethods = {
             let bonus = 0;
             if (atk.kind === 'normal' || atk.kind === 'crit') for (const e of this.accEffectsOf('chargeBonusRoll')) for (let i = 0; i < e.rolls; i++) bonus += this.rollWeaponAttack(weapon, { noCrit: true }).damage;
             pDmg = this.breakBonus?.(weapon, monster, pDmg + bonus) ?? pDmg + bonus;   // 体勢を崩した敵への上乗せ（js/game/bossGear.js）
+            pDmg = this.weaponDealt?.(monster, pDmg, weapon) ?? pDmg;   // 属性の付くアクセサリ・敵の弱点（js/game/elementAttack.js）。0 = ふつうの武器が効かない敵
+            const useless = pDmg <= 0 && atk.damage > 0;
             pDmg = this.wildDealt?.(monster, pDmg) ?? pDmg;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
             if (monster.isDashing) monster.dashHit = true;   // 突進が当たった（よけられていない）
             const mDmg = Math.floor(this.monsterAttackValue(monster) * this.rules.combat.bumpCounter[monster.isBoss ? 'boss' : 'normal'] * (monster.isDashing ? 1.5 : 1) * (monster.hitScale ?? 1));
@@ -322,15 +324,16 @@ export const movementMethods = {
 
             this.sound.playAttack(heavySound);
             let isDead = false;
-            if (atk.kind !== 'miss') {   // ミスは、ダメージもクリティカルもない（相手の反撃は受ける）
+            if (atk.kind !== 'miss' && !useless) {   // ミスは、ダメージもクリティカルもない（相手の反撃は受ける）
                 isDead = monster.takeDamage(pDmg, { x: nx, z: nz, melee: true, pierce: this.weaponEffect?.(weapon, 'pierceGuard')?.rate }, knockScale);
                 if (!monster.lastParried) { this.meleeHitEffects?.(weapon); applyWeaponEffects(isDead, crit); }
                 this.playerHitFeedback({ crit, killed: isDead, heavy: heavySound });
             }
             if (this.takesCounter(monster)) this.playerTakeDamage(mDmg, new THREE.Vector3(-nx, 0, -nz), 1.0, monster);
             const label = atk.kind === 'miss' ? 'ミス!' : atk.kind === 'fumble' ? `ファンブル -${pDmg}` : crit ? `クリティカル! -${pDmg}` : `ボコッ! -${pDmg}`;
-            const label2 = bonus > 0 ? `${label}（追加 +${bonus}）` : label;
-            if (atk.kind === 'miss' || !this.defenseFeedback?.(monster, pDmg, false)) this.addPopup(label2, atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);
+            const label2 = `${label}${bonus > 0 ? `（追加 +${bonus}）` : ''}${atk.kind === 'miss' ? '' : monster.hitNote ?? ''}`;
+            if (useless) this.weaponUselessNotice(monster);
+            else if (atk.kind === 'miss' || !this.defenseFeedback?.(monster, pDmg, false)) this.addPopup(label2, atk.kind === 'miss' ? '#94a3b8' : crit ? '#fbbf24' : '#ffffff', monster.x, monster.z);
             this.notifyEnemyEngaged(monster);
 
             if (isDead) this.onEnemyDefeated(monster);   // 経験値・ドロップ・宝箱・倒す依頼の数え・制覇の印（js/game/quest.js）
