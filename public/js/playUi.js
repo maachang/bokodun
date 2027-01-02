@@ -219,7 +219,7 @@ function initBodies(S) {
         return html`<p>${bound ? `${bound.name}に呪われていて、外せません${self ? '' : '（神殿で、解呪できます）'}` : `${GEAR_NAMES[kind]}を選びます`}</p><div class="pick cols ${bound && !self ? 'dis' : ''}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid=""><span>${self ? '解呪して外す（ビショップの力）' : '外す'}</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.gearList(kind).filter(def => game.isOwned(def.id)).map(row).join('');   // 持っている防具だけ（武器屋で買う）
     };
     const helpBody = () => '<p class="legend">操作の説明</p>' + jhtml.$('instructions').innerHTML + (jhtml.$('panel-hints') ? '<div style="margin-top:10px">' + jhtml.$('panel-hints').innerHTML + '</div>' : '');
-    S.bodies = { stock: stockBody, status: statusBody, equip: equipBody, setting: settingBody, help: helpBody };
+    S.bodies = { stock: stockBody, status: statusBody, equip: equipBody, setting: settingBody, help: helpBody, rumor: () => game.rumorBook() };
     initItems(S);     // 道具（持ち物・使う）
     initAccount(S);   // アカウント（ログアウト・パスワードとキーワードの変更・削除）
 

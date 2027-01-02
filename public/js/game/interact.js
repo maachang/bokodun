@@ -57,7 +57,7 @@ export const interactMethods = {
         for (const n of this.npcs ?? []) {
             const brief = this.forcedBrief?.(n) ?? this.storyBrief?.(n);
             if (brief) n.currentLine = brief;   // 強制依頼の依頼主は、依頼の話をする（js/game/forcedQuest.js）。会いに行く相手・魔女のイベントは js/game/parley.js
-            const s = n.speechFor(this.player, this.heroTalk?.(n));   // 離れた村人のセリフも、ここでリセットされる
+            const s = n.speechFor(this.player, this.heroTalk?.(n) ?? this.rumorTalk?.(n));   // パブの噂は js/game/rumor.js。離れた村人のセリフも、ここでリセットされる
             if (s !== null && found === null) { foundNpc = n; foundHead = s; found = n.shopId ? `${s}\n${this.shops?.[n.shopId]?.coach ? '【Eキー】馬車の受付' : n.shopId === 'coach_road' ? '【Eキー】御者と話す' : this.shops?.[n.shopId]?.routes ? '【Eキー】乗船の受付' : this.shops?.[n.shopId]?.deck ? '【Eキー】船頭と話す' : this.shops?.[n.shopId]?.inn ? '【Eキー】宿泊の受付' : this.shops?.[n.shopId]?.smith ? '【Eキー】鍛冶屋のメニュー' : (this.shops?.[n.shopId]?.guild || this.shops?.[n.shopId]?.merchantGuild) ? '【Eキー】ギルドのメニュー' : this.shops?.[n.shopId]?.training ? '【Eキー】訓練所のメニュー' : '【Eキー】取引メニューを表示'}` : s; }   // 店主には、最下行に操作の案内を添える
         }
         if (foundNpc) {
@@ -275,9 +275,11 @@ export const interactMethods = {
         }
         if (m.screen === 'identify') return this.identifyChoices(m);   // 鑑定（js/game/unidentified.js）
         if (m.screen === 'sell' || m.screen === 'sellQty') return this.sellChoices(m, shop);   // 売る（js/game/sell.js）
+        if (m.screen === 'rumor' || m.screen === 'rumorInfo') return this.rumorChoices(m);   // パブの情報（js/game/rumor.js）
         if (shop.inn) {   // 宿屋: 泊まる（HP・MP・スタミナの全回復。宿代は、場所で変わる）
             const price = this.innPrice(shop);
             return [{ label: shop.restLabel ?? `泊まる　${price}G`, act: () => { const r = this.stayAtInn(shop); m.note = r.message; } },
+                ...(this.rumorEntry?.(m) ?? []),
                 { label: 'やめる', act: () => this.closeShopMenu() }];
         }
         if (shop.raid) return this.coachRoadChoices();   // 襲われた馬車の御者（js/game/coachRaid.js）
@@ -301,7 +303,7 @@ export const interactMethods = {
     shopSpeech(m, shop, title) {
         const place = shop.name ?? '店', who = (this.npcs ?? []).find((n) => n.shopId === m.shopId)?.name ?? place;
         const greet = !['top', 'reveal', 'fight'].includes(m.screen) ? '' : shop.training ? '何をする？' : String(title ?? '').startsWith(`${place}　`) ? title.slice(place.length + 1) : title === place ? '' : title;
-        return { who, text: m.note || greet || (shop.inn ? '休んでいきますか？' : shop.smith ? this.smithSpeech(m) : shop.board && m.screen === 'detail' ? 'この依頼を受けますか？' : 'どれにしますか？') };
+        return { who, text: m.note || greet || (m.screen === 'rumor' ? 'どこの話が聞きたい？' : m.screen === 'rumorInfo' ? '噂帳に書いておきな。いつでも読み返せる。' : shop.inn ? '休んでいきますか？' : shop.smith ? this.smithSpeech(m) : shop.board && m.screen === 'detail' ? 'この依頼を受けますか？' : 'どれにしますか？') };
     },
 
     renderShopMenu() {
@@ -309,10 +311,10 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : m.loot ? this.theftTitle() : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `${m.special ? '特別品' : '販売一覧'}（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil(this.shopGoods(m, shop).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : m.loot ? this.theftTitle() : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `${m.special ? '特別品' : '販売一覧'}（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil(this.shopGoods(m, shop).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する', rumor: '情報を買う', rumorInfo: '情報' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || (shop.smith && this.smithTitle(m)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
-        const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : m.screen === 'identify' ? this.identifyInfo() : '';
+        const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : m.screen === 'identify' ? this.identifyInfo() : m.screen === 'rumorInfo' ? this.rumorHtml(m.rumor, true) : '';
         const speechTop = ['top', 'reveal', 'fight'].includes(m.screen) && !shop.training;   // この画面の見出しは、相手の言葉。中央には、店の名前を出す
         const head = `<div class="who" style="flex:none">${esc(m.live ? title : speechTop ? shop.name ?? '店' : shop.training ? String(title).replace(/^何をする？/, shop.name) : title)}　<span style="color:#64748b;font-size:11px;font-weight:normal">↑↓ 選ぶ　Enter/E 決定　Esc 閉じる</span></div>`;
         const list = choices.map((c, i) => `<div data-i="${i}" style="padding:1px 10px;cursor:pointer;flex:none;${i === m.index ? 'background:#1e3a5f;border-radius:4px' : ''}">${i === m.index ? '▶ ' : '　'}${c.icon ? iconTag(this, c.icon, 20) : ''}${esc(c.label)}</div>`).join('');
