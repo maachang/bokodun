@@ -70,6 +70,7 @@
     "name": "道具屋",
     "keeper": "item_keeper",
     "identify": true,
+    "merchantGoods": true,
     "goods": [
       {
         "itemId": "torch",
@@ -374,6 +375,7 @@
     "name": "道具屋（神殿の品も扱う）",
     "keeper": "item_keeper_f",
     "identify": true,
+    "merchantGoods": true,
     "goods": [
       {
         "itemId": "torch",
@@ -456,6 +458,7 @@
     "name": "道具屋（神殿の品も扱う）",
     "keeper": "item_keeper_g",
     "identify": true,
+    "merchantGoods": true,
     "goods": [
       {
         "itemId": "torch",

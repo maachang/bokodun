@@ -253,13 +253,14 @@ export const interactMethods = {
         if (m.screen === 'weight') return this.equipShopChoices(m);   // 武器・防具の、重さを選ぶ画面（js/game/equipShop.js）
         if (m.screen === 'buy') {
             // 販売一覧は 1 画面に SHOP_PAGE_SIZE 件ずつ。多いときはページ送り（←→ か「次のページ」）
-            const all = shop.goods ?? [], pages = Math.max(1, Math.ceil(all.length / SHOP_PAGE_SIZE));
+            const all = this.shopGoods(m, shop), pages = Math.max(1, Math.ceil(all.length / SHOP_PAGE_SIZE));
             m.page = Math.min(m.page ?? 0, pages - 1);
             const goods = all.slice(m.page * SHOP_PAGE_SIZE, (m.page + 1) * SHOP_PAGE_SIZE)
                 .map(g => g.equipId
                     ? { icon: g.equipId, label: `${this.equipDefOf(g.equipId).def.name}　重さ ${this.equipDefOf(g.equipId).range[0]}〜${this.equipDefOf(g.equipId).range[1]}${this.isOwned(g.equipId) ? '（持っている）' : ''}`, act: () => { m.screen = 'weight'; m.good = g; m.weight = this.jobBuyWeight(g.equipId); m.index = 0; m.note = ''; } }   // 武器・防具は、重さを選んで買う（equipShop.js）
                     : g.spellId
                     ? { icon: g.spellId, label: `${g.name}　${g.price}G${this.isSpellLearned(g.spellId) ? '（覚えた）' : this.spellBuyBlock(g, shop) ? `（${shop.groupNames?.[g.requires.group] ?? '特定'}の職業のみ）` : ''}`, act: () => { m.note = this.buySpell(g, shop).message; } }   // 魔法は、買って覚える
+                    : g.accessoryId ? this.accessoryGood(m, g)
                     : g.itemId
                         ? { icon: g.itemId, label: `${g.name}　${this.shopPrice?.(g.price) ?? g.price}G（所持 ${this.itemCount(g.itemId)}）`, act: () => { m.note = this.buyItem(g).message; } }   // 道具は、買って持ち物に入れる
                         : { label: `${g.name}　${g.price}G`, act: () => { m.note = `（ダミー）${g.name}の購入は準備中です`; } });
@@ -283,9 +284,10 @@ export const interactMethods = {
                 { label: 'やめる', act: () => this.closeShopMenu() }];
         }
         return [
-            { label: '買う', act: () => { m.screen = 'buy'; m.page = 0; m.index = 0; m.note = ''; } },
+            { label: '買う', act: () => { m.screen = 'buy'; m.special = false; m.page = 0; m.index = 0; m.note = ''; } },
             { label: '売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
             ...(shop.identify ? [{ label: `鑑定する（未鑑定の品 ${this.unknownList().length} 個）`, act: () => { m.screen = 'identify'; m.index = 0; m.note = ''; } }] : []),
+            ...this.specialChoices(m, shop),   // 商人の特別品（js/game/merchantShop.js）
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];
     },
@@ -302,7 +304,7 @@ export const interactMethods = {
         if (!m) return;
         const shop = this.shops?.[m.shopId] ?? {};
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `販売一覧（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil((shop.goods ?? []).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
+        const baseTitle = m.chest ? this.chestTitle(m) : shop.training ? this.trainingTitle(m) : shop.board ? this.questBoardTitle(m) : shop.guild ? this.guildTitle(m) : shop.merchantGuild ? { top: this.heroGreet?.('merchantGuild') ?? '商人ギルド　いらっしゃいませ', sell: '素材を売る', sellQty: '素材を売る（個数）' }[m.screen] : { top: shop.title ?? (shop.raid ? this.coachRoadTitle() : shop.deck ? this.shipDeckTitle() : shop.routes ? 'どの船に乗船しますか？' : `${shop.name ?? '店'}　いらっしゃい！`), weight: '重さを選ぶ', buy: `${m.special ? '特別品' : '販売一覧'}（${(m.page ?? 0) + 1}/${Math.max(1, Math.ceil(this.shopGoods(m, shop).length / SHOP_PAGE_SIZE))}）`, sell: '売却（持ち物）', sellQty: '売却（個数）', identify: '鑑定する' }[m.screen];
         const title = (shop.parley && this.parleyTitle(m, shop)) || (shop.smith && this.smithTitle(m)) || baseTitle;   // 話せる相手は、top・fight の見出しが違う（js/game/parley.js）
         const choices = this.shopMenuChoices();
         const body = m.chest ? this.chestInfo(m) : shop.board ? this.questBoardInfo(m) : shop.guild ? this.guildInfo(m) : shop.smith ? this.smithInfo(m) : (m.screen === 'sell' || m.screen === 'sellQty') ? this.sellInfo(m, shop) : m.screen === 'weight' ? this.equipShopInfo(m) : m.screen === 'identify' ? this.identifyInfo() : '';
@@ -339,7 +341,7 @@ export const interactMethods = {
             m.qty = Math.max(1, Math.min(this.itemCount(m.sellId), (m.qty ?? 1) + (e.code === 'ArrowLeft' ? -1 : 1))); m.note = '';
         }
         else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && m.screen === 'buy') {
-            const all = this.shops?.[m.shopId]?.goods ?? [], pages = Math.ceil(all.length / SHOP_PAGE_SIZE);
+            const all = this.shopGoods(m, this.shops?.[m.shopId]), pages = Math.ceil(all.length / SHOP_PAGE_SIZE);
             m.page = Math.max(0, Math.min(pages - 1, (m.page ?? 0) + (e.code === 'ArrowLeft' ? -1 : 1)));
             m.index = 0; m.note = '';
         }

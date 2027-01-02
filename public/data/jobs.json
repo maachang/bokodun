@@ -52,9 +52,9 @@
       "unlocks": [
         { "level": 1,  "effect": "trade",         "text": "売買ができる" },
         { "level": 5,  "effect": "sellUp5",       "text": "売値＋5%" },
-        { "level": 10, "effect": "buyDown5",      "text": "買値－5%、品揃え拡大" },
+        { "level": 10, "effect": "buyDown5",      "text": "買値－5%、道具屋の品が増える" },
         { "level": 30, "effect": "tradeUp15",     "text": "売値＋15%、買値－15%" },
-        { "level": 50, "effect": "specialTrade",  "text": "特別品の取引" }
+        { "level": 50, "effect": "specialTrade",  "text": "道具屋で特別品（魔石・ミスリル・B ランクのアクセサリ）を買える" }
       ]
     },
     "smith": {

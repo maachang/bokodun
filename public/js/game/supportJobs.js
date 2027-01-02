@@ -94,7 +94,7 @@ export const supportJobMethods = {
         const hit = (table) => (table.find(([need]) => need === lv) ?? [])[1], out = [];
         if (at('sage')) out.push(lv === sage.name && '敵の名前が分かるようになった', lv === sage.stats && '敵の HP と攻撃力が分かるようになった', lv === sage.guard && '敵の特殊な守りが分かるようになった');
         if (at('ranger')) out.push(hit(ranger.sense) && `${hit(ranger.sense)} マス以内の敵が、ミニマップに出るようになった`, lv === ranger.stealth.level && '敵に気づかれにくくなった');
-        if (at('merchant')) out.push(hit(merchant.sell) && `売値が ${hit(merchant.sell)}% 上がるようになった`, hit(merchant.buy) && `道具屋の買値が ${hit(merchant.buy)}% 下がるようになった`);
+        if (at('merchant')) out.push(hit(merchant.sell) && `売値が ${hit(merchant.sell)}% 上がるようになった`, hit(merchant.buy) && `道具屋の買値が ${hit(merchant.buy)}% 下がるようになった`, ...(this.merchantShopNews?.(lv) ?? []));
         out.push(...this.medicineNews(id, lv));
         return out.filter(Boolean).join('。');
     },
