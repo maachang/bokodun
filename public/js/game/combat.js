@@ -1,5 +1,6 @@
 // 戦闘・魔法・飛び道具・被弾・状態異常・落下・経験値。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は game.js の GameEngine のメソッド。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
+import { STATUS_ELEMENTS } from '/js/game/elementGuard.js';
 import * as THREE from '/js/three.module.js';
 import { Monster } from '/js/entities.js';
 import { Projectile } from '/js/projectile.js';
@@ -334,7 +335,7 @@ export const combatMethods = {
         const p = this.player, before = p.hp;
         if (opt.pierce && p.invincibleTimer <= HIT_INVINCIBLE_SEC) p.isInvincible = false;   // 殴り合いの小さい被弾の無敵で、大きな攻撃が消えないように（復活直後などの長い無敵は、破らない）
         if (!opt.label) this.addPopup(`範囲攻撃! -${dmg}`, '#ef4444');
-        this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner, !!opt.label);
+        this.playerTakeDamage(dmg, k, opt.knock ?? 1.2, owner, !!opt.label, opt.hit);
         if (opt.label) this.addPopup(`${opt.label}! -${before - p.hp}`, '#ef4444');   // 防具などで減らしたあとの値
         if (opt.staminaLoss && p.hp < before && !this.accEffectsOf?.('guardStamina').length) { this.useStamina(p.maxStamina * opt.staminaLoss); this.addPopup('スタミナを奪われた！', '#fbbf24'); }
         if (p.hp < before) { this.delayStaminaRegen(opt.regenDelay); this.rollInflict(opt.inflict); }
@@ -381,7 +382,8 @@ export const combatMethods = {
                 e.tick -= dt;
                 if (e.tick <= 0) {
                     e.tick += 0.5;
-                    const dmg = Math.max(1, Math.round(e.dps * 0.5));
+                    const raw = Math.max(1, Math.round(e.dps * 0.5)), dmg = this.elementTick?.(STATUS_ELEMENTS[type], raw) ?? raw;
+                    if (dmg <= 0) continue;   // 属性の無効・守り石の端数
                     this.player.hp = Math.max(0, this.player.hp - dmg);
                     this.sound.playHurt?.();
                     this.particles.spawnBurst(this.player.x, (this.player.floorY ?? 0) + 1.0, this.player.z, type === 'poison' ? 0xa3e635 : type === 'venom' ? 0x65a30d : 0xfb923c, 4, 1.5);
@@ -486,11 +488,13 @@ export const combatMethods = {
         if (crit || killed || heavy) this.shakeCamera();
     },
 
+    // hit: 攻撃の属性 { el, share }（js/game/elementGuard.js。なければ無属性）
     // special: ボスの専用の攻撃。敵の特徴の状態異常（profile.inflict）は付けず、攻撃ごとの inflict だけにする
-    playerTakeDamage(amount, knockDir, knockScale = 1.0, source = null, special = false) {
+    playerTakeDamage(amount, knockDir, knockScale = 1.0, source = null, special = false, hit = null) {
         if (this.player.isInvincible) return;
         if (source) this.interruptChestMenu?.();   // 宝箱の装置を外している手が止まる（js/game/chestLock.js）
         if (source) amount = this.reduceByDefense(amount);   // 敵の攻撃は、防具・生命力・回避で軽減する（罠・落下は、そのまま）
+        if (hit) amount = this.reduceByElement?.(amount, hit) ?? amount;   // 守り石・属性の無効
         if (source) this.onPlayerHitBy(source, amount, special);   // 状態異常・生命力吸収
         if (this.player.climb) { this.player.climb = null; this.addPopup('手が離れた！', '#fbbf24'); }   // 登っている間に攻撃を受けたら、中断して、下に落ちる（目線の高さは、なめらかに下がる。落下のダメージはなし）
 

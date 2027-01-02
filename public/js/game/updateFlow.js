@@ -1,5 +1,6 @@
 // 水面のアニメーションと、飛び道具の毎フレームの更新。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は public/js/game/updateWorld.js（長すぎて、編集の誤りが増えるため分割した）
+import { shotHit } from '/js/game/elementGuard.js';
 import * as THREE from '/js/three.module.js';
 import { BREATH_SHOTS } from '/js/projectile.js';
 
@@ -112,7 +113,8 @@ export const updateFlowMethods = {
                 if (!p.volley?.hit && distP < this.player.radius + p.radius && p.y >= pFloor - 0.3 && p.y <= pFloor + 2.4) {   // 高さが合っているときだけ当たる
                     const before = this.player.hp;
                     if (p.volley) p.volley.hit = true;
-                    this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null, p.type === 'rock');
+                    this.playerTakeDamage(p.damage, new THREE.Vector3(p.dirX, 0, p.dirZ), 1.0, p.sourceMonster ?? null, p.type === 'rock', shotHit(p));
+                    const lost = Math.max(0, before - this.player.hp);   // 防具・守り石などで減らしたあとの値
                     if (p.sourceMonster) {
                         this.notifyEnemyEngaged(p.sourceMonster);
                     }
@@ -127,20 +129,20 @@ export const updateFlowMethods = {
                     } else if (p.type === 'poison_breath') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0x84cc16, 20, 3.5);
-                        this.addPopup(`猛毒ブレス被弾! -${p.damage}`, '#a3e635');
+                        this.addPopup(`猛毒ブレス被弾! -${lost}`, '#a3e635');
                     } else if (BREATH_SHOTS[p.type]) {
                         const look = BREATH_SHOTS[p.type];
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, look.color, 20, 3.5);
-                        this.addPopup(`${look.name}被弾! -${p.damage}`, look.text);
+                        this.addPopup(`${look.name}被弾! -${lost}`, look.text);
                     } else if (p.type === 'fire_bolt') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xff6a00, 12, 3.0);
-                        this.addPopup(`火球被弾! -${p.damage}`, '#fb923c');
+                        this.addPopup(`火球被弾! -${lost}`, '#fb923c');
                     } else if (p.type === 'poison_dust') {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xd946ef, 16, 3.0);
-                        this.addPopup(`毒鱗粉被弾! -${p.damage}`, '#e879f9');
+                        this.addPopup(`毒鱗粉被弾! -${lost}`, '#e879f9');
                     } else {
                         this.sound.playExplosion();
                         this.particles.spawnBurst(p.x, p.y, p.z, 0xd946ef, 14, 4.0);

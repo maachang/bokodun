@@ -1,6 +1,7 @@
 // ボスの専用の攻撃を、プレイヤーに当てる（動きと予告は js/monster/bossAttacks.js）。GameEngine のメソッド（this は GameEngine）
 import * as THREE from '/js/three.module.js';
 import { Projectile } from '/js/projectile.js';
+import { attackHit } from '/js/game/elementGuard.js';
 import { BREATH_COLORS, rayAngles } from '/js/monster/bossAttacks.js';
 
 // (dx, dz): 帯の根元から見た、プレイヤーの位置。帯（向き dir・長さ length・幅 width）の中か
@@ -45,7 +46,7 @@ export const bossAttackMethods = {
             if (dist <= a.reach && !this.player.isFalling) this.dealSlam(owner, a.mult, new THREE.Vector3(dir.x, 0, dir.z), { label: a.counter, knock: a.knock, pierce: true });
             return;
         }
-        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, inner: a.inner, pierce: true }, p = this.player;
+        const opt = { label: a.name, knock: a.knock, staminaLoss: a.staminaLoss, regenDelay: a.regenDelay, inflict: a.inflict, inner: a.inner, pierce: true, hit: attackHit(a) }, p = this.player;
         const v = (x, z) => new THREE.Vector3(x, 0, z);
         if (a.kind === 'charge') {
             this.shakeCamera(0.14, 0.3);
@@ -206,7 +207,7 @@ export const bossAttackMethods = {
         const from = owner.floorY + (a.from ?? owner.baseScaleY * 0.7), to = (this.player.floorY ?? 0) + 1.0, n = a.count ?? 1, volley = n > 1 || a.boomerang ? { hit: false } : null;
         for (let i = 0; i < n; i++) {   // count 個を、狙った向きを中心に、spread 度ずつ開く
             const t = Math.atan2(dir.x, dir.z) + (i - (n - 1) / 2) * (a.spread ?? 0) * Math.PI / 180;
-            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, inflict: a.inflict, regenDelay: a.regenDelay, homing: a.homing, life: a.life, boomerang: a.boomerang, volley, sourceMonster: owner });
+            const rock = new Projectile(owner.x, owner.z, Math.sin(t), Math.cos(t), false, a.speed, dmg, { type: 'rock', shape: a.shape, radius: a.radius, label: a.name, element: attackHit(a)?.el, inflict: a.inflict, regenDelay: a.regenDelay, homing: a.homing, life: a.life, boomerang: a.boomerang, volley, sourceMonster: owner });
             if (a.boomerang) { rock.setHeight(to + 0.2, 0); owner.thrown = rock; }   // 行きも帰りも、胸の高さを、まっすぐ飛ぶ
             else rock.setHeight(from, Math.max(-9, Math.min(9, (to - from) / Math.max(0.2, dist / a.speed))));
             this.projectiles.push(rock);

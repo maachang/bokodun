@@ -150,9 +150,9 @@ export const updatePlayerMethods = {
                         this.player.hazardTimer = (this.player.hazardTimer || 0) + dt;
                         if (this.player.hazardTimer >= 0.5) {
                             this.player.hazardTimer = 0;
-                            const dmg = Math.ceil(t.damagePerSec * 0.5);
+                            const raw = Math.ceil(t.damagePerSec * 0.5), dmg = this.elementTick?.(t.hazardType, raw) ?? raw;   // 守り石・属性の無効（js/game/elementGuard.js）
                             this.player.hp = Math.max(0, this.player.hp - dmg);
-                            if (t.hazardType === 'fire') {
+                            if (dmg <= 0) { /* 無効: 知らせも出さない */ } else if (t.hazardType === 'fire') {
                                 this.addPopup(`灼熱! -${dmg}`, '#ef4444');
                                 this.particles.spawnBurst(this.player.x, 0.5, this.player.z, 0xff5500, 6, 2.0);
                             } else if (t.hazardType === 'poison') {

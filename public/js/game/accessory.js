@@ -2,7 +2,7 @@
 //   仕様: docs/item-spec.md 8 章。定義は equipment.json の accessories（石の名前だけ・ランク・effects）。
 //   player.equip.accessory = ID または null。player.accessories = 持っているアクセサリの ID の配列（重さはない）。
 //   入手（店・宝箱）は未決。いまは giveAllAccessories（デバッグ用）で持つ。
-//   効果（effects）の働きは、段階的に実装する。ここは、持つ・着ける・説明の文だけ。
+//   効果（effects）の働きは、段階的に実装する。属性の守り・無効は elementGuard.js。攻撃の属性（attackElement）は、まだ働かない。
 
 const STAT_NAMES = { dex: '器用度', agi: '敏捷度', str: '筋力', vit: '生命力', intel: '知力', mnd: '精神力', end: '持久力' };
 const ELEM_NAMES = { fire: '炎', ice: '氷', thunder: '雷', holy: '聖', dark: '闇', poison: '毒' };
@@ -18,7 +18,7 @@ export function effectText(e) {
         case 'speed': return `歩く速さ +${e.pct}%`;
         case 'attackElement': return `攻撃に${el()}が付く`;
         case 'guardElement': return `${el()}のダメージ -${e.reducePct}%`;
-        case 'nullElement': return `${el()}のダメージを無効`;
+        case 'nullElement': return `${el()}のダメージを無効${{ fire: '・火傷を防ぐ', poison: '・毒を防ぐ' }[e.elements[0]] ?? ''}（物理の分は受ける）`;
         case 'maxMp': return `最大MP +${e.pct}%`;
         case 'spellCost': return `呪文の消費MP ×${e.rate}`;
         case 'spellPower': return `呪文の威力 ×${e.rate}`;
@@ -96,9 +96,9 @@ export const accessoryMethods = {
         return this.accEffectsOf('float').length > 0 || this.player.buffs?.fly?.t > 0;   // 魔法のフライ（補助魔法の効果の残り時間）も浮遊
     },
 
-    // 状態異常を無効にするか（毒・麻痺。猛毒は毒の無効では防がない）
+    // 状態異常を無効にするか（毒・麻痺など。猛毒は、毒として呼ばれる）。炎・毒の属性の無効も、火傷・毒を防ぐ（js/game/elementGuard.js）
     isStatusImmune(type) {
-        return this.accEffectsOf('immuneStatus').some((e) => e.status === type);
+        return this.accEffectsOf('immuneStatus').some((e) => e.status === type) || !!this.nullsStatus?.(type);
     },
 
     // 一定時間ごとの回復（珊瑚・アレキサンドライト）。updateStamina から、毎フレーム呼ぶ

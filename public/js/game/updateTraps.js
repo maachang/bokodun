@@ -1,5 +1,6 @@
 // 罠・仕掛け（噛みつく花・針・崩れる床・矢・炎・丸のこ）の毎フレームの更新。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は public/js/game/updateWorld.js（長すぎて、編集の誤りが増えるため分割した）
+import { flameHit } from '/js/game/elementGuard.js';
 import * as THREE from '/js/three.module.js';
 import { Projectile } from '/js/projectile.js';
 
@@ -304,8 +305,9 @@ export const updateTrapMethods = {
                         this.sound.playHurt();
                         this.flashDamageScreen();
                         this.particles.spawnBurst(this.player.x, 1.2, this.player.z, 0xff3300, 16, 4.0);
-                        this.addPopup(`火炎放射! -${fj.damage}`, '#f97316');
-                        this.playerTakeDamage(fj.damage, new THREE.Vector3(0, 0, 0));
+                        const before = this.player.hp;
+                        this.playerTakeDamage(fj.damage, new THREE.Vector3(0, 0, 0), 1.0, null, false, flameHit);
+                        this.addPopup(`火炎放射! -${before - this.player.hp}`, '#f97316');
                     }
                 } else {
                     fj.isErupting = false;

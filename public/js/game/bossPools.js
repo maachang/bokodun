@@ -3,6 +3,7 @@
 //   kind: 'fire'（レッドドラゴンの燃える床）・'poison'（グリーンドラゴンの毒の霧）・'acid'（アント女王の酸の沼）。色と名前だけが違う
 //   沼: 中にいる間、0.5 秒ごとにダメージ（防具では減らない）。重なっていても、1 つ分。浮遊中は受けない。沼を作った敵が倒れると、消える。数値は仮（docs/enemy-spec.md）
 import * as THREE from '/js/three.module.js';
+import { poolElement } from '/js/game/elementGuard.js';
 
 const LOOK = {   // 床の色・ふちと泡の色・知らせの名前と色
     swamp: { floor: 0x1b0730, edge: 0x9333ea, name: '黒い沼', text: '#c084fc' }, ink: { floor: 0x07070c, edge: 0x475569, bubble: 0x9333ea, name: '墨', text: '#94a3b8' },
@@ -20,7 +21,7 @@ export const bossPoolMethods = {
         mesh.position.set(x, (this.player.floorY ?? 0) + 0.05, z);
         mesh.renderOrder = mesh.children[0].renderOrder = -2;   // 攻撃の予告（赤い輪）と、敵の絵より先に描く
         this.scene.add(mesh);
-        (this.bossPools ??= []).push({ owner, x, z, radius, t, dps: dps ?? 0, slow, look, mesh, bubble: 0 });
+        (this.bossPools ??= []).push({ owner, x, z, radius, t, dps: dps ?? 0, slow, look, el: poolElement(kind ?? (slow ? 'ink' : 'swamp')), mesh, bubble: 0 });
     },
 
     updateBossPools(dt) {
@@ -46,7 +47,8 @@ export const bossPoolMethods = {
         this.poolTick = (this.poolTick ?? 0) - dt;
         if (this.poolTick > 0) return;
         this.poolTick += TICK;
-        const dmg = Math.max(1, Math.round(inside.dps * TICK));
+        const raw = Math.max(1, Math.round(inside.dps * TICK)), dmg = this.elementTick?.(inside.el, raw) ?? raw;   // 守り石・属性の無効
+        if (dmg <= 0) return;
         p.hp = Math.max(0, p.hp - dmg);
         this.sound.playHurt?.();
         this.addPopup(`${inside.look.name} -${dmg}`, inside.look.text);
