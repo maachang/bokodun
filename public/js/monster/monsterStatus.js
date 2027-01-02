@@ -60,7 +60,9 @@ export const monsterStatusMethods = {
 
     // 一定時間、AI（移動・攻撃・射撃）を止める。長い方を優先する。
     //   ボスの専用の攻撃の、予備動作と突進の間は、効かない（js/monster/bossAttacks.js）。歩いている間と、隙の間は効く
+    //   steadfast（守衛）には、いつも効かない
     stun(seconds) {
+        if (this.steadfast) return;
         if (this.bossAtk?.state === 'wind' || this.bossAtk?.state === 'dash' || this.bossAtk?.state === 'guard') return;
         this.stunTimer = Math.max(this.stunTimer, seconds);
     },
@@ -108,7 +110,7 @@ export const monsterStatusMethods = {
         // 被弾したら状態にかかわらず即追跡
         this.state = 'chase';
         this.lostTimer = 0;
-        if (knockDir && !this.profile?.turret) {   // 固定砲台（石像）は、ノックバックしない
+        if (knockDir && !this.profile?.turret && !this.steadfast) {   // 固定砲台（石像）と、守衛は、ノックバックしない
             this.knockback.set(knockDir.x * 12 * knockScale, 0, knockDir.z * 12 * knockScale);
         }
         if (this.hp <= 0 && !tryRevive(this)) {

@@ -46,6 +46,7 @@ export class Monster {
         this.senseRange = enemyDef.senseRange ?? SENSE_DEFAULT_RANGE;
         this.senseAngle = enemyDef.senseAngle ?? SENSE_DEFAULT_ANGLE;
         this.alwaysAware = !!enemyDef.alwaysAware;
+        this.steadfast = !!enemyDef.steadfast;   // スタンと押し返しが効かない（守衛。monsterStatus.js）
         if (enemyDef.stealth in STEALTH_DRAW_MULT) this.stealth = enemyDef.stealth;
         if (enemyDef.deathColor) this.deathColor = new THREE.Color(enemyDef.deathColor).getHex();
         this.name = enemyDef.name || 'モンスター';

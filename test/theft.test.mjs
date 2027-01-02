@@ -142,3 +142,9 @@ test('守衛は、入口のそばにプレイヤーがいると、現れてか�
         const { g, p } = engine(); g.npcs = [person(4, 0)]; steal(g); p.x = x; g.updateTheft(3); assert.equal(g.monsters[0].stunTimer ?? 0, wait);
     }
 });
+
+test('守衛: 硬質はない（HP 2,500 では、ほとんどの攻撃が 1 になり、倒せない）。スタンと押し返しは効かない', async () => {
+    assert.ok(!E.royal_guard.abilities.includes('armorBreak')); assert.equal(E.royal_guard.steadfast, true);
+    const { monsterStatusMethods: S } = await import(path.join(dir, 'monster/monsterStatus.js'));
+    for (const steadfast of [true, false]) { const m = { steadfast, stunTimer: 0 }; S.stun.call(m, 1); assert.equal(m.stunTimer, steadfast ? 0 : 1); }
+});
