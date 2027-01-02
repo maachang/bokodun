@@ -77,3 +77,18 @@ test('訓練所: 鍛冶・薬師・医術師の、新しい効果を知らせる
     const up = (id, lv) => mk({ [id]: lv - 1 }).levelUpJob(id).message;
     assert.match(up('smith', 30), /6 ポイント/); assert.match(up('smith', 31), /になりました$/); assert.match(up('apothecary', 10), /かかりにくく/); assert.match(up('physician', 30), /全部の状態異常/);
 });
+
+test('医術師 Lv70: 歩いている間だけ、5 秒ごとに最大 HP の 1%。半分まで。戦い・ダッシュ・毒・立ち止まりでは、回復しない', () => {
+    const walk = (lv, sec, o = {}) => {
+        const g = mk({ physician: lv }), p = g.player; p.maxHp = 200; p.hp = o.hp ?? 20; p.x = p.z = 0; p.status = o.status ?? {};
+        g.keys = { forward: true, sprint: !!o.sprint }; g.monsters = o.monsters ?? []; if (o.chased) g.guardChase = {};
+        for (let i = 0; i < Math.round(sec * 60); i++) { if (!o.stuck) p.x += 7 / 60; g.updatePlayerStatus(1 / 60); }
+        return p.hp;
+    };
+    assert.equal(walk(69, 30), 20); assert.equal(walk(70, 4.5), 20); assert.equal(walk(70, 50.5), 40);
+    assert.equal(walk(70, 30, { hp: 99 }), 100, '半分まで'); assert.equal(walk(70, 30, { hp: 150 }), 150, '半分より多いときは、減りもしない');
+    for (const o of [{ stuck: true }, { sprint: true }, { chased: true }, { monsters: [{ active: true, state: 'chase' }] }, { status: { burn: { t: 99 } } }]) assert.equal(walk(70, 30, o), 20, JSON.stringify(o));
+    assert.equal(walk(70, 5.5, { monsters: [{ active: true, state: 'unaware' }, { active: false, state: 'chase' }] }), 22, '気づいていない敵・倒した敵は、関係ない');
+    const gar = (x) => [{ active: true, state: 'chase', alwaysAware: true, x, z: 0 }]; assert.equal(walk(70, 5.5, { monsters: gar(500) }), 22, '遠いガーゴイルは、数えない'); assert.equal(walk(70, 5.5, { monsters: gar(20) }), 20);
+    assert.match(mk({ physician: 69 }).levelUpJob('physician').message, /歩いている間/);
+});

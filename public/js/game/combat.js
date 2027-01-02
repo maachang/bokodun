@@ -375,6 +375,7 @@ export const combatMethods = {
     // 状態異常の経過（毎フレーム）: 毒・火傷は、0.5 秒ごとに継続ダメージ。時間が切れたら、治る
     updatePlayerStatus(dt) {
         this.tickCureGuard?.(dt);
+        this.tickWalkRegen?.(dt);   // 医術師 Lv70（js/game/supportJobs.js）
         const st = this.player.status;
         if (!st) return;
         for (const type of Object.keys(st)) {

@@ -4,6 +4,7 @@
 import { monsterAttackRate } from '/js/game/gear.js';
 
 const ABILITY_TEXT = { elemental: '属性の魔法が効かない' };
+const ALWAYS_NEAR = 24;   // つねに気づいている敵（ガーゴイルなど）は、この距離（ガーゴイルの射程）の中にいるときだけ「気づかれている」と数える
 const step = (table, lv) => (table ?? []).reduce((v, [need, x]) => (lv >= need ? x : v), 0);   // 表 [[レベル, 値], …] のうち、届いているいちばん上の値
 
 export const supportJobMethods = {
@@ -79,6 +80,21 @@ export const supportJobMethods = {
         return hit;
     },
 
+    // 医術師 Lv70: 歩いている間、少しずつ HP が回復する（最大 HP の半分まで）。数えるのは、実際に歩いて進んだ時間だけ
+    tickWalkRegen(dt) {
+        const e = this.medicine('physician', 'regen');
+        if (!e) return;
+        const p = this.player, last = this.regenAt, limit = Math.floor(p.maxHp * e.max), st = p.status ?? {};
+        this.regenAt = { x: p.x, z: p.z };
+        const k = this.keys ?? {}, walking = (k.forward || k.backward || k.left || k.right) && !k.sprint && last && Math.hypot(p.x - last.x, p.z - last.z) > dt;   // 壁に押し付けて進めない間は、数えない
+        if (!walking || p.hp <= 0 || p.hp >= limit || ['poison', 'venom', 'burn'].some((s) => st[s]?.t > 0)) return;
+        if (this.beingChased?.() || (this.monsters ?? []).some((m) => m.active !== false && m.state === 'chase' && (!m.alwaysAware || Math.hypot(m.x - p.x, m.z - p.z) <= ALWAYS_NEAR))) return;
+        this.regenTime = (this.regenTime ?? 0) + dt;
+        if (this.regenTime < e.every) return;
+        this.regenTime -= e.every;
+        p.hp = Math.min(limit, p.hp + Math.max(1, Math.round(p.maxHp * e.rate)));
+    },
+
     // 自動で HP を回復する目安（%）。選べないうちは null
     autoHpChoices() { return this.medicine('physician', 'autoHp')?.choices ?? null; },
     cycleAutoHp() {
@@ -103,7 +119,7 @@ export const supportJobMethods = {
         if (!S || !D.a || !D.p) return [];
         if (S.jobs.includes(id)) return [this.supportLevel('smith') === lv && lv % S.every === 0 && `強化の成功率が、${Math.round(lv / S.every * S.add * 100)} ポイント上がるようになった（上限 ${S.max * 100}%）`];
         if (id === 'apothecary') return [lv === D.a.cureGuard.level && `道具で治した直後の ${D.a.cureGuard.t} 秒間、同じ状態異常にかかりにくくなった`, lv === D.a.autoQuick.level && '道具の自動使用の間隔が短くなった'];
-        if (id === 'physician') return [lv === D.p.ailmentShort.level && '状態異常の時間が短くなった', lv === D.p.autoHp.level && '自動で HP を回復する目安を、道具の画面で選べるようになった', lv === D.p.cureAll.level && '状態異常を治す道具で、全部の状態異常を治せるようになった', lv === D.p.revive.level && '蘇生の薬で戻る HP が増えた'];
+        if (id === 'physician') return [lv === D.p.ailmentShort.level && '状態異常の時間が短くなった', lv === D.p.autoHp.level && '自動で HP を回復する目安を、道具の画面で選べるようになった', lv === D.p.cureAll.level && '状態異常を治す道具で、全部の状態異常を治せるようになった', lv === D.p.revive.level && '蘇生の薬で戻る HP が増えた', lv === D.p.regen?.level && '歩いている間、HP が少しずつ回復するようになった'];
         return [];
     }
 };

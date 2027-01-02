@@ -105,7 +105,7 @@
         { "level": 20, "effect": "autoHealThreshold","text": "HPが低くなったとき回復道具を自動で使う閾値を選べる（autoUsable の道具が対象）" },
         { "level": 30, "effect": "cureAll",          "text": "状態異常を治す道具のどれでも、状態異常をすべて治せる（防御低下を除く）" },
         { "level": 50, "effect": "reviveUp",         "text": "蘇生の薬の効果が上がる（復帰時のHPが増える）" },
-        { "level": 70, "effect": "regenUp",          "text": "歩いている間のHPの自然回復が、わずかに増える" }
+        { "level": 70, "effect": "regenUp",          "text": "歩いている間、HPが少しずつ回復する（最大HPの半分まで。ダッシュ中・敵に気づかれている間・毒や火傷の間は除く）" }
       ]
     },
     "alchemist":   { "name": "錬金術師",     "type": "support", "tier": "high", "expBase": 40, "requires": [{ "job": "sage", "level": 20 }, { "job": "smith", "level": 20 }],
