@@ -38,6 +38,7 @@ export const characterMethods = {
         p.maxHp = hm.hp + side.hp.add;
         p.maxMp = this.accMaxMp(hm.mp + side.mp.add);
         p.maxStamina = R.staminaStats(d, ab, p.level, 0, this.loadRatio()).max + side.stamina.add;
+        this.updateStealth?.();   // レンジャー（js/game/supportJobs.js）
         const slow = R.loadSlowRatio(d, this.loadRatio());   // 積載の限界を超えると、歩く速さ・ダッシュが下がる
         p.speed = sp.walk * slow * this.accSpeedRate();
         p.runSpeed = sp.run * slow * this.accSpeedRate() * TEST_RUN_SPEED_SCALE;   // テスト用の倍率を掛けてある

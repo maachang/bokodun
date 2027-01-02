@@ -40,7 +40,7 @@ export const searchMethods = {
     activeSearch() {
         const b = this.player.buffs?.search;
         if (b?.t > 0) return { radius: b.radius, full: true, left: b.t };
-        const radius = Math.max(0, ...this.accEffectsOf('search').map((e) => e.radius));
+        const radius = Math.max(0, this.rangerSense?.() ?? 0, ...this.accEffectsOf('search').map((e) => e.radius));   // アクセサリと、レンジャーの探知（js/game/supportJobs.js）の、広いほう
         return radius > 0 ? { radius, full: false } : null;
     },
 

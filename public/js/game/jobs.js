@@ -37,8 +37,9 @@ export const jobMethods = {
         j.expStock -= cost;
         j.levels[id]++;
         if (id === j.primary) this.syncJob();
+        const news = this.supportNews?.(id, j.levels[id]);   // 非戦闘職の、新しい効果（js/game/supportJobs.js）
         this.recomputeStats(false);   // 第一職業のほか、ほかの戦闘職でも、HP・MP・スタミナの底上げが変わる
-        return { ok: true, message: `${this.jobName(id)}が、Lv.${j.levels[id]} になりました` };
+        return { ok: true, message: `${this.jobName(id)}が、Lv.${j.levels[id]} になりました${news ? `。${news}` : ''}` };
     },
 
     // 覚えられる職業（条件を満たし、まだ覚えていないもの）。上位職は、基本職の条件（例: ファイター Lv20）が必要

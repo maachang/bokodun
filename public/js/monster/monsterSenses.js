@@ -25,8 +25,8 @@ export const monsterSenseMethods = {
             return;
         }
         if (player.buffs?.smoke?.t > 0) { this.state = 'unaware'; this.lostTimer = 0; return; }   // 煙玉: 敵は、こちらを見失う（攻撃を受けると、monsterStatus.js が、また追う）
-        const range = this.senseRange * visibility;
-        const keepRange = range * SENSE_DRAW_SCALE;
+        const full = this.senseRange * visibility, range = full * (this.isBoss ? 1 : player.noticeRate ?? 1);   // noticeRate: レンジャーのステルス（気づく距離だけ。見失う距離は変えない）
+        const keepRange = full * SENSE_DRAW_SCALE;
         const toPlayer = Math.atan2(dx, dz);
         // 飛ぶ敵: 上空から見下ろすので、壁や視野角に関係なく、感知距離（の 1.3 倍）に入れば気づく
         if (this.flying) {

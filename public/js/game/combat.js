@@ -310,7 +310,7 @@ export const combatMethods = {
             this.monsters.push(m);
             this.scene.add(m.sprite);
             this.particles.spawnBurst(x, m.floorY + 1.0, z, 0xa855f7, 12, 3.0);
-            this.addPopup(egg ? '卵がかえった！' : `${owner.name}が、仲間を呼んだ！`, '#c084fc', egg ? x : owner.x, egg ? z : owner.z);
+            this.addPopup(egg ? '卵がかえった！' : `${this.foeName?.(owner) ?? owner.name}が、仲間を呼んだ！`, '#c084fc', egg ? x : owner.x, egg ? z : owner.z);
             return m;
         }
         return null;

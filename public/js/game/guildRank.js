@@ -65,10 +65,10 @@ export const guildRankMethods = {
     // ランクの特典（%。そのギルドの今のランクの perk）
     guildPerk(kind = 'adv') { return this.guildRankView(kind)?.cur.perk ?? 0; },
 
-    // 道具屋で買う値段（商人ランクの割引。%）／宿代（冒険者ランクの割引）／売値（商人ランクの上乗せ）
-    shopPrice(price) { return price > 0 ? Math.max(1, Math.round(price * (1 - this.guildPerk('merchant') / 100))) : price; },
+    // 道具屋で買う値段（商人ランクの割引。%）／宿代（冒険者ランクの割引）／売値（商人ランクの上乗せ）。買値と売値には、職業「商人」の分も足す（js/game/supportJobs.js）
+    shopPrice(price) { return price > 0 ? Math.max(1, Math.round(price * (1 - (this.guildPerk('merchant') + (this.merchantPerk?.('buy') ?? 0)) / 100))) : price; },
     innDiscount(price) { return price > 0 ? Math.max(1, Math.round(price * (1 - this.guildPerk('adv') / 100))) : price; },
-    sellBonus(price) { return Math.floor(price * (1 + this.guildPerk('merchant') / 100)); },
+    sellBonus(price) { return Math.floor(price * (100 + this.guildPerk('merchant') + (this.merchantPerk?.('sell') ?? 0)) / 100); },
 
     // ギルドの受付のメニューの 1 行（昇格できるときは「〜に昇格する」。それ以外は、今のランクと貢献度）
     rankMenuLabel(kind = 'adv') {

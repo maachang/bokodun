@@ -26,14 +26,15 @@ export const sellMethods = {
         const base = it?.kind === 'material' ? price : Math.floor(price * SELL_RATE);   // 素材の price は「売値」そのもの（docs/guild-economy-spec.md。半額にしない。2026-12-22）
         if (!(price > 0)) return null;
         if (it.kind === 'material') return this.materialSellPrice(id, base, shop);
-        return this.sellBonus?.(base) ?? base;   // 商人ギルドのランクの上乗せ（js/game/guildRank.js）
+        // 商人ギルドのランクの上乗せ（js/game/guildRank.js）。自分が買える値段は超えない（買ってすぐ売って、もうけるのを防ぐ）
+        return Math.min(this.sellBonus?.(base) ?? base, this.shopPrice?.(price) ?? price);
     },
 
     // 素材の売値: そのギルドが得意な素材だけ、そのギルドのランクの割合を上乗せ
     materialSellPrice(id, base, shop) {
         const here = shop?.merchantGuild ? 'merchant' : shop?.guild ? 'adv' : null;
-        if (here !== materialGuild(id)) return base;
-        return Math.floor(base * (1 + (this.guildPerk?.(here) ?? 0) / 100));
+        const perk = here === materialGuild(id) ? this.guildPerk?.(here) ?? 0 : 0;
+        return Math.floor(base * (100 + perk + (this.merchantPerk?.('sell') ?? 0)) / 100);   // 職業「商人」の上乗せは、どこで売っても付く
     },
 
     // 武器・防具 1 つの売値（買値の半額 × (1 + 「+」の数字)。商人ギルドの上乗せ前。草案・仮 2026-12-21）

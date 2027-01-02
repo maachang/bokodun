@@ -10,6 +10,11 @@ export const GEAR_NAMES = { armor: '鎧', helm: '兜', shield: '盾' };
 const START_WEAPONS = ['long_sword', 'dagger'];   // 最初に手に持つ武器の候補（前から順に。仮）。軽くしたショートソードは、ダガーより弱いので、選ばない
 const LIST_KEY = { armor: 'armors', helm: 'helms', shield: 'shields' };
 
+/** 敵の攻撃の倍率（個体差・鼓舞・外の敵の強さ）。実際の攻撃と、セージの表示（js/game/supportJobs.js）で使う */
+export function monsterAttackRate(game, monster) {
+    return (monster.atkScale ?? 1) * (monster.rally?.rate ?? 1) * (game.wildThreat?.(monster) ?? 1);   // atkScale: 強い個体の攻撃の倍率（js/game/enemyVariant.js）
+}
+
 export const gearMethods = {
     // 防具の定義（equipment.json）を、種類ごとの ID の表にする
     setGearDefs(equipment) {
@@ -174,7 +179,7 @@ export const gearMethods = {
 
     // 敵の攻撃 1 回の値（防御前）。敵の攻撃のダイス（enemies.json の stats.attack）を振って、ダメージ表に通す。なければ、攻撃力の固定値
     monsterAttackValue(monster) {
-        const a = monster.stats?.attack, k = (monster.atkScale ?? 1) * (monster.rally?.rate ?? 1) * (this.wildThreat?.(monster) ?? 1);   // atkScale: 強い個体の攻撃の倍率（js/game/enemyVariant.js）
+        const a = monster.stats?.attack, k = monsterAttackRate(this, monster);
         if (!a || !this.rules) return Math.round(monster.attackPower * k);
         return Math.round(R.rollAttack(this.rules, { dice: a.dice }, a.weight, monster.stats.level, null).damage * k);
     },
