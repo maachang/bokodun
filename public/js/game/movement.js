@@ -325,7 +325,9 @@ export const movementMethods = {
             this.sound.playAttack(heavySound);
             let isDead = false;
             if (atk.kind !== 'miss' && !useless) {   // ミスは、ダメージもクリティカルもない（相手の反撃は受ける）
+                const hp0 = monster.hp;
                 isDead = monster.takeDamage(pDmg, { x: nx, z: nz, melee: true, pierce: this.weaponEffect?.(weapon, 'pierceGuard')?.rate }, knockScale);
+                this.leechHp?.(monster, hp0);   // 呪いのアクセサリ（js/game/curse.js）
                 if (!monster.lastParried) { this.meleeHitEffects?.(weapon); applyWeaponEffects(isDead, crit); }
                 this.playerHitFeedback({ crit, killed: isDead, heavy: heavySound });
             }

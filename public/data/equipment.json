@@ -79,7 +79,7 @@
     { "id": "tower_shield", "name": "タワーシールド", "category": "大型", "heavy": true, "weight": [25, 50], "dice": { "n": 3, "m": 6, "k": 0 } },
     {"id": "beetle_shield", "name": "甲王の大盾", "category": "大型", "heavy": true, "weight": [25, 50], "dice": {"n": 3, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "knockResist", "rate": 0.5}]}
   ],
-  "accessories_comment": "アクセサリ（装備 1 枠）。石の名前だけ。rank は B〜SSS（item-spec 8-1）。effects の type: stat／immuneStatus／regen／speed／attackElement／guardElement／nullElement／maxMp／spellCost／spellPower／float／chargeBonusRoll。provisional は暫定の注意書き。未登録: 双石・三石・双守り石・三守り石（組み合わせ未決）、呪い、入手・価格。ゲーム側は未実装（データのみ）。",
+  "accessories_comment": "アクセサリ（装備 1 枠）。石の名前だけ。rank は B〜SSS（item-spec 8-1）。effects の type: stat／immuneStatus／regen／speed／attackElement／guardElement／nullElement／maxMp／spellCost／spellPower／float／chargeBonusRoll／呪い用の weaponPower・maxHpCut・staminaUse・leech・healHp・goldDrop・expRate・damageTaken。provisional は暫定の注意書き。未登録: 双石・三石・双守り石・三守り石（組み合わせ未決）。cursed: true は呪いのアクセサリ（docs/item-spec.md 8-4・js/game/curse.js）。",
   "accessories": [
     {"id": "citrine", "name": "シトリン", "rank": "B", "effects": [{"type": "stat", "stats": {"dex": 1}}]},
     {"id": "turquoise", "name": "ターコイズ", "rank": "B", "effects": [{"type": "stat", "stats": {"agi": 1}}]},
@@ -120,6 +120,12 @@
     {"id": "blue_topaz", "name": "ブルートパーズ", "rank": "SS", "effects": [{"type": "float"}], "provisional": "効果の細かい範囲は実装時に確認"},
     {"id": "black_diamond", "name": "ブラックダイヤモンド", "rank": "SS", "effects": [{"type": "chargeBonusRoll", "rolls": 1}]},
     {"id": "rainbow_diamond", "name": "虹ダイヤ", "rank": "SSS", "effects": [{"type": "attackElement", "elements": ["fire", "ice", "thunder", "holy", "dark", "poison"]}], "provisional": "換算率 50% は暫定（item-spec 8-2b）"},
-    {"id": "rainbow_diamond_ward", "name": "虹ダイヤの守り石", "rank": "SSS", "effects": [{"type": "guardElement", "elements": ["fire", "ice", "thunder", "holy", "dark", "poison"], "reducePct": 25}]}
+    {"id": "rainbow_diamond_ward", "name": "虹ダイヤの守り石", "rank": "SSS", "effects": [{"type": "guardElement", "elements": ["fire", "ice", "thunder", "holy", "dark", "poison"], "reducePct": 25}]},
+    {"id": "hematite", "name": "ヘマタイト", "rank": "A", "cursed": true, "effects": [{"type": "weaponPower", "rate": 1.25}, {"type": "maxHpCut", "pct": 25}]},
+    {"id": "fluorite", "name": "フローライト", "rank": "A", "cursed": true, "effects": [{"type": "spellPower", "rate": 1.25}, {"type": "spellCost", "rate": 1.5}]},
+    {"id": "ammolite", "name": "アンモライト", "rank": "S", "cursed": true, "effects": [{"type": "speed", "pct": 25}, {"type": "staminaUse", "rate": 1.5}]},
+    {"id": "black_opal", "name": "ブラックオパール", "rank": "S", "cursed": true, "effects": [{"type": "leech", "pct": 5}, {"type": "healHp", "rate": 0.5}]},
+    {"id": "pyrite", "name": "パイライト", "rank": "S", "cursed": true, "effects": [{"type": "goldDrop", "rate": 1.5}, {"type": "expRate", "rate": 0.7}]},
+    {"id": "blue_diamond", "name": "ブルーダイヤモンド", "rank": "SS", "cursed": true, "effects": [{"type": "weaponPower", "rate": 1.4}, {"type": "spellPower", "rate": 1.4}, {"type": "damageTaken", "rate": 1.4}]}
   ]
 }

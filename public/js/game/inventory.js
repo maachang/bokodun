@@ -55,6 +55,9 @@ export const inventoryMethods = {
     },
 
     // 回復量（重さ＋ダイスを、ダメージ表に通す。道具にレベル加算はない）× 薬師・医術師の倍率
+    // HP の回復量（呪いのアクセサリで減る。js/game/curse.js）
+    rollHealHp(effect) { return Math.max(1, Math.floor(this.rollHealAmount(effect) * (this.accRate?.('healHp') ?? 1))); },
+
     rollHealAmount(effect) {
         const r = R.rollDice(effect.dice.n, effect.dice.m);
         return Math.floor(R.tableValue(this.rules, effect.weight, r.total + effect.dice.k) * this.healItemRate());
@@ -72,7 +75,7 @@ export const inventoryMethods = {
         switch (e.type) {
             case 'heal_hp': {
                 if (p.hp >= p.maxHp) return { ok: false, message: 'HPは満タンです' };
-                const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + this.rollHealAmount(e));
+                const before = p.hp; p.hp = Math.min(p.maxHp, p.hp + this.rollHealHp(e));
                 return done(`${it.name}を使いました（HP +${Math.round(p.hp - before)}）`);
             }
             case 'heal_mp': {
@@ -89,7 +92,7 @@ export const inventoryMethods = {
             }
             case 'eat': {   // 肉を食べる: HP・スタミナ（竜の肉は MP も）が、同時に回復する。どれも回復できないときは、使わない（js/game/itemDefs.js・scripts/gen_materials.py。数値は草案・仮）
                 const got = [];
-                if (e.hp && p.hp < p.maxHp) { const b = p.hp; p.hp = Math.min(p.maxHp, p.hp + this.rollHealAmount(e.hp)); got.push(`HP +${Math.round(p.hp - b)}`); }
+                if (e.hp && p.hp < p.maxHp) { const b = p.hp; p.hp = Math.min(p.maxHp, p.hp + this.rollHealHp(e.hp)); got.push(`HP +${Math.round(p.hp - b)}`); }
                 if (e.mp && p.mp < p.maxMp) { const b = p.mp; p.mp = Math.min(p.maxMp, p.mp + this.rollHealAmount(e.mp)); got.push(`MP +${Math.round(p.mp - b)}`); }
                 if (e.stamina && (p.stamina < p.maxStamina || p.staminaExhausted)) {
                     const b = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + this.rollHealAmount(e.stamina)); p.staminaPause = 0;

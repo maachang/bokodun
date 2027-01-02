@@ -147,7 +147,8 @@ export const combatMethods = {
         const felt = (isArrow ? this.weaponDealt?.(m, raw, p.weapon) : this.spellDealt?.(m, raw, p.element)) ?? raw;   // 敵の弱点（js/game/elementAttack.js）
         if (felt <= 0) { this.weaponUselessNotice(m); this.notifyEnemyEngaged(m); p.hitMonsters.add(m); p.active = false; return true; }   // ゴーストに、ふつうの矢
         const dmg = this.wildDealt?.(m, felt) ?? felt;   // 格上の外の敵には、通りにくい（js/game/wildSpawn.js）
-        const isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow, element: p.element });
+        const hp0 = m.hp, isDead = m.takeDamage(dmg, { x: p.dirX, z: p.dirZ, magic: !isArrow, element: p.element });
+        if (isArrow) this.leechHp?.(m, hp0);
         if (!this.defenseFeedback?.(m, dmg, !isArrow)) this.addPopup(`${p.cast?.shift ? '三色 ' : ''}${p.label || 'ファイア'}! -${dmg}${m.hitNote ?? ''}`, '#f97316', m.x, m.z);
         if (!isDead && p.status && m.applyStatus(p.status)) {
             this.addPopup(p.status.type === 'burn' ? '燃焼!' : '鈍足!', p.status.type === 'burn' ? '#fb923c' : '#7dd3fc', m.x, m.z);
@@ -497,6 +498,8 @@ export const combatMethods = {
         if (source) this.interruptChestMenu?.();   // 宝箱の装置を外している手が止まる（js/game/chestLock.js）
         if (source) amount = this.reduceByDefense(amount);   // 敵の攻撃は、防具・生命力・回避で軽減する（罠・落下は、そのまま）
         if (hit) amount = this.reduceByElement?.(amount, hit) ?? amount;   // 守り石・属性の無効
+        const dark = this.accRate?.('damageTaken') ?? 1;   // 呪いのアクセサリ（js/game/curse.js）
+        if (dark !== 1) amount = Math.round(amount * dark);
         if (source) this.onPlayerHitBy(source, amount, special);   // 状態異常・生命力吸収
         if (this.player.climb) { this.player.climb = null; this.addPopup('手が離れた！', '#fbbf24'); }   // 登っている間に攻撃を受けたら、中断して、下に落ちる（目線の高さは、なめらかに下がる。落下のダメージはなし）
 

@@ -18,7 +18,7 @@ export const interactMethods = {
     staminaCost(kind, weaponWeight = 0) {
         const d = this.staminaDef; if (!d) return 0;
         const base = kind === 'dash' ? d.dashCost : weaponWeight * d.attackCoef;
-        return base * (this.gearStaminaRate?.(kind) ?? 1) * this.staminaMul() / (1 + (this.player.abilities?.end ?? 14) * d.enduranceDivisor);
+        return base * (this.gearStaminaRate?.(kind) ?? 1) * (this.accRate?.('staminaUse') ?? 1) * this.staminaMul() / (1 + (this.player.abilities?.end ?? 14) * d.enduranceDivisor);
     },
 
     // 消費する。足りないとき（切れている・0 になる）は、false（ダッシュなどを止める）
@@ -287,6 +287,7 @@ export const interactMethods = {
             { label: '買う', act: () => { m.screen = 'buy'; m.special = false; m.page = 0; m.index = 0; m.note = ''; } },
             { label: '売る', act: () => { m.screen = 'sell'; m.index = 0; m.note = ''; } },
             ...(shop.identify ? [{ label: `鑑定する（未鑑定の品 ${this.unknownList().length} 個）`, act: () => { m.screen = 'identify'; m.index = 0; m.note = ''; } }] : []),
+            ...(this.curseChoices?.(m, shop) ?? []),   // 神殿の解呪（js/game/curse.js）
             ...this.specialChoices(m, shop),   // 商人の特別品（js/game/merchantShop.js）
             { label: 'やめる', act: () => this.closeShopMenu() }
         ];

@@ -205,8 +205,9 @@ function initBodies(S) {
     const gearPickBody = (kind) => {
         if (kind === 'accessory') {   // アクセサリ（持っているものだけ。入手は未決）
             const cur = game.player.equip?.accessory;
-            const row = (a) => html`<div class="pick cols" style="--c:1fr 5em 19em" data-gset="accessory" data-gid="${a.id}"><span style="text-align:left">${raw(iconTag(game, a.id, 32))}${a.name}</span><small>${a.id === cur ? '着けています' : ''}</small><small>${game.accessoryInfo(a)}</small></div>`;
-            return html`<p>アクセサリを選びます</p><div class="pick cols" style="--c:1fr 5em 19em" data-gset="accessory" data-gid=""><span>外す</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.accessoryList().filter(a => game.hasAccessory(a.id)).map(row).join('');
+            const row = (a) => html`<div class="pick cols ${game.wornCurse() && a.id !== cur ? 'dis' : ''}" style="--c:1fr 5em 19em" data-gset="accessory" data-gid="${a.id}"><span style="text-align:left">${raw(iconTag(game, a.id, 32))}${a.name}</span><small>${a.id === cur ? '着けています' : ''}</small><small>${game.accessoryInfo(a)}</small></div>`;
+            const bound = game.wornCurse(), self = bound && game.canLiftCurse();   // 呪いのアクセサリ（js/game/curse.js）
+            return html`<p>${bound ? `${bound.name}に呪われていて、外せません${self ? '' : '（神殿で、解呪できます）'}` : 'アクセサリを選びます'}</p><div class="pick cols ${bound && !self ? 'dis' : ''}" style="--c:1fr 5em 19em" data-gset="accessory" data-gid=""><span>${self ? '解呪して外す（ビショップの力）' : '外す'}</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.accessoryList().filter(a => game.hasAccessory(a.id)).map(row).join('');
         }
         const cur = game.player.equip?.[kind];
         const row = (def) => html`<div class="pick cols ${game.canWear(def) && !blockOf(def) ? '' : 'dis'}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid="${def.id}"><span style="text-align:left">${raw(iconTag(game, def.id, 32))}${game.itemLabel(def)}</span><small>${def.id === cur ? '着けています' : ''}</small><small>${gearInfo(def)}</small></div>`;
@@ -232,8 +233,18 @@ function initBodies(S) {
     on(E.winBody, 'change', '[data-ambon]', (e, t) => game.sound.setAmbEnabled(t.checked));   // 環境音の ON / OFF（ブラウザに保存される）
     on(E.winBody, 'input', '[data-ambvol]', (e, t) => game.sound.setAmbVolume(Number(t.value) / 100));   // 環境音の音量（ブラウザに保存される）
     on(E.winBody, 'click', '[data-keyset]', (e, t) => { S.keyCapture = t.dataset.keyset; t.textContent = 'キーを押してください'; });
+    // アクセサリを選んだとき。呪いの石は、着ける前に確認の画面を出す（出したら true）
+    const pickAccessory = (id) => {
+        const a = game.accessoryDef(id);
+        if (!id && game.wornCurse()) { game.addPopup(game.liftCurse().message, '#c084fc'); return false; }
+        if (!a?.cursed || game.player.equip?.accessory === id) { game.equipAccessory(id); return false; }
+        S.setBody(html`<h3>装備</h3><h3>${raw(iconTag(game, id, 48))}${a.name}</h3><p>${game.accessoryInfo(a)}</p><p style="color:#f87171">${game.curseWarning(a)}</p><div style="margin:8px 0"><button data-curse="">やめる</button>　<button data-curse="${id}" style="color:#f87171">それでも着ける</button></div>`);
+        S.setBack(() => S.openWin('equip'));
+        return true;
+    };
+    on(E.winBody, 'click', '[data-curse]', (e, t) => { if (t.dataset.curse) game.equipAccessory(t.dataset.curse); S.openWin('equip'); });
     on(E.winBody, 'click', '.pick[data-gk]:not(.dis)', (e, t) => { S.setBody('<h3>装備</h3>' + gearPickBody(t.dataset.gk)); S.setBack(() => S.openWin('equip')); });
-    on(E.winBody, 'click', '.pick[data-gset]:not(.dis)', (e, t) => { if (t.dataset.gset === 'accessory') game.equipAccessory(t.dataset.gid || null); else game.equipGear(t.dataset.gset, t.dataset.gid || null); S.openWin('equip'); });
+    on(E.winBody, 'click', '.pick[data-gset]:not(.dis)', (e, t) => { if (t.dataset.gset === 'accessory') { if (pickAccessory(t.dataset.gid || null)) return; } else game.equipGear(t.dataset.gset, t.dataset.gid || null); S.openWin('equip'); });
 }
 
 // 道具（持ち物・詳細・使う）のダイアログ

@@ -17,7 +17,7 @@ export const autoUseMethods = {
     expectedHeal(effect) {
         const d = effect.dice;
         if (!d) return 0;   // 状態異常を治す道具は、ダイスがない
-        return Math.floor(R.tableValue(this.rules, effect.weight, d.n * (1 + Math.floor(d.m / 2)) + d.k) * this.healItemRate());
+        return Math.floor(R.tableValue(this.rules, effect.weight, d.n * (1 + Math.floor(d.m / 2)) + d.k) * this.healItemRate() * (effect.type === 'heal_hp' ? this.accRate?.('healHp') ?? 1 : 1));
     },
 
     // 自動使用の ON で、持っていて、効果の種類が type の道具のうち、不足分 need を埋められるいちばん弱いもの（なければ、いちばん強いもの）。なければ null
@@ -57,7 +57,7 @@ export const autoUseMethods = {
         const p = this.player, id = this.pickAutoItem('revive', 0);
         if (!id || cause.includes('奈落')) return false;
         this.removeItem(id, 1);
-        p.hp = Math.max(1, Math.min(p.maxHp, Math.floor(this.rollHealAmount(this.items[id].effect) * (this.medicine?.('physician', 'revive')?.rate ?? 1))));   // 医術師 Lv50 で増える
+        p.hp = Math.max(1, Math.min(p.maxHp, Math.floor((this.rollHealHp ?? this.rollHealAmount).call(this, this.items[id].effect) * (this.medicine?.('physician', 'revive')?.rate ?? 1))));   // 医術師 Lv50 で増える
         p.status = {}; p.isInvincible = true; p.invincibleTimer = 2;
         this.addPopup?.(`自動使用: ${this.items[id].name}で、復帰した（HP ${Math.round(p.hp)}）`, '#7dd3fc');
         this.updateUI?.();

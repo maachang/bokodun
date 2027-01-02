@@ -257,6 +257,7 @@
   },
   "temple": {
     "name": "大神殿",
+    "liftCurse": true,
     "keeper": "priest_senior",
     "goods": [
       {
@@ -351,6 +352,7 @@
   },
   "temple_town": {
     "name": "神殿",
+    "liftCurse": true,
     "keeper": "priest_man",
     "goods": [
       {
@@ -367,6 +369,7 @@
   },
   "temple_village": {
     "name": "小さな神殿",
+    "liftCurse": true,
     "keeper": "priest_woman",
     "goods": [
       {

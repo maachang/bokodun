@@ -2,6 +2,7 @@
 //   落とす確率: public/data/combat.json の enemyChest（草案・仮 2026-12-23）。箱のランク: enemies.json の chestRank。
 //   中身: docs/chest-spec.md 6-2 の表。お金・素材・道具・装備・アクセサリは、地面に画像で落ちる（js/game/dropItems.js。ユーザー了承 2026-12-28）。
 //   鍵・罠などの装置は js/game/chestLock.js。素材には、箱のランクごとの確率で品質（+1〜+3）が付く（js/game/quality.js）。未実装: 宝箱から出る魔法（未決。魔法の割合は、ほかの 3 つに振り分ける）。
+import { effectText } from '/js/game/accessory.js';
 import { tilesNature } from '/js/game/tilesNature.js';
 import { dropVisible, DROP_LIFE, goldDropId } from '/js/game/drops.js';
 import { isDeepMap } from '/js/game/deepDungeon.js';
@@ -129,7 +130,7 @@ export const enemyChestMethods = {
     },
 
     openEnemyChest(chest, rnd = Math.random) {
-        const loot = CHEST_LOOT[chest.rank], roll = between(loot.gold, rnd), gold = this.chestGold?.(roll) ?? roll, ids = [];
+        const loot = CHEST_LOOT[chest.rank], roll = between(loot.gold, rnd), gold = Math.round((this.chestGold?.(roll) ?? roll) * (chest.enemyDrop ? this.accRate?.('goldDrop') ?? 1 : 1)), ids = [];
         this.sound.playChestOpen();
         this.sound.playItemGet();
         this.particles.spawnBurst(chest.x, chest.floorY + 0.8, chest.z, 0xfbbf24, 22, 4.0);
@@ -156,26 +157,27 @@ export const enemyChestMethods = {
     },
 
     // 装備・アクセサリを 1 つ選ぶ（ID。なければ null）。grade ''（A 未満）は、武器・防具と B のアクセサリ。A 以上は、そのランクのアクセサリ（武器・防具に等級がまだないため）
+    //   noCurse: 呪いのアクセサリを除く（依頼の報酬）
     //   minSell: 売値がこれより安い武器・防具は選ばない（強制依頼・直接依頼の報酬。省略は 0＝全部）
-    pickChestGear(grade, rnd, minSell = 0) {
-        const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B')).map((a) => a.id);
+    pickChestGear(grade, rnd, minSell = 0, noCurse = false) {
+        const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B') && !(noCurse && a.cursed)).map((a) => a.id);
         const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss && (!minSell || this.equipSellBase(id, this.defaultBuyWeight(id)) >= minSell));   // ボス専用の装備は、宝箱から出ない
         return pickOne([...gear, ...accs], rnd) ?? null;
     },
 
     // 装備・アクセサリを 1 つ選んで、すぐ渡す（強制依頼の報酬。js/game/forcedQuest.js）。画面に出す文字を返す
     giveChestGear(grade, rnd, minSell = 0) {
-        const id = this.pickChestGear(grade, rnd, minSell);
+        const id = this.pickChestGear(grade, rnd, minSell, true);
         return id ? this.takeGear(id) : '';
     },
 
     // 装備・アクセサリを受け取る（拾ったとき・報酬・鑑定）。plus: 「+」の数。持っていれば、お金にする（「+」が今のものより大きければ、「+」だけを付け替える）。画面に出す文字を返す
     takeGear(id, plus = 0) {
         if (this.accessoryDef(id)) {
-            const name = this.accessoryDef(id).name;
+            const def = this.accessoryDef(id), name = def.name;
             if (this.player.accessories?.includes(id)) return this.chestSpare(name, 500);
             (this.player.accessories ??= []).push(id);
-            return name;
+            return def.cursed ? `【呪い】${name}（${def.effects.map(effectText).join('、')}）` : name;
         }
         const name = `${this.equipDefOf(id).def.name}${plus ? `+${plus}` : ''}`;
         if (this.isOwned(id) && plus > (this.player.plus?.[id] ?? 0)) { this.givePlus(id, plus); return `${name}（持っているものが、+${plus} になった）`; }

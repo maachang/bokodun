@@ -36,7 +36,7 @@ export const characterMethods = {
         const hm = R.maxHpMp(d, p.race, ab, p.level, job);
         const sp = R.moveSpeed(d, ab.agi);
         const side = R.sideBoost(d, p.jobs?.levels, p.job);   // メイン以外の戦闘職の底上げ
-        p.maxHp = hm.hp + side.hp.add;
+        p.maxHp = this.accMaxHp(hm.hp + side.hp.add);
         p.maxMp = this.accMaxMp(hm.mp + side.mp.add);
         p.maxStamina = R.staminaStats(d, ab, p.level, 0, this.loadRatio()).max + side.stamina.add;
         this.updateStealth?.();   // レンジャー（js/game/supportJobs.js）
@@ -110,6 +110,8 @@ export const characterMethods = {
         if (c?.t > 0) r.damage = Math.floor(r.damage * (c.scale ?? 0.7));
         const up = p.buffs?.attackRate;   // エンチャント: 武器の攻撃が強くなる（武器だけ）
         if (up?.t > 0) r.damage = Math.floor(r.damage * up.rate);
+        const dark = this.accRate?.('weaponPower') ?? 1;   // 呪いのアクセサリ（js/game/curse.js）
+        if (dark !== 1 && r.kind !== 'miss') r.damage = Math.round(r.damage * dark);
         return r;
     },
 
@@ -182,7 +184,7 @@ export const characterMethods = {
             this.addPopup('毒が治った', '#c084fc');
         } else if (spell.type === 'heal') {
             const before = p.hp;
-            p.hp = Math.min(p.maxHp, p.hp + power);
+            p.hp = Math.min(p.maxHp, p.hp + Math.max(1, Math.floor(power * (this.accRate?.('healHp') ?? 1))));
             this.addPopup(`HP +${Math.round(p.hp - before)}`, '#4ade80');
         } else if (spell.effect?.type === 'search') {   // サーチ（js/game/search.js）
             this.addPopup(`${spell.name}！ 半径${this.startSearch(spell.effect)}マス ${spell.effect.duration}秒`, '#60a5fa');

@@ -16,7 +16,7 @@ export const highJobMethods = {
     },
     highUp(n, job, key) { return Math.round(n * (100 + this.highPerk(job, key)) / 100); },   // 上乗せした値
 
-    expGain(n) { return this.highUp(n, 'archsage', 'exp'); },          // 大賢者: もらう経験値
+    expGain(n) { return Math.round(this.highUp(n, 'archsage', 'exp') * (this.accRate?.('expRate') ?? 1)); },   // もらう経験値: 大賢者の上乗せと、呪いのアクセサリ（js/game/curse.js）
     chestGold(n) { return this.highUp(n, 'scoutmaster', 'chestGold'); },   // 盗賊の頭領: 宝箱のお金
     questGold(n) { return this.highUp(n ?? 0, 'tycoon', 'questGold'); },   // 大商人: 依頼の報酬のお金
 

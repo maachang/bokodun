@@ -24,6 +24,15 @@ export function effectText(e) {
         case 'spellPower': return `呪文の威力 ×${e.rate}`;
         case 'float': return '絶えず浮遊（地面のダメージを受けない）';
         case 'chargeBonusRoll': return `突進攻撃のとき、通常攻撃をもう ${e.rolls} 回判定して足す（クリティカルなし）`;
+        // 呪いのアクセサリ（js/game/curse.js）
+        case 'weaponPower': return `武器のダメージ ×${e.rate}`;
+        case 'maxHpCut': return `最大HP -${e.pct}%`;
+        case 'staminaUse': return `スタミナの消費 ×${e.rate}`;
+        case 'leech': return `武器で与えたダメージの ${e.pct}% だけ HP が回復`;
+        case 'healHp': return e.rate === 0.5 ? '道具と魔法での HP の回復が半分' : `道具と魔法での HP の回復 ×${e.rate}`;
+        case 'goldDrop': return `敵が落とすお金 ×${e.rate}`;
+        case 'expRate': return `もらう経験値 ×${e.rate}`;
+        case 'damageTaken': return `受けるダメージ ×${e.rate}`;
         case 'search': return `周り ${e.radius} マスの敵の位置が、ミニマップに出る`;
         // ボス専用の装備（js/game/bossGear.js）
         case 'breakBonus': return `体勢を崩した敵へのダメージ +${Math.round((e.rate - 1) * 100)}%`;
@@ -79,6 +88,9 @@ export const accessoryMethods = {
     accMaxMp(maxMp) {
         return this.accEffectsOf('maxMp').reduce((m, e) => m + Math.max(e.min ?? 0, Math.floor(maxMp * e.pct / 100)), maxMp);
     },
+    accMaxHp(maxHp) {   // 呪いのアクセサリ: 最大HPが下がる（最低 1）
+        return this.accEffectsOf('maxHpCut').reduce((m, e) => Math.max(1, Math.floor(m * (1 - e.pct / 100))), maxHp);
+    },
     accSpeedRate() {
         return this.accEffectsOf('speed').reduce((r, e) => r + e.pct / 100, 1);
     },
@@ -116,7 +128,7 @@ export const accessoryMethods = {
 
     // 説明文（ランク・効果。暫定の数値には「暫定」を添える）
     accessoryInfo(def) {
-        return `${def.rank}　${def.effects.map(effectText).join('、')}${def.provisional ? '（暫定）' : ''}`;
+        return `${def.rank}　${def.cursed ? '【呪い】' : ''}${def.effects.map(effectText).join('、')}${def.provisional ? '（暫定）' : ''}`;
     },
 
     // 着ける・外す（id が null なら外す）。持っていなければ false
@@ -125,6 +137,7 @@ export const accessoryMethods = {
             if (!this.accessoryDef(id)) { console.warn(`未定義のアクセサリです: ${id}`); return false; }
             if (!this.hasAccessory(id)) { this.addPopup('まだ持っていません', '#f87171'); return false; }
         }
+        if (this.wornCurse?.() && id !== this.player.equip.accessory) { this.addPopup('呪われていて外せません（神殿で解呪できます）', '#c084fc'); return false; }   // js/game/curse.js
         this.player.equip = { ...this.player.equip, accessory: id };
         this.recomputeStats?.();   // 能力値・最大MP・速さに効くものがあるため
         this.updateEquipHud();
