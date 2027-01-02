@@ -14,7 +14,7 @@ const chests = (m) => m.layout.join('').split('').filter((c) => String(m.legend[
 function engine(mapId = 'mansion_chairman_e') {
     const g = Object.create(GameEngine.prototype), pops = [];
     Object.assign(g, { playTravelEvent(ev, done) { g.scene = ev; done(); }, quest: { current: null, done: [] }, rules: { combat }, currentMapId: mapId, currentTileSize: 4, colliders: [], doors: [], npcs: [], monsters: [], sound: {}, gameTime: 1000, rollWeather() {}, addPopup: (t) => pops.push(t), nav: { stack: [], clear() { this.stack = []; } },
-        player: { x: 0, z: 0, hp: 50, maxHp: 50, mp: 1, maxMp: 9, stamina: 1, maxStamina: 9, gold: 5000, status: {}, speed: 8.5, runSpeed: 65, accessories: [] } });
+        player: { x: 0, z: 0, hp: 50, maxHp: 50, mp: 1, maxMp: 9, stamina: 1, maxStamina: 9, gold: 5000, status: {}, speed: 8.5, runSpeed: 13, accessories: [] } });
     g.loadMap = async (id, o) => { g.went = { id, o }; g.currentMapId = id; };
     g.placeEnemy = (type, r, c, ts, foe) => { const m = { type, foe, x: 0, z: 0, radius: 0.5, active: true, speed: 1.5, checkWallCollision(x, z, L) { return L.some((w) => !w.disabled && x > w.minX - 0.5 && x < w.maxX + 0.5 && z > w.minZ - 0.5 && z < w.maxZ + 0.5); } }; g.monsters.push(m); return m; };
     return { g, p: g.player, pops };
@@ -71,8 +71,8 @@ test('追跡: 見えないときは、歩いた跡をたどって、壁を回り
     assert.ok(near < 16, `近づいた距離 ${near}`); assert.ok(jump < 1, `飛び移り ${jump}`);
 });
 
-test('守衛の速さ: 歩きより速く、ダッシュ（テスト用の倍率を除く）より遅い', () => {
-    const { g, p } = engine(); assert.ok(g.guardSpeed() > p.speed && g.guardSpeed() < p.runSpeed / 5);
+test('守衛の速さ: 歩きより速く、ダッシュより遅い', () => {
+    const { g, p } = engine(); assert.ok(g.guardSpeed() > p.speed && g.guardSpeed() < p.runSpeed);
 });
 
 test('捕まる: 死なずに、罰金（2 割・最低 300G）を取られ、牢か建物の前で目を覚ます。足りなければ、全額と 1 日', async () => {

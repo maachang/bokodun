@@ -199,4 +199,16 @@
 
 ## 呪いの武器・防具（2027-01-02 追加）
 - muramasa 村正 → sdId 546（前からあった「刀のアイコン」を使う）
-- 残り 12 個は、画像がまだない。できるまで、近い種類の絵を出す（`equipment.json` の `iconOf`）。画像ができたら、`icons.json` に ID を足して、`iconOf` を消す
+- tyrfing ティルフィング → sdId 730（予約登録。画像はまだ）
+- dainsleif ダインスレイヴ → sdId 731（予約登録。画像はまだ）
+- celtchar_spear ケルトハルの槍 → sdId 732（予約登録。画像はまだ）
+- gandring_kris ガンドリンのクリス → sdId 733（予約登録。画像はまだ）
+- berserker_axe 狂戦士の大斧 → sdId 734（予約登録。画像はまだ）
+- shadow_dagger 影縫いの短剣 → sdId 735（予約登録。画像はまだ）
+- dead_sword 亡者の剣 → sdId 736（予約登録。画像はまだ）
+- witch_staff 魔女の杖 → sdId 737（予約登録。画像はまだ）
+- nessus_shirt ネッソスの衣 → sdId 738（予約登録。画像はまだ）
+- fafnir_helm ファフニールの兜 → sdId 739（予約登録。画像はまだ）
+- bound_armor 呪縛の鎧 → sdId 740（予約登録。画像はまだ）
+- greed_shield 貪欲の盾 → sdId 741（予約登録。画像はまだ）
+- 上の 12 個は、画像がまだない。できるまで、近い種類の絵を出す（`equipment.json` の `iconOf`）。画像ができたら、`icons.json` に ID を足して、`iconOf` を消す

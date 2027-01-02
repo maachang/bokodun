@@ -3,7 +3,6 @@
 //   外のマップ（w_〜）へ出るか、倒せば、逃げ切り。倒れると「捕まった」になり、罰金を払って、牢（ない国は建物の前）で目を覚ます。
 //   追跡は、見えていれば、まっすぐ（敵のふつうの動き）。見えなければ、プレイヤーの歩いた跡（trail）をたどる。
 //   仕様: docs/enemy-spec.md「守衛」（数値は仮）。国ごとの手配と称号は、js/game/wanted.js
-import { TEST_RUN_SPEED_SCALE } from '/js/game/constants.js';
 import { MIN_PER_DAY } from '/js/game/clock.js';
 
 const TRAIL_STEP = 0.8, TRAIL_MAX = 900;   // 歩いた跡を残す間隔・数の上限
@@ -96,8 +95,8 @@ export const theftMethods = {
         this.addPopup('守衛が来た！ 街の外へ逃げろ！', '#f87171', undefined, undefined, undefined, 3000);
     },
 
-    // 守衛の速さ: プレイヤーのダッシュ（テスト用の倍率を除く）の speedRate 倍
-    guardSpeed() { return this.player.runSpeed / TEST_RUN_SPEED_SCALE * this.theftDef().speedRate; },
+    // 守衛の速さ: プレイヤーのダッシュの speedRate 倍
+    guardSpeed() { return this.player.runSpeed * this.theftDef().speedRate; },
 
     guideGuard(m, dt) {
         const p = this.player;

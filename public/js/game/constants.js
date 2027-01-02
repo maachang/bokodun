@@ -6,8 +6,8 @@ export const TREE_SHADOW_OPACITY = { snow: 0.5, tundra: 0.7, desert: 0.7, redEar
 // 木の影だけに掛ける、濃さの倍率（濃すぎたので薄くした。壁の足元・単体の物の影には、掛けない）
 export const TREE_SHADOW_SCALE = 0.5;
 
-// テスト用: 走る速さ（Shift）の倍率。広い世界を、すばやく見て回るため。通常の速さに戻すときは 1 にする（歩く速さは、そのまま）
-export const TEST_RUN_SPEED_SCALE = 5;
+// 開発用: 走る速さ（Shift）の倍率。広い世界を、すばやく見て回るため。開発用の画面（「現在位置」をクリック）のボタンで、入れたときだけ掛かる（game.devRun。読み込み直すと切れる）
+export const DEV_RUN_SPEED_SCALE = 5;
 
 // 崖のよじ登り: 登れる高さ（段）・登るのにかかる時間（秒）・前を押し続けて始まるまでの時間（秒）
 export const CLIMB_RISE = 2;

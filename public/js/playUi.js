@@ -136,10 +136,12 @@ function initWindow(S) {
         S.setBody('<h3>' + m[1] + '</h3>' + S.bodies[id]());
         S.openWindow(id);
     };
+    const devRunButton = () => `<button data-devrun>ダッシュ 5 倍: ${game.devRun ? 'ON' : 'OFF'}</button>`;   // 最初は OFF。読み込み直すと、OFF に戻る
+    on(E.winBody, 'click', '[data-devrun]', (e, t) => { game.devRun = !game.devRun; t.outerHTML = devRunButton(); });
     // 現在位置をクリックすると、開発用の機能（マップ切り替え・AI工房・エフェクトテスト）のダイアログ
     S.openDebug = () => {
         S.setBack(null);
-        S.setBody('<h3>開発用（マップ切り替え・AI工房・エフェクトテストなど）</h3>');
+        S.setBody(`<h3>開発用（マップ切り替え・AI工房・エフェクトテストなど）</h3><p>${devRunButton()}</p>`);
         E.winBody.appendChild(E['region-debug']);
         S.openTrial();
         S.openWindow(null);

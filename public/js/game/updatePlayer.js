@@ -1,7 +1,7 @@
 // プレイヤーの移動・地形の影響・カメラの毎フレームの更新。GameEngine のメソッド（this は GameEngine。game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は GameEngine.update の中の段階。移しただけで、動きは同じ（game.js が長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
-import { FOOTSTEP_STRIDE } from '/js/game/constants.js';
+import { FOOTSTEP_STRIDE, DEV_RUN_SPEED_SCALE } from '/js/game/constants.js';
 
 const DEBUG_LIFT_MAX = 60;   // デバッグで浮き上がれる、目線の上限（64×64 のマップ全体が見える高さ）
 
@@ -67,7 +67,7 @@ export const updatePlayerMethods = {
             // Rotate move direction by player's view angle
             const sin = Math.sin(this.player.angle);
             const cos = Math.cos(this.player.angle);
-            const baseSpeed = (this.keys.sprint && ((this.player.debugLift || 0) > 0 || this.useStamina(this.staminaCost('dash') * dt))) ? this.player.runSpeed : this.player.speed;   // 浮いている間（デバッグ）は、走ってもスタミナを使わない
+            const baseSpeed = (this.keys.sprint && ((this.player.debugLift || 0) > 0 || this.useStamina(this.staminaCost('dash') * dt))) ? this.player.runSpeed * (this.devRun ? DEV_RUN_SPEED_SCALE : 1) : this.player.speed;   // 浮いている間（デバッグ）は、走ってもスタミナを使わない
             const swift = this.player.buffs?.moveSpeedRate;   // スピーディー: 移動が速くなる
             const moveSpeed = baseSpeed * speedMod * (swift?.t > 0 ? swift.rate : 1) * (this.hitSpeedRate?.() ?? 1);
             worldMoveX = (moveDir.x * cos + moveDir.z * sin) * moveSpeed * dt;

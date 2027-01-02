@@ -754,10 +754,10 @@ test('世界: 端の高さが何段でも越えられる（マップの外の高
     assert.ok(game.includes('mapData.sideShade ?? 0.78'), 'sideShade');
 });
 
-test('テスト用: 走る速さ（Shift）は 5 倍。速くても、壁・崖をすり抜けないよう、0.5 以下に分けて動かす', () => {
+test('走る速さ（Shift）は、ふだんは倍率なし。開発用のボタンを入れたときだけ 5 倍。速くても、壁・崖をすり抜けないよう、0.5 以下に分けて動かす', () => {
     const game = gameSource();
-    assert.ok(game.includes('export const TEST_RUN_SPEED_SCALE = 5;'), '倍率');
-    assert.ok(game.includes('runSpeed: 13.0 * TEST_RUN_SPEED_SCALE'), '走る速さに掛ける');
+    assert.ok(game.includes('export const DEV_RUN_SPEED_SCALE = 5;'), '倍率');
+    assert.ok(game.includes('this.player.runSpeed * (this.devRun ? DEV_RUN_SPEED_SCALE : 1)'), '入れたときだけ掛ける');
     assert.ok(game.includes('Math.ceil(moveLen / 0.5)'), '移動を分ける');
 });
 

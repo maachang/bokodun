@@ -1,7 +1,6 @@
 // ゲームの初期状態（プレイヤー・入力・マップ・描画物の一覧など）。GameEngine のメソッド（this は GameEngine。public/js/game.js が、クラスの定義のあとで、GameEngine.prototype へ組み込む）。
 // 元は GameEngine.constructor の中の段階。移しただけで、動きは同じ（長すぎて、編集の誤りが増えるため分割した）
 import * as THREE from '/js/three.module.js';
-import { TEST_RUN_SPEED_SCALE } from '/js/game/constants.js';
 import { MapNavigator } from '/js/mapNavigator.js';
 
 export const stateInitMethods = {
@@ -12,7 +11,7 @@ export const stateInitMethods = {
             angle: 0,
             pitch: 0,
             speed: 8.5,
-            runSpeed: 13.0 * TEST_RUN_SPEED_SCALE,   // 走る速さ（Shift）。テスト用の倍率を掛けてある
+            runSpeed: 13.0,   // 走る速さ（Shift）
             rotSpeed: 2.8,
             radius: 0.6,
             maxHp: 100,

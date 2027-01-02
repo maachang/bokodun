@@ -32,7 +32,7 @@ test('初期の冒険者（人間・平均・ファイター Lv1）の、最大 
     assert.equal(p.maxMp, 14 + 14 + 0.4);      // (知力＋精神力) × 1 ＋ Lv × 0.4（端数は、そのまま持つ。表示は切り捨て）
     assert.equal(p.maxStamina, 43);            // (筋力＋持久力) × 1.5 ＋ Lv
     assert.ok(Math.abs(p.speed - 8.5) < 1e-9);
-    assert.ok(Math.abs(p.runSpeed - 13.005 * 5) < 1e-9);   // ダッシュ。テスト用の倍率（5）を掛けてある
+    assert.ok(Math.abs(p.runSpeed - 13.005) < 1e-9);   // ダッシュ
     assert.equal(p.hp, p.maxHp);
     assert.equal(p.mp, p.maxMp);
     assert.equal(p.stamina, 43);
