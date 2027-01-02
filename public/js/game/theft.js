@@ -2,12 +2,12 @@
 //   人の宝箱（combat.json の theft.owned のマップ）を、人に見られて開けると、守衛（enemies.json の royal_guard）が 1 人、入口から追ってくる。
 //   外のマップ（w_〜）へ出るか、倒せば、逃げ切り。倒れると「捕まった」になり、罰金を払って、牢（ない国は建物の前）で目を覚ます。
 //   追跡は、見えていれば、まっすぐ（敵のふつうの動き）。見えなければ、プレイヤーの歩いた跡（trail）をたどる。
-//   仕様: docs/enemy-spec.md「守衛」（案は 2027-01-02。数値は仮）。国ごとの手配（2 段階目）は、まだない
+//   仕様: docs/enemy-spec.md「守衛」（数値は仮）。国ごとの手配と称号は、js/game/wanted.js
 import { TEST_RUN_SPEED_SCALE } from '/js/game/constants.js';
 import { MIN_PER_DAY } from '/js/game/clock.js';
 
 const TRAIL_STEP = 0.8, TRAIL_MAX = 900;   // 歩いた跡を残す間隔・数の上限
-const ESCAPE = /^w_/;                      // 外のマップ
+const JAIL_SCENE = { image: '/images/events/sd_729.png', seconds: 4 };   // 牢の絵（sdServer の ID 729）
 const BLIND = /^prisoner/;                 // 見ても、知らせない人（囚人）
 
 export const theftMethods = {
@@ -56,7 +56,7 @@ export const theftMethods = {
         if (this.guardChase || !this.ownedChest(chest)) return;
         const who = this.theftWitness();
         if (!who) { this.addPopup('だれにも見られなかった…', '#94a3b8'); return; }
-        this.guardChase = { from: this.currentMapId, wait: this.theftDef().delay, guard: null };
+        this.guardChase = { from: this.currentMapId, country: this.countryOf(), wait: this.theftDef().delay, guard: null };
         this.sound?.playHurt?.();
         this.addPopup('「盗みだ！ 守衛を呼べ！」', '#f87171', undefined, undefined, undefined, 1800);
     },
@@ -69,8 +69,12 @@ export const theftMethods = {
         if (this.theftMap !== map) {   // マップに入った: 入口と、歩いた跡を、覚え直す
             this.theftMap = map; this.theftEntry = { x: p.x, z: p.z }; this.trail = [];
             const C = this.guardChase;
-            if (C && ESCAPE.test(map)) { this.guardChase = null; this.addPopup('守衛から逃げ切った！', '#4ade80', undefined, undefined, undefined, 3000); return; }
-            if (C) { C.guard = null; C.wait = this.theftDef().follow; }   // 街・建物の中: 少し遅れて、同じ入口から来る
+            if (C && this.countryOf(map) !== C.country) {   // 国の外へ出た: 逃げ切り。その国で、手配される
+                this.guardChase = null; this.setWanted(C.country);
+                this.addPopup(`守衛から逃げ切った！（${this.countryName(C.country)}で、手配された）`, '#4ade80', undefined, undefined, undefined, 3000);
+            }
+            else if (C) { C.guard = null; C.wait = this.theftDef().follow; }   // 街・建物の中: 少し遅れて、同じ入口から来る
+            this.wantedEnter(map);
         }
         const C = this.guardChase;
         if (!C && !this.theftDef()?.owned[map]) return;
@@ -78,7 +82,7 @@ export const theftMethods = {
         if (Math.hypot(p.x - last.x, p.z - last.z) >= TRAIL_STEP) { this.trail.push({ x: p.x, z: p.z }); if (this.trail.length > TRAIL_MAX) { this.trail.shift(); if (C?.guard) C.guard.crumb = Math.max(0, C.guard.crumb - 1); } }
         if (!C || p.dying) return;
         if (!C.guard) { C.wait -= dt; if (C.wait <= 0) this.guardArrives(C); return; }
-        if (!C.guard.active) { this.guardChase = null; this.addPopup('守衛を倒した！ 今のうちに逃げよう', '#4ade80', undefined, undefined, undefined, 3000); return; }
+        if (!C.guard.active) { this.guardChase = null; this.guardBeaten(C); return; }
         this.guideGuard(C.guard, dt);
     },
 
@@ -87,6 +91,7 @@ export const theftMethods = {
         const m = this.placeEnemy('royal_guard', Math.floor(e.z / ts), Math.floor(e.x / ts), ts, { plain: true });
         if (!m) { this.guardChase = null; return; }
         Object.assign(m, { x: e.x, z: e.z, homeX: e.x, homeZ: e.z, exp: 0, noChest: true, state: 'chase', crumb: 0, stuck: 0 });
+        if (Math.hypot(this.player.x - e.x, this.player.z - e.z) < 8) m.standBy = m.stunTimer = this.theftDef().ready;   // 入口に立っていても、現れた瞬間に斬られないように、少し待つ
         C.guard = m;
         this.addPopup('守衛が来た！ 街の外へ逃げろ！', '#f87171', undefined, undefined, undefined, 3000);
     },
@@ -96,6 +101,7 @@ export const theftMethods = {
 
     guideGuard(m, dt) {
         const p = this.player;
+        if (m.standBy > 0) { m.standBy -= dt; return; }   // 現れたばかり（重なっていても、体当たりしない。movement.js の resolveYsBump）
         m.speed = m.baseSpeed = this.guardSpeed();
         if ((m.bossAtk?.state ?? 'idle') !== 'idle') return;   // 攻撃の途中
         if (Math.hypot(p.x - m.x, p.z - m.z) < 16 && this.clearLine(m.x, m.z, p.x, p.z, m.radius)) { m.crumb = this.trail.length; m.stuck = 0; return; }   // 見えている: 敵のふつうの動き
@@ -125,15 +131,17 @@ export const theftMethods = {
     caughtByGuard() {
         const C = this.guardChase, D = this.theftDef();
         if (!C || !D) return false;
-        const p = this.player, at = D.owned[C.from], { want, pay } = this.theftFine(), short = pay < want;
-        this.guardChase = null;
+        const p = this.player, at = this.caughtPlace(C), { want, pay } = this.theftFine(), short = pay < want;
+        this.guardChase = null; this.clearWanted(C.country);   // 罰金で、罪は償われる
         p.gold = (p.gold ?? 0) - pay;
         if (short) { this.gameTime = this.gameMinutes() + D.days * MIN_PER_DAY; this.rollWeather?.(); }
         Object.assign(p, { hp: p.maxHp, mp: p.maxMp, stamina: p.maxStamina, staminaExhausted: false, status: {}, fallDepth: 0, fallVelocityY: 0, pitch: 0, isInvincible: true, invincibleTimer: 3 });
         if (this.shopMenu) this.closeShopMenu();
         const where = at.jail ? '牢の中' : '建物の前';
         const text = `守衛に捕まった。罰金 ${pay}G を取られ、${short ? `足りない分は、${D.days} 日、牢で過ごした。` : ''}${where}で目を覚ました。${at.jail ? '（罪は償った。出ていってよい）' : ''}`;
-        this.goAfterCaught(at, text);
+        const go = () => this.goAfterCaught(at, text);
+        if ((at.jail || short) && this.playTravelEvent) this.playTravelEvent({ ...JAIL_SCENE, caption: '守衛に捕まった……' }, go);   // 牢に入るときは、牢の絵を見せる
+        else go();
         return true;
     },
 

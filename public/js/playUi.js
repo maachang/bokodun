@@ -24,7 +24,7 @@ export function initPlayUi(game) {
         paused: false,          // ダイアログ・会話・死亡の画面が出ている間は true（ゲームを止める）
         winBackTo: null,        // 「← 戻る」の戻り先
         keyCapture: null,       // ショートカットの割り当て中の、メニューの項目
-        E: refs('eventText', 'talk', 'death', 'deathMsg', 'pauseBadge', 'miniTitle', 'slots', 'menu', 'charName', 'jobMain', 'jobSub', 'subLvText', 'levelText', 'expText', 'win', 'winBody', 'winBack', 'winClose', 'bottomStack', 'bossBar', 'panel-location', 'panel-event', 'panelStore', 'region-debug')
+        E: refs('eventText', 'talk', 'death', 'deathMsg', 'pauseBadge', 'miniTitle', 'slots', 'menu', 'charName', 'charTitle', 'jobMain', 'jobSub', 'subLvText', 'levelText', 'expText', 'win', 'winBody', 'winBack', 'winClose', 'bottomStack', 'bossBar', 'panel-location', 'panel-event', 'panelStore', 'region-debug')
     };
     initStock(S);
     initWindow(S);
@@ -92,6 +92,7 @@ function initStock(S) {
         const j = game.player?.jobs;
         if (!j || !game.rules) return;
         E.charName.textContent = `${game.isHero?.() ? '英雄 ' : ''}${game.characterName || ''}`;   // 英雄: エンディングを見たあとの称号
+        E.charTitle.textContent = game.isGuardSlayer?.() ? '守衛を倒したプレイヤー' : '';   // 長い称号は、名前の下の行（js/game/wanted.js）
         E.jobMain.textContent = game.jobName(j.primary);
         E.levelText.textContent = game.player.level;   // 一時停止中（訓練所のメニューなど）も、変更を映す
         E.expText.textContent = j.expStock;
@@ -185,7 +186,9 @@ function initBodies(S) {
         const p = game.player, j = p.jobs, ab = p.abilities, r = game.rules;
         const lvRow = (label, id) => id ? `<div class="cols" style="--c:5em 1fr 4.2em"><span>${label}</span><span>${game.jobName(id)}</span><span class="lv"><span>Lv.</span><span>${j.levels[id]}</span></span></div>` : `<div class="cols" style="--c:5em 1fr 4.2em"><span>${label}</span><span>なし</span><span></span></div>`;
         const abil = [['筋力', 'str'], ['器用度', 'dex'], ['敏捷度', 'agi'], ['知力', 'intel'], ['精神力', 'mnd'], ['生命力', 'vit'], ['持久力', 'end']];
-        return `<div class="cols" style="--c:5em 1fr"><span class="k">種族</span><span>${r.races[p.race].name}</span></div><div class="title" style="margin-top:8px">職業</div>`
+        return `<div class="cols" style="--c:5em 1fr"><span class="k">種族</span><span>${r.races[p.race].name}</span></div>`
+            + (game.titles?.().length ? html`<div class="cols" style="--c:5em 1fr"><span class="k">称号</span><span>${game.titles().join('・')}</span></div>` : '') + (game.wantedText?.() ? html`<div class="cols" style="--c:5em 1fr"><span class="k">手配</span><span style="color:#f87171">${game.wantedText()}</span></div>` : '')
+            + `<div class="title" style="margin-top:8px">職業</div>`
             + lvRow('メイン', j.primary) + (game.jobBonusText() ? `<div class="cols" style="--c:5em 1fr"><span></span><small>${game.jobBonusText()}</small></div>` : '') + lvRow('サブ', j.sub) + `<div class="cols" style="--c:5em 1fr"><span class="k">経験値</span><span>${j.expStock}（職業訓練所で、レベルに割り振る）</span></div><hr>`
             + '<div class="abil">' + abil.map(([n, k]) => `<span>${n}<b>${ab[k]}</b><i>(${Math.floor(ab[k] / 5)})</i></span>`).join('') + '</div>'
             + `<p>最大HP ${p.maxHp}　最大MP ${Math.floor(p.maxMp)}　最大スタミナ ${p.maxStamina}　歩く速さ ${p.speed.toFixed(1)}　重量比 ${game.loadRatio().toFixed(2)}</p>`

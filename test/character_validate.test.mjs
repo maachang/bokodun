@@ -26,7 +26,7 @@ const good = () => ({
         stock: { slots: ['dagger', null, null, 'fire', 'magic_staff', null, null, null, null], melee: 0, focus: 4, magic: 3 },
         magics: ['fire', 'magic_bolt'], autoUse: {},
         quest: { current: { id: 'herb_01', acceptedAt: 100, place: '城下町の宿屋', progress: 3 }, done: [] },
-        world: { gameTime: 5000, chests: { 'city:chest_1': 4000 }, bosses: {} },
+        world: { gameTime: 5000, chests: { 'city:chest_1': 4000 }, bosses: {}, wanted: { e: 4500 } },
         guild: { lastId: 'city_guild', storage: {} }, playTime: 3600
     }
 });
@@ -68,6 +68,7 @@ test('冒険者の保存データの検証', { skip: !hasValidate && 'validate.j
             [b => { b.data.stock.weapon = 0; }, /未知のキー/],
             [b => { b.data.profile.race = 'robot'; }, /種族/],
             [b => { b.data.world.chests = { '../x': 1 }; }, /キーの形式/],
+            [b => { b.data.world.wanted = { e: -1 }; }, /world.wanted/],
             [b => { b.data.quest.current.acceptedAt = -1; }, /日時/],
             [b => { b.data.gold = 1.5; }, /所持金/],
             [b => { b.rev = 0; }, /rev/],

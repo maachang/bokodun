@@ -13,6 +13,7 @@ export const guildMethods = {
         if (m.screen === 'direct') return this.directChoices(m);   // 名指しの依頼が来た（js/game/directQuest.js）
         this.questCheckExpire?.();   // キャンセル期限を過ぎた依頼は、ここでも取り消す
         return [
+            ...(this.wantedChoices?.(m) ?? []),   // 手配の罰金（js/game/wanted.js）
             { label: 'セーブする', act: async () => {
                 if (m.busy) return;
                 m.busy = true; m.note = 'セーブしています…'; this.renderShopMenu?.();

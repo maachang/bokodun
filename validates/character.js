@@ -252,9 +252,9 @@ const sections = {
     },
     world(v) {
         if (!isObj(v)) return 'world: オブジェクトで指定してください';
-        const e = only(v, ['gameTime', 'chests', 'bosses'], 'world'); if (e) return e;
+        const e = only(v, ['gameTime', 'chests', 'bosses', 'wanted'], 'world'); if (e) return e;
         if (!isInt(v.gameTime, 0, Number.MAX_SAFE_INTEGER)) return 'world.gameTime: ゲーム内時間（分）が不正です';
-        return (v.chests !== undefined && timeMap(v.chests, 'world.chests')) || (v.bosses !== undefined && timeMap(v.bosses, 'world.bosses')) || null;
+        return (v.chests !== undefined && timeMap(v.chests, 'world.chests')) || (v.bosses !== undefined && timeMap(v.bosses, 'world.bosses')) || (v.wanted !== undefined && timeMap(v.wanted, 'world.wanted')) || null;   // wanted: 国ごとの手配（国: 手配された時刻）
     },
     guild(v) {
         if (!isObj(v)) return 'guild: オブジェクトで指定してください';
