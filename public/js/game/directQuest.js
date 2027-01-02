@@ -51,7 +51,7 @@ export const directQuestMethods = {
     // 届いた依頼の中身（引き受けるかを選ぶ画面）。枠が小さいので、短くまとめる
     directOfferInfo(m) {
         const d = this.questDef(m.qid), r = d.reward ?? {}, days = this.rankDefs?.()?.questDays?.[d.rank];
-        const got = [r.gold ? `${this.questGold?.(r.gold) ?? r.gold}G` : '', ...Object.entries(r.items ?? {}).map(([i, n]) => `${this.items?.[i]?.name ?? i} ${n} 個`), r.gear !== undefined ? this.rewardGearLabel(d) : ''].filter(Boolean).join('・');
+        const got = [r.gold ? `${this.questGold?.(r.gold) ?? r.gold}G` : '', ...Object.entries(r.items ?? {}).map(([i, n]) => `${this.items?.[i]?.name ?? i} ${n} 個`), r.gear !== undefined ? this.rewardGearLabel(d) : '', this.bonusSpellLabel?.(d) ?? ''].filter(Boolean).join('・');
         return `<div style="margin:2px 0;flex:none;color:#94a3b8">${esc(d.client)}より: ${esc(d.detail.replace(/〔.*?〕/g, ''))}<br>報酬: ${esc(got)}${days ? `　期限: ${days} 日` : ''}</div>`;
     },
 

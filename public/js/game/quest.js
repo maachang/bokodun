@@ -124,6 +124,7 @@ export const questMethods = {
         if (pay) { this.player.gold = (this.player.gold ?? 0) + pay; got.push(`${pay}G`); }
         for (const [item, n] of Object.entries(r.items ?? {})) { this.addItem(item, n); got.push(`${this.items?.[item]?.name ?? item} ${n} 個`); }
         const gear = this.forcedRewardGear?.(def); if (gear) got.push(gear);
+        const spell = this.giveBonusSpell?.(def); if (spell) got.push(spell);   // 足してもらえる魔法（js/game/questSpell.js）
         const t = this.questTiming(cur, def), late = !!t && t.now > t.soft;   // 期限を過ぎてからの達成は、貢献度が半分（キャンセル期限までなら、達成できる）
         const pt = Math.round((this.questContributionOf?.(def) ?? 0) * (late ? (this.rankDefs?.()?.deadline?.lateReward ?? 0.5) : 1));   // 貢献度（js/game/guildRank.js）
         if (pt) this.addGuildContribution?.(this.questGuildKind(def), pt);

@@ -1,5 +1,6 @@
 // 魔法職の、依頼の報酬（魔法 1 つ）。GameEngine のメソッド（this は GameEngine。game.js が GameEngine.prototype へ組み込む）。
 //   仕様: docs/guild-economy-spec.md 3 章。定義: quests.json の spellReward（職業ごとの魔法）。割り当ては草案・仮。
+//   A・S の一部の直接依頼（reward.bonusSpell。メテオストライク）は、ほかの報酬に足して渡す（giveBonusSpell。もらえる職業は spellReward.bonusJobs）
 //   C・B ランクの強制依頼・直接依頼（reward.gear が空）で、装備の代わりに渡す。魔法 → 持っていない B のアクセサリ → どちらもなければ、ほかの職業と同じ（装備）
 
 const pickOne = (L, rnd) => L[Math.min(L.length - 1, Math.floor(rnd() * L.length))] ?? null;
@@ -23,6 +24,17 @@ export const questSpellMethods = {
         if (id && this.learnSpell(id).ok) return `魔法「${this.items[id].name}」を覚えた`;
         const acc = pickOne(this.spareAccessories(), rnd);
         return acc ? this.takeGear(acc) : '';
+    },
+
+    // この依頼で、ほかの報酬に足してもらえる魔法の ID（職業が違う・もう覚えているなら null）
+    bonusSpell(def) {
+        const id = def?.reward?.bonusSpell;
+        return id && this.questDefs?.spellReward?.bonusJobs.includes(this.player?.job) && !this.isSpellLearned(id) ? id : null;
+    },
+    bonusSpellLabel(def) { const id = this.bonusSpell(def); return id ? `魔法「${this.items[id].name}」` : ''; },   // 依頼の画面に出す文字
+    giveBonusSpell(def) {   // 渡す。画面に出す文字を返す（渡さないときは ''）
+        const text = this.bonusSpellLabel(def);
+        return text && this.learnSpell(this.bonusSpell(def)).ok ? `${text}を覚えた` : '';
     },
 
     // 依頼の画面に出す、報酬の装備の書き方
