@@ -38,7 +38,16 @@
     {"id": "orc_king_axe", "name": "猪王の大斧", "category": "大斧", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [30, 50], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "attackStamina", "rate": 0.8}]},
     {"id": "chimera_bow", "name": "三つ首の弓", "category": "弓", "weaponClass": "bow", "blunt": false, "twoHanded": true, "weight": [12, 35], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "nthArrow", "every": 3, "rate": 1.5}]},
     {"id": "fenrir_sword", "name": "氷狼の剣", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 3}, "boss": true, "effects": [{"type": "hitSpeed", "sec": 2, "pct": 15}]},
-    {"id": "tricolor_staff", "name": "三色の杖", "category": "魔法の杖", "weaponClass": "staff", "blunt": false, "twoHanded": true, "weight": [4, 15], "dice": {"n": 1, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "elementShift", "rate": 1.2}]}
+    {"id": "tricolor_staff", "name": "三色の杖", "category": "魔法の杖", "weaponClass": "staff", "blunt": false, "twoHanded": true, "weight": [4, 15], "dice": {"n": 1, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "elementShift", "rate": 1.2}]},
+    {"id": "muramasa", "name": "村正", "category": "刀", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [8, 25], "dice": {"n": 2, "m": 6, "k": 2}, "cursed": true, "effects": [{"type": "weaponPower", "rate": 1.1}, {"type": "critBonus", "pct": 20}, {"type": "staminaUse", "rate": 1.25}]},
+    {"id": "tyrfing", "name": "ティルフィング", "category": "大剣", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [20, 45], "dice": {"n": 2, "m": 6, "k": 3}, "cursed": true, "iconOf": "great_sword", "effects": [{"type": "weaponPower", "rate": 1.4}, {"type": "maxHpCut", "pct": 35}]},
+    {"id": "dainsleif", "name": "ダインスレイヴ", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 2}, "cursed": true, "iconOf": "broadsword", "effects": [{"type": "wound", "pct": 25, "sec": 5}, {"type": "healHp", "rate": 0.5}]},
+    {"id": "celtchar_spear", "name": "ケルトハルの槍", "category": "槍", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [12, 30], "dice": {"n": 2, "m": 6, "k": 2}, "cursed": true, "iconOf": "long_spear", "effects": [{"type": "streak", "pct": 3, "max": 30, "sec": 10, "drain": 1}]},
+    {"id": "gandring_kris", "name": "ガンドリンのクリス", "category": "短剣", "weaponClass": "dagger", "blunt": false, "twoHanded": false, "weight": [1, 8], "dice": {"n": 1, "m": 6, "k": 3}, "cursed": true, "iconOf": "dagger", "effects": [{"type": "breakBonus", "rate": 1.4}, {"type": "damageTaken", "rate": 1.2}]},
+    {"id": "berserker_axe", "name": "狂戦士の大斧", "category": "大斧", "weaponClass": "greatsword", "blunt": false, "twoHanded": true, "weight": [30, 50], "dice": {"n": 2, "m": 6, "k": 3}, "cursed": true, "iconOf": "great_axe", "effects": [{"type": "weaponPower", "rate": 1.3}, {"type": "damageTaken", "rate": 1.3}]},
+    {"id": "shadow_dagger", "name": "影縫いの短剣", "category": "短剣", "weaponClass": "dagger", "blunt": false, "twoHanded": false, "weight": [1, 8], "dice": {"n": 1, "m": 6, "k": 2}, "cursed": true, "iconOf": "dagger", "effects": [{"type": "weaponPower", "rate": 1.2}, {"type": "critBonus", "pct": 15}, {"type": "maxHpCut", "pct": 20}]},
+    {"id": "dead_sword", "name": "亡者の剣", "category": "剣", "weaponClass": "sword", "blunt": false, "twoHanded": false, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 1}, "cursed": true, "iconOf": "long_sword", "effects": [{"type": "leech", "pct": 8}, {"type": "hpDrain", "pct": 1, "sec": 10}]},
+    {"id": "witch_staff", "name": "魔女の杖", "category": "魔法の杖", "weaponClass": "staff", "blunt": false, "twoHanded": true, "weight": [4, 15], "dice": {"n": 1, "m": 6, "k": 1}, "cursed": true, "iconOf": "magic_staff", "effects": [{"type": "spellPower", "rate": 1.3}, {"type": "maxMpCut", "pct": 25}]}
   ],
   "armors": [
     { "id": "cloth_armor", "name": "布の服", "category": "布", "weight": [1, 8], "dice": { "n": 1, "m": 6, "k": 0 } },
@@ -56,7 +65,9 @@
     { "id": "cloth_padded", "name": "クロースアーマー", "category": "布", "weight": [2, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
     {"id": "orc_king_armor", "name": "猪王の鎧", "category": "板金", "heavy": true, "weight": [35, 50], "dice": {"n": 3, "m": 6, "k": 5}, "boss": true, "effects": [{"type": "guardStamina"}]},
     {"id": "chimera_armor", "name": "獅子のたてがみ鎧", "category": "革", "weight": [8, 22], "dice": {"n": 2, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "immuneStatus", "status": "poison"}, {"type": "immuneStatus", "status": "burn"}]},
-    {"id": "fenrir_fur", "name": "氷狼の毛皮", "category": "革", "weight": [8, 22], "dice": {"n": 2, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "immuneStatus", "status": "slow"}, {"type": "dashStamina", "rate": 0.85}]}
+    {"id": "fenrir_fur", "name": "氷狼の毛皮", "category": "革", "weight": [8, 22], "dice": {"n": 2, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "immuneStatus", "status": "slow"}, {"type": "dashStamina", "rate": 0.85}]},
+    {"id": "nessus_shirt", "name": "ネッソスの衣", "category": "布", "weight": [1, 6], "dice": {"n": 1, "m": 6, "k": 1}, "cursed": true, "iconOf": "robe", "effects": [{"type": "weaponPower", "rate": 1.15}, {"type": "spellPower", "rate": 1.15}, {"type": "hpDrain", "pct": 3, "sec": 10}]},
+    {"id": "bound_armor", "name": "呪縛の鎧", "category": "板金", "heavy": true, "weight": [25, 45], "dice": {"n": 3, "m": 6, "k": 3}, "cursed": true, "iconOf": "plate_armor", "effects": [{"type": "damageTaken", "rate": 0.65}, {"type": "expRate", "rate": 0.8}]}
   ],
   "helms": [
     { "id": "hood", "name": "フード", "category": "布", "weight": [1, 4], "dice": { "n": 1, "m": 6, "k": 0 } },
@@ -69,7 +80,8 @@
     { "id": "turban", "name": "ターバン", "category": "布", "weight": [1, 4], "dice": { "n": 1, "m": 6, "k": 0 } },
     { "id": "wood_helm", "name": "ウッドヘルム", "category": "木", "weight": [3, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
     { "id": "steel_helm", "name": "スチールヘルム", "category": "鉄", "heavy": true, "weight": [10, 25], "dice": { "n": 2, "m": 6, "k": 1 } },
-    {"id": "cyclops_helm", "name": "単眼の兜", "category": "鉄", "heavy": true, "weight": [18, 35], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "search", "radius": 6}]}
+    {"id": "cyclops_helm", "name": "単眼の兜", "category": "鉄", "heavy": true, "weight": [18, 35], "dice": {"n": 2, "m": 6, "k": 4}, "boss": true, "effects": [{"type": "search", "radius": 6}]},
+    {"id": "fafnir_helm", "name": "ファフニールの兜", "category": "鉄", "heavy": true, "weight": [10, 25], "dice": {"n": 2, "m": 6, "k": 2}, "cursed": true, "iconOf": "great_helm", "effects": [{"type": "chestDrop", "rate": 1.5}, {"type": "maxHpCut", "pct": 15}]}
   ],
   "shields": [
     { "id": "buckler", "name": "バックラー", "category": "小型", "heavy": true, "weight": [2, 10], "dice": { "n": 1, "m": 6, "k": 1 } },
@@ -77,7 +89,8 @@
     { "id": "heater_shield", "name": "ヒーターシールド", "category": "中型", "heavy": true, "weight": [10, 28], "dice": { "n": 2, "m": 6, "k": 1 } },
     { "id": "kite_shield", "name": "カイトシールド", "category": "大型", "heavy": true, "weight": [12, 30], "dice": { "n": 2, "m": 6, "k": 2 } },
     { "id": "tower_shield", "name": "タワーシールド", "category": "大型", "heavy": true, "weight": [25, 50], "dice": { "n": 3, "m": 6, "k": 0 } },
-    {"id": "beetle_shield", "name": "甲王の大盾", "category": "大型", "heavy": true, "weight": [25, 50], "dice": {"n": 3, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "knockResist", "rate": 0.5}]}
+    {"id": "beetle_shield", "name": "甲王の大盾", "category": "大型", "heavy": true, "weight": [25, 50], "dice": {"n": 3, "m": 6, "k": 1}, "boss": true, "effects": [{"type": "knockResist", "rate": 0.5}]},
+    {"id": "greed_shield", "name": "貪欲の盾", "category": "大型", "heavy": true, "weight": [12, 30], "dice": {"n": 2, "m": 6, "k": 2}, "cursed": true, "iconOf": "kite_shield", "effects": [{"type": "expRate", "rate": 1.3}, {"type": "weaponPower", "rate": 0.85}]}
   ],
   "accessories_comment": "アクセサリ（装備 1 枠）。石の名前だけ。rank は B〜SSS（item-spec 8-1）。effects の type: stat／immuneStatus／regen／speed／attackElement／guardElement／nullElement／maxMp／spellCost／spellPower／float／chargeBonusRoll／呪い用の weaponPower・maxHpCut・staminaUse・leech・healHp・goldDrop・expRate・damageTaken。provisional は暫定の注意書き。未登録: 双石・三石・双守り石・三守り石（組み合わせ未決）。cursed: true は呪いのアクセサリ（docs/item-spec.md 8-4・js/game/curse.js）。",
   "accessories": [

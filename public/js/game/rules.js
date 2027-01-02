@@ -160,7 +160,7 @@ export function critRate(defs, job, weapon, weight, str, loadRatio = null, lv = 
     else if (!job?.thiefFamily) base = c.normal;
     else base = weight <= str * defs.combat.lightWeaponMaxRatio ? c.thiefFamily + (job.critBonus ?? 0) : c.normal * c.heavyThiefPenaltyFactor;
     // 武器の +値（最大 +3）: 1 つにつき、クリティカル率 +5 ポイント（積載の補正のあと。鈍器は、クリティカル率ではなく別の性能に付く予定で、ここでは足さない）
-    const pb = weapon.blunt ? 0 : plus * (defs.combat.plusCritBonus ?? 5);
+    const pb = weapon.blunt ? 0 : plus * (defs.combat.plusCritBonus ?? 5) + (weapon.effects?.find((e) => e.type === 'critBonus')?.pct ?? 0);   // critBonus: 呪いの武器（js/game/curseGear.js）
     const L = defs.combat.critLoad;
     if (!L || loadRatio == null) return base + pb;
     const thiefMul = job?.thiefFamily ? L.thiefMul : 1;

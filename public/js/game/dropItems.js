@@ -19,7 +19,7 @@ function canvasTexture(w, h, draw) {
 }
 
 export const dropItemMethods = {
-    dropImage(id) { id = baseItemId(id); return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
+    dropImage(id) { id = baseItemId(id); id = this.iconIdOf?.(id) ?? id; return `/images/${this.materialDefs?.materials?.[id] || isGoldDrop(id) ? 'drop' : 'icons'}/${id}.png`; },
 
     dropTexture(id) {
         if (isUnknownDrop(id)) return this.unknownTexture(id);   // 未鑑定の品は、影絵

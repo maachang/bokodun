@@ -9,7 +9,8 @@ export const bossGearMethods = {
 
     // 着けている防具の効果の一覧（gearParts は、重さの計算で能力値を見るので、ここでは使わない）
     wornGearEffects() {
-        return Object.entries(this.player.equip ?? {}).flatMap(([kind, id]) => (kind === 'accessory' ? [] : this.gearDef(kind, id)?.effects ?? []));
+        const worn = Object.entries(this.player.equip ?? {}).flatMap(([kind, id]) => (kind === 'accessory' ? [] : this.gearDef(kind, id)?.effects ?? []));
+        return [...worn, ...(this.heldCurseEffects?.() ?? [])];   // 持っている呪いの武器の代償（js/game/curseGear.js）
     },
 
     weaponEffect(weapon, type) { return weapon?.effects?.find((e) => e.type === type) ?? null; },

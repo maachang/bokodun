@@ -50,7 +50,7 @@ export const enemyChestMethods = {
     // 倒した敵 m が、確率で宝箱を落とす。落としたら true
     rollEnemyChest(m, rnd = Math.random) {
         const rank = this.enemyDefinitions?.[m.type]?.chestRank;
-        if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m) * (1 + (this.highPerk?.('scoutmaster', 'chestRate') ?? 0) / 100))) return false;
+        if (!CHEST_LOOT[rank] || !(rnd() < chestChance(this.rules?.combat?.enemyChest, m) * (1 + (this.highPerk?.('scoutmaster', 'chestRate') ?? 0) / 100) * (this.accRate?.('chestDrop') ?? 1))) return false;
         const at = this.enemyChestSpot(m), { x, z } = this.insideMap?.(at) ?? at;
         this.spawnEnemyChest(rank, x, z, 0);
         this.addPopup?.('宝箱が落ちた！', '#facc15');
@@ -160,8 +160,10 @@ export const enemyChestMethods = {
     //   noCurse: 呪いのアクセサリを除く（依頼の報酬）
     //   minSell: 売値がこれより安い武器・防具は選ばない（強制依頼・直接依頼の報酬。省略は 0＝全部）
     pickChestGear(grade, rnd, minSell = 0, noCurse = false) {
+        const dark = grade === 'A' && !noCurse ? this.cursedGearIds?.() ?? [] : [];
+        if (dark.length && rnd() < (this.rules?.combat?.curse?.gearShare ?? 0)) return pickOne(dark, rnd);   // 呪いの武器・防具（js/game/curseGear.js）
         const accs = this.accessoryList().filter((a) => a.rank === (grade || 'B') && !(noCurse && a.cursed)).map((a) => a.id);
-        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss && (!minSell || this.equipSellBase(id, this.defaultBuyWeight(id)) >= minSell));   // ボス専用の装備は、宝箱から出ない
+        const gear = grade ? [] : [...Object.values(this.items).filter((i) => i.kind === 'weapon' && i.id !== 'fists').map((i) => i.id), ...Object.values(this.gearDefs).flatMap((k) => Object.keys(k))].filter((id) => !this.equipDefOf(id).def.boss && !this.equipDefOf(id).def.cursed && (!minSell || this.equipSellBase(id, this.defaultBuyWeight(id)) >= minSell));   // ボス専用の装備は、宝箱から出ない
         return pickOne([...gear, ...accs], rnd) ?? null;
     },
 
@@ -179,13 +181,13 @@ export const enemyChestMethods = {
             (this.player.accessories ??= []).push(id);
             return def.cursed ? `【呪い】${name}（${def.effects.map(effectText).join('、')}）` : name;
         }
-        const name = `${this.equipDefOf(id).def.name}${plus ? `+${plus}` : ''}`;
+        const def = this.equipDefOf(id).def, name = `${def.cursed ? '【呪い】' : ''}${def.name}${plus ? `+${plus}` : ''}`;
         if (this.isOwned(id) && plus > (this.player.plus?.[id] ?? 0)) { this.givePlus(id, plus); return `${name}（持っているものが、+${plus} になった）`; }
         if (this.isOwned(id)) return this.chestSpare(name, this.equipSellBase(id, this.defaultBuyWeight(id), plus));
         const weight = this.jobBuyWeight?.(id) ?? this.defaultBuyWeight(id);   // シーフ系の武器は、得意な重さ（js/game/jobGear.js）
         this.player.owned[id] = weight;
         if (plus) this.givePlus(id, plus);
-        return `${name}（重さ ${weight}）`;
+        return `${name}（重さ ${weight}${def.cursed ? `。${this.gearEffectText(def)}` : ''}）`;
     },
 
     chestSpare(name, gold) {

@@ -21,7 +21,7 @@ export const unidentifiedMethods = {
     identifyDef() { return this.rules?.combat?.identify ?? null; },
     unknownList() { return (this.player.unknown ??= []); },
     unknownKind(id) { return KINDS[this.accessoryDef?.(id) ? 'accessory' : this.equipDefOf(id)?.kind] ?? KINDS.weapon; },
-    unknownGrade(id) { const rank = this.accessoryDef?.(id)?.rank; return rank && rank !== 'B' ? 'high' : 'low'; },   // high: A ランク以上のアクセサリ
+    unknownGrade(id) { if (this.equipDefOf?.(id)?.def.cursed) return 'high'; const rank = this.accessoryDef?.(id)?.rank; return rank && rank !== 'B' ? 'high' : 'low'; },   // high: A ランク以上のアクセサリ
 
     // 拾えるか（持てる数の上限）。拾えなければ、地面に残る
     unknownFull() { return this.unknownList().length >= this.identifyDef().max; },

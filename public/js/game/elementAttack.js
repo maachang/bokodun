@@ -18,7 +18,7 @@ export const elementAttackMethods = {
     // 魔法の力が宿った武器か（「+1」以上・ボス専用・エンチャントの魔法〔attackRate〕か道具〔enchant〕が効いている間）
     isMagicWeapon(weapon) {
         const b = this.player.buffs;
-        return !!weapon?.boss || b?.attackRate?.t > 0 || b?.enchant?.t > 0 || (!!weapon && this.weaponPlus(weapon.id) > 0);
+        return !!weapon?.boss || !!weapon?.cursed || b?.attackRate?.t > 0 || b?.enchant?.t > 0 || (!!weapon && this.weaponPlus(weapon.id) > 0);
     },
 
     // 魔法が、まったく効かないか（属性が効かない敵・無属性が効かないゴースト）

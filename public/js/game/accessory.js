@@ -15,7 +15,7 @@ export function effectText(e) {
         case 'stat': return Object.entries(e.stats).map(([k, v]) => `${STAT_NAMES[k]} +${v}`).join('、');
         case 'immuneStatus': return `${STATUS_NAMES[e.status]}を無効`;
         case 'regen': return `${e.intervalSec}秒ごとに最大HP ${e.hpPct}%${e.mpPct ? `・最大MP ${e.mpPct}%` : ''}回復`;
-        case 'speed': return `歩く速さ +${e.pct}%`;
+        case 'speed': return `歩く速さ ${e.pct > 0 ? '+' : ''}${e.pct}%`;
         case 'attackElement': return `武器のダメージの半分が${el()}になる${e.elements.length > 1 ? '（いちばん効くもの）' : ''}`;
         case 'guardElement': return `${el()}のダメージ -${e.reducePct}%`;
         case 'nullElement': return `${el()}のダメージを無効${{ fire: '・火傷を防ぐ', poison: '・毒を防ぐ' }[e.elements[0]] ?? ''}（物理の分は受ける）`;
@@ -35,6 +35,13 @@ export function effectText(e) {
         case 'expRate': return `もらう経験値 ×${e.rate}`;
         case 'damageTaken': return `受けるダメージ ×${e.rate}`;
         case 'search': return `周り ${e.radius} マスの敵の位置が、ミニマップに出る`;
+        // 呪いの武器・防具（js/game/curseGear.js）
+        case 'critBonus': return `クリティカル率 +${e.pct}%`;
+        case 'maxMpCut': return `最大MP -${e.pct}%`;
+        case 'chestDrop': return `敵が宝箱を落とす率 ×${e.rate}`;
+        case 'hpDrain': return `${e.sec}秒ごとに HP が ${e.pct}% 減る`;
+        case 'wound': return `当てた敵に、${e.sec}秒かけて、与えたダメージの ${e.pct}% の傷を残す`;
+        case 'streak': return `続けて当てるごとにダメージ +${e.pct}%（最大 +${e.max}%）、戦いの中で ${e.sec}秒当てないと HP が減っていく`;
         // ボス専用の装備（js/game/bossGear.js）
         case 'breakBonus': return `体勢を崩した敵へのダメージ +${Math.round((e.rate - 1) * 100)}%`;
         case 'pierceGuard': return `硬い敵・盾で防ぐ敵にも、ダメージの ${Math.round(e.rate * 100)}% は通る`;
@@ -87,7 +94,8 @@ export const accessoryMethods = {
 
     // 最大MP・歩く速さの倍率（recomputeStats が使う）
     accMaxMp(maxMp) {
-        return this.accEffectsOf('maxMp').reduce((m, e) => m + Math.max(e.min ?? 0, Math.floor(maxMp * e.pct / 100)), maxMp);
+        const up = this.accEffectsOf('maxMp').reduce((m, e) => m + Math.max(e.min ?? 0, Math.floor(maxMp * e.pct / 100)), maxMp);
+        return this.accEffectsOf('maxMpCut').reduce((m, e) => Math.max(1, Math.floor(m * (1 - e.pct / 100))), up);
     },
     accMaxHp(maxHp) {   // 呪いのアクセサリ: 最大HPが下がる（最低 1）
         return this.accEffectsOf('maxHpCut').reduce((m, e) => Math.max(1, Math.floor(m * (1 - e.pct / 100))), maxHp);

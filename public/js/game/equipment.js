@@ -41,7 +41,8 @@ export const equipmentMethods = {
     },
 
     // 枠の選択（数字キー 1〜9 / クリック）: 近接武器は突進用、杖・ロッドは補正（もう一度選ぶと外れる）、呪文・弓は魔法として選ぶ。空きは何も変わらない
-    selectSlot(slot) {
+    //   呪いの武器・杖は、持つ前に確認の画面を出す（画面側が onCurseAsk に入れる）。sure: 確認が済んでいる
+    selectSlot(slot, sure = false) {
         const item = this.getSlotItem(slot);
         if (!item) return;
         if (this.isMagicItem(item)) {
@@ -50,6 +51,10 @@ export const equipmentMethods = {
             const cls = this.weaponClasses[item.weaponClass];
             if (!this.canCarry(item)) { this.addPopup('重すぎて装備できない', '#f87171'); return; }   // 筋力で持てる重さを超える（8.1）
             if (cls?.attack === 'melee' && item.twoHanded && this.player.equip?.shield) { this.addPopup('両手武器は、盾と同時に装備できない', '#f87171'); return; }
+            const part = { melee: 'melee', cast: 'focus' }[cls?.attack];
+            if (part && this.curseLocked?.(part, item.id)) return;   // 呪いの武器は、替えられない（js/game/curseGear.js）
+            if (part && item.cursed && this.curseIn?.(part)?.id === item.id) return;
+            if (part && item.cursed && !sure) { this.onCurseAsk?.(slot, item); return; }
             if (cls?.attack === 'melee') this.player.selMelee = slot;
             else if (cls?.attack === 'cast') this.player.selFocus = (this.player.selFocus === slot) ? null : slot;
             else return;
@@ -104,12 +109,13 @@ export const equipmentMethods = {
             console.warn(`すでにストックに入っています: ${itemId}`);
             return false;
         }
+        for (const [part, k] of [['melee', 'selMelee'], ['focus', 'selFocus']]) if (p[k] === slot && this.curseLocked?.(part, itemId)) return false;   // 持っている呪いの武器は、枠から出せない
         p.stock[slot] = itemId;
         for (const k of ['selMelee', 'selFocus', 'selMagic']) if (p[k] === slot) p[k] = null;
         const item = itemId && this.items[itemId];
         if (item) {
             if (this.isMagicItem(item)) { if (p.selMagic === null) p.selMagic = slot; }
-            else if (this.weaponClasses[item.weaponClass]?.attack === 'melee') { if (p.selMelee === null && this.canCarry(item)) p.selMelee = slot; }
+            else if (this.weaponClasses[item.weaponClass]?.attack === 'melee') { if (p.selMelee === null && this.canCarry(item) && !item.cursed) p.selMelee = slot; }
         }
         this.updateEquipHud();
         return true;

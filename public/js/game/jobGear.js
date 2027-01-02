@@ -39,7 +39,7 @@ export const jobGearMethods = {
     // 突進で使う武器。杖で殴れる職業は、手の武器が条件を外れていれば、選んでいる杖を使う
     getBumpWeapon() {
         const melee = this.getMeleeItem(), S = this.jobStyle(), staff = S?.weapons?.includes('staff') ? this.getFocusItem() : null;
-        return staff && (!melee || this.jobAttack(melee).rate < 1) ? staff : melee;
+        return staff && !melee?.cursed && (!melee || this.jobAttack(melee).rate < 1) ? staff : melee;
     },
 
     // 武器の説明に足す文（条件を外れるとき・杖で殴れるとき。なければ ''）
@@ -76,7 +76,7 @@ export const jobGearMethods = {
         const p = this.player, out = [];
         for (const kind of Object.keys(GEAR_NAMES)) {
             const def = this.gearDef(kind, p.equip?.[kind]);
-            if (def && this.jobGearBlock(kind, def)) { p.equip = { ...p.equip, [kind]: null }; out.push(def.name); }
+            if (def && !def.cursed && this.jobGearBlock(kind, def)) { p.equip = { ...p.equip, [kind]: null }; out.push(def.name); }
         }
         return out;
     },

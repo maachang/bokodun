@@ -212,16 +212,19 @@ function initBodies(S) {
             const bound = game.wornCurse(), self = bound && game.canLiftCurse();   // 呪いのアクセサリ（js/game/curse.js）
             return html`<p>${bound ? `${bound.name}に呪われていて、外せません${self ? '' : '（神殿で、解呪できます）'}` : 'アクセサリを選びます'}</p><div class="pick cols ${bound && !self ? 'dis' : ''}" style="--c:1fr 5em 19em" data-gset="accessory" data-gid=""><span>${self ? '解呪して外す（ビショップの力）' : '外す'}</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.accessoryList().filter(a => game.hasAccessory(a.id)).map(row).join('');
         }
-        const cur = game.player.equip?.[kind];
-        const row = (def) => html`<div class="pick cols ${game.canWear(def) && !blockOf(def) ? '' : 'dis'}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid="${def.id}"><span style="text-align:left">${raw(iconTag(game, def.id, 32))}${game.itemLabel(def)}</span><small>${def.id === cur ? '着けています' : ''}</small><small>${gearInfo(def)}</small></div>`;
-        return html`<p>${GEAR_NAMES[kind]}を選びます</p><div class="pick cols" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid=""><span>外す</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.gearList(kind).filter(def => game.isOwned(def.id)).map(row).join('');   // 持っている防具だけ（武器屋で買う）
+        const cur = game.player.equip?.[kind], bound = game.curseIn(kind), self = bound && game.canLiftCurse();   // 呪いの防具（js/game/curseGear.js）
+        const row = (def) => html`<div class="pick cols ${game.canWear(def) && !blockOf(def) && (!bound || def.id === cur) ? '' : 'dis'}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid="${def.id}"><span style="text-align:left">${raw(iconTag(game, def.id, 32))}${game.itemLabel(def)}</span><small>${def.id === cur ? '着けています' : ''}</small><small>${gearInfo(def)}</small></div>`;
+        return html`<p>${bound ? `${bound.name}に呪われていて、外せません${self ? '' : '（神殿で、解呪できます）'}` : `${GEAR_NAMES[kind]}を選びます`}</p><div class="pick cols ${bound && !self ? 'dis' : ''}" style="--c:1fr 5em 19em" data-gset="${kind}" data-gid=""><span>${self ? '解呪して外す（ビショップの力）' : '外す'}</span><small>${cur ? '' : '外しています'}</small><small></small></div>` + game.gearList(kind).filter(def => game.isOwned(def.id)).map(row).join('');   // 持っている防具だけ（武器屋で買う）
     };
     const helpBody = () => '<p class="legend">操作の説明</p>' + jhtml.$('instructions').innerHTML + (jhtml.$('panel-hints') ? '<div style="margin-top:10px">' + jhtml.$('panel-hints').innerHTML + '</div>' : '');
     S.bodies = { stock: stockBody, status: statusBody, equip: equipBody, setting: settingBody, help: helpBody };
     initItems(S);     // 道具（持ち物・使う）
     initAccount(S);   // アカウント（ログアウト・パスワードとキーワードの変更・削除）
 
-    on(E.winBody, 'click', '[data-rm]', (e, t) => { game.setStockSlot(Number(t.dataset.rm), null); S.openWin('stock'); });
+    on(E.winBody, 'click', '[data-rm]', (e, t) => {
+        const held = game.heldCurses().find((c) => c.def.id === game.player.stock[Number(t.dataset.rm)]);   // 持っている呪いの武器: ビショップの力があれば、解いてから外す
+        if (held) { game.addPopup(game.liftCurse(false, held.slot).message, '#c084fc'); if (game.curseIn(held.slot)) return; }
+        game.setStockSlot(Number(t.dataset.rm), null); S.openWin('stock'); });
     on(E.winBody, 'click', '[data-detail]', (e, t) => {
         if (e.target.closest('[data-rm]')) return;
         const i = Number(t.dataset.detail), it = slotItem(i);
@@ -236,18 +239,23 @@ function initBodies(S) {
     on(E.winBody, 'change', '[data-ambon]', (e, t) => game.sound.setAmbEnabled(t.checked));   // 環境音の ON / OFF（ブラウザに保存される）
     on(E.winBody, 'input', '[data-ambvol]', (e, t) => game.sound.setAmbVolume(Number(t.value) / 100));   // 環境音の音量（ブラウザに保存される）
     on(E.winBody, 'click', '[data-keyset]', (e, t) => { S.keyCapture = t.dataset.keyset; t.textContent = 'キーを押してください'; });
-    // アクセサリを選んだとき。呪いの石は、着ける前に確認の画面を出す（出したら true）
-    const pickAccessory = (id) => {
-        const a = game.accessoryDef(id);
-        if (!id && game.wornCurse()) { game.addPopup(game.liftCurse().message, '#c084fc'); return false; }
-        if (!a?.cursed || game.player.equip?.accessory === id) { game.equipAccessory(id); return false; }
-        S.setBody(html`<h3>装備</h3><h3>${raw(iconTag(game, id, 48))}${a.name}</h3><p>${game.accessoryInfo(a)}</p><p style="color:#f87171">${game.curseWarning(a)}</p><div style="margin:8px 0"><button data-curse="">やめる</button>　<button data-curse="${id}" style="color:#f87171">それでも着ける</button></div>`);
+    // 装備を選んだとき。呪いの品は、着ける前に確認の画面を出す（出したら true）
+    const putOn = (slot, id) => (slot === 'accessory' ? game.equipAccessory(id) : slot === 'melee' || slot === 'focus' ? game.selectSlot(game.player.stock.indexOf(id), true) : game.equipGear(slot, id));
+    const askCurse = (slot, a) => {
+        S.setBody(html`<h3>装備</h3><h3>${raw(iconTag(game, a.id, 48))}${a.name}</h3><p>${slot === 'accessory' ? game.accessoryInfo(a) : game.gearEffectText(a)}</p><p style="color:#f87171">${game.curseWarning(a, slot)}</p><div style="margin:8px 0"><button data-curse="">やめる</button>　<button data-curse="${a.id}" data-slot-name="${slot}" style="color:#f87171">それでも着ける</button></div>`);
         S.setBack(() => S.openWin('equip'));
         return true;
     };
-    on(E.winBody, 'click', '[data-curse]', (e, t) => { if (t.dataset.curse) game.equipAccessory(t.dataset.curse); S.openWin('equip'); });
+    const pickGear = (slot, id) => {
+        const a = slot === 'accessory' ? game.accessoryDef(id) : game.gearDef(slot, id);
+        if (!id && game.curseIn(slot)) { game.addPopup(game.liftCurse(false, slot).message, '#c084fc'); return false; }
+        if (!a?.cursed || game.player.equip?.[slot] === id) { putOn(slot, id); return false; }
+        return askCurse(slot, a);
+    };
+    game.onCurseAsk = (slot, item) => { S.openWin('equip'); askCurse(game.weaponClasses[item.weaponClass]?.attack === 'cast' ? 'focus' : 'melee', item); };   // 呪いの武器を、枠から選んだとき
+    on(E.winBody, 'click', '[data-curse]', (e, t) => { if (t.dataset.curse) putOn(t.dataset.slotName, t.dataset.curse); S.openWin('equip'); });
     on(E.winBody, 'click', '.pick[data-gk]:not(.dis)', (e, t) => { S.setBody('<h3>装備</h3>' + gearPickBody(t.dataset.gk)); S.setBack(() => S.openWin('equip')); });
-    on(E.winBody, 'click', '.pick[data-gset]:not(.dis)', (e, t) => { if (t.dataset.gset === 'accessory') { if (pickAccessory(t.dataset.gid || null)) return; } else game.equipGear(t.dataset.gset, t.dataset.gid || null); S.openWin('equip'); });
+    on(E.winBody, 'click', '.pick[data-gset]:not(.dis)', (e, t) => { if (!pickGear(t.dataset.gset, t.dataset.gid || null)) S.openWin('equip'); });
 }
 
 // 道具（持ち物・詳細・使う）のダイアログ

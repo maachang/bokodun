@@ -196,3 +196,7 @@
 - black_opal ブラックオパール → sdId 726
 - pyrite パイライト → sdId 727
 - blue_diamond ブルーダイヤモンド → sdId 728
+
+## 呪いの武器・防具（2027-01-02 追加）
+- muramasa 村正 → sdId 546（前からあった「刀のアイコン」を使う）
+- 残り 12 個は、画像がまだない。できるまで、近い種類の絵を出す（`equipment.json` の `iconOf`）。画像ができたら、`icons.json` に ID を足して、`iconOf` を消す

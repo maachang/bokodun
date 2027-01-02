@@ -42,7 +42,7 @@ export const gearMethods = {
 
     // 特別な効果の説明（ボス専用の装備）。なければ空
     gearEffectText(def) {
-        return (def?.effects ?? []).map(effectText).join('、');
+        return `${def?.cursed ? '【呪い】' : ''}${(def?.effects ?? []).map(effectText).join('、')}`;
     },
 
     // 筋力で持てるか。持っている防具は、選んだ重さで判定する
@@ -142,7 +142,7 @@ export const gearMethods = {
     // 防具を着ける・外す（id が null なら外す）。着けられなければ false（理由は、ポップアップに出す）
     equipGear(kind, id) {
         const p = this.player;
-        if (!GEAR_KINDS.includes(kind)) return false;
+        if (!GEAR_KINDS.includes(kind) || this.curseLocked?.(kind, id)) return false;   // 呪いの防具は、外せない（js/game/curseGear.js）
         if (id !== null) {
             const def = this.gearDef(kind, id);
             if (!def) { console.warn(`未定義の${GEAR_NAMES[kind]}です: ${id}`); return false; }

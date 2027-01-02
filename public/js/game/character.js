@@ -110,7 +110,7 @@ export const characterMethods = {
         if (c?.t > 0) r.damage = Math.floor(r.damage * (c.scale ?? 0.7));
         const up = p.buffs?.attackRate;   // エンチャント: 武器の攻撃が強くなる（武器だけ）
         if (up?.t > 0) r.damage = Math.floor(r.damage * up.rate);
-        const dark = this.accRate?.('weaponPower') ?? 1;   // 呪いのアクセサリ（js/game/curse.js）
+        const dark = (this.accRate?.('weaponPower') ?? 1) * (this.cursedWeaponRate?.(weapon) ?? 1);   // 呪いのアクセサリ・防具（js/game/curse.js）と、呪いの武器（js/game/curseGear.js）
         if (dark !== 1 && r.kind !== 'miss') r.damage = Math.round(r.damage * dark);
         return r;
     },

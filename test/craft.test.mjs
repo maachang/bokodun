@@ -21,9 +21,9 @@ function engine(over = {}) {
     return g;
 }
 
-test('レシピは、どの店でも売っていない武器・防具の、すべて。店で売るものは入れない', () => {
+test('レシピは、どの店でも売っていない武器・防具の、すべて（宝箱だけの、呪いの武器・防具は除く）。店で売るものは入れない', () => {
     const sold = new Set(Object.values(shops).flatMap((s) => s?.goods ?? []).map((g) => g.equipId).filter(Boolean));
-    const unsold = ['weapons', 'armors', 'helms', 'shields'].flatMap((k) => equipment[k].map((e) => e.id)).filter((id) => !sold.has(id));
+    const unsold = ['weapons', 'armors', 'helms', 'shields'].flatMap((k) => equipment[k].filter((e) => !e.cursed).map((e) => e.id)).filter((id) => !sold.has(id));
     assert.deepEqual(Object.keys(all).sort(), unsold.sort());
     assert.equal(recipes.tiers.reduce((n, t) => n + Object.keys(t.recipes).length, 0), unsold.length, '2 つの段階に重ならない');
 });
